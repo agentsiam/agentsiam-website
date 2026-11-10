@@ -736,14 +736,18 @@ long said it was. Read item 2 before trusting that path, and record the run here
    calendar and came back after the cancel. Full write-up in
    `as-work/2026-08-18-website-launch-blockers/findings.md`.
 
-   Two things that run established about the history. **Both website paths had already run on
-   24/08/2026** and nothing recorded it: a request succeeded, and two paid checkouts created real
-   Stripe PaymentIntents before failing. And because `cancelBooking` writes its reason into
-   `flagText`, the `Payment failed` flag on those two could only have been written by
-   `src/app/api/stripe/webhook/route.ts`, so **the Stripe webhook was reaching this site and
-   verifying signatures on that date.** That is not proof it still is. No payment has ever
-   succeeded, and no booking carries the sweep's own `Unpaid, released after 30 minutes` flag, so
-   the hold sweep has never released anything.
+   Two things that run established about the history. **Both website paths had already run** and
+   nothing recorded it. Seven website bookings exist on the account, all cancelled, and three
+   carry a `custom1` beginning `stripe:`: one created 14/08/2026 and two on 24/08/2026. Since
+   `attachPaymentIntent` writes that marker in the same request flow as the hold, this site was
+   creating live Stripe PaymentIntents on both dates. **Second, the Stripe webhook handler almost
+   certainly ran at some point**, because `cancelBooking` writes its reason into `flagText` and
+   `Payment failed` exists in only one place in this codebase,
+   `src/app/api/stripe/webhook/route.ts`. The date cannot be fixed: the whole 24/08 cluster was
+   modified again on 28/09/2026 and `modifiedTime` holds only the last touch, and a flag can be
+   hand-typed, as `TEST - cancelled` on one booking shows. None of it proves the webhook works
+   today, no payment has ever succeeded, and no booking carries the sweep's own `Unpaid, released
+   after 30 minutes` flag, so the hold sweep has never released anything.
 
    On the wiring, checked 09/11/2026. Production serves a **live-mode** Stripe publishable key, so
    `PAYMENTS_ENABLED` is true and the live `/lotushouse` page renders its "Book now, pay online"
