@@ -713,8 +713,8 @@ site replaced the older business-consulting one, and those four services sit at
 
 Two things were written here on 24/08/2026 as hard blockers to clear before any deploy. The
 deploy happened and neither was ever recorded as closed. The first is now tested and works. The
-second is still unknown rather than good; establish it before trusting that path, and record the
-answer here.
+second has still never been run, though its wiring is established and is not what this section
+long said it was. Read item 2 before trusting that path, and record the run here when it happens.
 
 1. **Contact form delivery, end to end: VERIFIED 09/11/2026.** A marked test enquiry was
    submitted through the live form at `/contact` and arrived in the `hi@agentsiam.com` Zoho
@@ -726,10 +726,29 @@ answer here.
    Vercel. `.env.example` documents all seventeen variables. A mail from the monthly stay
    request form is in the same inbox, so that path sends too, though it was not tested here.
    The test enquiry is still in the inbox and wants deleting by hand.
-2. **A real Beds24 test booking, end to end.** There is no Beds24 sandbox, so it charges a real
-   card against the live account and has to be cleaned up afterwards. The procedure and the cost
-   are in `as-work/2026-08-18-website-launch-blockers/test-booking-runbook.md`. Whether it has
-   ever been run is not recorded anywhere in this repo.
+2. **A real Beds24 test booking, end to end. Never run.** What was checked on 09/11/2026 is the
+   wiring, not the path. Production serves a **live-mode** Stripe publishable key, so
+   `PAYMENTS_ENABLED` is true and the live `/lotushouse` page renders its "Book now, pay online"
+   button. `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Beds24 refresh token are set
+   too: an unparseable POST to `/api/booking/checkout` answers 400 rather than 503, and an
+   unsigned POST to `/api/stripe/webhook` answers 400 `Unsigned.` rather than 503. So the live
+   site can take a real card through a path no booking has ever travelled. No Beds24 booking has
+   ever carried a `custom1` beginning `stripe:`.
+
+   The distinction that matters, because there is no Beds24 sandbox: **production charges a real
+   card, the procedure does not.** The procedure runs on a **preview** deployment with Stripe
+   **test mode** keys, where the Beds24 hold is real and has to be cleaned up afterwards and the
+   money is not. It is in `as-work/2026-08-18-website-launch-blockers/test-booking-runbook.md`,
+   and `stripe-beds24-handover.md` beside it holds what is proven and what is not.
+
+   Three things remain unknown, and each needs a dashboard rather than the code. Whether the live
+   Stripe account has a webhook endpoint registered against
+   `https://www.agentsiam.com/api/stripe/webhook`, subscribed to `payment_intent.succeeded`,
+   with a signing secret matching the one set here: that endpoint is what flips a paid hold to
+   confirmed, and note the `www`, because the bare domain 308-redirects and Stripe does not
+   follow redirects on delivery. Whether `STRIPE_SECRET_KEY` is itself live mode. And whether
+   `CRON_SECRET` is set as opposed to only `BEDS24_WEBHOOK_SECRET`, because only the first makes
+   Vercel's scheduled request authenticate and the hold sweep 401s in silence otherwise.
 
 The homepage fork panel photograph is in place: it asks for `team-group-portrait` and
 `src/photos/team/agentsiam-team-group-portrait.jpg` exists, so both panels render photographs.
