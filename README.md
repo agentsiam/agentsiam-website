@@ -726,8 +726,26 @@ long said it was. Read item 2 before trusting that path, and record the run here
    Vercel. `.env.example` documents all seventeen variables. A mail from the monthly stay
    request form is in the same inbox, so that path sends too, though it was not tested here.
    The test enquiry is still in the inbox and wants deleting by hand.
-2. **A real Beds24 test booking, end to end. Never run.** What was checked on 09/11/2026 is the
-   wiring, not the path. Production serves a **live-mode** Stripe publishable key, so
+2. **A real Beds24 test booking, end to end. The request half is VERIFIED 10/11/2026; the paid
+   half is not.** Part A of the runbook was run on production, where the request path needs no
+   Stripe: booking 95951578 for 12 to 14 October 2027, two adults and one child, quoted THB 5,800.
+   Every step passed. The Beds24 booking carried status `request`, `numAdult 2` / `numChild 1`,
+   the `Website request` flag and the right notes; the notification mail reached
+   `hi@agentsiam.com` with "2 adults, 1 children" rather than 3 adults; no guest mail was sent,
+   which is correct because `notifyGuest` is off on that path; the two nights came off the public
+   calendar and came back after the cancel. Full write-up in
+   `as-work/2026-08-18-website-launch-blockers/findings.md`.
+
+   Two things that run established about the history. **Both website paths had already run on
+   24/08/2026** and nothing recorded it: a request succeeded, and two paid checkouts created real
+   Stripe PaymentIntents before failing. And because `cancelBooking` writes its reason into
+   `flagText`, the `Payment failed` flag on those two could only have been written by
+   `src/app/api/stripe/webhook/route.ts`, so **the Stripe webhook was reaching this site and
+   verifying signatures on that date.** That is not proof it still is. No payment has ever
+   succeeded, and no booking carries the sweep's own `Unpaid, released after 30 minutes` flag, so
+   the hold sweep has never released anything.
+
+   On the wiring, checked 09/11/2026. Production serves a **live-mode** Stripe publishable key, so
    `PAYMENTS_ENABLED` is true and the live `/lotushouse` page renders its "Book now, pay online"
    button. `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Beds24 refresh token are set
    too: an unparseable POST to `/api/booking/checkout` answers 400 rather than 503, and an
@@ -742,7 +760,7 @@ long said it was. Read item 2 before trusting that path, and record the run here
    and `stripe-beds24-handover.md` beside it holds what is proven and what is not.
 
    Three things remain unknown, and each needs a dashboard rather than the code. Whether the live
-   Stripe account has a webhook endpoint registered against
+   Stripe account **still** has a webhook endpoint registered against
    `https://www.agentsiam.com/api/stripe/webhook`, subscribed to `payment_intent.succeeded`,
    with a signing secret matching the one set here: that endpoint is what flips a paid hold to
    confirmed, and note the `www`, because the bare domain 308-redirects and Stripe does not
