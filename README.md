@@ -713,8 +713,9 @@ site replaced the older business-consulting one, and those four services sit at
 
 Two things were written here on 24/08/2026 as hard blockers to clear before any deploy. The
 deploy happened and neither was ever recorded as closed. The first is now tested and works. The
-second has still never been run, though its wiring is established and is not what this section
-long said it was. Read item 2 before trusting that path, and record the run here when it happens.
+second is now half answered: the request path is verified, the paid path is not, and the wiring
+is not what this section long said it was. Read item 2 before trusting that path, and record the
+paid run here when it happens.
 
 1. **Contact form delivery, end to end: VERIFIED 09/11/2026.** A marked test enquiry was
    submitted through the live form at `/contact` and arrived in the `hi@agentsiam.com` Zoho
@@ -749,28 +750,34 @@ long said it was. Read item 2 before trusting that path, and record the run here
    today, no payment has ever succeeded, and no booking carries the sweep's own `Unpaid, released
    after 30 minutes` flag, so the hold sweep has never released anything.
 
-   On the wiring, checked 09/11/2026. Production serves a **live-mode** Stripe publishable key, so
-   `PAYMENTS_ENABLED` is true and the live `/lotushouse` page renders its "Book now, pay online"
-   button. `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Beds24 refresh token are set
-   too: an unparseable POST to `/api/booking/checkout` answers 400 rather than 503, and an
-   unsigned POST to `/api/stripe/webhook` answers 400 `Unsigned.` rather than 503. So the live
-   site can take a real card through a path no booking has ever travelled. No Beds24 booking has
-   ever carried a `custom1` beginning `stripe:`.
+   **The wiring, checked 09/11/2026. The publishable key in production is a live-mode key.** It is
+   served in two of the twenty six JavaScript chunks the live `/lotushouse` page loads, alongside
+   `loadStripe` and `PaymentElement`, so `PAYMENTS_ENABLED` is true and the page renders its "Book
+   now, pay online" button. Searching the page source, and only some of those chunks, is how an
+   earlier pass concluded the opposite, which is why the method is written down here.
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and the Beds24 refresh token are set too: an
+   unparseable POST to `/api/booking/checkout` answers 400 rather than 503, and an unsigned POST
+   to `/api/stripe/webhook` answers 400 `Unsigned.` rather than 503. Neither probe writes
+   anything. So the live site can take a real card.
 
    The distinction that matters, because there is no Beds24 sandbox: **production charges a real
-   card, the procedure does not.** The procedure runs on a **preview** deployment with Stripe
-   **test mode** keys, where the Beds24 hold is real and has to be cleaned up afterwards and the
-   money is not. It is in `as-work/2026-08-18-website-launch-blockers/test-booking-runbook.md`,
-   and `stripe-beds24-handover.md` beside it holds what is proven and what is not.
+   card, the procedure does not.** Where to run the paid path, and why it is not the preview
+   deployment the runbook assumes, is in
+   `as-work/2026-08-18-website-launch-blockers/part-b-handoff.md`: the Stripe keys are shared
+   between Production and Preview, so a test key saved at the wrong scope puts the live site into
+   test mode, and a Stripe webhook cannot get past a preview's login wall.
 
    Three things remain unknown, and each needs a dashboard rather than the code. Whether the live
    Stripe account **still** has a webhook endpoint registered against
-   `https://www.agentsiam.com/api/stripe/webhook`, subscribed to `payment_intent.succeeded`,
-   with a signing secret matching the one set here: that endpoint is what flips a paid hold to
-   confirmed, and note the `www`, because the bare domain 308-redirects and Stripe does not
-   follow redirects on delivery. Whether `STRIPE_SECRET_KEY` is itself live mode. And whether
-   `CRON_SECRET` is set as opposed to only `BEDS24_WEBHOOK_SECRET`, because only the first makes
-   Vercel's scheduled request authenticate and the hold sweep 401s in silence otherwise.
+   `https://www.agentsiam.com/api/stripe/webhook`, subscribed to `payment_intent.succeeded`, with
+   a signing secret matching the one set here. `STRIPE_WEBHOOK_SECRET` being set here proves
+   nothing about an endpoint existing at Stripe's end, and that endpoint is what flips a paid hold
+   to confirmed, so with it missing or mismatched a guest who pays gets a charge, no confirmation,
+   and a hold the sweep then declines to cancel. Note the `www`, because the bare domain
+   308-redirects and Stripe does not follow redirects on delivery. Whether `STRIPE_SECRET_KEY` is
+   itself live mode, since a mismatched pair fails at confirmation rather than taking money. And
+   whether `CRON_SECRET` is set as opposed to only `BEDS24_WEBHOOK_SECRET`, because only the first
+   makes Vercel's scheduled request authenticate and the hold sweep 401s in silence otherwise.
 
 The homepage fork panel photograph is in place: it asks for `team-group-portrait` and
 `src/photos/team/agentsiam-team-group-portrait.jpg` exists, so both panels render photographs.
