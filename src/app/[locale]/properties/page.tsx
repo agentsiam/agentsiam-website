@@ -7,6 +7,7 @@ import { ResultsMap } from "@/components/results-map";
 import { fillCity, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { AREAS, cityBySlug, DEFAULT_CITY } from "@/lib/areas";
+import { filterLabels } from "@/lib/filter-labels";
 import { propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
 import {
   activeFilters,
@@ -62,7 +63,6 @@ export default async function PropertiesPage({
 
   const state = parseSearch(query);
   const city = cityBySlug(state.city) ?? DEFAULT_CITY;
-
   // The dates and party size travel onto each property, where an enquiry-only home's request
   // form fills itself from them. The general request also takes the first area and the
   // bedroom minimum, the two filters it has a field for.
@@ -162,7 +162,14 @@ export default async function PropertiesPage({
   return (
     <div>
       {/* shape: page-header -- The filters are this page's header: chrome, carrying no argument. */}
-      <PropertyFilters t={t} locale={locale} state={state} resultCount={results.length} />
+      {/* `filterLabels(t)`, never `t`: the bar is a client component, so its props are
+          serialized into this document. See src/lib/filter-labels.ts. */}
+      <PropertyFilters
+        t={filterLabels(t)}
+        locale={locale}
+        state={state}
+        resultCount={results.length}
+      />
 
       {/* shape: property-grid
           -- Split view: list left, map right and sticky. The handoff's one breakpoint at
