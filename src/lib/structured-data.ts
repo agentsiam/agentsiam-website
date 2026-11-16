@@ -195,7 +195,11 @@ export function propertySchema({
     // Beds24 is never named in the front end.
     identifier: property.slug,
     name: property.title,
-    description: t.metaLotusDesc,
+    // The property's own published tagline, which is the one description the page actually
+    // shows for this house and is spelled once in the dictionaries. It was t.metaLotusDesc,
+    // hardcoded, which was invisible while Lotus House was the only caller and would have
+    // described Lotus House on all nine the moment a second page called this.
+    description: t[property.taglineKey],
     url,
     // Neighbourhood, city, country. No street and no coordinates, on purpose: see the
     // note at the top of this file.
