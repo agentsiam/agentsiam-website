@@ -1,7 +1,14 @@
 import { isLocale } from "@/i18n";
 import { AREAS } from "@/lib/areas";
 import { heroDataUri } from "@/lib/og-hero";
-import { CARD_SIZE, photoCard } from "@/lib/og-photo-card";
+import {
+  CARD_SIZE,
+  CARD_TYPE,
+  cardStaticParams,
+  photoCard,
+  propertyCta,
+  propertyFacts,
+} from "@/lib/og-photo-card";
 import { GARDEN_VILLA } from "@/lib/property";
 
 /**
@@ -16,7 +23,11 @@ import { GARDEN_VILLA } from "@/lib/property";
 
 export const alt = `${GARDEN_VILLA.title}, a four-bedroom private pool villa with its own garden in Pa Daet, Chiang Mai`;
 export const size = CARD_SIZE;
-export const contentType = "image/png";
+export const contentType = CARD_TYPE;
+
+export function generateStaticParams() {
+  return cardStaticParams();
+}
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -29,5 +40,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     photo,
     eyebrow: [area?.name, "Chiang Mai"].filter(Boolean).join(" · "),
     title: GARDEN_VILLA.title,
+    facts: propertyFacts(GARDEN_VILLA),
+    cta: propertyCta(),
   });
 }

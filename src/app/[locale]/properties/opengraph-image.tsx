@@ -1,7 +1,7 @@
 import { getDictionary } from "@/i18n";
 import { isLocale } from "@/i18n/config";
 import { heroDataUri } from "@/lib/og-hero";
-import { CARD_SIZE, photoCard } from "@/lib/og-photo-card";
+import { CARD_SIZE, CARD_TYPE, cardStaticParams, photoCard } from "@/lib/og-photo-card";
 import { FEATURED_PROPERTY } from "@/lib/property";
 
 /**
@@ -22,7 +22,11 @@ import { FEATURED_PROPERTY } from "@/lib/property";
  */
 
 export const size = CARD_SIZE;
-export const contentType = "image/png";
+export const contentType = CARD_TYPE;
+
+export function generateStaticParams() {
+  return cardStaticParams();
+}
 export const alt = "A home in Chiang Mai, for a week or a year. AgentSiam.";
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
