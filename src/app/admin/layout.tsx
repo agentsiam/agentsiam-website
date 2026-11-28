@@ -9,6 +9,7 @@ import {
   ADMIN_CLIENTS,
   ADMIN_OWNERS,
   ADMIN_PROPERTIES,
+  ADMIN_REVIEWS,
   ADMIN_ROOT,
 } from "@/lib/admin/routes";
 import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
@@ -103,6 +104,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   </Link>
                   <Link href={ADMIN_BLOCKED} className="text-primary hover:underline">
                     Blocked operators
+                  </Link>
+                  <Link href={ADMIN_REVIEWS} className="text-primary hover:underline">
+                    Guest reviews
                   </Link>
                   <Link href={ADMIN_CLEANING} className="text-primary hover:underline">
                     Cleaning phones

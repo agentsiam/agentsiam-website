@@ -16,7 +16,9 @@ export default function robots(): MetadataRoute.Robots {
       // and with the same caveat: the line publishes that the path exists and stops
       // nothing. What keeps it shut is the device cookie checked in src/proxy.ts and again
       // in every page and route under it. Those pages are noindex as well.
-      disallow: ["/admin", "/api/admin", "/cleaning", "/api/cleaning"],
+      // /review is a guest's own signed link to the review form, one per booking. The
+      // pages are noindex as well; this keeps well-behaved crawlers off links that leak.
+      disallow: ["/admin", "/api/admin", "/cleaning", "/api/cleaning", "/review", "/th/review", "/zh/review"],
       // Nothing else is disallowed, and /opengraph-image in particular must not be. It is the
       // og:image URL of nearly every page, and link-preview crawlers (Facebook's and X's
       // report honouring robots.txt) are told by a Disallow that they may not fetch it,

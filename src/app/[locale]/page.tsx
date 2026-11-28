@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/faq";
+import { GuestReviewList } from "@/components/guest-review-list";
+import { publishedReviews } from "@/lib/guest-reviews/published";
 import { IconChip } from "@/components/icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
@@ -77,6 +79,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale as Locale, path);
   const property = FEATURED_PROPERTY;
+  const directReviews = await publishedReviews(property.slug);
   // The homepage is for renters in every language (Paul, 03/11/2026). Owners are sent to
   // /how-it-works, which carries the services, so this page signposts it once and no more.
   // The audience fork and the three service cards that used to sit here are gone with that.
@@ -416,78 +419,38 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* shape: proof-block
-          -- Social proof. The handoff's rail carries eight review cards; we have the
-             reviews we actually have, and its own comment already said "a rail of one is a
-             quote". It was still drawn as a rail: one 300px card in a 1,400px row, with
-             three quarters of the band empty, which reads as seven cards that failed to
-             load rather than as one quote we stand behind.
-
-             Restyled 04/11/2026, Paul's direction, after Lodgify's own reviews page: a soft
-             panel with a generous radius and 44px of padding, the heading centred and set
-             40px/700 uppercase as on the owner page. Two of its parts are deliberately left
-             out. Its card carries a 5/5 chip, and no rating is on file here. And it splits
-             each quote into a bold lead and a lighter body, which this one cannot do
-             honestly: the stored quote is already cut off with an ellipsis, so there is no
-             second half to set differently. Its radius is 51px and this is 28px, the figure
-             used across the owner page, rather than a third rounding on the site.
-
-             So one review is drawn as a quote at full measure and more than one goes back
-             to the rail. Nothing here states a count or an average, because neither is on
-             file: the figure a reader could check has to come off the platform, and a
-             number nobody verified is worse than no number. */}
+          -- Social proof. The channel's rating with its review count, linking to the house's
+             own reviews section, then reviews written on our own form by guests who booked
+             direct. No channel review text is copied onto the site: Airbnb's terms license
+             reviews to Airbnb. Until the first direct review is published this band is the
+             heading and the rating alone. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
         <h2 className="mx-auto max-w-[816px] text-center font-display text-[clamp(26px,4.4vw,40px)] leading-[1.2] font-bold uppercase">
           {t.guestReviews}
         </h2>
         {property.rating ? (
-          <p
-            className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-surface px-4 py-2 text-[14px]"
-            aria-label={t.ratingAria
+          <a
+            href={`${href(`/${property.slug}`)}#reviews`}
+            className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-surface px-4 py-2 text-[14px] hover:text-primary"
+            aria-label={(property.rating.count ? t.ratingReviewsAria : t.ratingAria)
               .replace("{r}", ratingLabel(property.rating))
+              .replace("{n}", String(property.rating.count ?? ""))
               .replace("{source}", property.rating.source)}
           >
             <span aria-hidden="true" className="text-[16px] text-sand">★</span>
             <span aria-hidden="true" className="font-semibold">
-              {t.ratingOn
+              {(property.rating.count ? t.ratingReviewsOn : t.ratingOn)
                 .replace("{r}", ratingLabel(property.rating))
+                .replace("{n}", String(property.rating.count ?? ""))
                 .replace("{source}", property.rating.source)}
             </span>
             <span aria-hidden="true" className="text-muted">· {property.title}</span>
-          </p>
+          </a>
         ) : null}
 
-        {property.reviews.length === 1 ? (
-          <figure className="mx-auto mt-10 max-w-[720px] rounded-[28px] bg-pink px-7 py-8 sm:px-11 sm:py-11">
-            <blockquote
-              lang={property.reviews[0].lang}
-              className="font-display text-[clamp(18px,2.4vw,23px)] font-semibold leading-[1.45] tracking-[-0.01em] text-ink"
-            >
-              {property.reviews[0].quote}
-            </blockquote>
-            <figcaption className="mt-5 border-t border-ink/12 pt-4 text-[12.5px] text-ink/75">
-              {t.guestReviewSource} · {property.title}
-            </figcaption>
-          </figure>
-        ) : (
-          <div className="mt-5 flex gap-4 overflow-x-auto overscroll-x-contain pb-1">
-            {property.reviews.map((review) => (
-              <figure
-                key={review.quote}
-                className="flex min-h-[200px] w-[300px] shrink-0 flex-col gap-3 rounded-panel bg-pink p-5.5"
-              >
-                <blockquote
-                  lang={review.lang}
-                  className="text-[14.5px] leading-relaxed text-ink"
-                >
-                  {review.quote}
-                </blockquote>
-                <figcaption className="mt-auto flex items-center gap-3 border-t border-ink/12 pt-3.5 text-[12px] text-ink/75">
-                  {t.guestReviewSource} · {property.title}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
+        <div className="mx-auto max-w-[720px]">
+          <GuestReviewList reviews={directReviews} t={t} locale={locale as Locale} />
+        </div>
       </section>
 
       {/* shape: long-stay-block

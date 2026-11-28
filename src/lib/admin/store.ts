@@ -32,6 +32,7 @@ import { dirname, join, resolve } from "node:path";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { appendCsvRow, csvColumn, nextId, parseCsvObjects, updateCsvRow } from "./csv";
 import type { BlockedList } from "./blocked";
+import type { GuestReviewFile } from "@/lib/guest-reviews/types";
 import {
   joinDocument,
   readValue,
@@ -1000,4 +1001,32 @@ export function storeDescription(): string {
   if (mode === "github") return `${REPO} on ${BRANCH}, through GitHub`;
   if (mode === "local") return `${LOCAL}, on this machine`;
   return "nowhere: the document store is not configured";
+}
+
+// -- Guest reviews ------------------------------------------------------------------------
+//
+// One file for every property, beside the units it is about rather than in the CRM: a review
+// is about a stay, not about winning anybody. Written by the public review form through
+// /api/review and decided in /admin/reviews; read by the property pages, through the cached
+// reader in src/lib/guest-reviews/published.ts rather than through this module.
+
+export const GUEST_REVIEWS_FILE = "as-operations/guest-reviews/guest-reviews.json";
+
+export async function readGuestReviews(): Promise<GuestReviewFile> {
+  const stored = await readStored(GUEST_REVIEWS_FILE);
+  if (!stored) return { reviews: [] };
+  const parsed = JSON.parse(stored.text) as GuestReviewFile;
+  if (!Array.isArray(parsed.reviews)) {
+    throw new StoreError(`${GUEST_REVIEWS_FILE} has no reviews list.`);
+  }
+  return parsed;
+}
+
+/** The first review creates the file, which is the one place an absent file is not an
+ *  error: there is nothing to lose by starting an empty list. */
+export async function updateGuestReviews(
+  change: (current: GuestReviewFile) => GuestReviewFile,
+  message: string,
+): Promise<GuestReviewFile> {
+  return updateJson<GuestReviewFile>(GUEST_REVIEWS_FILE, () => ({ reviews: [] }), change, message);
 }

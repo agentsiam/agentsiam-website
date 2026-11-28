@@ -55,7 +55,6 @@ export const zh: Dictionary = {
   whyCBody: "每位外籍住客的TM30移民局申报都由我们亲自办理，不必您操心。",
 
   guestReviews: "住客怎么说",
-  guestReviewSource: "Airbnb住客评价",
   ratingOn: "{source}评分{r}",
   ratingAria: "{source}评分{r}分（满分5分）",
 
@@ -1477,4 +1476,29 @@ export const zh: Dictionary = {
   readAllReviews: "在{source}查看全部{n}条评价",
   areaMapLabel: "{name}周边街区地图",
   areaMapNote: "圆圈标示所在街区，并非房屋的准确位置。",
+
+  // -- Guest reviews, our own form and their display -----------------------
+  reviewMetaTitle: "撰写评价",
+  reviewTitle: "您在{name}住得怎么样？",
+  reviewIntro: "感谢您入住。您的评价将以您在下方填写的名字发布在我们的网站上。无论好评差评，我们都会发布，除非评价涉及他人隐私、含有辱骂内容或与入住无关。",
+  reviewRatingLabel: "您的总体评分",
+  reviewStarAria: "{n}分（满分5分）",
+  reviewTextLabel: "您的评价",
+  reviewTextHint: "至少{min}个字。",
+  reviewNameLabel: "希望显示的名字",
+  reviewNameHint: "填写名字或姓名缩写即可。",
+  reviewCountryLabel: "您来自哪里（选填）",
+  reviewConsent: "我同意AgentSiam在agentsiam.com上发布这条评价，以及我填写的名字和国家。",
+  reviewSubmit: "提交评价",
+  reviewSending: "正在提交…",
+  reviewThanks: "谢谢！我们已收到您的评价，审核后将显示在页面上。",
+  reviewErrorInvalid: "请评分、填写至少{min}个字的评价和名字，并勾选同意。",
+  reviewErrorLink: "此评价链接无效。请联系我们，我们会给您发送新链接。",
+  reviewErrorDecided: "此次入住的评价已发布，无法再修改。如需撤回，请联系我们。",
+  reviewErrorGeneric: "出了点问题，评价未能保存。请重试。",
+  reviewBadLinkTitle: "此链接无效",
+  reviewsDirectTitle: "直接向我们预订的住客评价",
+  reviewsDirectSummary: "{n}条评价，平均{r}分（满分5分）",
+  reviewsDirectSummaryOne: "1条评价，{r}分（满分5分）",
+  reviewRequestMessage: "感谢您入住{name}。如果您有两分钟时间，我们很想听听您的入住体验：{link}\n\n您的评价将发布在我们的网站上，无论好评差评，我们都会发布。\n\n谢谢！\nAgentSiam团队",
 };
