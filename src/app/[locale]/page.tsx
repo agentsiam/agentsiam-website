@@ -12,7 +12,7 @@ import { categoryIcon, categoryLabel } from "@/lib/guide-vocabulary";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
-import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, unitKey } from "@/lib/property";
+import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, ratingLabel, unitKey } from "@/lib/property";
 import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
@@ -443,13 +443,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <p
             className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-surface px-4 py-2 text-[14px]"
             aria-label={t.ratingAria
-              .replace("{r}", property.rating.value.toFixed(1))
+              .replace("{r}", ratingLabel(property.rating))
               .replace("{source}", property.rating.source)}
           >
             <span aria-hidden="true" className="text-[16px] text-sand">★</span>
             <span aria-hidden="true" className="font-semibold">
               {t.ratingOn
-                .replace("{r}", property.rating.value.toFixed(1))
+                .replace("{r}", ratingLabel(property.rating))
                 .replace("{source}", property.rating.source)}
             </span>
             <span aria-hidden="true" className="text-muted">· {property.title}</span>

@@ -18,6 +18,7 @@ import {
   propertyArea,
   propertyFacts,
   propertyHouseRules,
+  ratingLabel,
   unitKey,
 } from "@/lib/property";
 import { CONTACT_EMAIL, pageMeta, routeOgImage, SITE_NAME } from "@/lib/site";
@@ -125,6 +126,17 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
     { style: "currency", currency: property.currency, maximumFractionDigits: 0 },
   );
 
+  // The rating as the channel prints it, with the count and a link to the channel's own
+  // reviews page, so a guest can check the figure rather than take it on trust.
+  const rating = property.rating;
+  const ratingText = (key: "ratingReviewsOn" | "ratingReviewsAria") =>
+    rating
+      ? t[key]
+          .replace("{r}", ratingLabel(rating))
+          .replace("{n}", String(rating.count))
+          .replace("{source}", rating.source)
+      : "";
+
   const facts = propertyFacts(t, property);
   const houseRules = propertyHouseRules(t, property);
 
@@ -200,6 +212,35 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
           <p className="mt-2.5 max-w-[560px] text-base leading-relaxed text-body">
             {t.lotusTagline}
           </p>
+          {/* The rating and the floor price, where Airbnb and Booking put them: under the
+              name, before the photos. Measured 28/11/2026 at 1440x900, the booking panel
+              started at 755px, so a desktop guest saw no price and no rating on the first
+              screen. Below 900px the fixed bar already carries the price, so it is
+              dropped here rather than said twice. */}
+          {rating || property.fromPrice ? (
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
+              {rating ? (
+                <a
+                  href="#reviews"
+                  className="hit inline-flex items-center gap-1.5 hover:text-primary"
+                  aria-label={ratingText("ratingReviewsAria")}
+                >
+                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span aria-hidden="true" className="font-semibold underline-offset-4 hover:underline">
+                    {ratingText("ratingReviewsOn")}
+                  </span>
+                </a>
+              ) : null}
+              {property.fromPrice ? (
+                <span className="hidden text-muted min-[900px]:inline">
+                  {rating ? <span aria-hidden="true">· </span> : null}
+                  {t.fromPrice}{" "}
+                  <span className="font-bold text-text">{money.format(property.fromPrice)}</span>{" "}
+                  {t.perNight}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
           <div className="mt-4.5">
             <PhotoGallery
               photos={photos}
@@ -371,11 +412,31 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
           ) : null}
 
           {/* shape: proof-block -- Guest reviews, or nothing at all when there are none. */}
-          {property.reviews.length > 0 ? (
-            <section className="mt-8">
+          {property.reviews.length > 0 || rating ? (
+            <section id="reviews" className="mt-8 scroll-mt-24">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
                 {t.guestReviews}
               </h2>
+              {rating ? (
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
+                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span className="font-semibold" aria-label={ratingText("ratingReviewsAria")}>
+                    <span aria-hidden="true">{ratingText("ratingReviewsOn")}</span>
+                  </span>
+                  {rating.url ? (
+                    <a
+                      href={rating.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hit font-semibold underline underline-offset-4 hover:text-primary"
+                    >
+                      {t.readAllReviews
+                        .replace("{n}", String(rating.count))
+                        .replace("{source}", rating.source)}
+                    </a>
+                  ) : null}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-col gap-4">
                 {property.reviews.map((review) => (
                   <figure

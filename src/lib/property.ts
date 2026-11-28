@@ -134,11 +134,17 @@ export type Property = {
    */
   reviews: { quote: string; lang: string; source: string }[];
   /**
-   * The platform's overall guest rating, as given and dated. No review count is held, so
-   * no count is shown and no rating structured data is published: Google requires a count
-   * for that markup. Update `givenOn` whenever the value is re-read.
+   * The platform's overall guest rating and review count, as the platform displays them,
+   * read off the listing and dated. Update all three figures together whenever it is
+   * re-read. `url` is the platform's own reviews page, so the figure can be checked.
+   *
+   * Never published as rating structured data, count or no count: Google's review-snippet
+   * rules say not to aggregate ratings from other websites, and these come off a channel.
+   * The review text itself stays on the channel too: Airbnb's terms license reviews to
+   * Airbnb and limit reuse of platform content to using the platform. Research in
+   * as-work/2026-11-28-listing-optimisation/ in the consulting repo.
    */
-  rating?: { value: number; source: string; givenOn: string };
+  rating?: { value: number; count?: number; source: string; url?: string; givenOn: string };
   /**
    * Enquiry pages only: this house's own answer where the shared villa wording was written
    * for K. Mike's villas and is not true of it. Each is a dictionary key; unset means the
@@ -193,8 +199,14 @@ export const LOTUS_HOUSE = {
   checkIn: "15:00",
   checkOut: "12:00",
   houseRuleKeys: ["ruleNoPets", "ruleLimitedMobility", "ruleWheelchair"],
-  // Paul, 07/11/2026: "my rating is 4.8 on AirBnB". Not re-read from the listing here.
-  rating: { value: 4.8, source: "Airbnb", givenOn: "2026-11-07" },
+  // Read off the Airbnb listing 28/11/2026: "Rated 4.88 out of 5 from 67 reviews."
+  rating: {
+    value: 4.88,
+    count: 67,
+    source: "Airbnb",
+    url: "https://www.airbnb.com/rooms/849156867694556452/reviews",
+    givenOn: "2026-11-28",
+  },
   reviews: [
     {
       quote:
@@ -813,4 +825,12 @@ export function propertyFacts(
  *  standing recommendation rather than a rule, and only the property page shows it. */
 export function propertyHouseRules(t: Dictionary, property: Property): string[] {
   return property.houseRuleKeys.map((key) => t[key]);
+}
+
+/**
+ * A rating as the platform prints it: Airbnb shows 4.88, not 4.9, and rounding up a figure
+ * a guest can check against the listing is the one way to make it look invented.
+ */
+export function ratingLabel(rating: { value: number }): string {
+  return Number.isInteger(rating.value) ? rating.value.toFixed(1) : String(rating.value);
 }

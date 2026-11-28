@@ -1470,4 +1470,9 @@ export const th: Dictionary = {
 
   // -- Photo viewer, grid toggle -------------------------------------------
   photoSingle: "ดูทีละรูป",
+
+  // -- Property page, rating line and area map -----------------------------
+  ratingReviewsOn: "{r} · {n} รีวิวบน {source}",
+  ratingReviewsAria: "คะแนน {r} จาก 5 จาก {n} รีวิวบน {source}",
+  readAllReviews: "อ่านรีวิวทั้งหมด {n} รายการบน {source}",
 };
