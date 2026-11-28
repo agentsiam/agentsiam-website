@@ -1475,4 +1475,6 @@ export const th: Dictionary = {
   ratingReviewsOn: "{r} · {n} รีวิวบน {source}",
   ratingReviewsAria: "คะแนน {r} จาก 5 จาก {n} รีวิวบน {source}",
   readAllReviews: "อ่านรีวิวทั้งหมด {n} รายการบน {source}",
+  areaMapLabel: "แผนที่ย่านรอบ {name}",
+  areaMapNote: "วงกลมแสดงย่านที่บ้านตั้งอยู่ ไม่ใช่ตำแหน่งบ้าน",
 };

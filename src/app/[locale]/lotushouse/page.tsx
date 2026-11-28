@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AreaMap } from "@/components/area-map";
 import { BookingPanel } from "@/components/booking-panel";
 import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
@@ -372,6 +373,19 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               <p className="mt-1.5 text-[13px] text-muted">{t.addressAfterBooking}</p>
             </div>
           </section>
+
+          {/* shape: fact-grid
+              -- The neighbourhood on a map. A circle on the public point, never a pin:
+                 see AreaMap for why. "Where you'll be" was words alone, which is the one
+                 question every listing on every channel answers with a map. */}
+          <figure className="mt-5">
+            <AreaMap
+              lat={property.lat}
+              lng={property.lng}
+              label={t.areaMapLabel.replace("{name}", property.title)}
+            />
+            <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
+          </figure>
 
 
           {/* shape: fact-grid

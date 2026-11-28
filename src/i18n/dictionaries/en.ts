@@ -1713,6 +1713,8 @@ export const en = {
   ratingReviewsOn: "{r} · {n} reviews on {source}",
   ratingReviewsAria: "Rated {r} out of 5 from {n} reviews on {source}",
   readAllReviews: "Read all {n} reviews on {source}",
+  areaMapLabel: "Map of the neighbourhood around {name}",
+  areaMapNote: "The circle marks the neighbourhood, not the house.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };
