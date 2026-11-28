@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
-import { propertyArea, propertyCoverPhoto, unitKey, type Property } from "@/lib/property";
+import { propertyArea, propertyCoverPhoto, ratingLabel, unitKey, type Property } from "@/lib/property";
 import { distanceToCentre } from "@/lib/search";
 
 /**
@@ -160,12 +160,12 @@ export function PropertyTile({
           <p
             className="mt-2 text-[13.5px]"
             aria-label={t.ratingAria
-              .replace("{r}", property.rating.value.toFixed(1))
+              .replace("{r}", ratingLabel(property.rating))
               .replace("{source}", property.rating.source)}
           >
             <span aria-hidden="true" className="text-sand">★</span>{" "}
             <span aria-hidden="true">
-              <span className="font-semibold">{property.rating.value.toFixed(1)}</span>{" "}
+              <span className="font-semibold">{ratingLabel(property.rating)}</span>{" "}
               <span className="text-muted">
                 {t.ratingOn.replace("{r}", "").replace("{source}", property.rating.source).trim()}
               </span>

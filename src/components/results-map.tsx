@@ -667,7 +667,7 @@ export function ResultsMap({
  * Attribution is not optional on either provider and is not a detail: it is the licence
  * condition under which the data may be shown at all.
  */
-function basemap() {
+export function basemap() {
   const key = process.env.NEXT_PUBLIC_MAPTILER_KEY;
   if (key) {
     return {

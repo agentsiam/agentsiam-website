@@ -1470,4 +1470,11 @@ export const zh: Dictionary = {
 
   // -- Photo viewer, grid toggle -------------------------------------------
   photoSingle: "逐张查看",
+
+  // -- Property page, rating line and area map -----------------------------
+  ratingReviewsOn: "{source}评分{r} · {n}条评价",
+  ratingReviewsAria: "{source}上{n}条评价，评分{r}分（满分5分）",
+  readAllReviews: "在{source}查看全部{n}条评价",
+  areaMapLabel: "{name}周边街区地图",
+  areaMapNote: "圆圈标示所在街区，并非房屋的准确位置。",
 };
