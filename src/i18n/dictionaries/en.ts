@@ -70,7 +70,6 @@ export const en = {
   whyCBody: "We file the TM30 report to Immigration for every foreign guest ourselves, so it is never left to you.",
 
   guestReviews: "What guests said",
-  guestReviewSource: "Airbnb guest review",
   ratingOn: "{r} on {source}",
   ratingAria: "Rated {r} out of 5 on {source}",
 
@@ -1715,6 +1714,31 @@ export const en = {
   readAllReviews: "Read all {n} reviews on {source}",
   areaMapLabel: "Map of the neighbourhood around {name}",
   areaMapNote: "The circle marks the neighbourhood, not the house.",
+
+  // -- Guest reviews, our own form and their display -----------------------
+  reviewMetaTitle: "Write a review",
+  reviewTitle: "How was your stay at {name}?",
+  reviewIntro: "Thank you for staying with us. Your review goes on our website under the name you give below. We publish every review, good or bad, unless it shares private details, is abusive or is not about the stay.",
+  reviewRatingLabel: "Your overall rating",
+  reviewStarAria: "{n} out of 5",
+  reviewTextLabel: "Your review",
+  reviewTextHint: "At least {min} characters.",
+  reviewNameLabel: "Your name as it should appear",
+  reviewNameHint: "A first name or initials is fine.",
+  reviewCountryLabel: "Where you are from (optional)",
+  reviewConsent: "I agree that AgentSiam may publish this review, with the name and country I have given, on agentsiam.com.",
+  reviewSubmit: "Send review",
+  reviewSending: "Sending…",
+  reviewThanks: "Thank you. Your review has reached us and will appear on the page once we have checked it.",
+  reviewErrorInvalid: "Please give a rating, a review of at least {min} characters and a name, and tick the agreement.",
+  reviewErrorLink: "This review link is not valid. Write to us and we will send you a new one.",
+  reviewErrorDecided: "A review for this stay has already been published, so it can no longer be changed. Write to us if you would like it withdrawn.",
+  reviewErrorGeneric: "Something went wrong and the review was not saved. Please try again.",
+  reviewBadLinkTitle: "This link does not work",
+  reviewsDirectTitle: "From guests who booked with us",
+  reviewsDirectSummary: "{r} out of 5 from {n} reviews",
+  reviewsDirectSummaryOne: "{r} out of 5 from 1 review",
+  reviewRequestMessage: "Thank you for staying at {name}. If you have two minutes, we would love to hear how it went: {link}\n\nYour review goes on our website, and we publish every review, good or bad.\n\nThank you,\nThe AgentSiam team",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

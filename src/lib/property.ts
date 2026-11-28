@@ -128,12 +128,6 @@ export type Property = {
    *  English literal here rendered the list half Thai and half English. */
   houseRuleKeys: (keyof Dictionary)[];
   /**
-   * A guest's own words, in the language they wrote them. Deliberately NOT a dictionary
-   * key: a review translated is no longer the review, and a quote a reader cannot trace
-   * to a platform is worth nothing. It carries `lang` at the point of use instead.
-   */
-  reviews: { quote: string; lang: string; source: string }[];
-  /**
    * The platform's overall guest rating and review count, as the platform displays them,
    * read off the listing and dated. Update all three figures together whenever it is
    * re-read. `url` is the platform's own reviews page, so the figure can be checked.
@@ -207,14 +201,6 @@ export const LOTUS_HOUSE = {
     url: "https://www.airbnb.com/rooms/849156867694556452/reviews",
     givenOn: "2026-11-28",
   },
-  reviews: [
-    {
-      quote:
-        "This was hands down one of the best Airbnbs my husband and I have ever stayed in. From the moment we walked in, it felt like home…",
-      lang: "en",
-      source: "Airbnb guest review",
-    },
-  ],
 } satisfies Property & { beds24: NonNullable<Property["beds24"]> };
 
 /**
@@ -260,7 +246,6 @@ export const COSMOS_HOUSE: Property = {
   checkIn: "15:00",
   checkOut: "12:00",
   houseRuleKeys: ["ruleNoPets", "ruleNoSmokingIndoors", "ruleNoEvents"],
-  reviews: [],
 };
 
 /**
@@ -313,7 +298,6 @@ export const MAE_RIM_HOUSE: Property = {
   checkIn: "",
   checkOut: "",
   houseRuleKeys: [],
-  reviews: [],
 };
 
 /**
@@ -370,7 +354,6 @@ export const COURTYARD_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 3,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
@@ -419,7 +402,6 @@ export const JASMINE_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 3,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
@@ -468,7 +450,6 @@ export const SILVER_OAK_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 3,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
@@ -518,7 +499,6 @@ export const MID_CENTURY_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 3,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
@@ -568,7 +548,6 @@ export const ATRIUM_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 4,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
@@ -620,7 +599,6 @@ export const GARDEN_VILLA: Property = {
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
-  reviews: [],
   bedrooms: 4,
   // The owner's own Airbnb listing for this villa states both, read 11/11/2026.
   bathrooms: 5,
@@ -675,7 +653,6 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
   checkIn: "15:00",
   checkOut: "11:00",
   houseRuleKeys: ["ruleNoPets", "ruleNoSmokingIndoors", "ruleNoEvents"],
-  reviews: [],
   bedrooms: 5,
   bathrooms: 4.5,
   maxGuests: 12,

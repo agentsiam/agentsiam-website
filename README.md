@@ -353,6 +353,7 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
 | Clients | Signed owners, one markdown record each | `01-crm/clients/C-####-slug.md` |
 | Blocked operators | Who AgentSiam will not source through | `01-crm/blocked-operators.json` |
+| Guest reviews | Review links for direct bookings, and the reviews guests send back to be published or declined | `as-operations/guest-reviews/guest-reviews.json` |
 
 **The data is files in the document store, not a database.** Paul's decision of 11/11/2026.
 Every save from the admin is a commit to that repository, so git history is the audit trail,
@@ -1056,6 +1057,12 @@ flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps
 
+- **Guest reviews: the Thai and Chinese text of the review form, the request message and the
+  review display was written without a native read (28/11/2026).** The form, the admin and
+  publishing were run end to end on 28/11/2026 against a scratch copy of the document store in
+  Playwright WebKit, iPhone 13 and desktop. Not yet tried: a review sent from production, which
+  is the first write the site makes under `as-operations/`, and the mail notice, which needs
+  SMTP or Resend and was not configured locally.
 - ~~**Photographs cannot be uploaded in production, because there is no Blob store (18/11/2026).**~~
   Resolved the same day. The store is `agentsiam-cleaning-photos`, private, in `iad1`, linked
   to production, preview and development, and production was redeployed for it, because a

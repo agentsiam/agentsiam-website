@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AreaMap } from "@/components/area-map";
 import { BookingPanel } from "@/components/booking-panel";
 import { Faq } from "@/components/faq";
+import { GuestReviewList } from "@/components/guest-review-list";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
 import { PhotoGallery } from "@/components/photo-gallery";
@@ -13,6 +14,7 @@ import { GUIDE_DISTANCES, GUIDE_PLACES } from "@/lib/guide.generated";
 import { guideStart, guideStartLabel } from "@/lib/guide-start";
 import { FEATURE_ICONS, ORIENTATION_ANCHORS } from "@/lib/orientation";
 import { PHOTOS } from "@/lib/photos.generated";
+import { publishedReviews } from "@/lib/guest-reviews/published";
 import { alt as ogAlt } from "./opengraph-image";
 import {
   LOTUS_HOUSE,
@@ -74,6 +76,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
   const property = LOTUS_HOUSE;
   const area = propertyArea(property);
   const photos = PHOTOS[property.photoSet] ?? [];
+  const directReviews = await publishedReviews(property.slug);
 
   // Amenities. Rendered from property.features, which existed and reached nothing but the
   // JSON-LD until 06/09/2026: the heading string t.whatThisHas was written for this block
@@ -425,8 +428,12 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             </section>
           ) : null}
 
-          {/* shape: proof-block -- Guest reviews, or nothing at all when there are none. */}
-          {property.reviews.length > 0 || rating ? (
+          {/* shape: proof-block
+              -- Guest reviews, or nothing at all when there are none. The channel's rating
+                 with a link to read its reviews there, then the reviews written on our own
+                 form by guests who booked direct. No channel review text is copied here:
+                 see GuestReviewList and src/lib/guest-reviews/types.ts. */}
+          {directReviews.length > 0 || rating ? (
             <section id="reviews" className="mt-8 scroll-mt-24">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
                 {t.guestReviews}
@@ -451,24 +458,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                   ) : null}
                 </p>
               ) : null}
-              <div className="mt-4 flex flex-col gap-4">
-                {property.reviews.map((review) => (
-                  <figure
-                    key={review.quote}
-                    className="rounded-panel border border-hairline px-6 py-5"
-                  >
-                    <blockquote
-                      lang={review.lang}
-                      className="text-[14.5px] leading-relaxed text-body"
-                    >
-                      {review.quote}
-                    </blockquote>
-                    <figcaption className="mt-3 text-xs text-muted">
-                      — {review.source}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
+              <GuestReviewList reviews={directReviews} t={t} locale={locale as Locale} />
             </section>
           ) : null}
 
