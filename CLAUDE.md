@@ -57,8 +57,8 @@ duplicate one into the other.
 | What is unbuilt or unreviewed right now | `README.md`, "Known gaps" |
 
 Four files are **GENERATED** and are never hand-edited (R5): `src/lib/photos.generated.ts` from
-`src/photos/` via `npm run photos`; `src/lib/guide.generated.ts` from whatever sheet or
-resource is current plus `scripts/guide-extra.csv` (R11), via `npm run guide`; and
+`src/photos/` via `npm run photos`; `src/lib/guide.generated.ts` from
+`scripts/guide-places.csv` and `scripts/guide-extras.json` (R11), via `npm run guide`; and
 `src/fonts/faces.json` with `src/fonts/noto-sans-sc.generated.css` from Google Fonts via
 `npm run fonts`, by hand and never at build time (R12). Edit the source and rerun the script.
 
@@ -172,8 +172,6 @@ owns the procedure and the provenance; do not restate them here.
 - `next build` in the Cowork VM fails with "Failed to load SWC binary for linux/arm64", because
   `node_modules` was installed on macOS and the VM has no network to fetch the Linux binary. It
   looks like a code failure in the log. Do not start debugging the change that was just made.
-- A blank dictionary string ships English and nobody notices, because the per-key fallback is
-  working exactly as designed.
 - `src/lib/site.ts` uses `??` for `NEXT_PUBLIC_SITE_URL`, so an **empty** value in `.env` kills the
   build with `ERR_INVALID_URL` while an unset one is fine.
 - The guide drops any place routing more than 12km from the property's start point, so thirteen
@@ -209,8 +207,7 @@ owns the procedure and the provenance; do not restate them here.
   Noto Sans SC weight was one 1.1MB file. In Next 16.2.12 the built stylesheet carries
   Google's own ranges, Noto Sans SC arrives as 101 sliced files per weight, and a Chinese
   page fetches 1.2MB of them rather than the whole 4.4MB. Measure the built CSS before
-  believing a figure about webfont weight; the resolved note in `README.md` about that face
-  was written against the old behaviour and its "2.3MB" is not what a Chinese page costs now.
+  believing a figure about webfont weight.
 - A blank dictionary string ships English and nobody notices, because the per-key fallback is
   working exactly as designed. `scripts/add-dictionary-keys.mjs` will happily write one if a
   spec file carries `""`; `en.ts` is where that does the most damage, since it is the
