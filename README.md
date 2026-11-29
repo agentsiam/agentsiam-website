@@ -15,23 +15,28 @@ Verified green on 09/11/2026: `next build`, `tsc --noEmit` and `eslint .` all cl
 
 ## Routes
 
-English lives at the bare path. Thai and Chinese are prefixed. Every route exists in all
-three languages.
+English lives at the bare path. Thai and Chinese are prefixed. Every public route exists in
+all three languages.
 
 | Route | State |
 |---|---|
-| `/` | Real. Guest-led: hero, audience fork, the property, why book direct, review, owner band. |
-| `/how-it-works` | Real. The owner conversion page: six services as a menu, routes by owner situation, qualifier, TM30, FAQ. |
+| `/` | Real. Guest-led: hero, every listed house as a tile, the rating and direct reviews, long stays, why book direct, FAQ, an owner signpost. |
+| `/how-it-works` | Real. The owner conversion page: management first, what is included, the houses and the team, routes by owner situation, the other services, FAQ, the owner form. |
 | `/properties` | Real. Server-rendered search results, URL-driven filters. |
-| `/destinations` + `/destinations/<area>` | Real. Eight neighbourhoods, prerendered per locale. |
+| `/destinations` + `/destinations/<area>` | Real. Eleven neighbourhoods, prerendered per locale. |
 | `/lotushouse` | Real. Live Beds24 availability, prices, instant booking and requests. |
-| `/lotushouse/local-guide` | Real. The guest guide, filterable. Place prose is English on every locale. |
+| `/lotushouse/local-guide` + `/cosmoshouse/local-guide` | Real. The guest guide from each house, filterable. Place prose is English on every locale. |
+| `/cosmoshouse`, `/maerimhouse`, `/changkhlanpoolvilla` and the six villas in `src/lib/property.ts` | Real. Listed for enquiry only: no Beds24 IDs, no price, no booking panel. |
+| `/house-for-rent-chiang-mai` | Real. The monthly renter request form, writing to the CRM. |
+| `/short-term-rental-licence-chiang-mai` | Real. The owner licensing explainer. |
 | `/management/<city>` | Real. Owner pages for Phuket and Bangkok, from `src/lib/management-cities.ts`. |
-| `/contact` | Real. Owner intake, submits through `/api/contact` to Resend. |
+| `/contact` | Real. Owner intake, submits through `/api/contact`, mailed by Zoho SMTP (`src/lib/mailer.ts`). |
 | `/journal` + `/host-newsletter` | Real. The two editorial hubs: masthead, lead piece, email sign-up through `/api/subscribe`, a rail into the rest of the site. One article each. |
 | `/business-services` | Real. The four non-STR service pillars. Footer-linked only. |
 | `/terms-and-conditions` | Real text, **not reviewed by counsel**. |
 | `/privacy-policy` | Real text. Describes the fields the contact form actually collects. |
+| `/review/<token>` | Real. A direct-booking guest's review form, reached only by a signed link. Noindex. |
+| `/admin` and `/cleaning` | Real. The CRM admin and the cleaning team's app, outside the locale tree. See their sections below. |
 
 `/about` is gone — the design folds the company story into `/how-it-works`. `next.config.ts`
 redirects the old URL permanently, in all three languages.
@@ -92,12 +97,11 @@ wireframe. The `.dc.html` files are design references, not code to copy; they ar
 `src/` using this codebase's own patterns.
 
 What was taken from it: the design tokens (now in `src/app/globals.css`), the block sequence
-and CTA hierarchy of every page, the owner-page copy, the qualifier's verdict logic, and the
-Thai and Chinese dictionaries.
+and CTA hierarchy of every page, the owner-page copy, and the Thai and Chinese dictionaries.
 
 What was deliberately **not** taken:
 
-- **The handoff's 20 invented properties.** `src/lib/property.ts` carries the one real property
+- **The handoff's 20 invented properties.** `src/lib/property.ts` carries real houses only
   instead. The design's own argument is that nothing on the site is a claim a reader could not
   check; seeding a portfolio with fiction breaks it. The eight *areas* are real places and are
   imported, which is why `/destinations/<area>` can carry honest content long before there is
@@ -1471,9 +1475,9 @@ flow, end to end, with nothing live anywhere near it.
   snippets to expect. Since 06/09/2026 `/lotushouse` carries a second, separate `FAQPage` for
   the seven guest questions, which is subject to the same limit.
 
-- **Five client components are handed the whole dictionary from the server**:
-  `PropertyFilters`, `ContactForm`, `Qualifier`, `BookingPanel` and `SubscribeForm`. The home
-  page and the local guide pass only the keys they read. Narrowing the rest is worth doing if
+- **Four client components are handed the whole dictionary from the server**:
+  `PropertyFilters`, `ContactForm`, `BookingPanel` and `SubscribeForm`. The home page and the
+  local guide pass only the keys they read. Narrowing the rest is worth doing if
   `/properties` or `/contact` ever matters as much as the home page.
 - **Photo `alt` text is English on every locale.** It comes from
   `src/lib/photos.generated.ts`, which reads the image files' own metadata, so it cannot be
