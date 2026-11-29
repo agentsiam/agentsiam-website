@@ -159,9 +159,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   // box, and object-fit cover on a landscape frame keeps only a narrow column of its width at
   // that shape, whatever the frame is of. Phones get the 9:16 band and the wide frame is held
   // back for 900px and up, where the panel is wide enough to carry it. Both were cut and encoded
-  // before they reached the repo, so nothing in the build crops them:
-  // scripts/crop-hero-portrait.mjs cut the living-room portrait these replace and no longer
-  // feeds this page.
+  // before they reached the repo, so nothing in the build crops them.
   //
   // The wide frame is 2048x1152, a two-storey house across its own lawn and pool, and it is
   // composed for this panel rather than cropped into it. The panel shows the photograph in

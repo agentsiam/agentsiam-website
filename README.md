@@ -379,9 +379,8 @@ when neither matches, so sending a second renter to the same house does not make
 row. Only non-empty values cross, so a candidate with a blank area cannot wipe an area
 somebody filled in from a later phone call, and the per-stay facts, the price for these
 dates, whether it is free for them, the status on this shortlist, stay on the candidate where
-they belong. `offered_to` is added to and never emptied. `scripts/link-shortlists-to-pool.mjs`
-did this once to the candidates written before the link existed; it reports by default and
-writes only with `--write`.
+they belong. `offered_to` is added to and never emptied. The candidates written before the
+link existed were joined to the pool once, by a script since removed from `scripts/`.
 
 **What "ready to send" means, and it is a judgement rather than a fact.** A candidate counts
 as ready when its availability reads `yes` rather than merely answered, because a property an
