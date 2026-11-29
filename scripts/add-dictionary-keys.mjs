@@ -1,7 +1,7 @@
 // Adds keys to all three dictionaries in one pass, which is the only way a copy change is
 // allowed to happen here: en.ts exports the type, so a key added to one file and not the
 // other two is a compile error, and a key typed by hand three times is a key that ends up
-// spelled three ways. Usage: node addkeys.mjs keys-<name>.json
+// spelled three ways. Usage: npm run keys -- keys-<name>.json
 //
 // The file is { section: string, keys: [ { key, en, th, zh, comment? } ] }. Each file is
 // checked for each key independently and only what is missing is written, so a re-run
