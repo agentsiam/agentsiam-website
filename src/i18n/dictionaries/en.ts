@@ -66,7 +66,6 @@ export const en = {
   ratingAria: "Rated {r} out of 5 on {source}",
 
   ownerBandTitle: "Thinking of renting yours out?",
-  bookStudy: "Book a feasibility study",
   talkToUs: "Tell us about your property",
 
   closingGuest: "Still looking for somewhere to stay?",
@@ -124,7 +123,6 @@ export const en = {
   typeTownhouse: "Townhouse",
   typePoolVilla: "Pool villa",
   typeCondoShort: "Condo / apartment",
-  bedSuffix: "{n} bed",
   yes: "Yes",
   no: "No",
   areaNimman: "Nimman",
@@ -779,58 +777,7 @@ export const en = {
   hwFaq8Q: "My condo says short lets are not allowed. Is that final?",
   hwFaq8A: "Usually, yes. Most Thai condo buildings prohibit stays under 30 days and the juristic person has to permit it in writing. Where a building refuses, we say so rather than list it and hope.",
 
-  // -- how it works: inline page copy and the qualifier --------------------
-  // qualifier.tsx, the four fieldset legends. The numbering is part of the label.
-  hwQ1Legend: "1 · What kind of property",
-  hwQ2Legend: "2 · Bedrooms",
-  hwQ3Legend: "3 · Where in Chiang Mai",
-  hwQ4Legend: "Does it have a private pool?",
-  // Verdict shown before property type and bedrooms are both answered
-  hwVEmptyKicker: "Answer the questions",
-  hwVEmptyTitle: "We will give you a straight read.",
-  hwVEmptyBody: "Property type and bedroom count move the answer more than anything else, so start there.",
-  // Condo verdict. Conditional, not a no: the building decides.
-  hwVCondoKicker: "It depends on your building",
-  hwVCondoTitle: "A condo works when the building permits it in writing.",
-  hwVCondoBody: "Condos take a different legal route. The non-hotel exemption that covers houses and townhouses is not available to them, so what matters instead is your building: the juristic person has to permit short stays in writing, and we need that on file before anything is signed. Most Chiang Mai buildings do prohibit stays under 30 days, so this often ends in a no — but it is the building's answer, not ours, and it is worth checking rather than assuming.",
-  hwVCondoCta: "Ask us to check your building",
-  // One-bedroom verdict. A real no stays a real no.
-  hwV1Kicker: "Probably a no",
-  hwV1Title: "A one-bedroom rarely beats a tenant.",
-  hwV1Body: "On the conservative case, a one-bed usually earns you less than a long-term let would, and it competes head-on against cheap condo rentals we cannot beat on cost. If yours is unusual — a design-led place, or an exceptional location — tell us and we will look properly.",
-  hwV1Cta: "Tell us why yours is different",
-  // Two-bedroom verdict, the core fit. CTA reuses bookStudy.
-  hwV2Kicker: "This is the core fit",
-  hwV2Title: "A two-bed landed property is exactly what we look for.",
-  hwV2Body: "Two-bedroom stock is the clearest gap between what Chiang Mai lists and what guests actually book, and it serves both the long-stay remote worker and the cultural tourist — so the forecast does not rest on one kind of guest.",
-  // Appended to hwV2Body when the area is in the outer ring. Carries its own leading separator, so Chinese does not gain a stray space.
-  hwV2Outer: " Out in the ring you will want off-street parking to make it work.",
-  // Three-bed with a pool in the outer ring. CTA reuses bookStudy.
-  hwV3PoolKicker: "Good fit, with a caveat",
-  hwV3PoolTitle: "A three-bed with a pool in the outer ring works.",
-  hwV3PoolBody: "It clears the conservative case with a modest margin. Bookings are lumpier than in town, so the seasonality assumptions matter more here than anywhere — which is the part the study is for.",
-  // Three-bed without a pool
-  hwV3NoPoolKicker: "Likely a no",
-  hwV3NoPoolTitle: "A three-bed without a pool tends not to clear its own alternative.",
-  hwV3NoPoolBody: "The nightly rate does not climb enough to cover the drop in occupancy, and the long-term let for a three-bed house is strong.",
-  // Inserted for areas with thin comparable data. Carries its own leading separator.
-  hwV3ThinData: " Wat Ket also has thin comparable data, which widens the error bars considerably.",
-  // Closes hwV3NoPoolBody, after the thin-data clause when there is one. Carries its own leading separator.
-  hwV3NoPoolTail: " We would need to see a real reason the rate would run high.",
-  hwV3NoPoolCta: "Ask us to look anyway",
-  // Three-bed, pool question not yet answered
-  hwV3AskPoolKicker: "Depends on the pool",
-  hwV3AskPoolTitle: "For a three-bed, the pool is the deciding factor.",
-  hwV3AskPoolBody: "With one, in the outer ring, it works. Without one it usually does not, because the rate does not rise enough to offset lower occupancy. Answer the pool question above.",
-  // Four bedrooms and up
-  hwV4Kicker: "Conditional",
-  hwV4Title: "Four bedrooms and up is the highest-variance case we see.",
-  hwV4Body: "It has the strongest long-term rental alternative to beat, and thinner occupancy. It works when the property is genuinely design-led and can hold a premium rate — not when it is simply a large house. We will only quote it against real comparables.",
-  hwV4Cta: "Send us the details",
-  // Footnote at the bottom of the verdict panel
-  hwQualifierFoot: "Indicative only. The study prices your property against real local comparables rather than a rule of thumb.",
-
-  // -- how it works: the sample report, and the team roles -----------------
+  // -- how it works: the team roles ----------------------------------------
   // The four team roles from src/lib/team.ts, which rendered in English on every locale.
   hwRoleFounder: "Co-founder",
   hwRoleAppraisal: "Appraisal & real estate",
