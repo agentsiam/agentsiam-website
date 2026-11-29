@@ -149,6 +149,13 @@ cannot give each its own `unicode-range`. `npm run fonts` refreshes the files fr
 hand, writes nothing without `--apply`, and names any face whose bytes changed. `src/fonts/README.md`
 owns the procedure and the provenance; do not restate them here.
 
+**R13.** A session commits the files it created or changed before it reports the work done, by
+explicit path, one commit per decision (C27). This rule is Paul's standing permission; he does not
+have to ask. Commit on your own branch or in your own worktree, never on a branch another session
+has checked out in the shared checkout, and stage only your own paths. The only exceptions are a
+change still waiting for Paul's approval, and images too bulky to version (camera originals,
+generated runs), and each one is named in the closing message as uncommitted, with the reason.
+
 ## 6. Tooling and commands
 
 - `npm run dev`, which runs `npm run photos` first via `predev`.
