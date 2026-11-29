@@ -1,7 +1,7 @@
 # Value-prop tile illustrations
 
-Four 1024px square PNGs with alpha, one per card in the "Why owners choose AgentSiam"
-block on `/how-it-works`. They sit on that block's `.grad-sand` panel and are drawn for it.
+Three 1024px square PNGs with alpha, one per card in the "Why owners choose AgentSiam"
+block on `/how-it-works`: channels, team and legal. They sit on that block's `.grad-sand` panel and are drawn for it.
 
 **Deliberately not under `src/photos/`.** That folder is scanned by
 `scripts/build-photo-manifest.mjs`, which treats every file as a photograph, reads an alt
@@ -16,6 +16,6 @@ Generated, not drawn, and permitted only by the named exception in the consultin
 failed: `agentsiam-consulting/as-work/2026-11-04-value-tile-illustrations/`.
 
 The green screen they were generated on is keyed by `src/key-green.py` in that same work
-folder, which also normalises all four to one optical size by measuring each object's own
+folder, which also normalises the set to one optical size by measuring each object's own
 alpha bounding box. Re-generate any single tile and run it through that script, or it will
-sit at a different size from the other three.
+sit at a different size from the other two.
