@@ -124,12 +124,12 @@ export function endOfBangkokDay(now: Date = new Date()): number {
 }
 
 /**
- * When a door code page fetched right now may be kept until, in epoch milliseconds.
+ * When door codes fetched right now may be kept until, in epoch milliseconds.
  *
  * A deadline rather than a flag or a duration, because the arithmetic is done on a phone
  * that may have been offline for days and the only honest thing to hand it is the moment
- * its copy stops being allowed. Set by src/proxy.ts as a response header, and checked by
- * public/cleaning-sw.js against that phone's own clock.
+ * its copy stops being allowed. Set by /api/cleaning/codes as a response header, and
+ * checked by public/cleaning-sw.js against that phone's own clock.
  *
  * **It is the end of today, and that is Paul's rule of 17/11/2026 rather than a cache
  * policy.** A house's codes may be seen on a day she is at that house, so a copy that

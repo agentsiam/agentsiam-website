@@ -158,7 +158,7 @@ export const TEAM_STRINGS_TH = {
    * Distinct from a wrong PIN, because the thing she should do next is different. */
   pinLocked: "ใส่รหัสผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่ หรือติดต่อพอลทางไลน์",
 
-  /** No PIN has been set for her yet, so the codes screen cannot open at all. She cannot
+  /** No PIN has been set for her yet, so the app cannot open at all. She cannot
    * fix this herself: it says to ask Paul. */
   pinMissing: "ยังไม่ได้ตั้งรหัสสำหรับคุณ ติดต่อพอลทางไลน์",
 

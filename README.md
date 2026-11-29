@@ -901,22 +901,19 @@ thing the app refused to write down anywhere. Paul's decision: the one moment th
 for is a woman at a gate needing the number for the lock, and that gate is exactly where the
 signal is not, so giving her the dates offline and not the code sent her back to LINE, which
 is the thing the app was built to replace. What makes the copy carryable is that it is not
-unconditional. `src/proxy.ts` puts a deadline on that response and only when a live PIN
-session is behind it, so a codes page fetched any other way is served and never saved; the
-deadline is the shorter of her remaining PIN session and seven days, so a phone lost and
-never online again holds the codes for a week at the outside rather than the month the session
-runs; a copy past its deadline is deleted rather than served; and a revocation wipes it with
-everything else. The header is named in `src/lib/cleaning/routes.ts` and the window is in
-`src/lib/cleaning/session.ts`.
+unconditional. `/api/cleaning/codes` puts a deadline on its answer and only when a live PIN
+session is behind it, so codes fetched any other way are served and never saved; the
+deadline is the end of the day at the house, and never later than her PIN session or seven
+days; a copy past its deadline is deleted rather than served; and a revocation wipes it with
+everything else. The header is named in `src/lib/cleaning/routes.ts` and the deadline is
+`codesKeepUntil` in `src/lib/cleaning/session.ts`.
 
-**The page is still set to `no-store`, which is not a contradiction.** The rule has not
+**The answer is still set to `no-store`, which is not a contradiction.** The rule has not
 become "the codes may be cached", it has become "the codes may be cached by us". No cache
 this app cannot reach is meant to hold them: not the browser's own HTTP cache, not a proxy in
 between. The service worker's copy is the single exception, and it is the exception precisely
 because it takes a deadline and answers to a kill switch. That is the whole difference
-between a cache we can wipe and one we cannot. What the page is set to and what it answers
-are not the same thing today: the known gap on this page's `Cache-Control` says what was
-actually observed.
+between a cache we can wipe and one we cannot.
 
 `npm run test:cleaning-sw` drives that file outside a browser and covers all of it,
 twenty-eight cases with a non-zero exit on any failure; run it after touching the worker, that
@@ -936,16 +933,12 @@ is that the app the team would have got was not the app anyone had tested.
 the properties she works at, put one on each visit, carry one access block per house and hand
 over the date as a label of its own. When it does, the schedule becomes days with jobs under
 them rather than a flat list, each job carries its house, a job screen appears behind every
-card holding the address as a tappable map link and the way into that house's codes, and the
-codes screen lists every house with the one she is going to next at the top. When it does not,
+card holding the address as a tappable map link and, on the day, that house's codes. When it
+does not,
 which is every document the skill publishes today, all of that quietly disappears and the
 screens are exactly what they were: one house, implied, with no chip, no address and one set
 of codes. That fallback is not theoretical, it is the only shape in production, and it is
 checked by pointing the local fixture at a document built before any of this existed.
-
-The codes screen takes `?house=`, and it is ordering and never filtering. The worker matches a
-saved page ignoring the query string, so one saved copy answers every one of those links and
-it has to hold every house or a phone with no signal would open the wrong gate.
 
 **Four environment variables**, documented in `.env.example`: `CLEANING_COOKIE_SECRET`, then
 either the `KV_REST_API_*` pair for the real store or `CLEANING_LOCAL_PATH` for development,
@@ -1180,14 +1173,6 @@ flow, end to end, with nothing live anywhere near it.
   house she has never been given to reads the same as one she works at every week. The codes
   file has a "Live in lock" column the skill does not read; reading it is what would close that,
   and it is a change there rather than here.
-- **`/cleaning/codes/<slug>` is still mounted and nothing links to it (18/11/2026).** The codes
-  moved onto the schedule and the job screen on 17/11/2026, fetched from `/api/cleaning/codes`
-  with a deadline on the copy, and the page they replaced was left in the tree. It still answers
-  behind the same cookie and PIN, renders the codes into the HTML rather than fetching them, and
-  carries no keep-until header, so the service worker would save that copy with no deadline on
-  it. Only one of the three could reach it, on her own phone, by typing a URL nothing has ever
-  shown her. It should be deleted; it is left standing because deleting a route is a decision and
-  it is not the one Paul asked for tonight.
 - ~~**The cleaning app's Thai is mine and has had no native read (18/11/2026).**~~ Resolved
   the same day. A Thai speaker read every line and eleven came back corrected; they are in
   `src/lib/cleaning/strings.ts` exactly as they were given. Two of the corrections turned on
@@ -1234,20 +1219,6 @@ flow, end to end, with nothing live anywhere near it.
   script` while a HEAD for that same URL answers 200 with `application/javascript; charset=utf-8`,
   so the refusal is the browser and not the file. It needs one real phone, which on this project
   means production.
-
-- **The codes page does not actually answer `no-store`, and the browser cache claim above
-  rests on it (17/11/2026).** `src/proxy.ts` sets `Cache-Control: no-store, must-revalidate`
-  on `/cleaning/codes`, and what the page answers is `Cache-Control: no-cache,
-  must-revalidate`. Observed against the dev server on this tree, with a live device cookie
-  and PIN cookie, by reading the response headers directly; Next's own header for a dynamic
-  render wins over the one the proxy sets. The difference is not cosmetic: `no-store` means a
-  cache may not keep the response at all, and `no-cache` means it may keep it as long as it
-  revalidates before reusing it, so a door code may be sitting in the browser's own HTTP
-  cache on disk, which is the one place the design says it must not be. The service worker's
-  copy is unaffected and is still the only copy this app can reach, delete or put a deadline
-  on. Unverified in production: whether a production build answers the same way was not
-  checked, and it is worth the first real deploy looking at before anything else. The fix, if
-  it is needed, is not in the proxy, because a header set there is what is being overridden.
 
 - ~~**The CRM admin has never saved to GitHub (11/11/2026).**~~ Resolved 13/11/2026 by the
   first real save. Paul added a candidate to `G-0003` from the live domain and it landed as
