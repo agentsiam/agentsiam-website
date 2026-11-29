@@ -1353,9 +1353,6 @@ flow, end to end, with nothing live anywhere near it.
   take two or three", "most owners have never been told" and "the service most owners come for"
   are gone. The first of those also survived in `mgmt2ServicesIntro`, which is the copy a reader
   actually sees on `/management/phuket` and `/management/bangkok`, and was removed separately.
-  One claim of the same class is still standing on purpose: `hwExtra5Body` says most owners'
-  photographs were taken to remember a room rather than to let it. That is a claim about amateur
-  photography rather than about AgentSiam's owners, so it wants a decision rather than a deletion.
 
 - **The two editorial outlets, and what is unreviewed in them (09/11/2026).**
   `/journal` (Journal of Chiang Mai, guests) and `/host-newsletter` (Chiang Mai Host Newsletter,
@@ -1453,13 +1450,6 @@ flow, end to end, with nothing live anywhere near it.
   Vrbo have no symbol at all. Paul decided the official wordmarks replace them, sourced from each
   platform's own brand or press page with its usage terms checked (decision 84 in the consulting
   repo). Not yet sourced.
-- **Left behind by the renter homepage (homepage-renter branch, 03/11/2026).**
-  `src/components/hero-search.tsx` is no longer rendered anywhere. The fork, owner-band and
-  service-card keys the homepage used (`guestPanelTitle`, `guestPanelBody`, `ownerPanelTitle`,
-  `forGuests`, `ownerBandSub`, `ownerBandFoot`, `closingOwner`) are orphaned in all three
-  dictionaries; `guestPanelBody` still carries the "local number that answers" promise, so it
-  must not be reused while no number is published. The homepage review is shown as stored in
-  `src/lib/property.ts`, which is itself cut off with an ellipsis: the full text is not on file.
 - **Homepage Chinese strings unreviewed.** The renter homepage keys (`heroEyebrow`, `heroTitleA`,
   `heroTitleB`, `heroSub`, the eight `homeChoice*` keys, `metaHomeTitle`, `metaHomeDesc`) and
   `metaHowTitle` in `zh.ts` have had no native read. Thai approved by Paul 03/11/2026.
@@ -1631,10 +1621,6 @@ flow, end to end, with nothing live anywhere near it.
   defect, but it rules the method out permanently. And **Bing is still unverified**;
   `NEXT_PUBLIC_BING_SITE_VERIFICATION` is wired and unset, and Bing can import the verified
   Google property rather than being verified separately.
-- **No aggregate rating and no review count.** One quoted Airbnb review, no verified figure
-  behind it. The homepage and the property page both render a single review as a quote
-  rather than as a rail of one, and neither states a count. The figure has to come off the
-  platform before anything on the page or in the markup can carry it.
 - **The 404 boundary is client-rendered in production.** Verified 06/09/2026 against
   `next build` plus `next start`: `/nope` returns a correct 404 status and, with JavaScript,
   the full localised page inside the normal layout. With JavaScript off the body is empty.

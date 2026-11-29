@@ -10,10 +10,8 @@
 // agentsiam-consulting/as-work/2026-08-18-website-launch-blockers/copy-review-findings.md.
 
 export const en = {
-  langName: "English",
 
   // -- chrome -------------------------------------------------------------
-  navStay: "Stay",
   navGuests: "Guests",
   navDestinations: "Destinations",
   navListProperty: "Have us manage yours",
@@ -24,7 +22,6 @@ export const en = {
 
   footStay: "Stay",
   footOwners: "Owners",
-  footCompany: "Company",
   footLegal: "Legal",
   footContact: "Contact",
   footHow: "How it works",
@@ -44,12 +41,7 @@ export const en = {
   heroSub: "Whole houses we run ourselves, by the night or the month, with people here who answer through your stay. Want somewhere else? We find privately owned homes for any length of stay and introduce you to the owner.",
   viewProperty: "See the houses",
 
-  forGuests: "For guests",
   forOwners: "For owners",
-  guestPanelTitle: "I want to stay here.",
-  guestPanelBody:
-    "Book direct and you get the rate without the platform markup, and a local number that answers.",
-  ownerPanelTitle: "I own a property here.",
   ownerPanelBody:
     "A plan before a contract: what your property could earn, before you sign anything.",
   ownerPanelLink: "See how management works",
@@ -74,44 +66,13 @@ export const en = {
   ratingAria: "Rated {r} out of 5 on {source}",
 
   ownerBandTitle: "Thinking of renting yours out?",
-  ownerBandSub: "A menu, not a fixed path. Take the services your property needs and leave the ones it does not. We will tell you which is which.",
-  ownerBandFoot: "Houses, townhouses and small buildings in Chiang Mai. Condos too, where the building permits short stays in writing.",
-  checkQualify: "Check if yours qualifies",
   bookStudy: "Book a feasibility study",
   talkToUs: "Tell us about your property",
-  svcStudyTitle: "Feasibility",
-  svcStudyBody:
-    "We model what your property would actually earn here, against real occupancy in your area. For when there is no track record to read yet.",
-  svcPermissionTitle: "Permission",
-  svcPermissionBody:
-    "Thailand's rules on short stays are specific and often misread. We establish what your building and title genuinely allow, and file for you.",
-  svcManagementTitle: "Management",
-  svcManagementBody:
-    "Listings, pricing, guests, maintenance. A local team on the ground, not a dashboard. Most owners start here.",
 
   closingGuest: "Still looking for somewhere to stay?",
-  closingOwner: "Thinking about renting yours out?",
 
   // -- /how-it-works ------------------------------------------------------
   ownerHeroEyebrow: "For property owners · Chiang Mai",
-  ownerHeroTitle: "The problem is rarely the price.",
-  ownerHeroSub: "It is that too few of the right people see your property, and too few of those book. We run what moves both. Take only the services your property needs, and leave the rest.",
-  menuTitle: "The menu",
-  menuForWho: "Who it is for",
-  routeTitle: "Where owners like you usually start",
-  routeBody: "Nobody buys all six. What you need depends on whether the property is already earning, and whether it is already licensed. These are the four situations owners are usually in.",
-  route1When: "Already listed, and it is doing well",
-  route1Take: "Management. Permission too, if you do not hold one.",
-  route1Why: "Your own occupancy and rate history is better evidence than anything we could model, so there is nothing for a study to tell you. We read your numbers instead, and it costs you nothing.",
-  route2When: "Listed, but the bookings are not coming",
-  route2Take: "Start with the study, then management.",
-  route2Why: "The question here is diagnostic rather than whether to begin: is it the listing, the pricing, the photographs — or the property. The study answers that against real local comparables instead of guessing, and it is the cheapest thing on this page.",
-  route3When: "Not listed yet",
-  route3Take: "Study, then permission, then management. Or meet us through a guest first.",
-  route3Why: "There is no history to read, so the numbers have to be modelled before anyone should commit money to it. This is the route the study was built for, and the one where a No-Go saves you the most. And when we have a guest looking for a home like yours, we can place them with you before you sign anything, for a one-off fee on that booking only, so you see us deliver first.",
-  route4When: "Already with another co-host",
-  route4Take: "Bring us your numbers. Management when you are ready.",
-  route4Why: "We will look at what the property is actually doing before suggesting anything. If the study would not tell you more than your own statements already do, we will say so rather than sell it to you.",
   vibeNimman: "cafés, co-working and the city's design district",
   vibeOldCity: "inside the moat, temples and the Sunday walking street",
   vibeSantitham: "local markets, quieter streets, walkable to Nimman",
@@ -124,49 +85,21 @@ export const en = {
   labelEmail: "Email",
   addServicesTitle: "Alongside the management",
   whatYouGet: "What you get",
-  notIncluded: "Not included, so there are no surprises",
-  vpTitle: "Why owners choose AgentSiam",
-  vp1Title: "Permission that keeps you listed",
-  vp1Body:
-    "We assess your property against the Hotel Act and the non-hotel framework, prepare the documents and file under power of attorney. The permission is what keeps a listing on the platforms, so we do the work rather than leave it with you.",
-  vp2Title: "A team in Chiang Mai",
-  vp2Body:
-    "We live here. We visit the properties, we meet the guests, and we know which buildings permit short stays. When something breaks at 11pm, someone local reads the message.",
-  vp3Title: "Numbers before contracts",
-  vp3Body:
-    "The feasibility study is paid, and it can end in a No-Go. We judge on the conservative case against a real local long-term comparable, not on the optimistic column.",
-  vp4Title: "Seven channels, plus your own",
-  vp4Body: "Airbnb, Booking.com, Agoda, Expedia, Vrbo, Trip.com and Google Vacation Rentals run from one calendar and one rate plan, so nothing double-books, plus a direct booking site where a booking pays no platform commission. TM30 guest reporting is included.",
-  gatesTitle: "The study has to be able to say no.",
-  qualifyTitle: "Is your property a fit?",
-  mgmtTitle: "What management actually means",
-  weDo: "We do this",
-  weDont: "We do not",
-  reportTitle: "What the report actually looks like",
-  reportBody: "Six sections, with the recommendation last rather than first. The figures below are hidden because inventing them would be worse than showing nothing. The real figures are calculated for your property.",
   proofTitle: "House we list",
   proofBody: "Lotus House, in Chang Khlan. Everything on this page is what we actually do for it: permission, channels, TM30 filings and guest care. More houses are joining us, one at a time, and only where we can look after them properly.",
   meetTheTeam: "The people who do it",
   faqTitle: "The questions everyone asks",
-  startNumbers: "Not sure it is worth doing?",
   lookingToStay: "Looking for a place to stay instead?",
   step1Name: "Feasibility and ROI study",
-  step1Meta: "When there is no track record to read",
   step2Name: "Vacation rental permission",
-  step2Meta: "For owners who do not hold one yet",
   step3Name: "Vacation rental management",
   step4Name: "Housekeeping and upkeep",
-  step4Meta: "When you would rather not run suppliers",
   step5Name: "Interior photography",
-  step5Meta: "Before the listing goes live",
   step6Name: "Interior design and upgrades",
-  step6Meta: "When the property could earn more than it does",
-  step3Meta: "The day-to-day, no lock-in",
 
   // -- /contact -----------------------------------------------------------
   contactEyebrow: "For owners",
   contactTitle: "Tell us about your property.",
-  contactSub: "Four things to start. Everything else we can cover on a call.",
   yourName: "Your name",
   contactWay: "Email, phone or LINE",
   propertyType: "Property type",
@@ -336,14 +269,12 @@ export const en = {
   search: "Search",
 
   showMap: "Show map",
-  hideMap: "Hide map",
   mapLabel: "Map of the places we manage",
 
   allProperties: "All properties",
   footAreas: "Areas we manage",
   footCities: "Cities we cover",
   homeCity: "Chiang Mai",
-
 
   // -- local guide --------------------------------------------------------
   // Strings written for this site: the handoff has no guide.
@@ -408,12 +339,10 @@ export const en = {
   metaHomeTitle: "AgentSiam | Stays in Chiang Mai, by the night or the month",
   metaHomeDesc: "Book a privately owned home in Chiang Mai direct, by the night or the month. One team on the ground, looking after every house we list.",
   metaHowTitle: "Vacation rental management in Chiang Mai",
-  metaHowDesc: "Six services, chosen against your property rather than sold as a package. Feasibility, the non-hotel exemption filing, and OTA and direct booking management.",
   metaMgmtTitle: "Short-term rental management in {city}",
   metaMgmtDesc: "Feasibility, vacation rental permission and management for short-term rentals in {city}, delivered from our Chiang Mai team.",
   mgmtEyebrow: "For owners",
   mgmtHeroTitle: "Short-term rental management in {city}",
-  mgmtHeroSub: "The same three services we run in Chiang Mai, available in {city} by enquiry. Take the ones your property needs.",
   mgmtServicesTitle: "What AgentSiam does",
   mgmtScopeTitle: "How we work in {city}",
   mgmtCtaTitle: "Thinking about short-term letting in {city}?",
@@ -464,7 +393,6 @@ export const en = {
   newTab: "opens in a new tab",
   // {app} is Google Maps or Apple Maps, {place} the place name. Eighteen identical "Google Maps" links on one screen is a link list nobody can use.
   directionsTo: "{app} directions to {place}",
-  filtersPanel: "Filter properties",
   guideFilterPicks: "Shortlist",
 
   // -- property page: amenities, location, guest questions -----------------
@@ -531,7 +459,6 @@ export const en = {
   // The subordinate cross-link to the other audience. Plain text, never a second primary CTA.
   ownerReentry: "Own a place like this in Chiang Mai?",
   ownerReentryLink: "See how management works",
-  approxPin: "The pin is approximate until your booking is confirmed.",
 
   // -- orientation anchors on the property page ----------------------------
   // Short labels for the six guide rows the orientation block measures against. The rows carry full registered names, which are right in a directory of 109 places and wrong in a six-line list.
@@ -634,8 +561,6 @@ export const en = {
   areaWhoTitle: "Who it suits",
   // Marks the block as judgement, not fact.
   areaWhoNote: "Judgement rather than fact. This is how we answer a guest who asks us to choose between neighbourhoods.",
-  // Shown on the three areas with no entries in the guide dataset. Marks the description above as general rather than checked.
-  areaUnsourced: "This is a general overview; our guest guide does not yet cover this neighbourhood in detail. Contact us with any questions and we'll help where we can.",
   // Distance figure with its origin named. CITY_CENTRE in areas.ts is Tha Phae Gate.
   areaKmFromGate: "{n} km from Tha Phae Gate",
   // The method behind the figure. distanceKm() is crow-flies on purpose.
@@ -653,19 +578,16 @@ export const en = {
   areaOwnerCross: "Own a property in one of these neighbourhoods?",
   areaNimmanP1: "Nimmanhaemin Road and the numbered sois that run off it. Coffee is close to a local industry here, most cafés are half full of people working, and the lower sois hold the roasters, design shops and restaurants that open late.",
   areaNimmanP2: "It sits west of the Old City, next to the university, with Doi Suthep behind it. Maya and One Nimman anchor either end. Reaching the moat is a ten minute drive or a long flat walk, which is the trade this neighbourhood asks you to make.",
-  areaNimmanP3: "Our local guide holds only three places in Nimman. That is a limit of the guide rather than of the neighbourhood: it was written outwards from a house in Chang Khlan and covers what our own guests walk to. Read the list below as our notes, not as a survey.",
   areaNimmanSuitA: "Working trips: reliable Wi-Fi, cafés that tolerate a laptop for three hours, co-working within walking distance.",
   areaNimmanSuitB: "Stays of a week or more, where going back to the same coffee place matters more than being beside the temples.",
   areaNimmanSuitC: "Eating and drinking without ordering a ride first.",
   areaNimmanNot: "Less suited to a short first visit built around the Old City, which is a ride away at the end of every evening.",
   areaOldCityP1: "The square kilometre inside the moat, and the streets immediately around it. Wat Phra Singh, Wat Chedi Luang and Wat Chiang Man all sit within twenty minutes of each other on foot, which is why most first visits to Chiang Mai are spent here.",
   areaOldCityP2: "Sunday evening is the Sunday Walking Street, when Ratchadamnoen closes to traffic end to end. Saturday evening is the Wua Lai street, just outside the south moat. Both are worth planning around, in either direction: some guests book for them and some book to avoid them.",
-  areaOldCityP3: "After dark some lanes are loud and some are silent, and sometimes it is the same lane. Our guide has more entries here than anywhere except Chang Khlan, and they lean towards temples, museums and small bars.",
   areaOldCitySuitA: "A first visit, where walking distance to the temples decides how the days are spent.",
   areaOldCitySuitB: "Short stays: three or four nights, no vehicle, no fixed plan.",
   areaOldCitySuitC: "Travellers who want the Sunday market on the doorstep rather than a ride away.",
   areaOldCityNot: "Less suited to a long stay with a car. Parking inside the moat is genuinely difficult and the lanes are narrow.",
-  areaSantithamP1: "North of the moat and east of Nimman, Santitham is where a lot of people who live in Chiang Mai actually live. Food is cheap and good, the markets are for residents rather than visitors, and the rents behind that are why the cafés have not taken the whole street.",
   areaSantithamP2: "Nimman is fifteen to twenty five minutes on foot from most of it, and the Old City is a short ride. Our guide holds two places here, so the description above comes from the neighbourhood's own character rather than from notes we have written down.",
   areaSantithamSuitA: "Longer stays where the daily cost of eating shows up in the budget.",
   areaSantithamSuitB: "Guests who want Nimman nearby without paying Nimman prices.",
@@ -677,7 +599,6 @@ export const en = {
   areaChangKhlanSuitA: "Guests who want the Old City and the river both inside walking distance.",
   areaChangKhlanSuitB: "Anyone who eats where the neighbourhood eats rather than where the guidebooks point.",
   areaChangKhlanSuitC: "Stays where the Night Bazaar is the point, or where late food matters.",
-  areaChangKhlanNot: "Less suited to guests who want quiet at all hours. Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
   areaRiversideP1: "The east bank of the Ping and the lanes behind it. Wat Ket is the old quarter here, and this is the part of the city where the pace drops without you having to leave it: teak houses, gardens, a couple of galleries, restaurants facing the water.",
   areaRiversideP2: "Our guide's entries here are mostly coffee, one temple and places to eat by the water. Crossing a bridge puts you at the Night Bazaar in about ten minutes on foot, and inside the moat in about twenty five.",
   areaRiversideP3: "It is a narrow neighbourhood. Streets one row back from the water read as ordinary city rather than riverside, so the difference between an address that faces the river and one that does not is a real one.",
@@ -698,7 +619,6 @@ export const en = {
   areaMaeRimSuitC: "The second half of a trip, after the city has been walked.",
   areaMaeRimNot: "Less suited to anyone who needs the city daily. The drive back in is forty minutes in the wrong part of the day.",
   areaSanSaiP1: "North east of the city, on the way to the ring road and the international schools. Suburban in the plain sense: housing estates, family houses with gardens, supermarkets rather than markets, and a lot of residents who drive into Chiang Mai every morning.",
-  areaSanSaiP2: "It is somewhere people live rather than somewhere people visit, which is the honest description and also the appeal for a long stay. The city is fifteen to twenty five minutes by car, and the airport is on the far side of it.",
   areaSanSaiSuitA: "Families relocating, or trying the city for a season before committing.",
   areaSanSaiSuitB: "Long stays where a garden, a car park and a supermarket matter more than nightlife.",
   areaSanSaiSuitC: "Guests with children at one of the international schools nearby.",
@@ -747,7 +667,6 @@ export const en = {
   bkPriceNote: "This is the price for your whole stay. It can differ from the nightly rates above, because longer stays are priced differently.",
   // Shown when the calendar has been clamped at maxStay, before any quote is asked for.
   bkLongStayNote: "{n} nights is the longest stay you can book online. For longer, email us and we will arrange it.",
-  bkEmailUs: "Email us",
   // Per-night minimum from the live calendar, not the property default.
   bkMinStayOnDate: "Check-in on {date} needs at least {n} nights.",
   // Announced in the live region after the first date is picked.
@@ -794,12 +713,6 @@ export const en = {
   bkConfirmingPayment: "Checking your payment…",
   bkPaymentUnconfirmed: "We could not confirm your payment here. Please do not pay again. We will email you as soon as it is confirmed.",
   bkPaymentNotTaken: "That payment did not go through, and nothing was charged. You can try again.",
-  bkPastCheckIn: "Check-in cannot be in the past.",
-  bkCheckOutAfter: "Check-out must be after check-in.",
-  bkFewerGuests: "Fewer guests",
-  bkMoreGuests: "More guests",
-  bkGuestsSelected: "{n} guests",
-  bkOneGuestSelected: "1 guest",
 
   // -- booking panel, second pass ------------------------------------------
   // Heading for the state where the guest came back from a redirect payment and Stripe would not tell us what happened. Never a tick, never 'paid'.
@@ -831,7 +744,6 @@ export const en = {
   ctCondoNote: "Worth knowing up front: most Thai condo buildings prohibit stays under 30 days, and the juristic person has to permit it in writing. We check this before anything is listed. If your building has already refused, the honest answer may be no.",
   // The old label said "Anything else (optional)" on a field the form marks required, so the browser blocked submission on a field the label called optional. The same key is correct as a placeholder on the booking form, which is how the mismatch got in.
   ctMessageLabel: "Anything else",
-  ctRequired: "required",
 
   // -- Lotus House copy, moved out of the data layer -----------------------
   // The property's tagline, description, fact labels and house rules were literals in src/lib/property.ts and rendered in English on /th and /zh, on the homepage and the property page both. The guest review quote stays English, because a guest's own words translated are no longer the guest's words; it is marked lang=en instead.
@@ -854,74 +766,8 @@ export const en = {
   ruleLimitedMobility: "Not suitable for individuals with limited mobility",
   ruleWheelchair: "Wheelchair inaccessible",
 
-  // -- how it works: the six service cards ---------------------------------
-  // S1 feasibility study, card body. CORE[0].body
-  hwCore1Body: "One site visit, a written analysis and an hour on a call going through it with you. We model your property against real local comparables and give you a straight recommendation at the end. Worth taking when there is no occupancy record to read — an unlisted property, or one whose numbers are not telling you what you need to know.",
-  hwCore1Get1: "Market and demand analysis — location, competition, achievable nightly rate, seasonality",
-  hwCore1Get2: "Property assessment and positioning, including which feature to lead on",
-  hwCore1Get3: "Operating cost modelling",
-  hwCore1Get4: "Business case across up to three scenarios: rate, occupancy, revenue, NOI, breakeven, ROI",
-  hwCore1Get5: "A direct comparison against simply renting it long-term",
-  hwCore1Get6: "A written Go or No-Go recommendation",
-  // CORE[0].limit, the Not included box
-  hwCore1Limit: "A projection is not a promise. Occupancy moves with the season, the economy and the platforms, so we show you the conservative case and judge on that one.",
-  // S2 vacation rental permission, card body. CORE[1].body
-  hwCore2Body: "Short-stay letting in Thailand is governed by the Hotel Act and the non-hotel accommodation framework, and which rules apply depends on the property. We work out what yours is allowed to do, prepare the documents, and file under power of attorney so you do not have to deal with the office yourself.",
-  hwCore2Get1: "Legal feasibility assessment against the Hotel Act framework",
-  hwCore2Get2: "Building and safety equipment requirements review",
-  hwCore2Get3: "Full document preparation",
-  hwCore2Get4: "Submission and follow-up under power of attorney",
-  hwCore2Limit: "Government fees, and any fire safety remediation the inspection turns up, are not included. And we handle the application — we cannot guarantee the government's decision.",
-  // S3 management, card body. CORE[2].body
-  hwCore3Body: "Listings, pricing, guests and compliance, run by the team here in Chiang Mai. It is the only service that runs continuously, and the one the others are built around.",
-  hwCore3Get1: "Listing creation and management across the main OTA channels",
-  hwCore3Get2: "A direct booking website, so not every night pays platform commission",
-  hwCore3Get3: "Channel and rate management across all seven channels from one system",
-  hwCore3Get4: "Guest communication across the whole stay",
-  hwCore3Get5: "Review, Superhost and Guest Favourite management",
-  hwCore3Get6: "Compliance upkeep, and TM30 guest reporting",
-  hwCore3Limit: "Insurance is outside the fee. We will help you find a policy but we do not arrange or advise on one. Housekeeping, photography and interior work are separate services rather than exclusions — they are below.",
-  // S4 housekeeping, card body. EXTRAS[0].body
-  hwExtra4Body: "The turnover, the laundry, the restocking and the repairs, supplied by us for every stay, so you are not managing suppliers from another country. You deal only with us and receive one monthly invoice: each turnover at a fixed price set for your property, and each repair as a separate job. Leave it out and you keep your own cleaner, and pay them directly.",
-  hwExtra4Get1: "Turnover cleaning to a written checklist, scheduled around arrivals",
-  hwExtra4Get2: "Laundry on every turnover and mid-stay",
-  hwExtra4Get3: "Consumables kept stocked",
-  hwExtra4Get4: "Maintenance and repairs, supplied by us and invoiced per job",
-  // S5 photography, card body. EXTRAS[1].body
-  hwExtra5Body: "The photographs are the first thing a guest sees, and most owners' were taken to remember a room rather than to let it. We brief the shoot, direct it, and edit the set to the standard the channels expect.",
-  hwExtra5Get1: "Interior and exterior shoot, styled and lit for short-stay listings",
-  hwExtra5Get2: "Editing and colour work to a consistent house standard",
-  hwExtra5Get3: "A set sized and cropped for every channel, plus the direct site",
-  hwExtra5Get4: "Reshoots when the property changes",
-  // S6 interior design, card body. EXTRAS[2].body
-  hwExtra6Body: "What a property earns is decided partly by what it is like to stay in. Where the numbers are held back by the house rather than the listing, we work out what to change, what it would cost, and whether the return justifies it — with the costing done properly rather than guessed.",
-  hwExtra6Get1: "Advice on look, feel and the details guests actually book for",
-  hwExtra6Get2: "What to add, what to replace, and what to leave alone",
-  hwExtra6Get3: "Investment cost estimates against real supplier pricing",
-  hwExtra6Get4: "The return on the spend, modelled the same way the study models the property",
-
   // -- how it works: included / not included, and the FAQ ------------------
-  // INCLUDED[0]. Items 3 and 5 reuse hwCore3Get3 and hwCore3Get5, which are the same sentences.
-  hwInc1: "Listings across the main OTA channels, plus testing secondary ones",
-  hwInc2: "A direct booking website",
-  hwInc4: "Guest communication for the full stay, with automation behind it",
-  hwInc8: "Compliance upkeep once the permission is granted",
-  hwInc9: "TM30 foreign guest reporting to Immigration",
-  // EXCLUDED[0..6], the We do not column
-  hwExc1: "Cleaning, turnover, laundry and maintenance. That is housekeeping, a separate service: take it and we supply it on one invoice; leave it out and you pay your own suppliers directly",
-  hwExc2: "Insurance. We will help you find a policy but we do not arrange or advise on one",
-  hwExc3: "The building work itself. We advise on it and cost it; we do not carry it out",
-  hwExc4: "Long-term tenancy, and property sale or valuation",
-  hwExc5: "Legal representation — we coordinate with counsel rather than advising",
-  hwExc6: "Your tax filing",
-  hwExc7: "Your own personal-use admin and your own guests",
   // FAQ[0..7]. The same array feeds faqSchema(), so these keys also fix the FAQPage structured data, which was English on all three locales.
-  hwFaq1Q: "What do you charge?",
-  hwFaq1A: "A percentage of room revenue for management, a little higher when you take housekeeping too, plus fixed fees for the one-off services you choose. Exact figures are quoted for your property rather than read off a rate card.",
-  hwFaq2Q: "Do I have to take the study first?",
-  hwFaq2A: "No. It is one service on the menu, not a gate. If your property is already listed and earning, your own numbers tell us more than a model would, and we will start from those instead. Where we think the study genuinely would change your decision, we will say so.",
-  hwFaq3Q: "What if I do not have a licence, and do not want to apply for one?",
-  hwFaq3A: "That is your choice, and there is still a lawful way to earn from your home. Under the published rules, stays of 30 nights or more need no hotel registration, so we can run your home for monthly guests only. If you later want shorter stays, a house or villa can be registered as non-hotel accommodation with the district office, and we handle that for you. A condo cannot use that route, so for a condo, monthly stays are the option. Rules change, so we confirm what applies to your property before you sign.",
   hwFaq4Q: "Am I locked into a contract?",
   hwFaq4A: "No minimum term on management. Either side can end it with 60 days written notice. Bookings already confirmed are honoured, and you choose whether we run them to the end or hand them to you. We hand the listings, calendars and channel accounts back to you, so everything the property has built stays yours.",
   hwFaq5Q: "What happens if a guest damages something?",
@@ -934,26 +780,6 @@ export const en = {
   hwFaq8A: "Usually, yes. Most Thai condo buildings prohibit stays under 30 days and the juristic person has to permit it in writing. Where a building refuses, we say so rather than list it and hope.",
 
   // -- how it works: inline page copy and the qualifier --------------------
-  // Under the menu h2
-  hwMenuIntro: "Six services, taken in whatever combination your property needs. Nobody takes all six.",
-  // Under the Alongside the management h3
-  hwExtrasIntro: "Housekeeping is taken with management. Photography and interior design can be taken with it or on their own. Each is quoted for your property.",
-  // Under gatesTitle, ends on a colon leading into the two gate cards
-  hwGatesBody: "Otherwise it is a sales document with a fee attached. Two things have to be true before we will manage a property, and they are different questions. A property that is already earning well answers both of them without a study:",
-  hwGate1Label: "Gate one · your side",
-  hwGate1Title: "At cautious occupancy, short-let has to beat renting it long-term.",
-  hwGate1Body: "Not at the optimistic case — at the conservative one. We pull a real local long-term comparable at the time of the study rather than assuming one, because that number is what decides the verdict.",
-  hwGate2Label: "Gate two · our side",
-  hwGate2Title: "The property has to be worth managing properly.",
-  hwGate2Body: "Our fee is a share of what the property earns, so below a certain level of revenue it does not fund the attention the property needs — and doing it badly helps nobody. A property with a real booking record answers this on its own numbers. This gate applies to management only.",
-  hwGatesFoot: "If your case works but we are not the right size of co-host for it, we will say that too, and point you somewhere better.",
-  hwQualifyIntro: "Four questions. This is the same shape as our intake, so you get the honest answer now rather than after a site visit.",
-  hwMgmtIntro: "Management runs the listings, the pricing, the guests and the compliance. The physical work on the house is housekeeping, which you can add or leave out. With it, we supply the work and you receive one invoice from us. Without it, we arrange your own suppliers and you pay them directly. That is a different product from fully hands-off, and it is better that you know which one you are buying now.",
-  hwTm30Eyebrow: "Included in management",
-  hwTm30Title: "TM30 reporting is included.",
-  hwTm30Body: "Every foreign guest has to be reported to Immigration. It is a legal obligation on the property, and it is tedious, so we do it as part of management rather than hand it back to you. Keeping the permission compliant once it is granted is part of the same job.",
-  // Body of the closing CTA panel, under startNumbers
-  hwClosingBody: "One site visit, a written analysis, an hour on a call walking you through it, and a straight Go or No-Go at the end. No management contract attached.",
   // qualifier.tsx, the four fieldset legends. The numbering is part of the label.
   hwQ1Legend: "1 · What kind of property",
   hwQ2Legend: "2 · Bedrooms",
@@ -1005,56 +831,6 @@ export const en = {
   hwQualifierFoot: "Indicative only. The study prices your property against real local comparables rather than a rule of thumb.",
 
   // -- how it works: the sample report, and the team roles -----------------
-  // sample-report.tsx masthead, under the AgentSiam wordmark. The city name is not translated here because it comes from the same phrase on the real report's cover.
-  hwSrKicker: "Feasibility & ROI study · Chiang Mai",
-  // Says on the artefact itself that it is a sample. Never move this into a caption.
-  hwSrSampleLabel: "Sample — not a client report",
-  hwSrSampleBody: "The structure and format of the report a client receives. Figures are illustrative, not a forecast for any property.",
-  // The report's cover question, set on two lines. Part A and part B are separated by a <br /> in the markup, so each language decides its own break point.
-  hwSrTitleA: "Is short-let worth it",
-  hwSrTitleB: "for this property?",
-  // The four cover facts. Neighbourhood and Chang Khlan reuse neighbourhood and areaChangKhlan.
-  hwSrFactProperty: "Property",
-  hwSrFactPropertyValue: "2-bed townhouse",
-  hwSrFactVisit: "Site visit",
-  hwSrFactVisitValue: "Completed",
-  hwSrFactVerdict: "Verdict",
-  hwSrFactVerdictValue: "Section 6",
-  hwSrContentsTitle: "What is in this report",
-  // Page reference in the contents list. {n} is the page number.
-  hwSrPage: "p. {n}",
-  hwSrSec1: "1. Market and demand analysis",
-  hwSrSec2: "2. Property assessment and positioning",
-  hwSrSec3: "3. Operating cost model",
-  hwSrSec4: "4. Business case, three scenarios",
-  hwSrSec5: "5. Against a long-term tenant",
-  hwSrSec6: "6. Recommendation: Go or No-Go",
-  hwSrCaseTitle: "4 · Business case",
-  hwSrCaseIntro: "Three scenarios. The verdict is judged on the conservative column, never the optimistic one.",
-  hwSrColConservative: "Conservative",
-  hwSrColBase: "Base",
-  hwSrColOptimistic: "Optimistic",
-  hwSrRowRate: "Average nightly rate",
-  hwSrRowOccupancy: "Occupancy, annual",
-  hwSrRowGross: "Gross revenue",
-  hwSrRowOpex: "Operating cost",
-  hwSrRowNoi: "Net operating income",
-  hwSrRowBreakeven: "Breakeven occupancy",
-  // aria-label on the grey bar standing in for a withheld baht figure. Renders six times.
-  hwSrRedacted: "figure withheld in this sample",
-  hwSrAltTitle: "5 · The alternative we test against",
-  hwSrAlt1: "A real long-term rental comparable, pulled in this street at the time of the study",
-  hwSrAlt2: "Net of the costs a tenant does not create: turnover, laundry, utilities, platform fees",
-  hwSrAlt3: "Short-let has to beat it on the conservative column to pass",
-  hwSrMoversTitle: "What moves the answer most",
-  hwSrMover1: "Bedroom count, then off-street parking in the outer ring",
-  hwSrMover2: "Seasonality: burning season is modelled, not averaged away",
-  hwSrMover3: "Owner use — every blocked week is priced",
-  hwSrRecTitle: "6 · Recommendation",
-  hwSrRecVerdict: "Go — on the conservative case, with two conditions.",
-  // Keeps the 52% figure, which is the occupancy of the conservative column in the table above it.
-  hwSrRecBody: "Short-let clears the long-term comparable with margin at 52% occupancy. Conditional on the non-hotel exemption being filed before listing, and on the fire safety items in section 2 being remedied. A projection is not a promise: occupancy moves with the season, the economy and the platforms, which is why the conservative column is the one that decides.",
-  hwSrFooterNote: "Sample document · illustrative figures",
   // The four team roles from src/lib/team.ts, which rendered in English on every locale.
   hwRoleFounder: "Co-founder",
   hwRoleAppraisal: "Appraisal & real estate",
@@ -1106,13 +882,6 @@ export const en = {
   nearKadFarangMaeRim: "Kad Farang Mae Rim",
   maeRimGettingAroundBody: "Driving times from the house, measured on Google Maps.",
   kmShort: "{n} km",
-
-  // -- how-it-works hero proof chips ---------------------------------------
-  ownerHeroProof1: "Team based in Chiang Mai",
-  ownerHeroProof2: "7 booking channels plus a direct site",
-  ownerHeroProof3: "We handle the licensing work",
-  ownerHeroProof4: "Housekeeping, supplied by us",
-  ownerHeroProof5: "No lock-in period",
 
   // -- monthly house rental and licence pages ------------------------------
   // /house-for-rent-chiang-mai. Guest page: Thai takes คุณ.
@@ -1364,8 +1133,6 @@ export const en = {
   // -- owner form required choices -----------------------------------------
   c2FormNeedDetails: "Please choose where you are starting from, the property type, where it is and the number of bedrooms.",
 
-  // -- owner form: Wat Ket -------------------------------------------------
-
   // -- Concept 2 exclusions, full list -------------------------------------
   c2Exc6: "Property sale or valuation",
   c2Exc7: "Legal representation. We coordinate with your lawyer, who gives you the legal advice",
@@ -1456,7 +1223,6 @@ export const en = {
   // -- Pool villas: bed configuration and the Before you book answers ------
   // Bed configurations for the villas. Estimates, recorded as ESTIMATE in each unit's property profile: the photographs show king beds and the count follows the bedrooms. villaFaqExactA is what tells a reader which numbers on the page are of that kind.
   threeKingBeds: "3 king",
-  fourKingBeds: "4 king",
   // Parking is an estimate off the flyer's gated frontage, so the answer says the number is confirmed rather than stating it flat.
   villaFaqParkingA: "Gated parking on the property. The number of spaces differs by villa, and we confirm it for yours when you enquire.",
   // Deliberately not guessed. A pet rule is the owner's policy rather than a fact about the building, and inventing one is a claim about what somebody else permits.
