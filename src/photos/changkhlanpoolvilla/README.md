@@ -10,6 +10,3 @@ used on the site.
 
 The record for this unit is
 `agentsiam-consulting/as-operations/properties/pending_ChangKhlanPoolVilla/`.
-
-Nothing is published from here until the owner's written OK to publish these photographs is
-on file. That is the first open item in `pending_ChangKhlanPoolVilla/ChangKhlanPoolVilla-open-items.md`.
