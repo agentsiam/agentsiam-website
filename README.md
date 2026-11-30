@@ -183,11 +183,11 @@ property.
 
 `agentsiam.com` is registered at Wix, and **Wix does not permit nameserver changes**, so
 Resend cannot verify the domain (it needs an `MX` record on a `send` subdomain, which the
-Wix DNS editor cannot create). The domain also **expires 23 September 2026**.
+Wix DNS editor cannot create). The domain's expiry date is in `DNS-EMAIL-RUNBOOK.md`.
 
 `DNS-EMAIL-RUNBOOK.md` has the full picture: the complete current zone, the two ways
 forward (send via Zoho with no DNS changes, or transfer the domain and use Cloudflare +
-Resend), and the missing DKIM/DMARC records. Read it before touching DNS or email config.
+Resend), and the missing DMARC record. Read it before touching DNS or email config.
 
 Note that pointing the domain at Vercel does **not** require moving DNS — Wix handles the
 root A record and the `www` CNAME fine.

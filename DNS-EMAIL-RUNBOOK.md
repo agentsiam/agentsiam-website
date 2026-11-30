@@ -5,14 +5,15 @@ WHOIS, not assumed. Re-check before acting if much time has passed.
 
 ---
 
-## ⚠️ Do this first, whatever else you decide
+## Domain expiry
 
-**`agentsiam.com` expires 23 September 2026.** Registered 23 Sep 2025 on a one-year term.
-If it lapses the website, the Zoho mail and the booking flow all stop at once. Renew it,
-and turn on auto-renew.
+**`agentsiam.com` expires 23/09/2027**, read off the .com registry on 30/11/2026. It was
+registered 23/09/2025 and renewed for a year at Wix. If it lapses the website, the Zoho mail
+and the booking flow all stop at once. Whether auto-renew is on does not show in the registry;
+check it in Wix.
 
 The expiry is also the natural decision point for everything below, because a domain
-transfer adds a year — see Path 2.
+transfer adds a year. See Path 2.
 
 ---
 
@@ -34,8 +35,9 @@ transfer adds a year — see Path 2.
 > and not a record of events, and the Cloudflare zone described there does not exist. The
 > apex `TXT` set was read the same day and holds exactly two records, the Zoho SPF line and
 > the Zoho verification string, both unchanged. Nothing else in the table above was
-> re-checked on that date: the registrar, the website `A` records, the `MX` set, DKIM and
-> the locks are all as they were last recorded, which for the website rows means pre-cutover
+> re-checked on that date. The registrar, the nameservers and the two locks were read off the
+> .com registry on 30/11/2026 and match the table; the website `A` records, the `MX` set and
+> DKIM are as they were last recorded, which for the website rows means pre-cutover
 > and wrong, since the site has served from Vercel since the launch. Read the zone from the
 > Wix UI on the day, as the warning below already says.
 
