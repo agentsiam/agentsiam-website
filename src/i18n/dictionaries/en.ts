@@ -84,7 +84,7 @@ export const en = {
   labelEmail: "Email",
   addServicesTitle: "Alongside the management",
   whatYouGet: "What you get",
-  proofTitle: "House we list",
+  proofTitle: "Houses we list",
   proofBody: "Lotus House, in Chang Khlan. Everything on this page is what we actually do for it: permission, channels, TM30 filings and guest care. More houses are joining us, one at a time, and only where we can look after them properly.",
   meetTheTeam: "The people who do it",
   faqTitle: "The questions everyone asks",
