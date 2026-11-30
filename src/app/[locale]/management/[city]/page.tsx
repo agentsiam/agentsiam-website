@@ -197,6 +197,53 @@ export default async function ManagementCityPage({
         </p>
       </section>
 
+      {/* shape: prose-section -- The city's own rules, and the only thing on this page that
+          is not the same on the other city page. Until it existed, /management/phuket and
+          /management/bangkok were 650 of 658 words positionally identical, the name swapped
+          eight times, which is a near-duplicate pair that competes with itself and ranks
+          neither page.
+
+          Every line traces to the "By city" section of
+          as-context/04-industry-research/regulations-compliance/thailand/str-legal-overview.md
+          in agentsiam-consulting, approved 15/11/2026, and to nothing else. Two claims the
+          research turned up are deliberately not here, each resting on one uncorroborated
+          source. Do not add a third city's copy without adding its section there first.
+
+          It sits after the services and before the honest-scope block so the order reads:
+          what we do, what applies here, what we do not have here yet, the ask. Knowing the
+          rules is research and having operational depth is not, so the two blocks say
+          different things and the one does not soften the other.
+
+          No FAQPage markup. The licence page owns the national questions and carries that
+          block; this is two paragraphs, and markup describing a question set the page does
+          not render is the mismatch the breadcrumb rule already warns about. */}
+      <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
+        <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">
+          {fillCity(t.mgmt2RulesTitle, t[city.nameKey])}
+        </h2>
+        <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
+          {t.mgmt2RulesIntro}
+        </p>
+        <p className="mt-5 max-w-[640px] text-[15px] leading-relaxed text-body">
+          {fillCity(t[city.rulesRouteKey], t[city.nameKey])}
+        </p>
+        <p className="mt-3.5 max-w-[640px] text-[15px] leading-relaxed text-body">
+          {fillCity(t[city.rulesEnforceKey], t[city.nameKey])}
+        </p>
+        {/* The one disclaimer, reused from the licence page rather than written twice, so
+            the compliance position is never stated as settled and is worded the same on
+            both pages. */}
+        <p className="mt-6 max-w-[640px] text-[14.5px] leading-relaxed text-muted">
+          {t.licLimitsBody}
+        </p>
+        <Link
+          href={href("/short-term-rental-licence-chiang-mai")}
+          className="hit mt-4 inline-block text-[14.5px] font-semibold text-primary hover:text-ink"
+        >
+          {t.licCrumb}
+        </Link>
+      </section>
+
       {/* shape: honest-section -- The honest-scope block. The reason this page can exist
           ahead of depth. Do not soften it. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16 pb-4">
