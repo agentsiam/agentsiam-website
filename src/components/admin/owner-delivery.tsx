@@ -33,6 +33,9 @@ export type DeliveryRow = {
   askedOn: string;
   askedForEarlier: { leadId: string; askedOn: string }[];
   ask: { th: string; en: string };
+  /** The introduction terms, for an owner who has not accepted them; null otherwise, or when
+   * the price book could not be read. */
+  terms: { th: string; en: string } | null;
   details: { th: string; en: string } | null;
   /** The four ranking steps, in order, when the row comes from the top-five ranking. They
    * replace `fits` and `misses` on screen, which only ever knew area and bedrooms. */
@@ -237,7 +240,7 @@ export function OwnerDeliveryRow({
       </div>
 
       <p className="mt-3 text-xs font-semibold text-muted">
-        1. Ask the owner. No name, no contact, no budget.
+        1. Ask if it is free. The requirement only: no fee, no name, no contact, no budget.
       </p>
       <CopyBox text={row.ask[language]} />
       <div className="mt-2 flex flex-wrap gap-2">
@@ -250,15 +253,32 @@ export function OwnerDeliveryRow({
         >
           I sent it: record asked today
         </button>
-        {!row.termsAgreed ? (
-          <button type="button" className={BUTTON} disabled={busy} onClick={() => act("terms")}>
-            Owner accepted the terms
-          </button>
-        ) : null}
       </div>
 
       <p className="mt-4 text-xs font-semibold text-muted">
-        2. The renter&rsquo;s details, once the owner has accepted the terms.
+        2. The terms, once the owner says it is free.
+      </p>
+      {row.termsAgreed ? (
+        <p className="mt-1 text-xs text-deep-green">Terms already accepted: skip to step 3.</p>
+      ) : (
+        <>
+          {row.terms ? (
+            <CopyBox text={row.terms[language]} />
+          ) : (
+            <p className="mt-1 text-xs text-deep-red">
+              No terms message: the fee could not be read from the price book.
+            </p>
+          )}
+          <div className="mt-2">
+            <button type="button" className={BUTTON} disabled={busy} onClick={() => act("terms")}>
+              Owner accepted the terms
+            </button>
+          </div>
+        </>
+      )}
+
+      <p className="mt-4 text-xs font-semibold text-muted">
+        3. The renter&rsquo;s details, once the owner has accepted the terms.
       </p>
       {detailsAllowed && row.details ? (
         <>
@@ -288,32 +308,5 @@ export function OwnerDeliveryRow({
 
       {error ? <p className="mt-2 text-xs text-deep-red">{error}</p> : null}
     </li>
-  );
-}
-
-export function OwnerDelivery({
-  leadId,
-  rows,
-  consent,
-  empty = "The property pool is empty, so there is nobody to ask.",
-}: {
-  leadId: string;
-  rows: DeliveryRow[];
-  consent: "yes" | "no" | "not recorded";
-  empty?: string;
-}) {
-  if (rows.length === 0) {
-    return (
-      <p className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-        {empty}
-      </p>
-    );
-  }
-  return (
-    <ul className="mt-4 space-y-3">
-      {rows.map((row) => (
-        <OwnerDeliveryRow key={row.propertyId} leadId={leadId} row={row} consent={consent} />
-      ))}
-    </ul>
   );
 }
