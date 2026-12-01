@@ -34,7 +34,35 @@ export type DeliveryRow = {
   askedForEarlier: { leadId: string; askedOn: string }[];
   ask: { th: string; en: string };
   details: { th: string; en: string } | null;
+  /** The four ranking steps, in order, when the row comes from the top-five ranking. They
+   * replace `fits` and `misses` on screen, which only ever knew area and bedrooms. */
+  steps?: StepChip[];
+  /** Its place in the top five, counting from 1. */
+  rank?: number;
+  /** Set when the row fills a top-five place only because fewer than five passed. */
+  nearMiss?: string;
 };
+
+export type StepChip = { label: string; grade: "fits" | "lower" | "out"; reason: string };
+
+const GRADE_TONE: Record<StepChip["grade"], string> = {
+  fits: "bg-wash-green text-deep-green",
+  lower: "bg-wash-gold text-deep-gold",
+  out: "bg-wash-red text-deep-red",
+};
+
+/** The four steps as one line of chips, shared with the site-house cards on the lead page. */
+export function StepChips({ steps }: { steps: StepChip[] }) {
+  return (
+    <ul className="mt-2 flex flex-wrap gap-1.5">
+      {steps.map((step) => (
+        <li key={step.label} className={`rounded-box px-2 py-0.5 text-xs ${GRADE_TONE[step.grade]}`}>
+          <span className="font-semibold">{step.label}:</span> {step.reason}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 type Language = "th" | "en";
 
@@ -73,7 +101,9 @@ function CopyBox({ text, disabled }: { text: string; disabled?: boolean }) {
   );
 }
 
-function Row({
+/** One pool property with its asking tools. Exported so the lead page can list it among the
+ * top five beside houses that are not in the pool. */
+export function OwnerDeliveryRow({
   leadId,
   row,
   consent,
@@ -129,6 +159,7 @@ function Row({
   return (
     <li className="rounded-panel border border-hairline bg-bg p-5 text-sm">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {row.rank ? <span className="font-semibold text-text">{row.rank}.</span> : null}
         <a
           href={adminPropertyPath(row.propertyId)}
           className="font-semibold text-primary hover:underline"
@@ -154,14 +185,21 @@ function Row({
         {row.status ? `. Pool status: ${row.status}` : ""}
       </p>
 
-      <p className="mt-2 text-xs">
-        {row.fits.length > 0 ? (
-          <span className="text-deep-green">Fits: {row.fits.join("; ")}. </span>
-        ) : null}
-        {row.misses.length > 0 ? (
-          <span className="text-deep-red">May not fit: {row.misses.join("; ")}.</span>
-        ) : null}
-      </p>
+      {row.nearMiss ? (
+        <p className="mt-2 text-xs font-semibold text-deep-red">Near miss: {row.nearMiss}</p>
+      ) : null}
+      {row.steps ? (
+        <StepChips steps={row.steps} />
+      ) : (
+        <p className="mt-2 text-xs">
+          {row.fits.length > 0 ? (
+            <span className="text-deep-green">Fits: {row.fits.join("; ")}. </span>
+          ) : null}
+          {row.misses.length > 0 ? (
+            <span className="text-deep-red">May not fit: {row.misses.join("; ")}.</span>
+          ) : null}
+        </p>
+      )}
 
       {row.askedForEarlier.length > 0 ? (
         <p className="mt-2 rounded-box bg-wash-gold p-2 text-xs text-deep-gold">
@@ -257,22 +295,24 @@ export function OwnerDelivery({
   leadId,
   rows,
   consent,
+  empty = "The property pool is empty, so there is nobody to ask.",
 }: {
   leadId: string;
   rows: DeliveryRow[];
   consent: "yes" | "no" | "not recorded";
+  empty?: string;
 }) {
   if (rows.length === 0) {
     return (
       <p className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-        The property pool is empty, so there is nobody to ask.
+        {empty}
       </p>
     );
   }
   return (
     <ul className="mt-4 space-y-3">
       {rows.map((row) => (
-        <Row key={row.propertyId} leadId={leadId} row={row} consent={consent} />
+        <OwnerDeliveryRow key={row.propertyId} leadId={leadId} row={row} consent={consent} />
       ))}
     </ul>
   );

@@ -448,7 +448,7 @@ export function appendHistory(history: string, entry: string): string {
 
 /** A property AgentSiam does not manage, found while sourcing for a renter lead, kept after
  * the lead closes so the next renter starts from what is already known. Exactly the
- * twenty-three columns of property-pool.csv. */
+ * twenty-seven columns of property-pool.csv. */
 export type PoolProperty = {
   property_id: string;
   name: string;
@@ -456,6 +456,9 @@ export type PoolProperty = {
   contact_channel: string;
   contact_handle: string;
   area: string;
+  /** One slug from src/lib/areas.ts, or blank when the house is in none of them. The `area`
+   * cell stays as the words it was found with; this is what the ranking reads. */
+  area_key: string;
   map_link: string;
   property_type: string;
   bedrooms: string;
@@ -466,6 +469,13 @@ export type PoolProperty = {
   short_stay_licence: string;
   nightly_rate_thb: string;
   monthly_rate_thb: string;
+  /** Bare numbers of baht, or blank: the lowest nightly rate the owner has given, and the
+   * monthly rate for the shortest let they offer, which is the one a renter of a month or two
+   * pays rather than the cheaper rate for a year's lease. The two `_rate_thb` cells keep the
+   * rates as advertised, conditions and all; these two are what the price step of the
+   * ranking compares with a renter's budget. */
+  nightly_from_thb: string;
+  monthly_short_let_thb: string;
   g2_terms_agreed: string;
   source: string;
   first_contact_date: string;
@@ -497,6 +507,7 @@ export function emptyPoolProperty(): PoolProperty {
     contact_channel: "",
     contact_handle: "",
     area: "",
+    area_key: "",
     map_link: "",
     property_type: "",
     bedrooms: "",
@@ -507,6 +518,8 @@ export function emptyPoolProperty(): PoolProperty {
     short_stay_licence: "unknown",
     nightly_rate_thb: "",
     monthly_rate_thb: "",
+    nightly_from_thb: "",
+    monthly_short_let_thb: "",
     g2_terms_agreed: "no",
     source: "",
     first_contact_date: "",

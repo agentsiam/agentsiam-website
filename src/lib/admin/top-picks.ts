@@ -1,0 +1,416 @@
+/**
+ * The five properties worth asking about first for one renter lead.
+ *
+ * Paul, 01/12/2026: the "Ask pool owners" list showed every pool row, which by then was
+ * twenty-two, and helped nobody find the right house. The admin is now shown five
+ * suggestions drawn from the whole portfolio, the pool and the houses on agentsiam.com, in
+ * four steps in this order: availability, price, bedrooms, location.
+ *
+ * **The system suggests; a person decides.** Nothing here adds to a shortlist, asks an owner
+ * or hides a house for good. The shortlist is the decision, and a house a person put there
+ * themselves is never displaced by this ranking: it is shown as on the shortlist and does
+ * not take one of the five places.
+ *
+ * Each step grades a house as `fits`, `lower` (allowed, ranked below the ones that fit) or
+ * `out` (kept out of the five). The thresholds are the ones Paul approved:
+ *
+ * 1. Availability. Fits when the owner confirmed these dates for this lead, or Beds24 shows
+ *    every night free. Lower when nobody knows yet: still suggested, labelled "ask owner".
+ *    Out when the owner said no for these dates, or the pool row says not available.
+ * 2. Price, the total for the stay against the renter's total budget. Fits up to 100%.
+ *    Lower up to 115%, or when no usable rate or budget is recorded. Out over 115%.
+ * 3. Bedrooms. Fits at the minimum asked or one more. Lower when not recorded. Out below the
+ *    minimum, or two or more above it (renter-options: never show far more bedrooms than the
+ *    renter needs).
+ * 4. Location. Fits in the area asked for, or when any area will do. Lower in a neighbouring
+ *    area, or when the house's area is not on the list. Out elsewhere.
+ *
+ * Also out, whatever the steps say: an owner already asked about the same renter on an
+ * earlier lead, which the repeat warning exists for.
+ *
+ * Sorting compares the four grades in step order, so availability decides first and location
+ * last; a tie goes to the cheaper stay. When fewer than five are left, the closest misses fill the places, each labelled with
+ * what it misses, rather than the list going short without saying why.
+ *
+ * Pure functions only. The page does the reading, including the one Beds24 call.
+ */
+
+import { AREAS, distanceKm, type Area } from "@/lib/areas";
+import { PROPERTIES, type Property } from "@/lib/property";
+import type { Candidate, PoolProperty } from "./types";
+import type { Requirement } from "./owner-delivery";
+
+export const TOP_PICKS = 5;
+
+/** Up to this share of the budget still counts as a stretch rather than out of reach. */
+export const PRICE_STRETCH = 1.15;
+
+/** Area centres at most this far apart, crow-flies, count as neighbours. Five kilometres puts
+ * Nimman, Old City, Santitham, Chang Phueak and Chang Khian together, and Chang Khlan, Wat Ket
+ * and Pa Daet together, and leaves Hang Dong, Mae Rim and San Sai each on their own. */
+export const NEIGHBOUR_KM = 5;
+
+/** A month, for turning a stay into months and a monthly rate into a stay. */
+const DAYS_PER_MONTH = 30;
+
+/** From this many nights a monthly rate applies, the same line long-stay-rate-policy.md draws. */
+const MONTHLY_FROM_NIGHTS = 28;
+
+export type Grade = "fits" | "lower" | "out";
+
+export type Step = { grade: Grade; reason: string };
+
+export type Steps = {
+  availability: Step;
+  price: Step;
+  bedrooms: Step;
+  location: Step;
+};
+
+/** A house the ranking can see, whichever file it came from. */
+export type PortfolioHouse =
+  | { source: "pool"; key: string; name: string; pool: PoolProperty }
+  | { source: "site"; key: string; name: string; site: Property };
+
+export type Pick = {
+  house: PortfolioHouse;
+  steps: Steps;
+  /** Set when the house is out for a reason outside the four steps. */
+  excluded: string;
+  /** The candidate on this lead's shortlist that is this house, if there is one. */
+  onShortlist: Candidate | null;
+  /** True when it fills a place only because fewer than five passed. */
+  nearMiss: boolean;
+  /** The house's price for the stay in baht, when one can be worked out. Breaks ties. */
+  stayTotal: number | null;
+};
+
+/** What the page found out about a Beds24 house's nights, for availability and price. */
+export type LiveCalendar = {
+  /** Every night of the stay free in Beds24. Null when the calendar could not be read. */
+  allFree: boolean | null;
+  /** The sum of Beds24's nightly rates, or null where a night has none loaded. */
+  total: number | null;
+};
+
+/* ---------------------------------------------------------------------------------------
+ * Reading the requirement.
+ * ------------------------------------------------------------------------------------- */
+
+function firstNumber(value: string): number | null {
+  const match = value.match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
+function nightsOf(requirement: Requirement): number | null {
+  const nights = firstNumber(requirement.nights);
+  return nights !== null && nights > 0 ? nights : null;
+}
+
+/** The renter's budget as a total for the stay in baht, or null with the reason. */
+export type Budget = { total: number | null; reason: string };
+
+export function budgetOf(
+  amount: number | null,
+  unit: string,
+  currency: string,
+  nights: number | null,
+): Budget {
+  if (amount === null || !(amount > 0)) return { total: null, reason: "no budget recorded" };
+  // No exchange rate is held anywhere the admin can read, and a remembered one is a guess.
+  if (currency && currency !== "THB") {
+    return { total: null, reason: `budget is in ${currency}; compare by hand` };
+  }
+  if (!unit) {
+    return { total: null, reason: "budget has no unit (night, month or whole stay); compare by hand" };
+  }
+  if (unit === "whole stay") return { total: amount, reason: "" };
+  if (nights === null) return { total: null, reason: "no number of nights to price" };
+  if (unit === "per night") return { total: amount * nights, reason: "" };
+  if (unit === "per month") return { total: (amount * nights) / DAYS_PER_MONTH, reason: "" };
+  return { total: null, reason: "budget unit not recognised" };
+}
+
+/** The area the renter asked for, by name on the site's list. Null when any area will do. */
+function wantedArea(requirement: Requirement): Area | null | "unlisted" {
+  const wanted = requirement.area.trim().toLowerCase();
+  if (!wanted || wanted === "any") return null;
+  return (
+    AREAS.find((area) => area.name.toLowerCase() === wanted || area.slug === wanted) ??
+    "unlisted"
+  );
+}
+
+/* ---------------------------------------------------------------------------------------
+ * The four steps.
+ * ------------------------------------------------------------------------------------- */
+
+function availabilityStep(
+  house: PortfolioHouse,
+  candidate: Candidate | null,
+  live: LiveCalendar | null,
+  datesKnown: boolean,
+): Step {
+  if (candidate?.available === "yes") {
+    return { grade: "fits", reason: "owner confirmed these dates" };
+  }
+  if (candidate?.available === "no") {
+    return { grade: "out", reason: "owner said these dates are not free" };
+  }
+  if (house.source === "pool" && /^not available/i.test(house.pool.status.trim())) {
+    return { grade: "out", reason: `pool status: ${house.pool.status.trim()}` };
+  }
+  if (house.source === "site" && house.site.beds24) {
+    if (!datesKnown) return { grade: "lower", reason: "no exact dates to check in Beds24" };
+    if (live?.allFree === true) return { grade: "fits", reason: "free in Beds24 for these dates" };
+    if (live?.allFree === false) return { grade: "out", reason: "not free in Beds24 for these dates" };
+    return { grade: "lower", reason: "Beds24 could not be read; check the calendar" };
+  }
+  return { grade: "lower", reason: "not known yet: ask owner" };
+}
+
+/** The house's own price for the stay, in baht, or null with the reason. */
+function stayPrice(
+  house: PortfolioHouse,
+  nights: number | null,
+  live: LiveCalendar | null,
+): { total: number | null; note: string } {
+  if (nights === null) return { total: null, note: "no number of nights to price" };
+  if (house.source === "site") {
+    if (house.site.beds24 && live?.total != null) {
+      return { total: live.total, note: "Beds24 rates for these nights" };
+    }
+    if (house.site.fromPrice !== null && house.site.currency === "THB") {
+      return { total: house.site.fromPrice * nights, note: "from the site's nightly floor" };
+    }
+    return { total: null, note: "no rate on the site" };
+  }
+  const nightly = Number(house.pool.nightly_from_thb);
+  const monthly = Number(house.pool.monthly_short_let_thb);
+  const hasNightly = house.pool.nightly_from_thb.trim() !== "" && nightly > 0;
+  const hasMonthly = house.pool.monthly_short_let_thb.trim() !== "" && monthly > 0;
+  if (nights >= MONTHLY_FROM_NIGHTS && hasMonthly) {
+    return { total: (monthly * nights) / DAYS_PER_MONTH, note: "monthly rate" };
+  }
+  if (hasNightly) {
+    return {
+      total: nightly * nights,
+      note:
+        nights >= MONTHLY_FROM_NIGHTS
+          ? "nightly rate only; a monthly price is usually lower"
+          : "nightly rate",
+    };
+  }
+  if (hasMonthly) return { total: null, note: "monthly rate only, for a stay under a month" };
+  return { total: null, note: "no rate recorded" };
+}
+
+function thb(value: number): string {
+  return `${Math.round(value).toLocaleString("en-GB")} THB`;
+}
+
+function priceStep(
+  house: PortfolioHouse,
+  budget: Budget,
+  nights: number | null,
+  live: LiveCalendar | null,
+): Step {
+  if (budget.total === null) return { grade: "lower", reason: budget.reason };
+  const price = stayPrice(house, nights, live);
+  if (price.total === null) return { grade: "lower", reason: price.note };
+  const share = price.total / budget.total;
+  const words = `about ${thb(price.total)} against ${thb(budget.total)}, ${price.note}`;
+  if (share <= 1) return { grade: "fits", reason: `within budget: ${words}` };
+  if (share <= PRICE_STRETCH) return { grade: "lower", reason: `a stretch: ${words}` };
+  // A nightly rate stood in for a monthly one, so the total overstates the price: never
+  // enough on its own to keep a house out.
+  if (price.note.startsWith("nightly rate only")) {
+    return { grade: "lower", reason: `over budget on the nightly rate: ${words}` };
+  }
+  return { grade: "out", reason: `over budget: ${words}` };
+}
+
+/** Bedrooms as a number. A studio is one room to sleep in. */
+function bedroomsOf(house: PortfolioHouse): number | null {
+  if (house.source === "site") return house.site.bedrooms;
+  const text = house.pool.bedrooms.trim().toLowerCase();
+  if (!text || text === "unknown") return null;
+  if (text.startsWith("studio")) return 1;
+  return firstNumber(text);
+}
+
+function bedroomsStep(house: PortfolioHouse, requirement: Requirement): Step {
+  const minimum = firstNumber(requirement.bedroomsMinimum);
+  if (minimum === null) return { grade: "fits", reason: "no bedroom minimum given" };
+  const theirs = bedroomsOf(house);
+  if (theirs === null) return { grade: "lower", reason: "bedrooms not recorded" };
+  const label = `${theirs} ${theirs === 1 ? "bedroom" : "bedrooms"}`;
+  if (theirs < minimum) return { grade: "out", reason: `${label}, asked for ${requirement.bedroomsMinimum}` };
+  // "5+" carries its own "or more", so a bigger house is not too big.
+  const open = requirement.bedroomsMinimum.includes("+");
+  if (!open && theirs >= minimum + 2) {
+    return { grade: "out", reason: `${label}, far more than the ${minimum} asked for` };
+  }
+  return { grade: "fits", reason: label };
+}
+
+function houseArea(house: PortfolioHouse): Area | null {
+  const slug = house.source === "site" ? house.site.areaSlug : house.pool.area_key.trim();
+  return AREAS.find((area) => area.slug === slug) ?? null;
+}
+
+function locationStep(house: PortfolioHouse, requirement: Requirement): Step {
+  const wanted = wantedArea(requirement);
+  if (wanted === null) return { grade: "fits", reason: "any area is fine" };
+  if (wanted === "unlisted") {
+    return { grade: "lower", reason: `asked for "${requirement.area}", which is not on the area list` };
+  }
+  const theirs = houseArea(house);
+  if (!theirs) return { grade: "lower", reason: "area not matched to the list; check by hand" };
+  if (theirs.slug === wanted.slug) return { grade: "fits", reason: `in ${theirs.name}` };
+  const km = distanceKm(theirs, wanted);
+  if (km <= NEIGHBOUR_KM) {
+    return { grade: "lower", reason: `in ${theirs.name}, next to ${wanted.name}` };
+  }
+  return { grade: "out", reason: `in ${theirs.name}, asked for ${wanted.name}` };
+}
+
+/* ---------------------------------------------------------------------------------------
+ * The portfolio and the ranking.
+ * ------------------------------------------------------------------------------------- */
+
+/**
+ * Houses on agentsiam.com that are also pool rows, by site slug. Kept here rather than on
+ * the house in src/lib/property.ts, which ships to the browser: a CRM ID has no business in
+ * the public JavaScript. Add a line when a pool house is given a page.
+ */
+export const SITE_HOUSE_POOL_ROWS: Record<string, string> = {
+  changkhlanpoolvilla: "P-0012",
+};
+
+/**
+ * Every house the ranking can suggest: each pool row, and each house on agentsiam.com that
+ * is not a pool row already. A site house that is also in the pool is ranked once, as the
+ * pool row, because that is where its owner's terms, contact and rates are kept.
+ */
+export function portfolio(pool: PoolProperty[], site: Property[] = PROPERTIES): PortfolioHouse[] {
+  const poolIds = new Set(pool.map((row) => row.property_id));
+  return [
+    ...pool.map((row): PortfolioHouse => ({
+      source: "pool",
+      key: row.property_id,
+      name: row.name,
+      pool: row,
+    })),
+    ...site
+      .filter((house) => !poolIds.has(SITE_HOUSE_POOL_ROWS[house.slug] ?? ""))
+      .map((house): PortfolioHouse => ({
+        source: "site",
+        key: house.slug,
+        name: house.title,
+        site: house,
+      })),
+  ];
+}
+
+const ORDER: Record<Grade, number> = { fits: 0, lower: 1, out: 2 };
+const STEP_ORDER = ["availability", "price", "bedrooms", "location"] as const;
+
+function compare(a: Pick, b: Pick): number {
+  for (const step of STEP_ORDER) {
+    const diff = ORDER[a.steps[step].grade] - ORDER[b.steps[step].grade];
+    if (diff !== 0) return diff;
+  }
+  // Equal on all four steps: the cheaper stay first, a known price before an unknown one,
+  // then by name, so the order is stable and favours neither the pool nor the site.
+  if (a.stayTotal !== b.stayTotal) {
+    if (a.stayTotal === null) return 1;
+    if (b.stayTotal === null) return -1;
+    return a.stayTotal - b.stayTotal;
+  }
+  return a.house.name.localeCompare(b.house.name);
+}
+
+function outCount(pick: Pick): number {
+  return STEP_ORDER.filter((step) => pick.steps[step].grade === "out").length + (pick.excluded ? 1 : 0);
+}
+
+export function isOut(pick: Pick): boolean {
+  return outCount(pick) > 0;
+}
+
+/** Why a near miss is a miss, in words. */
+export function missReasons(pick: Pick): string[] {
+  const reasons = STEP_ORDER.filter((step) => pick.steps[step].grade === "out").map(
+    (step) => pick.steps[step].reason,
+  );
+  return pick.excluded ? [pick.excluded, ...reasons] : reasons;
+}
+
+export type Ranking = {
+  /** Up to five suggestions, best first, not counting houses already on the shortlist. */
+  top: Pick[];
+  /** Every house, graded, in rank order: what "show all" lists. */
+  all: Pick[];
+  budget: Budget;
+};
+
+export function rankPortfolio(input: {
+  requirement: Requirement;
+  budget: { amount: number | null; unit: string; currency: string };
+  houses: PortfolioHouse[];
+  shortlist: Candidate[];
+  earlier: { leadId: string; candidates: Candidate[] }[];
+  /** Beds24 calendars by site slug, for the houses that have one. */
+  live: Record<string, LiveCalendar>;
+}): Ranking {
+  const { requirement, houses, shortlist, earlier, live } = input;
+  const nights = nightsOf(requirement);
+  const budget = budgetOf(input.budget.amount, input.budget.unit, input.budget.currency, nights);
+  const datesKnown = Boolean(requirement.checkIn && requirement.checkOut);
+
+  const graded = houses.map((house): Pick => {
+    const candidate =
+      house.source === "pool"
+        ? (shortlist.find((entry) => entry.property_id === house.key) ?? null)
+        : (shortlist.find(
+            (entry) => entry.property_name.trim().toLowerCase() === house.name.trim().toLowerCase(),
+          ) ?? null);
+    const calendar = house.source === "site" ? (live[house.key] ?? null) : null;
+    const askedBefore =
+      house.source === "pool"
+        ? earlier.flatMap(({ leadId, candidates }) =>
+            candidates
+              .filter((entry) => entry.property_id === house.key && entry.asked_on)
+              .map(() => leadId),
+          )
+        : [];
+    return {
+      house,
+      steps: {
+        availability: availabilityStep(house, candidate, calendar, datesKnown),
+        price: priceStep(house, budget, nights, calendar),
+        bedrooms: bedroomsStep(house, requirement),
+        location: locationStep(house, requirement),
+      },
+      excluded:
+        askedBefore.length > 0
+          ? `already asked for the same renter on ${askedBefore.join(", ")}`
+          : "",
+      onShortlist: candidate,
+      nearMiss: false,
+      stayTotal: stayPrice(house, nights, calendar).total,
+    };
+  });
+
+  const all = [...graded].sort(compare);
+  const open = all.filter((pick) => pick.onShortlist === null);
+  const passing = open.filter((pick) => !isOut(pick));
+  const misses = open
+    .filter(isOut)
+    .sort((a, b) => outCount(a) - outCount(b) || compare(a, b))
+    .map((pick) => ({ ...pick, nearMiss: true }));
+  const top = [...passing, ...misses].slice(0, TOP_PICKS);
+
+  return { top, all, budget };
+}
