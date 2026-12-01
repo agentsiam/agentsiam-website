@@ -23,10 +23,10 @@ import {
   matchPool,
   renterDetailsMessage,
   requirementOf,
+  termsMessage,
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import {
-  OwnerDelivery,
   OwnerDeliveryRow,
   StepChips,
   type DeliveryRow,
@@ -222,12 +222,18 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     askedOn: match.candidate?.asked_on ?? "",
     askedForEarlier: match.askedForEarlier,
     ask: {
-      th: askOwnerMessage(requirement, match.property.name, fee, match.termsAgreed, "th"),
-      en: askOwnerMessage(requirement, match.property.name, fee, match.termsAgreed, "en"),
+      th: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "th"),
+      en: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "en"),
     },
+    terms: (() => {
+      if (match.termsAgreed) return null;
+      const th = termsMessage(fee, match.property.contact_channel, "th");
+      const en = termsMessage(fee, match.property.contact_channel, "en");
+      return th && en ? { th, en } : null;
+    })(),
     details: {
-      th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, "th"),
-      en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, "en"),
+      th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "th"),
+      en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "en"),
     },
   }));
   const rowById = new Map(deliveryRows.map((row) => [row.propertyId, row]));
@@ -236,16 +242,10 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     const pick = pickById.get(row.propertyId);
     return pick ? { ...row, steps: chipsOf(pick) } : row;
   };
-  // "Show all": every pool row, in the ranking's order rather than matchPool's.
-  const allPoolRows = ranking.all
-    .filter((pick) => pick.house.source === "pool")
-    .map((pick) => rowById.get(pick.house.key))
-    .filter((row): row is DeliveryRow => row !== undefined)
-    .map(withSteps);
   const alreadyShortlisted = ranking.all.filter((pick) => pick.onShortlist !== null);
   if (!fee) {
     poolProblem.push(
-      "The introduction fee could not be read from the price book (renter_introduction, status agreed), so the owner message leaves it out. Do not send it to an owner who has not accepted the terms until this is fixed.",
+      "The introduction fee could not be read from the price book (renter_introduction, status agreed), so no terms message is written. Do not pass a renter's details to an owner who has not accepted the terms until this is fixed.",
     );
   } else if (fee.cap !== "one month's rent") {
     poolProblem.push(
@@ -455,13 +455,13 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
             {alreadyShortlisted.map((pick) => pick.house.name).join(", ")}.
           </p>
         ) : null}
-
-        <details className="mt-6">
-          <summary className="cursor-pointer text-sm font-semibold text-primary">
-            Show all {allPoolRows.length} pool properties
-          </summary>
-          <OwnerDelivery leadId={leadId} rows={allPoolRows} consent={requirement.consent} />
-        </details>
+        <p className="mt-3 text-xs text-muted">
+          Looking for a house that is not here? Open it from{" "}
+          <Link href="/admin/properties" className="text-primary hover:underline">
+            Property pool
+          </Link>{" "}
+          and add it with Add a candidate.
+        </p>
       </div>
 
       {unmatchable.length > 0 ? (
