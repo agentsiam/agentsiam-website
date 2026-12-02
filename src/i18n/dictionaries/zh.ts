@@ -1346,7 +1346,6 @@ export const zh: Dictionary = {
   srSmokingLabel: "有人吸烟吗？",
   srSmokingNo: "没有人吸烟",
   srSmokingOutdoors: "仅在室外",
-  srSmokingIndoors: "在室内",
   srNotes: "还有什么需要我们知道的",
   srNotesHint: "安静的街道、靠近学校、有浴缸，任何对您重要的条件。",
   srConsentOwner: "同意将我的需求转给房屋业主或其管理人，以便他们回复。",

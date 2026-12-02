@@ -44,7 +44,9 @@ export type ContactKind = (typeof CONTACT_KINDS)[number];
 export const PETS = ["none", "dog", "cat", "other"] as const;
 export type Pets = (typeof PETS)[number];
 
-export const SMOKING = ["no one smokes", "outdoors only", "indoors"] as const;
+/** No "indoors": smoking indoors is never allowed in any house AgentSiam offers (Paul, 02/12/2026),
+ * so the form does not offer it as an answer. */
+export const SMOKING = ["no one smokes", "outdoors only"] as const;
 export type Smoking = (typeof SMOKING)[number];
 
 export const PARTY = ["solo", "couple", "family", "group", "remote worker"] as const;
