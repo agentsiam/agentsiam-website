@@ -183,7 +183,7 @@ export function CleaningPerson({
           type="button"
           disabled={busy || !pinSetAt}
           onClick={() => act({ action: "link" })}
-          className="rounded-box bg-ink px-3 py-2 text-sm font-semibold text-bg disabled:opacity-50"
+          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
           New enrolment link
         </button>

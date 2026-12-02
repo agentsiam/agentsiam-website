@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NEW_RECORD } from "@/lib/admin/routes";
 import type { RecordSpec } from "@/lib/admin/records";
+import { StagePill } from "./stage-pill";
 
 /**
  * A list of CRM rows, driven by the record's `listColumns`.
@@ -49,7 +50,7 @@ export function RecordList({
         </h1>
         <Link
           href={pathFor(NEW_RECORD)}
-          className="rounded-box bg-ink px-3 py-1.5 text-sm font-semibold text-bg"
+          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
         >
           Add a {spec.one}
         </Link>
@@ -82,7 +83,10 @@ export function RecordList({
               </label>
             );
           })}
-          <button type="submit" className="rounded-box border border-hairline px-3 py-1.5 font-semibold">
+          <button
+            type="submit"
+            className="rounded-full border border-hairline bg-bg px-4 py-1.5 font-semibold transition-colors duration-150 hover:bg-surface-2"
+          >
             Filter
           </button>
           {filtering ? (
@@ -113,7 +117,7 @@ export function RecordList({
             <tbody>
               {rows.map((row) => (
                 <tr key={row[spec.idColumn]} className="border-b border-hairline last:border-0">
-                  <td className="px-3 py-3 align-top">
+                  <td className="whitespace-nowrap px-3 py-3 align-top">
                     <Link
                       href={pathFor(row[spec.idColumn])}
                       className="font-semibold text-primary hover:underline"
@@ -123,7 +127,9 @@ export function RecordList({
                   </td>
                   {spec.listColumns.map((column) => (
                     <td key={column.key} className="px-3 py-3 align-top">
-                      {row[column.key] ? (
+                      {column.key === "stage" ? (
+                        <StagePill stage={row[column.key]} />
+                      ) : row[column.key] ? (
                         row[column.key]
                       ) : column.fallback && row[column.fallback] ? (
                         <span className="text-muted" title="Suggested by the form, not yet confirmed">
