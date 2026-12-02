@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { adminLeadPath } from "@/lib/admin/routes";
 import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/store";
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
+import { StagePill } from "@/components/admin/stage-pill";
 
 /**
  * Every renter lead, with how far its shortlist has got.
@@ -97,7 +98,9 @@ export default async function AdminHome() {
                   <td className="px-3 py-3 align-top">{lead.dates_requested}</td>
                   <td className="px-3 py-3 align-top">{lead.nights}</td>
                   <td className="px-3 py-3 align-top">{lead.guests}</td>
-                  <td className="px-3 py-3 align-top">{lead.stage}</td>
+                  <td className="px-3 py-3 align-top">
+                    <StagePill stage={lead.stage} />
+                  </td>
                   <td className="px-3 py-3 align-top text-xs">{lead.next_action_date}</td>
                   <td className="px-3 py-3 align-top">{lead.owner}</td>
                   <td className="px-3 py-3 align-top">

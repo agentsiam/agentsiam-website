@@ -304,7 +304,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         </h2>
         <Link
           href={adminCandidatePath(leadId, NEW_CANDIDATE)}
-          className="rounded-box bg-ink px-4 py-2 text-sm font-semibold text-bg"
+          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg"
         >
           Add a candidate
         </Link>

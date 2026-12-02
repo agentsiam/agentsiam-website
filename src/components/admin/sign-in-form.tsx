@@ -60,7 +60,7 @@ export function SignInForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={busy || passphrase.length === 0}
-        className="mt-4 w-full rounded-box bg-ink px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
+        className="mt-4 w-full rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
       >
         {busy ? "Signing in" : "Sign in"}
       </button>

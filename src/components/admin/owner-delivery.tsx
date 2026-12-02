@@ -70,9 +70,9 @@ export function StepChips({ steps }: { steps: StepChip[] }) {
 type Language = "th" | "en";
 
 const BUTTON =
-  "rounded-box border border-hairline px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full border border-hairline px-3 py-1.5 text-xs font-semibold text-text transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50";
 const PRIMARY =
-  "rounded-box bg-ink px-3 py-1.5 text-xs font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-50";
 
 function CopyBox({ text, disabled }: { text: string; disabled?: boolean }) {
   const [copied, setCopied] = useState(false);

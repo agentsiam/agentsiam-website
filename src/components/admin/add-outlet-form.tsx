@@ -131,7 +131,7 @@ export function AddOutletForm({ operators }: { operators: string[] }) {
       <button
         type="submit"
         disabled={busy || value.trim().length === 0 || operator.trim().length === 0}
-        className="mt-4 rounded-box bg-ink px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
+        className="mt-4 rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
       >
         {busy ? "Adding" : "Add to the list"}
       </button>

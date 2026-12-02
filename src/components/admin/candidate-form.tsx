@@ -475,7 +475,7 @@ export function CandidateForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-box bg-ink px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
+          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
           {busy ? "Saving" : "Save"}
         </button>

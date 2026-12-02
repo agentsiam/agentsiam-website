@@ -1,0 +1,63 @@
+/*
+ * The admin's look, in one place, scoped to `.admin-shell` so nothing here reaches the public
+ * site. Every value is a design-system token from globals.css: no new colour, no new radius.
+ *
+ * Headings are set here rather than on each page, because eighteen pages each carried the
+ * same hand-written heading classes and they had drifted apart. These two rules sit outside
+ * any layer on purpose, so they win over the size utilities still written on those headings.
+ */
+
+.admin-shell main h1 {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.admin-shell main h2 {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/*
+ * Tables and panels. In the components layer, so a page that sets its own padding or width on
+ * a cell keeps it: these only add what no page sets, the header band, the row hover and the
+ * hairlines.
+ */
+@layer components {
+  .admin-shell main table thead tr {
+    background: var(--color-surface);
+  }
+
+  .admin-shell main table thead th {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .admin-shell main table tbody tr {
+    transition: background-color 0.15s ease;
+  }
+
+  .admin-shell main table tbody tr:hover {
+    background: var(--color-surface);
+  }
+
+  /* Panels lift off the grey ground by a hairline and a whisper of shadow, not a border alone. */
+  .admin-shell main .rounded-panel.bg-bg {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent);
+  }
+
+  .admin-shell :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
