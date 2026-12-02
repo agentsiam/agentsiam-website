@@ -1,10 +1,18 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
-import { ADMIN_OWNERS, NEW_RECORD } from "@/lib/admin/routes";
+import { ADMIN_OWNERS, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
-import { OWNER_ID, readOwnerInquiry, readOwnerLead, storeProblem } from "@/lib/admin/store";
+import {
+  OWNER_ID,
+  readOwnerInquiry,
+  readOwnerLead,
+  readProperties,
+  storeProblem,
+} from "@/lib/admin/store";
+import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
 import { emptyOwnerLead, historyEntries, type OwnerInquiry } from "@/lib/admin/types";
 
 /** One owner lead, with its history shown beside the form that appends to it. */
@@ -23,6 +31,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
 
   let values = emptyOwnerLead();
   let inquiry: OwnerInquiry | null = null;
+  let houses: OwnerHouses = { pool: [], site: [] };
   if (!isNew) {
     const lead = await readOwnerLead(ownerId);
     if (!lead) notFound();
@@ -32,7 +41,10 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
     // Only leads that came through the owner form have one. A failed read is not worth
     // losing the page over: the row above is the record.
     inquiry = await readOwnerInquiry(ownerId).catch(() => null);
+    // The same soft failure for the pool: the houses are a convenience beside the record.
+    houses = housesOfOwner(ownerId, await readProperties().catch(() => []));
   }
+  const houseCount = houses.pool.length + houses.site.length;
 
   const attribution = inquiry
     ? ([
@@ -60,6 +72,43 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
       >
         {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
       </h1>
+
+      {!isNew ? (
+        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+          <h2 className="text-sm font-semibold text-text">
+            {houseCount === 0 ? "Houses" : `Houses (${houseCount})`}
+          </h2>
+          {houseCount === 0 ? (
+            <p className="mt-2 text-muted">
+              No house is linked to this lead yet. A pool house is linked from its own page, in
+              its Owner lead field.
+            </p>
+          ) : (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {houses.pool.map((row) => (
+                <li key={row.property_id}>
+                  <Link href={adminPropertyPath(row.property_id)} className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
+                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
+                      Pool {row.property_id}
+                    </span>
+                    {row.name}
+                  </Link>
+                </li>
+              ))}
+              {houses.site.map((house) => (
+                <li key={house.slug}>
+                  <a href={`/${house.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
+                    <span className="rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
+                      agentsiam.com
+                    </span>
+                    {house.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       <RowForm
         spec={OWNER}

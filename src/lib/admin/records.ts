@@ -243,6 +243,7 @@ export const PROPERTY: RecordSpec = {
     { key: "bedrooms", label: "Beds" },
     { key: "short_stay_licence", label: "Licence" },
     { key: "status", label: "Status" },
+    { key: "owner_lead_id", label: "Owner lead" },
     { key: "offered_to", label: "Offered to" },
   ],
   fields: [
@@ -250,6 +251,12 @@ export const PROPERTY: RecordSpec = {
     { key: "name", label: "Name", kind: "text", required: true },
     { key: "status", label: "Status", kind: "text", hint: "The latest answer, in words", wide: true },
     { key: "run_by", label: "Run by", kind: "text", hint: "Owner, or a manager, or not yet known" },
+    {
+      key: "owner_lead_id",
+      label: "Owner lead",
+      kind: "text",
+      hint: "The owner's L-#### in Owner leads, when there is one",
+    },
     { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
     { key: "contact_handle", label: "Contact handle", kind: "text" },
     { key: "area", label: "Area", kind: "text" },
