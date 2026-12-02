@@ -23,9 +23,25 @@ import {
   matchPool,
   renterDetailsMessage,
   requirementOf,
+  termsMessage,
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
-import { OwnerDelivery, type DeliveryRow } from "@/components/admin/owner-delivery";
+import {
+  OwnerDeliveryRow,
+  StepChips,
+  type DeliveryRow,
+  type StepChip,
+} from "@/components/admin/owner-delivery";
+import {
+  missReasons,
+  portfolio,
+  rankPortfolio,
+  type LiveCalendar,
+  type Pick,
+} from "@/lib/admin/top-picks";
+import { addDays, BEDS24_READY, getCalendar, nightsBetween } from "@/lib/beds24";
+import { areaBySlug } from "@/lib/areas";
+import { LOTUS_HOUSE, type Property } from "@/lib/property";
 import { unmatchableOutlets } from "@/lib/admin/blocked";
 import { isReadyToSend, missingForReady, type Candidate } from "@/lib/admin/types";
 
@@ -38,6 +54,88 @@ import { isReadyToSend, missingForReady, type Candidate } from "@/lib/admin/type
  */
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Lotus House's nights for the lead's exact dates, the one house whose calendar the site can
+ * read: `getCalendar` is wired to its room. Fails soft to "could not be read", which the
+ * ranking shows as a check rather than a verdict.
+ */
+async function liveCalendars(checkIn: string, checkOut: string): Promise<Record<string, LiveCalendar>> {
+  if (!BEDS24_READY || !checkIn || !checkOut || checkOut <= checkIn) return {};
+  try {
+    const expected = nightsBetween(checkIn, checkOut);
+    const nights = await getCalendar(checkIn, addDays(checkOut, -1));
+    const allFree = nights.length === expected && nights.every((night) => night.available);
+    const priced = nights.length === expected && nights.every((night) => night.price !== null);
+    return {
+      [LOTUS_HOUSE.slug]: {
+        allFree,
+        total:
+          priced && LOTUS_HOUSE.currency === "THB"
+            ? nights.reduce((sum, night) => sum + (night.price ?? 0), 0)
+            : null,
+      },
+    };
+  } catch (error) {
+    console.error("[admin/lead] Beds24 calendar", error);
+    return { [LOTUS_HOUSE.slug]: { allFree: null, total: null } };
+  }
+}
+
+const STEP_LABELS: Array<[keyof Pick["steps"], string]> = [
+  ["availability", "1 Availability"],
+  ["price", "2 Price"],
+  ["bedrooms", "3 Bedrooms"],
+  ["location", "4 Location"],
+];
+
+function chipsOf(pick: Pick): StepChip[] {
+  return STEP_LABELS.map(([step, label]) => ({ label, ...pick.steps[step] }));
+}
+
+/** A house on agentsiam.com that is not a pool row: no owner message to write here, so the
+ * card says what it is and what to do instead. */
+function SiteHouseCard({ house, pick, rank }: { house: Property; pick: Pick; rank: number }) {
+  const area = areaBySlug(house.areaSlug);
+  return (
+    <li className="rounded-panel border border-hairline bg-bg p-5 text-sm">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-semibold text-text">{rank}.</span>
+        <a
+          href={`/${house.slug}`}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-primary hover:underline"
+        >
+          {house.title}
+        </a>
+        <span className="rounded-box bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
+          {house.beds24 ? "ours, bookable on agentsiam.com" : "on agentsiam.com, enquiry only"}
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        {[
+          area?.name ?? house.areaSlug,
+          `${house.bedrooms} bed`,
+          house.fromPrice !== null ? `from ${house.fromPrice.toLocaleString("en-GB")} THB a night` : "",
+        ]
+          .filter(Boolean)
+          .join(", ")}
+      </p>
+      {pick.nearMiss ? (
+        <p className="mt-2 text-xs font-semibold text-deep-red">
+          Near miss: {missReasons(pick).join("; ")}
+        </p>
+      ) : null}
+      <StepChips steps={chipsOf(pick)} />
+      <p className="mt-2 text-xs text-muted">
+        {house.beds24
+          ? "Not in the pool, so there is no owner to ask: send the renter its page for their dates, or add it with Add a candidate."
+          : "Not in the pool, so no owner message is written here: ask its owner yourself, then add it with Add a candidate."}
+      </p>
+    </li>
+  );
+}
 
 function statusTone(candidate: Candidate): string {
   if (candidate.status === "rejected") return "bg-wash-red text-deep-red";
@@ -86,6 +184,24 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
       candidates: (await readShortlist(id).catch(() => null))?.candidates ?? [],
     })),
   );
+  const ranking = rankPortfolio({
+    requirement,
+    budget: inquiry
+      ? {
+          amount: inquiry.budget_amount,
+          unit: inquiry.budget_unit,
+          currency: inquiry.budget_currency,
+        }
+      : {
+          amount: Number(lead.budget_thb.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null,
+          unit: "",
+          currency: "THB",
+        },
+    houses: portfolio(properties),
+    shortlist: shortlist.candidates,
+    earlier,
+    live: await liveCalendars(requirement.checkIn, requirement.checkOut),
+  });
   const deliveryRows: DeliveryRow[] = matchPool(
     requirement,
     properties,
@@ -106,17 +222,30 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     askedOn: match.candidate?.asked_on ?? "",
     askedForEarlier: match.askedForEarlier,
     ask: {
-      th: askOwnerMessage(requirement, match.property.name, fee, match.termsAgreed, "th"),
-      en: askOwnerMessage(requirement, match.property.name, fee, match.termsAgreed, "en"),
+      th: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "th"),
+      en: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "en"),
     },
+    terms: (() => {
+      if (match.termsAgreed) return null;
+      const th = termsMessage(fee, match.property.contact_channel, "th");
+      const en = termsMessage(fee, match.property.contact_channel, "en");
+      return th && en ? { th, en } : null;
+    })(),
     details: {
-      th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, "th"),
-      en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, "en"),
+      th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "th"),
+      en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "en"),
     },
   }));
+  const rowById = new Map(deliveryRows.map((row) => [row.propertyId, row]));
+  const pickById = new Map(ranking.all.map((pick) => [pick.house.key, pick]));
+  const withSteps = (row: DeliveryRow): DeliveryRow => {
+    const pick = pickById.get(row.propertyId);
+    return pick ? { ...row, steps: chipsOf(pick) } : row;
+  };
+  const alreadyShortlisted = ranking.all.filter((pick) => pick.onShortlist !== null);
   if (!fee) {
     poolProblem.push(
-      "The introduction fee could not be read from the price book (renter_introduction, status agreed), so the owner message leaves it out. Do not send it to an owner who has not accepted the terms until this is fixed.",
+      "The introduction fee could not be read from the price book (renter_introduction, status agreed), so no terms message is written. Do not pass a renter's details to an owner who has not accepted the terms until this is fixed.",
     );
   } else if (fee.cap !== "one month's rent") {
     poolProblem.push(
@@ -254,15 +383,24 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           className="text-lg font-semibold text-text"
           style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
         >
-          Ask pool owners
+          Top five to ask about
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Every property in the pool, closest fit first. Nothing here sends anything: copy the
-          message, send it from your own LINE, Facebook or email, then record it.
+          Suggested from the whole portfolio, the pool and the houses on agentsiam.com, in four
+          steps: availability, price, bedrooms, location. Green fits, gold is allowed but ranked
+          lower, red keeps a house out. These are suggestions; the shortlist above is the
+          decision, and a house already on it does not take a place here. Nothing here sends
+          anything: copy the message, send it from your own LINE, Facebook or email, then record
+          it.
           {requirement.fromForm
             ? ""
             : " This lead was entered by hand, so the message is built from the lead row alone."}
         </p>
+        {ranking.budget.total === null ? (
+          <p className="mt-3 rounded-panel border border-hairline bg-wash-gold p-4 text-sm text-deep-gold">
+            Price is not ranked for this lead: {ranking.budget.reason}.
+          </p>
+        ) : null}
         {requirement.repeatOf ? (
           <p className="mt-3 rounded-panel border border-hairline bg-wash-gold p-4 text-sm text-deep-gold">
             Repeat of {requirement.repeatOf}. An owner already asked for the earlier lead is
@@ -277,7 +415,53 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
             {line}
           </p>
         ))}
-        <OwnerDelivery leadId={leadId} rows={deliveryRows} consent={requirement.consent} />
+        {ranking.top.length === 0 ? (
+          <p className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
+            Nothing left to suggest: every house in the portfolio is on the shortlist already.
+          </p>
+        ) : (
+          <ol className="mt-4 space-y-3">
+            {ranking.top.map((pick, index) => {
+              if (pick.house.source === "site") {
+                return (
+                  <SiteHouseCard
+                    key={pick.house.key}
+                    house={pick.house.site}
+                    pick={pick}
+                    rank={index + 1}
+                  />
+                );
+              }
+              const row = rowById.get(pick.house.key);
+              if (!row) return null;
+              return (
+                <OwnerDeliveryRow
+                  key={pick.house.key}
+                  leadId={leadId}
+                  consent={requirement.consent}
+                  row={{
+                    ...withSteps(row),
+                    rank: index + 1,
+                    nearMiss: pick.nearMiss ? missReasons(pick).join("; ") : undefined,
+                  }}
+                />
+              );
+            })}
+          </ol>
+        )}
+        {alreadyShortlisted.length > 0 ? (
+          <p className="mt-3 text-xs text-muted">
+            On the shortlist already, so not counted in the five:{" "}
+            {alreadyShortlisted.map((pick) => pick.house.name).join(", ")}.
+          </p>
+        ) : null}
+        <p className="mt-3 text-xs text-muted">
+          Looking for a house that is not here? Open it from{" "}
+          <Link href="/admin/properties" className="text-primary hover:underline">
+            Property pool
+          </Link>{" "}
+          and add it with Add a candidate.
+        </p>
       </div>
 
       {unmatchable.length > 0 ? (

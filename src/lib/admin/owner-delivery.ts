@@ -234,49 +234,102 @@ function dmy(iso: string): string {
   return y && m && d ? `${d}/${m}/${y}` : iso;
 }
 
-const SIGN_OFF = "AgentSiam, www.agentsiam.com, hi@agentsiam.com";
+/**
+ * Whether the owner is written to by email. Only when email is the one channel the pool row
+ * names: an owner found on LINE, Facebook or WhatsApp is answered in that chat, and a row
+ * naming several channels is most likely being worked in one of the chats.
+ */
+export function isEmailChannel(channel: string): boolean {
+  const channels = channel
+    .split(/[;,]/)
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  return channels.length === 1 && channels[0] === "email";
+}
 
 /**
- * The first message: the requirement, the question, and the fee for an owner who has not
- * accepted the terms. It carries no name, no handle and no budget. The budget is left out on
- * purpose (opinion, not a recorded rule): an owner asked "what would the total be" and told
- * the renter's ceiling answers with the ceiling.
+ * The sign-off, by channel. Paul, 01/12/2026: on a chat the owner already replies where we
+ * wrote to them, so an email address and a website there are noise. An email signs off with
+ * both, because a letter without them has nowhere to go back to.
+ */
+function signOff(channel: string): string[] {
+  return isEmailChannel(channel) ? ["", "AgentSiam", "www.agentsiam.com | hi@agentsiam.com"] : [];
+}
+
+/**
+ * The three owner messages follow the order service-model.md sets for S7: the owner is shown
+ * the requirement first, accepts the introduction terms next, and receives the renter's
+ * contact only after that. Each message is sent at its own moment and carries only what that
+ * moment needs.
+ *
+ * Paul, 01/12/2026: the fee does not belong in the first message. An owner who has not yet
+ * said the house is free has no reason to read about 15%, and leading with it reads as a
+ * sales pitch to a stranger.
+ *
+ * The Thai is Paul's reviewed copy of 01/12/2026, written in as given. It uses ครับ and ผม,
+ * which suits Paul as the sender and not everyone. The English is a draft with no review.
+ */
+
+/**
+ * The name as an owner should read it. Pool names carry our own notes in brackets, such as
+ * "(the post gives no name)" or "(building name from the sign in Nils's screenshot)", which
+ * are for us and must never reach the owner. Everything in brackets goes; the rest stays.
+ */
+export function ownerFacingName(name: string): string {
+  return name
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s+,/g, ",")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .replace(/,$/, "");
+}
+
+/**
+ * The first message: the requirement and the question, nothing else. No fee, no renter name
+ * or contact, no budget. The budget is left out on purpose (opinion, not a recorded rule): an
+ * owner asked "what would the total be" and told the renter's ceiling answers with the
+ * ceiling.
  */
 export function askOwnerMessage(
   requirement: Requirement,
   propertyName: string,
-  fee: IntroductionFee | null,
-  termsAgreed: boolean,
+  channel: string,
   language: OwnerLanguage,
 ): string {
   const labels = stayRequestLabels(getDictionary(language));
   const lines: string[] = [];
   const th = language === "th";
+  propertyName = ownerFacingName(propertyName);
   // The form's labels are written to start a line on screen. Inside a sentence the English
   // ones read better lower case; Thai has no case.
   const inline = (label: string) => (th ? label : label.charAt(0).toLowerCase() + label.slice(1));
 
-  lines.push(th ? `เรียน เจ้าของ ${propertyName}` : `Hello, about ${propertyName}.`);
   lines.push(
     th
-      ? `AgentSiam (www.agentsiam.com) มีผู้เช่าที่กำลังหาที่พัก และเราคิดว่า ${propertyName} อาจเหมาะ`
-      : `AgentSiam (www.agentsiam.com) has a renter looking for a home, and we think ${propertyName} may suit them.`,
+      ? `สวัสดีครับ ผมติดต่อจาก AgentSiam บริษัทบริหารที่พักในเชียงใหม่ (www.agentsiam.com) ขณะนี้เรามีผู้เช่าที่กำลังมองหาที่พัก และคิดว่า ${propertyName} น่าจะเหมาะกับความต้องการของผู้เช่าครับ`
+      : `Hello, I'm writing from AgentSiam, a holiday rental company in Chiang Mai (www.agentsiam.com). We have a renter looking for a home, and we think ${propertyName} could suit them.`,
   );
   lines.push("");
 
   // Dates.
   if (requirement.checkIn && requirement.checkOut) {
-    const flex =
-      requirement.flexibility && requirement.flexibility !== "exact"
-        ? ` (${inline(labels.flexibility[requirement.flexibility as keyof typeof labels.flexibility] ?? requirement.flexibility)})`
-        : "";
+    // Paul's reviewed Thai, 01/12/2026, for "a few days either way". "Month only" keeps the
+    // request form's own label, which the review did not cover.
+    const flexible = requirement.flexibility && requirement.flexibility !== "exact";
+    const flex = !flexible
+      ? ""
+      : requirement.flexibility === "a few days either way"
+        ? th
+          ? ", สามารถเลื่อนวันได้ไม่กี่วัน"
+          : ", flexible by a few days"
+        : `, ${inline(labels.flexibility[requirement.flexibility as keyof typeof labels.flexibility] ?? requirement.flexibility)}`;
     lines.push(
       th
-        ? `- วันที่: ${dmy(requirement.checkIn)} ถึง ${dmy(requirement.checkOut)} (${requirement.nights} คืน)${flex}`
+        ? `- วันที่เข้าพัก: ${dmy(requirement.checkIn)} ถึง ${dmy(requirement.checkOut)} (${requirement.nights} คืน)${flex}`
         : `- Dates: ${dmy(requirement.checkIn)} to ${dmy(requirement.checkOut)} (${requirement.nights} nights)${flex}`,
     );
   } else if (requirement.datesAsTyped) {
-    lines.push(th ? `- วันที่: ${requirement.datesAsTyped}` : `- Dates: ${requirement.datesAsTyped}`);
+    lines.push(th ? `- วันที่เข้าพัก: ${requirement.datesAsTyped}` : `- Dates: ${requirement.datesAsTyped}`);
   }
 
   // Guests.
@@ -284,13 +337,13 @@ export function askOwnerMessage(
     const kids = requirement.children > 0;
     lines.push(
       th
-        ? `- ผู้เข้าพัก: ผู้ใหญ่ ${requirement.adults} คน${kids ? ` เด็ก ${requirement.children} คน` : ""}`
+        ? `- จำนวนผู้เข้าพัก: ผู้ใหญ่ ${requirement.adults} คน${kids ? ` เด็ก ${requirement.children} คน` : ""}`
         : `- Guests: ${requirement.adults} ${requirement.adults === 1 ? "adult" : "adults"}${
             kids ? `, ${requirement.children} ${requirement.children === 1 ? "child" : "children"}` : ""
           }`,
     );
   } else if (requirement.guestsAsTyped) {
-    lines.push(th ? `- ผู้เข้าพัก: ${requirement.guestsAsTyped} คน` : `- Guests: ${requirement.guestsAsTyped}`);
+    lines.push(th ? `- จำนวนผู้เข้าพัก: ${requirement.guestsAsTyped} คน` : `- Guests: ${requirement.guestsAsTyped}`);
   }
 
   // Bedrooms.
@@ -300,8 +353,8 @@ export function askOwnerMessage(
     lines.push(
       th
         ? plus
-          ? `- ห้องนอน: ${n} ห้องขึ้นไป`
-          : `- ห้องนอน: อย่างน้อย ${n} ห้อง`
+          ? `- จำนวนห้องนอน: ${n} ห้องขึ้นไป`
+          : `- จำนวนห้องนอน: อย่างน้อย ${n} ห้อง`
         : `- Bedrooms: ${n} or more`,
     );
   }
@@ -327,44 +380,62 @@ export function askOwnerMessage(
     const wants = requirement.mustHaves.map(
       (want) => inline(labels.mustHaves[want as keyof typeof labels.mustHaves] ?? want),
     );
-    lines.push(th ? `- สิ่งที่ต้องมี: ${wants.join(", ")}` : `- Must have: ${wants.join(", ")}`);
+    lines.push(
+      th ? `- สิ่งอำนวยความสะดวกที่ต้องมี: ${wants.join(", ")}` : `- Must have: ${wants.join(", ")}`,
+    );
   }
 
   lines.push("");
   lines.push(
     th
-      ? `${propertyName} ว่างในช่วงวันดังกล่าวหรือไม่ และราคารวมตลอดการเข้าพักเป็นเท่าไร`
-      : `Is ${propertyName} free for those dates, and what would the total price be for the whole stay?`,
+      ? `ไม่ทราบว่าช่วงวันดังกล่าว ${propertyName} ยังว่างอยู่หรือไม่ครับ และราคารวมสำหรับการเข้าพักทั้งหมดเป็นเท่าใดครับ`
+      : `Is ${propertyName} free for those dates, and what would the total be for the whole stay?`,
   );
-
-  if (termsAgreed) {
-    lines.push(
-      th
-        ? "เมื่อท่านยืนยันว่าว่าง เราจะส่งชื่อและช่องทางติดต่อของผู้เช่าให้ท่าน"
-        : "Once you confirm it is free, we will pass you the renter's name and how to reach them.",
-    );
-  } else if (fee) {
-    const cap = th ? (CAP_IN_THAI[fee.cap] ?? fee.cap) : fee.cap;
-    lines.push(
-      th
-        ? `หากท่านสนใจ ค่าแนะนำผู้เช่าของเราคือ ${fee.ratePct}% ของค่าเช่าในการเช่าครั้งนั้น ไม่เกิน${cap} เจ้าของเป็นผู้ชำระเมื่อมีการเช่าเกิดขึ้นจริงเท่านั้น และผู้เช่าไม่ต้องเสียค่าใช้จ่ายใดๆ ให้เรา เมื่อท่านยอมรับเงื่อนไขนี้แล้ว เราจะส่งชื่อและช่องทางติดต่อของผู้เช่าให้ท่าน`
-        : `If it suits you, our introduction fee is ${fee.ratePct}% of the rent of that let, never more than ${cap}, paid by you only when the let goes ahead; the renter pays us nothing. Once you accept that, we will pass you the renter's name and how to reach them.`,
-    );
-  }
-
-  lines.push("");
-  lines.push(SIGN_OFF);
+  lines.push(...signOff(channel));
   return lines.join("\n");
 }
 
-/** The language name for the second message, so the owner knows how to write to them. */
+/**
+ * The second message: the introduction terms. Offered only to an owner who has not accepted
+ * them, and sent only once that owner has said the house is free. The rate and the cap are
+ * read from the price book at the moment it is written, never restated here; null when the
+ * price book cannot be read, and the screen then says so rather than sending a remembered
+ * figure.
+ */
+export function termsMessage(
+  fee: IntroductionFee | null,
+  channel: string,
+  language: OwnerLanguage,
+): string | null {
+  if (!fee) return null;
+  const th = language === "th";
+  const cap = th ? (CAP_IN_THAI[fee.cap] ?? fee.cap) : fee.cap;
+  // Paul's reviewed Thai, 01/12/2026. "ในแชตนี้" is the review's; on email it becomes
+  // "ทางอีเมลนี้", which the review did not cover.
+  const replyHere = isEmailChannel(channel) ? "ทางอีเมลนี้" : "ในแชตนี้";
+  const lines = [
+    th
+      ? "ขอบคุณครับ ก่อนที่เราจะส่งข้อมูลผู้เช่าให้ท่าน เราขอแจ้งเงื่อนไขการแนะนำผู้เช่าก่อนครับ"
+      : "Thank you. Before we pass you the renter's details, here are our introduction terms.",
+    th
+      ? `ค่าแนะนำคือ ${fee.ratePct}% ของค่าเช่าสำหรับการเช่าครั้งนี้ โดยไม่เกิน${cap} ท่านจะชำระค่าแนะนำเฉพาะเมื่อการเช่าเกิดขึ้นจริงเท่านั้น และผู้เช่าไม่ต้องชำระค่าใช้จ่ายใด ๆ ให้แก่เราครับ`
+      : `The fee is ${fee.ratePct}% of the rent for this let, never more than ${cap}. You pay it only if the let goes ahead, and the renter pays us nothing.`,
+    th
+      ? `หากท่านตกลงตามเงื่อนไขข้างต้น กรุณาตอบกลับ${replyHere}ได้เลยครับ แล้วเราจะส่งชื่อและช่องทางติดต่อของผู้เช่าให้ทันทีครับ`
+      : "If you agree, just reply here and we will send you the renter's name and contact straight away.",
+    ...signOff(channel),
+  ];
+  return lines.join("\n");
+}
+
+/** The language name for the third message, so the owner knows how to write to them. */
 const LANGUAGE_NAMES: Record<OwnerLanguage, Record<string, string>> = {
   en: { en: "English", th: "Thai", zh: "Chinese" },
   th: { en: "ภาษาอังกฤษ", th: "ภาษาไทย", zh: "ภาษาจีน" },
 };
 
 /**
- * The second message: who the renter is and how to reach them. Only offered once the owner
+ * The third message: who the renter is and how to reach them. Only offered once the owner
  * has accepted the terms and the renter consented. The contact is pasted in by the person
  * sending it, from the request email in hi@agentsiam.com, because the site does not hold it.
  */
@@ -372,6 +443,7 @@ export function renterDetailsMessage(
   requirement: Requirement,
   renterName: string,
   contact: string,
+  channel: string,
   language: OwnerLanguage,
 ): string {
   const th = language === "th";
@@ -380,15 +452,17 @@ export function renterDetailsMessage(
       ? `${dmy(requirement.checkIn)} ${th ? "ถึง" : "to"} ${dmy(requirement.checkOut)}`
       : requirement.datesAsTyped;
   const lines = [
-    th ? `ขอบคุณ ข้อมูลผู้เช่าสำหรับวันที่ ${dates}:` : `Thank you. The renter for ${dates}:`,
+    th
+      ? `ขอบคุณที่ตกลงครับ นี่คือข้อมูลผู้เช่าสำหรับการเข้าพักวันที่ ${dates}`
+      : `Thank you for agreeing. The renter for ${dates}:`,
     th ? `ชื่อ: ${renterName}` : `Name: ${renterName}`,
-    th ? `ติดต่อ: ${contact}` : `Contact: ${contact}`,
+    th ? `ช่องทางติดต่อ: ${contact}` : `Contact: ${contact}`,
   ];
   const reply = LANGUAGE_NAMES[language][requirement.replyLanguage];
   if (reply) {
-    lines.push(th ? `ผู้เช่าต้องการให้ติดต่อเป็น${reply}` : `They would like to be answered in ${reply}.`);
+    lines.push(th ? `ผู้เช่าสะดวกสื่อสารเป็น${reply}` : `They would like to be answered in ${reply}.`);
   }
-  lines.push("", SIGN_OFF);
+  lines.push(...signOff(channel));
   return lines.join("\n");
 }
 

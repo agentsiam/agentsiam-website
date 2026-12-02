@@ -28,6 +28,10 @@ import {
   WALKABLE,
   YES_NO_UNKNOWN,
 } from "./types";
+import { AREAS } from "@/lib/areas";
+
+/** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
+const AREA_KEYS = AREAS.map((area) => area.slug);
 
 export type FieldKind = "text" | "textarea" | "select" | "date" | "number";
 
@@ -249,6 +253,13 @@ export const PROPERTY: RecordSpec = {
     { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
     { key: "contact_handle", label: "Contact handle", kind: "text" },
     { key: "area", label: "Area", kind: "text" },
+    {
+      key: "area_key",
+      label: "Area, for matching",
+      kind: "select",
+      options: AREA_KEYS,
+      hint: "Not set when it is in none of these",
+    },
     { key: "map_link", label: "Map link", kind: "text", wide: true },
     { key: "property_type", label: "Property type", kind: "text" },
     { key: "bedrooms", label: "Bedrooms", kind: "text" },
@@ -259,6 +270,18 @@ export const PROPERTY: RecordSpec = {
     { key: "short_stay_licence", label: "Short-stay licence", kind: "select", options: LICENCES },
     { key: "nightly_rate_thb", label: "Nightly rate, THB", kind: "number" },
     { key: "monthly_rate_thb", label: "Monthly rate, THB", kind: "number" },
+    {
+      key: "nightly_from_thb",
+      label: "Nightly from, THB",
+      kind: "number",
+      hint: "The lowest nightly rate, a bare number. Used to rank",
+    },
+    {
+      key: "monthly_short_let_thb",
+      label: "Monthly, shortest let, THB",
+      kind: "number",
+      hint: "The monthly rate for the shortest let offered, a bare number. Used to rank",
+    },
     { key: "g2_terms_agreed", label: "G2 terms agreed", kind: "select", options: YES_NO_UNKNOWN },
     { key: "source", label: "Source", kind: "text", hint: "Where it was found", wide: true },
     { key: "first_contact_date", label: "First contact", kind: "date" },
