@@ -1346,7 +1346,6 @@ export const th: Dictionary = {
   srSmokingLabel: "มีผู้สูบบุหรี่ไหม",
   srSmokingNo: "ไม่มีผู้สูบบุหรี่",
   srSmokingOutdoors: "สูบนอกตัวบ้านเท่านั้น",
-  srSmokingIndoors: "สูบในบ้าน",
   srNotes: "มีอะไรที่เราควรรู้อีกไหม",
   srNotesHint: "ถนนเงียบ ใกล้โรงเรียน มีอ่างอาบน้ำ หรืออะไรก็ตามที่สำคัญกับคุณ",
   srConsentOwner: "ยินยอมให้ส่งสิ่งที่ฉันกำลังมองหาไปยังเจ้าของที่พักหรือ co-host เพื่อให้เขาตอบกลับได้",

@@ -1546,7 +1546,6 @@ export const en = {
   srSmokingLabel: "Will anyone smoke?",
   srSmokingNo: "No one smokes",
   srSmokingOutdoors: "Outdoors only",
-  srSmokingIndoors: "Indoors",
   srNotes: "Anything else we should know",
   srNotesHint: "A quiet street, close to a school, a bathtub, anything that matters to you.",
   // The consent record. The recipient is named in the words of the form, because nothing may be delivered to an owner without it, and the exact string shown is stored on the inquiry record in the language it was shown in. Unticked is a real answer and is recorded as one.
