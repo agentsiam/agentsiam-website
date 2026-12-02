@@ -72,7 +72,22 @@ export type RecordSpec = {
   listColumns: { key: string; label: string; fallback?: string }[];
   /** Columns the list can be filtered on, each by its exact values. */
   filters?: { key: string; label: string }[];
+  /** How the form groups its fields, in order. Paul, 02/12/2026: the record exists to move a
+   * lead forward, so every form opens with its next step and the rest follows by what it is
+   * about. A field no section names still shows, in a last "Other" section, so adding a
+   * column can never hide it. */
+  sections?: FormSection[];
 };
+
+export type FormSection = {
+  title: string;
+  hint?: string;
+  keys: string[];
+  /** The one section that says what to do next, drawn so it is seen first. */
+  next?: boolean;
+};
+
+const NEXT_STEP_HINT = "What happens next, and when. Keep it current and the lead never goes cold.";
 
 /** Who owns a lead. Two people, named rather than free text, so the column stays sortable. */
 const PEOPLE = ["Paul", "Nils"] as const;
@@ -94,6 +109,21 @@ export const RENTER: RecordSpec = {
   idPrefix: "G",
   nameColumn: "name",
   file: `${CRM}/renter-leads.csv`,
+  sections: [
+    {
+      title: "Next step",
+      hint: NEXT_STEP_HINT,
+      next: true,
+      keys: ["stage", "owner", "next_action", "next_action_date", "lost_reason"],
+    },
+    { title: "Contact", keys: ["lead_id", "name", "contact_channel"] },
+    {
+      title: "What they need",
+      hint: "The stay as they asked for it. The top five on the lead page is ranked against this.",
+      keys: ["dates_requested", "nights", "guests", "area_wanted", "budget_thb", "requirements"],
+    },
+    { title: "Source", keys: ["source", "received_date"] },
+  ],
   listColumns: [
     { key: "name", label: "Name" },
     { key: "dates_requested", label: "Dates" },
@@ -136,6 +166,29 @@ export const OWNER: RecordSpec = {
   idPrefix: "L",
   nameColumn: "name",
   file: `${CRM}/leads.csv`,
+  sections: [
+    {
+      title: "Next step",
+      hint: NEXT_STEP_HINT,
+      next: true,
+      keys: ["stage", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
+    },
+    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "contact_info"] },
+    {
+      title: "Their property",
+      keys: ["segment", "property_type", "area", "units", "est_monthly_revenue_thb"],
+    },
+    {
+      title: "Qualification",
+      hint: "Which ICP, what they asked for and how hard to pursue it: this decides what to offer.",
+      keys: ["icp", "icp_suggested", "entry_ask", "qualification", "tier_target"],
+    },
+    {
+      title: "Source",
+      keys: ["source", "referred_by", "received_date", "utm_source", "utm_medium", "utm_campaign", "referrer"],
+    },
+    { title: "Notes", keys: ["notes"] },
+  ],
   listColumns: [
     { key: "name", label: "Name" },
     { key: "stage", label: "Stage" },
@@ -236,6 +289,29 @@ export const PROPERTY: RecordSpec = {
   idPrefix: "P",
   nameColumn: "name",
   file: `${CRM}/property-pool.csv`,
+  sections: [
+    {
+      title: "Next step",
+      hint: "Where things stand with this owner, and whether they have accepted the introduction terms.",
+      next: true,
+      keys: ["status", "g2_terms_agreed", "last_contact_date", "first_contact_date"],
+    },
+    {
+      title: "Owner and contact",
+      keys: ["property_id", "name", "run_by", "owner_lead_id", "contact_channel", "contact_handle"],
+    },
+    {
+      title: "The house",
+      keys: ["property_type", "bedrooms", "bathrooms", "bed_setup", "pool", "walkable", "short_stay_licence"],
+    },
+    { title: "Location", keys: ["area", "area_key", "map_link"] },
+    {
+      title: "Rates",
+      hint: "The two \"from\" figures are what the top five ranks on. Plain numbers only.",
+      keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb"],
+    },
+    { title: "Source and notes", keys: ["source", "notes"] },
+  ],
   listColumns: [
     { key: "name", label: "Name" },
     { key: "area", label: "Area" },

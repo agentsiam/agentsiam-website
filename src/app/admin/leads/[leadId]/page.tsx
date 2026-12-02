@@ -253,16 +253,18 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     );
   }
 
-  const facts: Array<[string, string]> = [
+  // Grouped the way the edit form is: what to do next first, then what they asked for.
+  const nextStep: Array<[string, string]> = [
+    ["Stage", lead.stage],
+    ["Owned by", lead.owner],
+    ["Next action date", lead.next_action_date],
+  ];
+  const need: Array<[string, string]> = [
     ["Dates", lead.dates_requested],
     ["Nights", lead.nights],
     ["Guests", lead.guests],
     ["Area wanted", lead.area_wanted],
     ["Budget", lead.budget_thb || "not stated"],
-    ["Stage", lead.stage],
-    ["Owner", lead.owner],
-    ["Next action", lead.next_action],
-    ["Next action date", lead.next_action_date],
   ];
 
   return (
@@ -282,18 +284,41 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         </Link>
       </div>
 
-      <dl className="mt-5 grid gap-x-8 gap-y-3 rounded-panel border border-hairline bg-bg p-5 text-sm sm:grid-cols-2">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs font-semibold text-muted">{label}</dt>
-            <dd className="text-text">{value}</dd>
+      <section className="mt-5 rounded-panel border border-sand bg-bg p-5 text-sm shadow-[inset_4px_0_0_var(--color-sand)]">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-text">
+          Next step
+          <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold text-deep-gold">
+            Do this next
+          </span>
+        </h2>
+        <p className="mt-2 text-base text-text">
+          {lead.next_action || <span className="text-muted">No next action set.</span>}
+        </p>
+        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          {nextStep.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
+              <dd className="text-text">{value || <span className="text-muted">not set</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm">
+        <h2 className="text-base font-semibold text-text">What they need</h2>
+        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          {need.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs font-semibold text-muted">{label}</dt>
+              <dd className="text-text">{value}</dd>
+            </div>
+          ))}
+          <div className="sm:col-span-3">
+            <dt className="text-xs font-semibold text-muted">Requirements, in their words</dt>
+            <dd className="whitespace-pre-line text-text">{lead.requirements}</dd>
           </div>
-        ))}
-        <div className="sm:col-span-2">
-          <dt className="text-xs font-semibold text-muted">Requirements, in their words</dt>
-          <dd className="text-text">{lead.requirements}</dd>
-        </div>
-      </dl>
+        </dl>
+      </section>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2

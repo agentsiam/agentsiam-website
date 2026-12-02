@@ -64,6 +64,33 @@ function Field({
   );
 }
 
+/**
+ * The form's fields in their sections, in the spec's order, each field once. A field no
+ * section names lands in a final "Other" section rather than disappearing, and a spec with
+ * no sections is one untitled panel, as every form was before sections.
+ */
+function groupFields(
+  spec: RecordSpec,
+): { title: string; hint?: string; next?: boolean; fields: RecordSpec["fields"] }[] {
+  if (!spec.sections || spec.sections.length === 0) return [{ title: "", fields: spec.fields }];
+  const byKey = new Map(spec.fields.map((field) => [field.key, field]));
+  const placed = new Set<string>();
+  const groups = spec.sections.map((section) => ({
+    title: section.title,
+    hint: section.hint,
+    next: section.next,
+    fields: section.keys.flatMap((key) => {
+      const field = byKey.get(key);
+      if (!field || placed.has(key)) return [];
+      placed.add(key);
+      return [field];
+    }),
+  }));
+  const rest = spec.fields.filter((field) => !placed.has(field.key));
+  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, fields: rest });
+  return groups.filter((group) => group.fields.length > 0);
+}
+
 export function RowForm({
   spec,
   values,
@@ -92,6 +119,7 @@ export function RowForm({
   const [busy, setBusy] = useState(false);
 
   const hasHistory = spec.kind === "owner";
+  const groups = groupFields(spec);
   const hasBody = spec.kind === "client" && body !== undefined;
 
   /**
@@ -151,18 +179,38 @@ export function RowForm({
         </p>
       ) : null}
 
-      <section className="rounded-panel border border-hairline bg-bg p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {spec.fields.map((field) => (
-            <Field
-              key={field.key}
-              field={field}
-              value={form[field.key] ?? ""}
-              onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
-            />
-          ))}
-        </div>
-      </section>
+      {groups.map((group) => (
+        <section
+          key={group.title}
+          className={`rounded-panel border bg-bg p-5 ${
+            group.next ? "border-sand shadow-[inset_4px_0_0_var(--color-sand)]" : "border-hairline"
+          }`}
+        >
+          {group.title ? (
+            <div className="mb-4">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-text">
+                {group.title}
+                {group.next ? (
+                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold text-deep-gold">
+                    Do this next
+                  </span>
+                ) : null}
+              </h2>
+              {group.hint ? <p className="mt-1 text-xs text-muted">{group.hint}</p> : null}
+            </div>
+          ) : null}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {group.fields.map((field) => (
+              <Field
+                key={field.key}
+                field={field}
+                value={form[field.key] ?? ""}
+                onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {hasHistory && !isNew ? (
         <section className="rounded-panel border border-hairline bg-bg p-5">
@@ -198,7 +246,7 @@ export function RowForm({
         </section>
       ) : null}
 
-      <div className="flex items-center gap-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-4 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
         <button
           type="submit"
           disabled={busy}
