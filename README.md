@@ -554,6 +554,52 @@ which is how a session is revoked. Deleting the token on GitHub stops reads and 
 sign-in still works and every page then shows a store error, which is the quickest way to shut
 the admin without touching a deployment.
 
+## LINE messages for the sales agent
+
+What people send the LINE Official Account `@555ampnu` is recorded here, so the sales agent can
+read an owner's or a renter's last message before it drafts a follow-up, and a follow-up a person
+has approved can be sent and recorded in one step. Same store and same shape as the WhatsApp guest
+messages: `src/lib/line-store.ts`, under `line:` keys in the same Upstash database.
+
+| Route | Does | Called by |
+|---|---|---|
+| `POST /api/line/webhook` | Records messages, follows, blocks and unsends, and emails each to the team | LINE, signed with the channel secret |
+| `GET /api/line/messages` | Lists conversations, or one of them with `?userId=` | The bridge, with `WA_BRIDGE_SECRET` |
+| `POST /api/line/messages` | Pushes one text to one person and records it | The bridge, after a person has approved the draft |
+
+**Sending refuses two people:** anyone with no conversation in the store, and anyone who has
+blocked the account. LINE has no reply window like WhatsApp's 24 hours, so a follow-up can go at
+any time to someone who has the account added; what limits it is the account's monthly message
+quota, which every push counts against.
+
+**A follow is where an owner's LINE user ID comes from.** LINE gives the ID only once the person
+adds the account, and the notification email for that follow carries it. Nothing writes it to the
+owner's pool row yet: see "Known gaps".
+
+**What the record cannot hold.** A reply typed in the LINE Official Account app never reaches the
+webhook, because LINE sends a webhook what users do and not what the account does. A conversation
+answered from that app reads here as the person talking to nobody, so a reply the agent should
+see has to go through `POST /api/line/messages`.
+
+**Switching it on.** Once, outside this repository. The console labels are from memory of LINE's
+documentation, which is not reachable from the sandbox, and were not checked against the console.
+
+1. LINE Developers console, the provider that owns `@555ampnu`, its Messaging API channel. If
+   there is none, enable the Messaging API in LINE Official Account Manager, under Settings,
+   which creates it. Basic settings: copy the Channel secret. Messaging API tab: issue a
+   long-lived Channel access token and copy it.
+2. Vercel, Settings, Environment Variables: `LINE_CHANNEL_SECRET` and
+   `LINE_CHANNEL_ACCESS_TOKEN`, Production, Sensitive. Redeploy.
+3. The Messaging API tab again: Webhook URL `https://www.agentsiam.com/api/line/webhook`, Use
+   webhook on, Webhook redelivery on, then Verify.
+
+| Check | Proves | If it fails |
+|---|---|---|
+| Verify in the console succeeds | The secret and the store reached this deployment | 401 is a secret from another channel; 503 is a missing variable or no redeploy since it was set |
+| A message sent from a phone arrives by email as `LINE: <name>` | The store and the mail paths | The email, or the alert that replaces it, names what failed |
+| The same message still shows in the LINE Official Account app | Switching the webhook on did not switch chat off | Turn chat back on in the account's response settings before anyone relies on the app |
+| `/privacy-policy` shows the LINE paragraph | `LINE_RECORDING` is true on this deployment | Redeploy |
+
 ## The cleaning team's schedule app
 
 A private area at `/cleaning` where Da, Aun and Ting read their own cleaning and laundry
@@ -1319,7 +1365,10 @@ flow, end to end, with nothing live anywhere near it.
   Open: the Thai owner messages have had no native read; there is no introduction terms document
   for an owner to accept; and stage 2, sending through the LINE Official Account `@555ampnu`,
   needs each owner to add the account first so the `userId` from that follow event can be stored
-  against their pool row, plus a one-time code to the renter before anything is forwarded.
+  against their pool row, plus a one-time code to the renter before anything is forwarded. The
+  follow is now recorded and its `userId` emailed (see "LINE messages for the sales agent"), once
+  that channel is switched on; nothing writes the `userId` to the pool row, and the one-time code
+  does not exist.
 - **A spam submission now reaches the document store, not just a mailbox (14/11/2026).** The
   protection is still what it was for a mailbox: one honeypot field and six submissions per ten
   minutes per address, in module scope on a serverless platform, so one bucket per warm instance.
