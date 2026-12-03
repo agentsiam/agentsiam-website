@@ -389,8 +389,8 @@ owner has said is not free cannot be sent, while a licence of `unknown` still co
 in, because whether that is good enough to send is for whoever presses send. Both readings are
 mine rather than the brief's, and both are on screen rather than buried in a gate.
 
-**Five environment variables, all server-side**, documented in `.env.example`:
-`ADMIN_COOKIE_SECRET`, `ADMIN_PASSPHRASE_PAUL`, `ADMIN_PASSPHRASE_NILS`, and then either
+**Four environment variables, all server-side**, documented in `.env.example`:
+`ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE`, and then either
 `CRM_GITHUB_TOKEN` for production or `CRM_LOCAL_PATH` for local development. Unset, the admin
 fails closed: the sign-in page says it is not configured and nothing else answers. The token is
 a fine-grained GitHub token with Contents read and write on `agentsiam-consulting` and nothing
@@ -423,7 +423,7 @@ them, and a test write is undone with `git checkout --` on the file.
 
 ### Setting it up on Vercel
 
-Done once, and none of it lives in this repository: a GitHub token, and four variables in the
+Done once, and none of it lives in this repository: a GitHub token, and three variables in the
 Vercel project. Until both exist, `/admin` on any deployment answers a sign-in form that says it
 is not configured.
 
@@ -445,19 +445,29 @@ Scoped that narrowly, the worst a leaked token can do is commit to the document 
 git history. A token with access to every repository would be a different object entirely, so
 this is the one setting not to be generous with.
 
-**2. The three secrets.** `ADMIN_COOKIE_SECRET` is any 32 characters or more, and under 32 is
+**2. The secrets.** `ADMIN_COOKIE_SECRET` is any 32 characters or more, and under 32 is
 treated as unset rather than as weak:
 
 ```bash
 openssl rand -base64 32
 ```
 
-The two passphrases are one each for Paul and Nils, never shared between them, because which
-passphrase signed in is what the admin writes against a candidate as `added_by` and `updated_by`.
-Shared passphrases make that field a lie.
+Everyone who signs in is an AS Admin: any AgentSiam colleague. `ADMIN_PEOPLE` is one JSON object
+of name to passphrase, one key per colleague, for example
+`{"Paul": "...", "Nils": "...", "Ploy": "..."}`. Adding a colleague is adding a key and
+redeploying; taking one out is deleting the key and redeploying. A name is letters, spaces,
+apostrophes, dots and hyphens, at most 40 characters, because it is written into commit messages
+and history. Never give two colleagues the same passphrase: which passphrase signed in is what the
+admin writes against a save as `added_by` and `updated_by`, so a shared one signs in neither of
+them. A value that is not a JSON object lets nobody in through it, and the sign-in page says so
+without showing any of it.
 
-**3. The variables.** Vercel, the project, Settings, Environment Variables. Four of them:
-`ADMIN_COOKIE_SECRET`, `ADMIN_PASSPHRASE_PAUL`, `ADMIN_PASSPHRASE_NILS` and `CRM_GITHUB_TOKEN`.
+`ADMIN_PASSPHRASE_PAUL` and `ADMIN_PASSPHRASE_NILS` are the older form. They are still read, so a
+deployment that has not moved keeps working, and a name in `ADMIN_PEOPLE` wins over the same name
+there. Once `ADMIN_PEOPLE` holds everyone, delete both from Vercel.
+
+**3. The variables.** Vercel, the project, Settings, Environment Variables. Three of them:
+`ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE` and `CRM_GITHUB_TOKEN`.
 Tick Preview to test on a branch, and Production when it goes live; the two can hold different
 passphrases and the same token. Mark them Sensitive so they cannot be read back out of the
 dashboard. Leave `CRM_LOCAL_PATH` unset there: it is a path on a laptop, it means nothing on
@@ -466,16 +476,17 @@ Vercel, and the token takes precedence over it anyway.
 Sensitive is a one-way door, and the cost is worth knowing before paying it: afterwards nothing
 can read the value back, not the dashboard, not the API with `decrypt=true`, not
 `vercel env pull`. A passphrase that does not work therefore cannot be diagnosed, only
-overwritten. When that happens, write it again from the command line, where the bytes going in
-are under your eye, and redeploy:
+overwritten. Because the value cannot be read back, adding or changing one colleague means
+writing the whole object again, with everyone in it. Write it from the command line, which asks
+for the value rather than taking it in the command, so no sample passphrase can be stored by
+accident, and redeploy:
 
 ```bash
-printf '%s' 'the-passphrase' | vercel env add ADMIN_PASSPHRASE_PAUL production --sensitive --force
+vercel env add ADMIN_PEOPLE production --sensitive --force
 ```
 
-`printf '%s'` rather than `echo` matters: a newline inside the stored value was once enough to
-shut someone out. `whoSignedIn` now trims both the stored value and the typed one, so it is no
-longer enough, but the habit costs nothing.
+Paste the whole JSON object at the prompt. Whitespace around each passphrase is trimmed, on the
+stored value and on the typed one, so a newline pasted with it does not shut anyone out.
 
 **4. Redeploy.** A deployment carries the variables it was built with, so adding one does not
 reach a build that already exists. Deployments, the branch's newest build, Redeploy.
