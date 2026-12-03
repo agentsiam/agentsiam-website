@@ -142,7 +142,7 @@ export async function saveStatus(messageId: string, status: string): Promise<voi
   await redis(["HSET", STATUSES, messageId, status]);
 }
 
-async function getConversation(waId: string): Promise<Conversation | undefined> {
+export async function getConversation(waId: string): Promise<Conversation | undefined> {
   const raw = await redis<string | null>(["HGET", CONVERSATIONS, waId]);
   return raw ? (JSON.parse(raw) as Conversation) : undefined;
 }

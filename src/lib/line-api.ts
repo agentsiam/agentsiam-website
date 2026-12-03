@@ -52,16 +52,23 @@ export type PushResult =
  */
 export async function pushText(userId: string, text: string, retryKey?: string): Promise<PushResult> {
   if (!TOKEN) return { ok: false, status: 503, error: "LINE_CHANNEL_ACCESS_TOKEN is not set." };
-  const res = await fetch(`${API}/message/push`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${TOKEN}`,
-      "Content-Type": "application/json",
-      ...(retryKey ? { "X-Line-Retry-Key": retryKey } : {}),
-    },
-    body: JSON.stringify({ to: userId, messages: [{ type: "text", text }] }),
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API}/message/push`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "application/json",
+        ...(retryKey ? { "X-Line-Retry-Key": retryKey } : {}),
+      },
+      body: JSON.stringify({ to: userId, messages: [{ type: "text", text }] }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    // Safe to try again only under the same retry key, which is why every caller passes one.
+    return { ok: false, status: 504, error: "LINE did not answer." };
+  }
   if (res.status === 409) return { ok: false, duplicate: true };
   const json = (await res.json().catch(() => ({}))) as {
     sentMessages?: { id: string }[];

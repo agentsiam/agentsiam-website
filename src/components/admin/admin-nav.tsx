@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import {
   ADMIN_BLOCKED,
   ADMIN_CLIENTS,
+  ADMIN_DRAFTS,
   ADMIN_OWNERS,
   ADMIN_PROPERTIES,
   ADMIN_REVIEWS,
@@ -17,12 +18,12 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  * The admin's sections, as pill tabs with the current one filled in ink.
  *
  * Two groups with a hairline between them: the sales records first, in the order a lead
- * moves through them (renter, owner, the houses we can offer, signed clients), then the
- * day-to-day operations. The page you are on is marked, which the old row of identical blue
- * links never did.
+ * moves through them (renter, owner, the houses we can offer, signed clients) and the
+ * follow-ups the agent has drafted for them, then the day-to-day operations. The page you
+ * are on is marked, which the old row of identical blue links never did.
  *
  * On a phone the same tabs scroll sideways under the logo rather than folding into a menu:
- * seven short labels, and one swipe shows them all, where a menu would hide them behind a tap.
+ * eight short labels, and one swipe shows them all, where a menu would hide them behind a tap.
  */
 
 type Section = { href: string; label: string; match: (path: string) => boolean };
@@ -40,6 +41,7 @@ const GROUPS: Section[][] = [
     { href: ADMIN_OWNERS, label: "Owner leads", match: startsWith(ADMIN_OWNERS) },
     { href: ADMIN_PROPERTIES, label: "Property pool", match: startsWith(ADMIN_PROPERTIES) },
     { href: ADMIN_CLIENTS, label: "Clients", match: startsWith(ADMIN_CLIENTS) },
+    { href: ADMIN_DRAFTS, label: "Follow-ups", match: startsWith(ADMIN_DRAFTS) },
   ],
   [
     { href: ADMIN_REVIEWS, label: "Guest reviews", match: startsWith(ADMIN_REVIEWS) },

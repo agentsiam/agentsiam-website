@@ -565,12 +565,13 @@ messages: `src/lib/line-store.ts`, under `line:` keys in the same Upstash databa
 |---|---|---|
 | `POST /api/line/webhook` | Records messages, follows, blocks and unsends, and emails each to the team | LINE, signed with the channel secret |
 | `GET /api/line/messages` | Lists conversations, or one of them with `?userId=` | The bridge, with `WA_BRIDGE_SECRET` |
-| `POST /api/line/messages` | Pushes one text to one person and records it | The bridge's send command, run by a person on an approved draft, with `LINE_SEND_SECRET` |
+| `POST /api/line/messages` | Pushes one text to one person and records it | A terminal send by a person, with `LINE_SEND_SECRET`; normally nothing, because drafts are sent from `/admin/drafts` |
 
 **Reading and sending take different secrets.** The sales-support agent drafts and holds nothing
 that sends, but its connector has to read conversations, so reading takes `WA_BRIDGE_SECRET` and
-sending takes only `LINE_SEND_SECRET`. That second value lives with the command a person runs and
-never in an agent's configuration. Unset, or set to the same value as the first, nothing sends.
+sending takes only `LINE_SEND_SECRET`. Leave that one unset: follow-ups are sent from the admin,
+under "Follow-ups the sales agent drafts", which needs no secret beyond a sign-in. Unset, or set to
+the same value as the read secret, this route sends nothing.
 
 **Sending refuses two people:** anyone with no conversation in the store, and anyone who has
 blocked the account. LINE has no reply window like WhatsApp's 24 hours, so a follow-up can go at
@@ -593,8 +594,8 @@ documentation, which is not reachable from the sandbox, and were not checked aga
    there is none, enable the Messaging API in LINE Official Account Manager, under Settings,
    which creates it. Basic settings: copy the Channel secret. Messaging API tab: issue a
    long-lived Channel access token and copy it.
-2. Vercel, Settings, Environment Variables: `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`
-   and `LINE_SEND_SECRET`, Production, Sensitive. Redeploy.
+2. Vercel, Settings, Environment Variables: `LINE_CHANNEL_SECRET` and
+   `LINE_CHANNEL_ACCESS_TOKEN`, Production, Sensitive. Redeploy.
 3. The Messaging API tab again: Webhook URL `https://www.agentsiam.com/api/line/webhook`, Use
    webhook on, Webhook redelivery on, then Verify.
 
@@ -604,6 +605,41 @@ documentation, which is not reachable from the sandbox, and were not checked aga
 | A message sent from a phone arrives by email as `LINE: <name>` | The store and the mail paths | The email, or the alert that replaces it, names what failed |
 | The same message still shows in the LINE Official Account app | Switching the webhook on did not switch chat off | Turn chat back on in the account's response settings before anyone relies on the app |
 | `/privacy-policy` shows the LINE paragraph | `LINE_RECORDING` is true on this deployment | Redeploy |
+
+## Follow-ups the sales agent drafts
+
+The sales-support agent writes follow-ups to owner and renter leads and sends none of them. Paul
+or Nils sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
+and the record says who sent it because it reads the sign-in rather than a typed name. Ariya's
+replies to guests do not pass through here. `src/lib/drafts.ts` holds the rules.
+
+| Route | Does | Called by |
+|---|---|---|
+| `POST /api/drafts` | Stores a draft and emails the team a link to it | The agent's connector, with `WA_BRIDGE_SECRET` |
+| `GET /api/drafts` | Lists drafts, so the agent sees which were sent, changed or discarded | The same |
+| `DELETE /api/drafts?id=` | Withdraws a draft nobody has sent | The same |
+| `POST /api/admin/drafts` | Sends or discards a draft | The Follow-ups screen, behind an admin session |
+
+**Each draft is shown under the last six messages of its conversation**, because a follow-up is
+right or wrong against what the person last said. The message box is editable: what is in it when
+Send is pressed is what goes, and the record keeps both the draft and what was sent.
+
+**A draft is refused when it could never be sent:** a LINE user who has blocked the account or
+never added it, a WhatsApp conversation whose last inbound message is more than 24 hours old, and
+a WhatsApp contact who writes under a username with no number on record. The site sends no
+WhatsApp templates, so a lead silent for a day is followed up on another channel.
+
+**Nothing is sent twice.** Two people pressing Send at once meet a lock. On LINE the draft's id is
+LINE's retry key, so a send that timed out can be pressed again and LINE refuses the repeat. Meta
+has no such key, so a WhatsApp draft is marked "outcome unknown" before Meta is asked, and stays
+that way unless Meta answers; the site never sends an unknown draft again. Check WhatsApp itself.
+
+**Three variables for WhatsApp sending**, server-side, from the WhatsApp app at Meta:
+`WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID` and `WA_GRAPH_VERSION`. The version falls back to `v23.0`,
+which is an assumption rather than a checked value: set it to the one the bridge uses. LINE sending
+needs only the two LINE variables above.
+
+Drafts are kept thirty days after they are decided, or after they were written if nobody decided.
 
 ## The cleaning team's schedule app
 
@@ -1117,14 +1153,17 @@ flow, end to end, with nothing live anywhere near it.
   no phone number to tell a lead from a guest. It runs on connectors built here and in the
   bridge rather than bought: the website receives and stores each channel, and the bridge at
   `/Users/paulb/code/whatsapp-bridge` becomes the one connector both agents use.
-  Email needs none of this, because the Zoho mailbox is already reachable from Claude. Built:
-  LINE receiving and sending, under "LINE messages for the sales agent", not yet switched on.
-  Not built: the bridge does not call the LINE endpoints, and nothing yet exposes either channel
-  to the agent as a connector it can use from claude.ai or on a schedule; there is no Messenger
-  receiver, and Meta allows a Page to answer only within 24 hours of the person's last message,
-  or for up to 7 days by a person using the Human Agent tag once Meta has approved it; and
-  WhatsApp still waits on the number moving to the Cloud API app, in the entry on that number
-  below.
+  Email needs none of this, because the Zoho mailbox is already reachable from Claude. Built
+  here: LINE receiving and sending, under "LINE messages for the sales agent", and the drafts
+  and the screen they are sent from, under "Follow-ups the sales agent drafts", none of it
+  switched on yet. Built in the bridge, not yet pointed at `/api/drafts`: read and draft tools
+  for both channels, which keep their drafts on Paul's Mac until they are. Not built: the Buzz
+  agent for sales support itself, whose configuration Ariya applies once Paul has read it; any
+  WhatsApp template, so a lead silent for over 24 hours cannot be followed up on WhatsApp; and
+  a Messenger receiver, where Meta allows a Page to answer only within 24 hours of the person's
+  last message, or for up to 7 days by a person using the Human Agent tag once Meta has
+  approved it. WhatsApp still waits on the number moving to the Cloud API app, in the entry on
+  that number below.
 - **Garden Pavilion and Thai Garden House are built and not shipped (03/12/2026).** Two
   enquiry-only S7 pages for one owner's garden compound in Don Kaeo, Mae Rim, on the branch
   `s7-don-kaeo-houses`. Three things hold them. The owner has not yet confirmed that the rent
