@@ -225,7 +225,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
         </dl>
       </section>
 
-      {/* shape: spec-panel -- the Certificate of Exemption, as a panel rather than six rows
+      {/* shape: fact-grid -- the Certificate of Exemption, as a panel rather than six rows
           of hairline. The rows are the page's reference content and are read by row. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">
@@ -246,7 +246,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
         </dl>
       </section>
 
-      {/* shape: limit-callout -- the condo answer. Surface rather than a verdict hue: this
+      {/* shape: honest-section -- the condo answer. Surface rather than a verdict hue: this
           is the page's exclusion, and the excluded column on /how-it-works reads the same. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <div className="rounded-panel bg-surface px-6.5 py-7 sm:px-8.5">

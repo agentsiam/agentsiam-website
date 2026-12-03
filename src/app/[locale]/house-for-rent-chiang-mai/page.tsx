@@ -195,7 +195,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
         </dl>
       </section>
 
-      {/* shape: step-band -- what happens after the request. The competitor baseline carries
+      {/* shape: numbered-sequence -- what happens after the request. The competitor baseline carries
           a visible numbered funnel on the page; this is ours, and it was an ordered list. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">{COPY.howTitle}</h2>
@@ -236,7 +236,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
         <Faq items={COPY.faq.map((item) => ({ q: item.q, a: item.a }))} />
       </section>
 
-      {/* shape: area-chips -- the neighbourhoods, as the way out to the area pages. */}
+      {/* shape: cross-link -- the neighbourhoods, as the way out to the area pages. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <h2 className="font-display text-[20px] font-bold tracking-[-0.015em]">
           {t.navDestinations}

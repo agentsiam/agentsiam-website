@@ -113,7 +113,7 @@ export function ArticlePage({
           {t.articleCheckedOn.replace("{date}", localeDate(locale, article.checkedOn))}
         </p>
 
-        {/* shape: first-screen answers, as on /short-term-rental-licence-chiang-mai. */}
+        {/* shape: answer-grid -- the first-screen answers, as on /short-term-rental-licence-chiang-mai. */}
         <dl className="mt-7 grid gap-3 sm:grid-cols-2">
           {copy.answers.map((item) => (
             <div key={item.q} className="rounded-box border border-hairline px-5 py-4">
