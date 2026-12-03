@@ -1058,6 +1058,16 @@ flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps
 
+- **Garden Pavilion and Thai Garden House are built and not shipped (03/12/2026).** Two
+  enquiry-only S7 pages for one owner's garden compound in Don Kaeo, Mae Rim, on the branch
+  `s7-don-kaeo-houses`. Three things hold them. The owner has not yet confirmed that the rent
+  passes through AgentSiam, which the all-in price on Garden Pavilion depends on. The stairs and
+  pool-fencing question is open in both houses' open-items files, so the pages make no claim
+  either way. And the Thai and Chinese of their dictionary keys (`gp*`, `tgh*`, `donKaeo*`,
+  `oneKingBed`, `oneQueenOneSofaBed`), and the Thai of the renter-paid line in `termsMessage` in
+  `src/lib/admin/owner-delivery.ts`, have had no native read. The photographs are the owner's
+  Airbnb frames at 2560px, taken with the owner's consent; frames Airbnb only held small were
+  left out.
 - **Guest reviews: the Thai and Chinese text of the review form, the request message and the
   review display was written without a native read (28/11/2026).** The form, the admin and
   publishing were run end to end on 28/11/2026 against a scratch copy of the document store in

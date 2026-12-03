@@ -142,10 +142,14 @@ export type Property = {
   /**
    * Enquiry pages only: this house's own answer where the shared villa wording was written
    * for K. Mike's villas and is not true of it. Each is a dictionary key; unset means the
-   * shared string, as before.
+   * shared string, as before. Null leaves that question off the page, for a house whose
+   * profile does not answer it: a blank field is left off, never filled.
    */
   enquiryCopy?: Partial<
-    Record<"parkingA" | "petsA" | "minStayA" | "exactA" | "poolNote", keyof Dictionary>
+    Record<
+      "parkingA" | "petsA" | "minStayA" | "exactA" | "poolNote" | "guestsA" | "addressA",
+      keyof Dictionary | null
+    >
   >;
 };
 
@@ -675,6 +679,86 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
   },
 };
 
+/**
+ * Two houses AgentSiam does not manage, listed for enquiry only under S7 renter introduction,
+ * renter-paid. They share one garden compound in Don Kaeo, Mae Rim, and one owner. Every value
+ * is a field in the property profile under as-operations/properties/pending_GardenPavilion/ and
+ * pending_ThaiGardenHouse/ in the consulting repo; a blank or TODO field there is left off here.
+ *
+ * The public point below is shared by both, as Courtyard, Jasmine and Silver Oak share one:
+ * they are in one place. It is the compound's pin rounded to two decimals, a few hundred metres
+ * from the gate. The pin itself is booking-confirmation material and never reaches this file.
+ *
+ * No claim is made about steps, stairs or how the shared pool is fenced: that is open in both
+ * houses' open-items files, so the pool line says only that the pool is shared.
+ */
+export const GARDEN_PAVILION: Property = {
+  slug: "gardenpavilion",
+  photoSet: "gardenpavilion",
+  title: "Garden Pavilion",
+  taglineKey: "gpTagline",
+  areaSlug: "mae-rim",
+  citySlug: "chiang-mai",
+  // Public point, not the house: see above.
+  lat: 18.88,
+  lng: 98.97,
+  type: "house",
+  bedrooms: 1,
+  bathrooms: 1,
+  // The site price Nils set: the owner's rent plus the renter's fee, over 30.5 nights, rounded
+  // up. All in; the fee is never shown separately. The rent is on pool row P-0007.
+  fromPrice: 950,
+  features: ["pool", "kitchen", "washer"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: 2,
+  // One month minimum. Only the booking flow reads these and it reads Lotus House's; the page
+  // answers the question from `enquiryCopy`.
+  minStay: 30,
+  maxStay: 90,
+  fill: "bg-primary",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "guests", value: "2" },
+    { labelKey: "bedrooms", value: "1" },
+    { labelKey: "beds", valueKey: "oneKingBed" },
+    { labelKey: "bathrooms", value: "1" },
+  ],
+  descriptionKeys: ["gpDesc1", "gpDesc2"],
+  address: null,
+  // Not in the profile: the owner runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: ["ruleNoSmokingIndoors"],
+  enquiryCopy: {
+    parkingA: null,
+    petsA: "donKaeoFaqPetsA",
+    minStayA: "donKaeoFaqMinStayA",
+    exactA: "donKaeoFaqExactA",
+    poolNote: "donKaeoPoolNote",
+    guestsA: "donKaeoFaqGuestsA",
+    addressA: "donKaeoFaqAddressA",
+  },
+};
+
+/** The other house in the compound. Enquiry only and no price: the rent is not on file. */
+export const THAI_GARDEN_HOUSE: Property = {
+  ...GARDEN_PAVILION,
+  slug: "thaigardenhouse",
+  photoSet: "thaigardenhouse",
+  title: "Thai Garden House",
+  taglineKey: "tghTagline",
+  fromPrice: null,
+  features: ["pool"],
+  facts: [
+    { labelKey: "guests", value: "2" },
+    { labelKey: "bedrooms", value: "1" },
+    { labelKey: "beds", valueKey: "oneQueenOneSofaBed" },
+    { labelKey: "bathrooms", value: "1" },
+  ],
+  descriptionKeys: ["tghDesc1", "tghDesc2"],
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -686,6 +770,8 @@ export const PROPERTIES: Property[] = [
   ATRIUM_VILLA,
   GARDEN_VILLA,
   CHANG_KHLAN_POOL_VILLA,
+  GARDEN_PAVILION,
+  THAI_GARDEN_HOUSE,
 ];
 
 /**

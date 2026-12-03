@@ -1738,6 +1738,26 @@ export const en = {
   reviewsDirectSummary: "{r} out of 5 from {n} reviews",
   reviewsDirectSummaryOne: "{r} out of 5 from 1 review",
   reviewRequestMessage: "Thank you for staying at {name}. If you have two minutes, we would love to hear how it went: {link}\n\nYour review goes on our website, and we publish every review, good or bad.\n\nThank you,\nThe AgentSiam team",
+
+  // -- Garden Pavilion and Thai Garden House, S7 enquiry pages. Thai and Chinese await Paul's review ----
+  gpTagline: "One bedroom, a covered verandah and a shared pool in a private garden in Don Kaeo, Mae Rim",
+  gpDesc1: "Garden Pavilion is a hand-built wooden house with one bedroom, in a private garden compound of about 1,600 m² in Don Kaeo, Mae Rim, north of Chiang Mai. It shares the compound and its pool with one other house, Thai Garden House.",
+  gpDesc2: "The bedroom has a king bed and its own bathroom. A large kitchen and dining room has space to work or sit, and both rooms are air-conditioned. Outside are a covered verandah over the garden, an outdoor cooking station with a sink, and a tiled area for eating and sitting. A washing machine is included, the bed sheets are changed weekly, and electricity and water are included. Let by the month only.",
+  metaGpTitle: "Garden Pavilion, Don Kaeo, Mae Rim, Chiang Mai",
+  metaGpDesc: "A one-bedroom wooden house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates.",
+  oneKingBed: "1 king",
+  tghTagline: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim",
+  tghDesc1: "Thai Garden House is a Thai-style house with one bedroom, in a private garden compound of about 1,600 m² in Don Kaeo, Mae Rim, north of Chiang Mai. It shares the compound and its pool with one other house, Garden Pavilion.",
+  tghDesc2: "The bedroom has a queen bed, and there is also a sofa bed and a floor mattress. There is one bathroom, and electricity and water are included. Let by the month only.",
+  metaTghTitle: "Thai Garden House, Don Kaeo, Mae Rim, Chiang Mai",
+  metaTghDesc: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates and a price.",
+  oneQueenOneSofaBed: "1 queen, 1 sofa bed",
+  donKaeoFaqPetsA: "Tell us in your enquiry if a pet is coming with you, and we will ask the owner before anything is agreed.",
+  donKaeoFaqMinStayA: "One month. This house is let by the month only.",
+  donKaeoFaqGuestsA: "2, the owner's own figure for this house.",
+  donKaeoFaqAddressA: "Once your stay is agreed. This page shows the area only.",
+  donKaeoFaqExactA: "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  donKaeoPoolNote: "The pool is shared with the one other house in the compound.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

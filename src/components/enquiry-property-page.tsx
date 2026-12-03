@@ -79,21 +79,25 @@ export function EnquiryPropertyPage({
    * not the guess.
    */
   const own = property.enquiryCopy ?? {};
+  // A house's own answer where it has one, the shared string where it has none, and no
+  // question at all where its profile leaves the answer blank (`null`).
+  const answer = (mine: keyof Dictionary | null | undefined, shared: string) =>
+    mine === null ? null : mine ? t[mine] : shared;
   const guestFaq = [
     {
       q: t.gq1,
-      a: t.ga1.replace("{in}", property.checkIn).replace("{out}", property.checkOut),
+      // No times in the profile, as for a house whose owner runs the let: left off.
+      a: property.checkIn
+        ? t.ga1.replace("{in}", property.checkIn).replace("{out}", property.checkOut)
+        : null,
     },
-    { q: t.gq2, a: own.parkingA ? t[own.parkingA] : t.villaFaqParkingA },
-    { q: t.gq3, a: own.petsA ? t[own.petsA] : t.villaFaqPetsA },
-    { q: t.gq4, a: t.ga4.replace("{n}", String(property.maxGuests)) },
-    {
-      q: t.gq5,
-      a: own.minStayA ? t[own.minStayA] : t.ga5.replace("{n}", String(property.minStay)),
-    },
-    { q: t.gq6, a: t.ga6 },
-    { q: t.villaFaqExactQ, a: own.exactA ? t[own.exactA] : t.villaFaqExactA },
-  ];
+    { q: t.gq2, a: answer(own.parkingA, t.villaFaqParkingA) },
+    { q: t.gq3, a: answer(own.petsA, t.villaFaqPetsA) },
+    { q: t.gq4, a: answer(own.guestsA, t.ga4.replace("{n}", String(property.maxGuests))) },
+    { q: t.gq5, a: answer(own.minStayA, t.ga5.replace("{n}", String(property.minStay))) },
+    { q: t.gq6, a: answer(own.addressA, t.ga6) },
+    { q: t.villaFaqExactQ, a: answer(own.exactA, t.villaFaqExactA) },
+  ].filter((item): item is { q: string; a: string } => item.a !== null);
 
   return (
     <div>

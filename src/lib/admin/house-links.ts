@@ -22,6 +22,8 @@ export const SITE_HOUSE_OWNER_LEADS: Record<string, string> = {
   midcenturyvilla: "L-0004",
   silveroakvilla: "L-0004",
   changkhlanpoolvilla: "L-0007",
+  gardenpavilion: "L-0006",
+  thaigardenhouse: "L-0006",
 };
 
 export type OwnerHouses = { pool: PoolProperty[]; site: Property[] };

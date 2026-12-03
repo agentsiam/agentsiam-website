@@ -118,6 +118,22 @@ import courtyardvilla_14 from "@/photos/courtyardvilla/15-entrance-courtyard.jpg
 import courtyardvilla_15 from "@/photos/courtyardvilla/16-garden-planting.jpg";
 import courtyardvilla_16 from "@/photos/courtyardvilla/17-bedroom-storage.jpg";
 import courtyardvilla_17 from "@/photos/courtyardvilla/Floor Plan/floor-plan.jpg";
+import gardenpavilion_0 from "@/photos/gardenpavilion/01-pavilion-from-the-lawn.jpg";
+import gardenpavilion_1 from "@/photos/gardenpavilion/02-pool-deck-and-pavilion.jpg";
+import gardenpavilion_2 from "@/photos/gardenpavilion/03-shared-pool.jpg";
+import gardenpavilion_3 from "@/photos/gardenpavilion/04-flowering-garden.jpg";
+import gardenpavilion_4 from "@/photos/gardenpavilion/05-garden-path-at-dusk.jpg";
+import gardenpavilion_5 from "@/photos/gardenpavilion/06-verandah-over-the-lawn.jpg";
+import gardenpavilion_6 from "@/photos/gardenpavilion/07-bedroom.jpg";
+import gardenpavilion_7 from "@/photos/gardenpavilion/08-bedroom-lamps.jpg";
+import gardenpavilion_8 from "@/photos/gardenpavilion/09-bedroom-to-verandah.jpg";
+import gardenpavilion_9 from "@/photos/gardenpavilion/10-covered-verandah.jpg";
+import gardenpavilion_10 from "@/photos/gardenpavilion/11-study-corner.jpg";
+import gardenpavilion_11 from "@/photos/gardenpavilion/12-kitchen.jpg";
+import gardenpavilion_12 from "@/photos/gardenpavilion/13-lounge.jpg";
+import gardenpavilion_13 from "@/photos/gardenpavilion/14-outdoor-sitting-area.jpg";
+import gardenpavilion_14 from "@/photos/gardenpavilion/15-outdoor-sink-and-washer.jpg";
+import gardenpavilion_15 from "@/photos/gardenpavilion/16-poolside-shade.jpg";
 import gardenvilla_0 from "@/photos/gardenvilla/01-cover-pool-and-tree.jpeg";
 import gardenvilla_1 from "@/photos/gardenvilla/02-23fe3e04.jpeg";
 import gardenvilla_2 from "@/photos/gardenvilla/03-3e3fb375.jpeg";
@@ -359,6 +375,19 @@ import team_2 from "@/photos/team/Paul_b__portrait_as_Co-founder.jpg";
 import team_3 from "@/photos/team/Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg";
 import team_4 from "@/photos/team/Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg";
 import team_5 from "@/photos/team/thicha_maseng_portrait_as_Project_Coordinator.jpg";
+import thaigardenhouse_0 from "@/photos/thaigardenhouse/01-house-with-red-door.jpg";
+import thaigardenhouse_1 from "@/photos/thaigardenhouse/02-lawn-in-front.jpg";
+import thaigardenhouse_2 from "@/photos/thaigardenhouse/03-shared-pool.jpg";
+import thaigardenhouse_3 from "@/photos/thaigardenhouse/04-pool-deck-parasol.jpg";
+import thaigardenhouse_4 from "@/photos/thaigardenhouse/05-poolside-shade.jpg";
+import thaigardenhouse_5 from "@/photos/thaigardenhouse/06-bedroom.jpg";
+import thaigardenhouse_6 from "@/photos/thaigardenhouse/07-bed-and-artwork.jpg";
+import thaigardenhouse_7 from "@/photos/thaigardenhouse/08-living-room.jpg";
+import thaigardenhouse_8 from "@/photos/thaigardenhouse/09-covered-porch.jpg";
+import thaigardenhouse_9 from "@/photos/thaigardenhouse/10-porch-table.jpg";
+import thaigardenhouse_10 from "@/photos/thaigardenhouse/11-counter.jpg";
+import thaigardenhouse_11 from "@/photos/thaigardenhouse/12-garden-footbridge.jpg";
+import thaigardenhouse_12 from "@/photos/thaigardenhouse/13-sunflower.jpg";
 
 export type Photo = {
   src: StaticImageData;
@@ -493,6 +522,24 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: courtyardvilla_15, file: "16-garden-planting.jpg", alt: "Planting bed of white flowers and foliage against a concrete wall" },
     { src: courtyardvilla_16, file: "17-bedroom-storage.jpg", alt: "Timber storage unit in a bedroom with sunlight falling across it" },
     { src: courtyardvilla_17, file: "Floor Plan/floor-plan.jpg", alt: "Colour floor plan of the villa seen from above", room: "Floor Plan" },
+  ],
+  "gardenpavilion": [
+    { src: gardenpavilion_0, file: "01-pavilion-from-the-lawn.jpg", alt: "Garden Pavilion seen from the lawn, with its covered verandah" },
+    { src: gardenpavilion_1, file: "02-pool-deck-and-pavilion.jpg", alt: "Sitting area on the pool deck, with the pavilion beyond the garden" },
+    { src: gardenpavilion_2, file: "03-shared-pool.jpg", alt: "The shared pool and its timber deck" },
+    { src: gardenpavilion_3, file: "04-flowering-garden.jpg", alt: "Flowering garden in front of the pavilion" },
+    { src: gardenpavilion_4, file: "05-garden-path-at-dusk.jpg", alt: "The garden path lit at dusk" },
+    { src: gardenpavilion_5, file: "06-verandah-over-the-lawn.jpg", alt: "The verandah along the side of the pavilion, over the lawn" },
+    { src: gardenpavilion_6, file: "07-bedroom.jpg", alt: "Bedroom with a king bed and wooden walls" },
+    { src: gardenpavilion_7, file: "08-bedroom-lamps.jpg", alt: "The bedroom, with lamps either side of the bed" },
+    { src: gardenpavilion_8, file: "09-bedroom-to-verandah.jpg", alt: "Bedroom doors opening onto the verandah" },
+    { src: gardenpavilion_9, file: "10-covered-verandah.jpg", alt: "Covered verandah with a table and chairs" },
+    { src: gardenpavilion_10, file: "11-study-corner.jpg", alt: "Study corner with a desk, a sofa and bookshelves" },
+    { src: gardenpavilion_11, file: "12-kitchen.jpg", alt: "Kitchen with a sink and open shelving, a sofa beyond" },
+    { src: gardenpavilion_12, file: "13-lounge.jpg", alt: "Lounge with bookshelves and a fridge" },
+    { src: gardenpavilion_13, file: "14-outdoor-sitting-area.jpg", alt: "Tiled outdoor sitting area under a parasol" },
+    { src: gardenpavilion_14, file: "15-outdoor-sink-and-washer.jpg", alt: "Outdoor sink and washing machine" },
+    { src: gardenpavilion_15, file: "16-poolside-shade.jpg", alt: "Shaded sitting area beside the pool" },
   ],
   "gardenvilla": [
     { src: gardenvilla_0, file: "01-cover-pool-and-tree.jpeg", alt: "The swimming pool along the side of the house, with a tree in a raised planter at the near end" },
@@ -752,5 +799,20 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: team_3, file: "Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg", alt: "Patthanapong, appraisal and real estate specialist at AgentSiam" },
     { src: team_4, file: "Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg", alt: "Jen, digital and creative consultant at AgentSiam" },
     { src: team_5, file: "thicha_maseng_portrait_as_Project_Coordinator.jpg", alt: "Thicha, project coordinator at AgentSiam" },
+  ],
+  "thaigardenhouse": [
+    { src: thaigardenhouse_0, file: "01-house-with-red-door.jpg", alt: "Thai Garden House, with its red door, across the lawn" },
+    { src: thaigardenhouse_1, file: "02-lawn-in-front.jpg", alt: "The lawn in front of the house" },
+    { src: thaigardenhouse_2, file: "03-shared-pool.jpg", alt: "The shared pool with sun loungers" },
+    { src: thaigardenhouse_3, file: "04-pool-deck-parasol.jpg", alt: "The pool deck under a parasol" },
+    { src: thaigardenhouse_4, file: "05-poolside-shade.jpg", alt: "Shaded sitting area beside the pool" },
+    { src: thaigardenhouse_5, file: "06-bedroom.jpg", alt: "Bedroom with a queen bed and a brick wall" },
+    { src: thaigardenhouse_6, file: "07-bed-and-artwork.jpg", alt: "The bed, with artwork above it" },
+    { src: thaigardenhouse_7, file: "08-living-room.jpg", alt: "Living room with a sofa and wooden walls" },
+    { src: thaigardenhouse_8, file: "09-covered-porch.jpg", alt: "Covered porch with a cane bench" },
+    { src: thaigardenhouse_9, file: "10-porch-table.jpg", alt: "Wooden table on the porch, among plants" },
+    { src: thaigardenhouse_10, file: "11-counter.jpg", alt: "Counter with a microwave, a kettle and a coffee maker" },
+    { src: thaigardenhouse_11, file: "12-garden-footbridge.jpg", alt: "Garden footbridge among flowering trees" },
+    { src: thaigardenhouse_12, file: "13-sunflower.jpg", alt: "Sunflower in the garden" },
   ],
 };
