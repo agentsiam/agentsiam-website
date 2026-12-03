@@ -1,0 +1,42 @@
+import { poolPhotoUrl } from "@/lib/admin/routes";
+
+/**
+ * A pool property's photos as a grid of thumbnails, each opening the large copy in a new tab.
+ *
+ * Plain img rather than next/image on purpose: the photos come through a signed-in route,
+ * and the image optimiser fetches without the person's cookie, so it would be refused. The
+ * route resizes them itself.
+ */
+export function PoolPhotos({ propertyId, names }: { propertyId: string; names: string[] }) {
+  if (names.length === 0) {
+    return (
+      <p className="mt-2 text-sm text-muted">
+        No photos saved for this property yet. They go in property-pool-photos/{propertyId}/ in
+        the document store.
+      </p>
+    );
+  }
+  return (
+    <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+      {names.map((name) => (
+        <li key={name}>
+          <a
+            href={poolPhotoUrl(propertyId, name, 1600)}
+            target="_blank"
+            rel="noreferrer"
+            className="block overflow-hidden rounded-box bg-surface-2"
+            title={name}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- see the comment above */}
+            <img
+              src={poolPhotoUrl(propertyId, name, 240)}
+              alt={`${propertyId} photo ${name}`}
+              loading="lazy"
+              className="aspect-square w-full object-cover transition-transform duration-150 hover:scale-105"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}

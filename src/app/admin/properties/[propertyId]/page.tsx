@@ -6,12 +6,14 @@ import { RowForm } from "@/components/admin/row-form";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
+  listPoolPhotos,
   OWNER_ID,
   PROPERTY_ID,
   readOwnerLead,
   readProperty,
   storeProblem,
 } from "@/lib/admin/store";
+import { PoolPhotos } from "@/components/admin/pool-photos";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 
@@ -46,6 +48,8 @@ export default async function PropertyPage({
   const owner =
     !isNew && OWNER_ID.test(ownerId) ? await readOwnerLead(ownerId).catch(() => null) : null;
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
+  // Fails soft: a folder that cannot be read costs the gallery, never the record.
+  const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
 
   return (
     <>
@@ -102,6 +106,15 @@ export default async function PropertyPage({
           ))}
           . That column is written when a property is put to a lead, on the shortlist.
         </p>
+      ) : null}
+
+      {!isNew ? (
+        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+          <h2 className="text-base font-semibold text-text">
+            {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
+          </h2>
+          <PoolPhotos propertyId={values.property_id} names={photos} />
+        </section>
       ) : null}
 
       <RowForm

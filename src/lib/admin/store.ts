@@ -845,6 +845,73 @@ async function listStored(path: string): Promise<string[]> {
     .filter(Boolean);
 }
 
+/* ---------------------------------------------------------------------------------------
+ * Pool photos, property-pool-photos/<P-####>/.
+ * ------------------------------------------------------------------------------------- */
+
+const POOL_PHOTOS = `${CRM}/property-pool-photos`;
+
+/** A photo file name this will serve: an image extension, and nothing that could climb out
+ * of the folder. Files that are not photos, a README or a note, are simply not listed. */
+const PHOTO_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp)$/i;
+
+/** The photos kept for one pool property, by file name, in name order. Empty when the
+ * property has no folder. The README names them by room, so name order groups the rooms. */
+export async function listPoolPhotos(propertyId: string): Promise<string[]> {
+  if (!PROPERTY_ID.test(propertyId)) return [];
+  const names = await listStored(`${POOL_PHOTOS}/${propertyId}`);
+  return names.filter((name) => PHOTO_NAME.test(name)).sort();
+}
+
+/**
+ * The photo to show for a property when there is room for one. The README names photos by
+ * room, so a living room, an outside view or a pool says more about a house than whichever
+ * room sorts first, which for one house was a bathroom basin. Photos saved without room
+ * names fall back to the first.
+ */
+export function coverPhoto(names: string[]): string | null {
+  const preferred = ["living", "exterior", "view", "pool", "garden", "bedroom"];
+  for (const room of preferred) {
+    const hit = names.find((name) => name.toLowerCase().includes(room));
+    if (hit) return hit;
+  }
+  return names[0] ?? null;
+}
+
+/** One pool photo's bytes, or null when it is not there. Raw from the contents API: the
+ * JSON form base64-encodes and stops at one megabyte, and these photos are larger. */
+export async function readPoolPhoto(propertyId: string, name: string): Promise<Buffer | null> {
+  if (!PROPERTY_ID.test(propertyId) || !PHOTO_NAME.test(name)) return null;
+  const path = `${POOL_PHOTOS}/${propertyId}/${name}`;
+  const mode = requireStore();
+
+  if (mode === "local") {
+    try {
+      return await readFile(localPath(path));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+  }
+
+  const response = await fetch(
+    `https://api.github.com/repos/${REPO}/contents/${encodeURI(path)}?ref=${encodeURIComponent(BRANCH)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        Accept: "application/vnd.github.raw",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      cache: "no-store",
+    },
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new StoreError(`GitHub answered ${response.status} reading ${path}.`);
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
 /** README.md is navigation and _template.md is the thing a client file is copied from.
  * Neither is a client. */
 function isClientFile(name: string): boolean {
