@@ -73,6 +73,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
 
   return (
     <div>
+      {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">
         <nav aria-label={t.breadcrumbLabel} className="eyebrow">
           <Link href={href("/")} className="hit hover:text-primary">
@@ -122,6 +123,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
 
       <div className="mx-auto grid max-w-(--container-chrome) items-start gap-11 px-5 pb-18 pt-11 min-[900px]:grid-cols-[1fr_372px]">
         <div className="max-w-[760px]">
+          {/* shape: fact-grid -- The facts, then what the place is. */}
           <dl className="flex flex-wrap gap-x-8 gap-y-3 border-b border-hairline pb-6">
             {facts.map((fact) => (
               <div key={fact.label}>
@@ -139,6 +141,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
             ))}
           </div>
 
+          {/* shape: fact-grid -- What this place has. */}
           {amenities.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -155,6 +158,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
             </section>
           ) : null}
 
+          {/* shape: area-map -- Where you'll be, in words and then on the map. */}
           <section className="mt-8">
             <h2 className="eyebrow">{t.whereYoullBe}</h2>
             <p className="mt-2 text-sm leading-relaxed text-body">
@@ -176,6 +180,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
             <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
           </figure>
 
+          {/* shape: fact-grid -- Getting around, by routed drive time. */}
           {nearby.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -198,6 +203,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
           ) : null}
         </div>
 
+        {/* shape: closing-cta -- The enquiry panel. */}
         <section className="rounded-panel bg-surface p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.maeRimEnquireTitle}
@@ -214,7 +220,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
         </section>
       </div>
 
-      {/* The request form, carrying this property's slug, so the inquiry is recorded as a
+      {/* shape: contact-form -- The request form, carrying this property's slug, so the inquiry is recorded as a
           question about this house rather than as an open requirement. It replaced a mailto
           link, which persisted nothing at all. */}
       <section

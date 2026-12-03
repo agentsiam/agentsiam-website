@@ -103,6 +103,7 @@ export function EnquiryPropertyPage({
   return (
     <div>
       <JsonLd data={faqSchema(guestFaq)} />
+      {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">
         <nav aria-label={t.breadcrumbLabel} className="eyebrow">
           <Link href={href("/")} className="hit hover:text-primary">
@@ -152,6 +153,7 @@ export function EnquiryPropertyPage({
 
       <div className="mx-auto grid max-w-(--container-chrome) items-start gap-11 px-5 pb-18 pt-11 min-[900px]:grid-cols-[1fr_372px]">
         <div className="max-w-[760px]">
+          {/* shape: fact-grid -- The facts, then what the place is. */}
           <dl className="flex flex-wrap gap-x-8 gap-y-3 border-b border-hairline pb-6">
             {facts.map((fact) => (
               <div key={fact.label}>
@@ -169,6 +171,7 @@ export function EnquiryPropertyPage({
             ))}
           </div>
 
+          {/* shape: fact-grid -- What this place has. */}
           {amenities.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -185,7 +188,7 @@ export function EnquiryPropertyPage({
             </section>
           ) : null}
 
-          {/* The honest section, in the handoff's own order: after what the place has and
+          {/* shape: honest-section -- The honest section, in the handoff's own order: after what the place has and
               before where it is. Every villa carries the pool line, which is the
               private-pool-supervision disclosure in its property profile. A safety
               disclosure belongs in the listing itself, before payment, never only in a
@@ -204,6 +207,7 @@ export function EnquiryPropertyPage({
             </ul>
           </section>
 
+          {/* shape: area-map -- Where you'll be, in words and then on the map. */}
           <section className="mt-8">
             <h2 className="eyebrow">{t.whereYoullBe}</h2>
             <p className="mt-2 text-sm leading-relaxed text-body">
@@ -225,6 +229,7 @@ export function EnquiryPropertyPage({
             <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
           </figure>
 
+          {/* shape: fact-grid -- Getting around, by routed drive time. */}
           {nearby.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -246,6 +251,7 @@ export function EnquiryPropertyPage({
             </section>
           ) : null}
 
+          {/* shape: faq-rows */}
           <section className="mt-9">
             <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
               {t.guestFaqTitle}
@@ -254,6 +260,7 @@ export function EnquiryPropertyPage({
           </section>
         </div>
 
+        {/* shape: closing-cta -- The enquiry panel. */}
         <section className="rounded-panel bg-surface p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.villaEnquireTitle}
@@ -270,7 +277,7 @@ export function EnquiryPropertyPage({
         </section>
       </div>
 
-      {/* The request form, carrying this property's slug. That is what makes the inquiry a
+      {/* shape: contact-form -- The request form, carrying this property's slug. That is what makes the inquiry a
           question about this house rather than an open requirement, and it is recorded as a
           lead before anything is emailed. It replaced a mailto link, which persisted
           nothing at all. */}

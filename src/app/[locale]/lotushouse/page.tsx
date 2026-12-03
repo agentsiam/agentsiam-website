@@ -377,7 +377,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             </div>
           </section>
 
-          {/* shape: fact-grid
+          {/* shape: area-map
               -- The neighbourhood on a map. A circle on the public point, never a pin:
                  see AreaMap for why. "Where you'll be" was words alone, which is the one
                  question every listing on every channel answers with a map. */}

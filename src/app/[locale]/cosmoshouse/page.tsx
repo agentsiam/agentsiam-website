@@ -87,6 +87,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
   return (
     <div>
 
+      {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">
         <nav aria-label={t.breadcrumbLabel} className="eyebrow">
           <Link href={href("/")} className="hit hover:text-primary">
@@ -136,6 +137,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
 
       <div className="mx-auto grid max-w-(--container-chrome) items-start gap-11 px-5 pb-18 pt-11 min-[900px]:grid-cols-[1fr_372px]">
         <div className="max-w-[760px]">
+          {/* shape: fact-grid -- The facts, then what the place is. */}
           <dl className="flex flex-wrap gap-x-8 gap-y-3 border-b border-hairline pb-6">
             {facts.map((fact) => (
               <div key={fact.label}>
@@ -153,6 +155,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
             ))}
           </div>
 
+          {/* shape: honest-section -- What this place is not. */}
           <section className="mt-8 rounded-panel bg-wash-red px-6 py-5.5">
             <h2 className="eyebrow text-deep-red">{t.whatThisPlaceIsNot}</h2>
             <ul className="mt-3 flex flex-col gap-2">
@@ -167,6 +170,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
             </ul>
           </section>
 
+          {/* shape: fact-grid -- What this place has. */}
           {amenities.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -183,6 +187,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
             </section>
           ) : null}
 
+          {/* shape: fact-grid -- Good to know, and where you will be. */}
           <section className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
               <h2 className="eyebrow">{t.goodToKnow}</h2>
@@ -200,7 +205,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
             </div>
           </section>
 
-          {/* The neighbourhood on a map: a circle on the public point, never a pin. See
+          {/* shape: area-map -- The neighbourhood on a map: a circle on the public point, never a pin. See
               AreaMap for why. */}
           <figure className="mt-5">
             <AreaMap
@@ -212,6 +217,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
             <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
           </figure>
 
+          {/* shape: fact-grid -- Getting around, by routed drive time. */}
           {anchors.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -243,6 +249,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </div>
 
         <div className="flex flex-col gap-6">
+        {/* shape: closing-cta -- Not open for bookings yet: ask instead. */}
         <section className="rounded-panel bg-surface p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.cosmosNotOpenTitle}
@@ -258,7 +265,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
           </p>
         </section>
 
-        {/* The local guide, as on Lotus House, with times routed from this house. */}
+        {/* shape: cross-link -- The local guide, as on Lotus House, with times routed from this house. */}
         <section className="rounded-panel bg-surface p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.guideCardTitle}
@@ -273,7 +280,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </div>
       </div>
 
-      {/* The request form, carrying this property's slug, so the inquiry is recorded as a
+      {/* shape: contact-form -- The request form, carrying this property's slug, so the inquiry is recorded as a
           question about this house rather than as an open requirement. It replaced a mailto
           link, which persisted nothing at all. */}
       <section
