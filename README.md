@@ -654,7 +654,8 @@ screen rather than the team's; it says so on itself and nothing links to it.
 | `/api/cleaning/codes` | the same PIN, never asked for twice | Her gate and door codes as data, fetched into the schedule and the job screen rather than rendered into them. Kept by the service worker alone, on a deadline, and by no other cache |
 | `/cleaning/enrol/<token>` | the link, plus her PIN | The one URL that answers without a cookie. A GET greets her and asks for her code; the POST behind the button enrols that browser. One link enrols as many browsers as she opens it in |
 | `/cleaning/no-access` | nothing | The one thing a phone with no working access is ever told: ask Paul for a new link in LINE. Where a wrong code is the trouble she is sent back to the link instead, which says so in her own language |
-| `/admin/cleaning` | the admin session | Paul's screen: every clean somebody turned down with a control to give it to another cleaner, every clean he has moved with a way to give it back, then three people, their enrolled phones, a name and a revoke on each one, a PIN each, a fresh link each |
+| `/admin/cleaning` | the admin session | Paul's board: the next fourteen days, one card per job with the cleaner and the laundry run on it and how each answered, a folded control on each to give it to someone else or move its day and hour; above it every clean somebody turned down, and below it what is still unanswered later and every clean he has moved, with a way to give it back |
+| `/admin/cleaning/team` | the admin session | The team's phones: each person, her enrolled browsers with a name and a revoke on each one, a PIN each, a fresh link each |
 
 **The sign-in, which is the largest piece.** Three people who will not manage passwords, so
 there is no password and no account. Paul sends a link in LINE and she opens it with the
@@ -669,7 +670,7 @@ admission, which is fine in front of a contact form and useless in front of a do
 browser keep separate cookies, so a cleaner who taps the link in LINE is enrolled in LINE and
 nowhere else, and opening `/cleaning` in Chrome afterwards shows her the PIN gate with no
 cookie behind it. The same handset in both is two enrolments, each revoked on its own, and
-`/admin/cleaning` takes a typed name per enrolment because the agent strings differ by a
+`/admin/cleaning/team` takes a typed name per enrolment because the agent strings differ by a
 version number. **Only her own browser can hold the offline copy**: an in-app browser
 registers no service worker, which `/cleaning/check` reports as "service worker NOT SUPPORTED",
 so the codes she reads at a gate with no signal exist in her own browser and not in LINE's.
@@ -683,7 +684,7 @@ delete the link** rather than locking it, counted against the link in the shared
 at that moment there is no phone to count against. The cost is stated rather than hidden: a
 stranger holding a forwarded link can burn it by guessing, which costs Paul one press of a
 button, and a link plus an overheard code is an enrolment, which is why every one of them is
-listed on his screen with a revoke. Two things follow. `/admin/cleaning` **refuses to mint a
+listed on his screen with a revoke. Two things follow. `/admin/cleaning/team` **refuses to mint a
 link until her PIN is set**, since a link minted first can only tell her no code exists. And the
 enrol route hands out the PIN cookie with the device cookie, so the gate she would have met on
 the next screen is not asked a second time: it moved one screen earlier rather than being added
@@ -1052,7 +1053,7 @@ Then set `CLEANING_LOCAL_PATH` to `<fixture>/documents.json` and `npm run dev`. 
 app writes, device records, PINs and last-opened timestamps, lands in
 `<fixture>/documents.state.json` beside it. The dates in the example payload are fixed, so move
 them forward or the whole fixture renders as a schedule that has already happened. Sign in to
-`/admin`, open `/admin/cleaning`, mint a link for one person and open it: that is the whole
+`/admin`, open `/admin/cleaning/team`, mint a link for one person and open it: that is the whole
 flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps

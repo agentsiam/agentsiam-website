@@ -1,58 +1,118 @@
 import Link from "next/link";
-import { CleaningMove, CleaningUndoMove, type Candidate } from "@/components/admin/cleaning-move";
-import { englishLine } from "@/lib/cleaning/english";
-import { CleaningPerson, type DeviceRow } from "@/components/admin/cleaning-person";
+import {
+  CleaningMove,
+  CleaningUndoMove,
+  CleaningWhen,
+  type Candidate,
+} from "@/components/admin/cleaning-move";
+import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
-import { movedAway, readAssignments } from "@/lib/cleaning/assign";
+import { movedAway, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
+import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
+  addDays,
   parseDocument,
   propertyOf,
+  sortVisits,
   todayInBangkok,
   visitSlug,
   type TeamDocument,
   type Visit,
 } from "@/lib/cleaning/document";
+import { englishLine } from "@/lib/cleaning/english";
 import { ADMIN_CLEANING, adminCleaningPersonPath } from "@/lib/cleaning/routes";
-import { knownPeople, listDevices, pinSetAt } from "@/lib/cleaning/devices";
-import { readNote, storeDescription, storeProblem } from "@/lib/cleaning/store";
+import { readNote, storeProblem } from "@/lib/cleaning/store";
+import { dayWordsOf } from "@/lib/cleaning/thai-date";
 
 /**
- * Paul's one screen for the cleaning app: three people, their enrolled phones with a name
- * and a delete on each, a PIN each and a fresh enrolment link.
+ * Paul's board: the next two weeks of cleans, one card per job, everyone on it and how each of
+ * them has answered. What is waiting on him sits above it.
  *
- * Revoking a phone deletes its device record, which stops that cookie resolving on the next
- * request. **No door is reprogrammed**, which is what the brief asks for: per-person door
- * codes exist so that losing a phone costs one lock slot, and an app session is a second
- * thing that can be lost, so it needs its own way to be killed.
+ * Until December 2026 this address was the phones screen, with the declined cleans stacked on
+ * top, and the only way to see the week was to open each person's messages page in turn. The
+ * phones moved to /admin/cleaning/team, unchanged.
  *
- * Who exists comes from the store, not from a roster in this repository. The app holds no
- * roster at all: a person appears here because the schedule run published a document for
- * her, or because she has a phone enrolled. A second property or a fourth colleague
- * therefore needs nothing changed here.
+ * **One card per job, not per person.** A slug is the date, the hour and the house, so the
+ * cleaner and the laundry run on one turnover share it, and that is how a card collects both.
+ * It is the same grouping the move logic already relies on: reassigning the clean never
+ * reassigns the laundry.
  *
- * There is no door code and no schedule on this screen, deliberately. Both live in a
- * published document that only the phone it belongs to can open.
+ * **Everything is read the way the phones read it.** Each person's schedule comes through
+ * `scheduleFor`, so a clean Paul has moved or given away is shown where it now is, and her
+ * answer comes from `acceptState` over that same list. The board and her phone cannot
+ * disagree about who holds a clean or whether she said yes.
  *
- * **The one exception is a clean somebody turned down.** Paul, 18/11/2026: a clean she has
- * rejected should not be on her schedule, and it should come back here for him to give to
- * somebody else. It is off her screens entirely from that moment, so this is the only place
- * it exists, and a block nobody notices would be a clean nobody does. It stands above the
- * people for that reason, in red, and it clears itself when the next run of the
- * `cleaning-schedule` skill gives that clean to another person or moves it.
+ * **The "turned down" and "moved" lists still read the published documents**, exactly as they
+ * did before, because they are the one place that has to show what the skill said before
+ * anybody moved anything. The skill does not read the app's moves: that is open in the product
+ * system, and these two lists say so in their own words until it is fixed.
+ *
+ * Never a door code. Whether a person has her own code for a house is read, as before, only
+ * to warn before a clean is given to somebody who would see the job and not the number.
  */
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminCleaningPage() {
+/** How far ahead the board looks. Two weeks covers a weekly mid-stay slot twice and is what
+ * fits on one screen; anything later still shows in the waiting list above. */
+const BOARD_DAYS = 14;
+
+type Status = "accepted" | "waiting" | "declined";
+
+type Seat = {
+  person: string;
+  role: string;
+  status: Status;
+  at: string | null;
+  /** Who the skill published this clean to, when Paul has given it to this person instead. */
+  givenBy: string | null;
+  movedWhen: boolean;
+  visit: Visit;
+};
+
+type Card = {
+  slug: string;
+  date: string;
+  time: string;
+  house: string | null;
+  type: string | null;
+  note: string | null;
+  seats: Seat[];
+};
+
+/** "da" reads as "Da". Keys are the only English form of a name the store carries. */
+function shown(person: string): string {
+  return person.charAt(0).toUpperCase() + person.slice(1);
+}
+
+/** "Thu 3 Dec", short enough to sit on one line beside the day's cards. UTC because these
+ * are calendar dates, the same rule as src/lib/cleaning/english.ts. */
+const SHORT_DAY = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+function shortDay(iso: string): string {
+  return SHORT_DAY.format(Date.parse(`${iso}T00:00:00Z`));
+}
+
+function stamp(iso: string | null): string {
+  return iso ? iso.slice(0, 16).replace("T", " ") : "";
+}
+
+export default async function AdminCleaningBoardPage() {
   await requireSession(ADMIN_CLEANING);
 
   const problem = storeProblem();
   if (problem) {
     return (
       <div>
-        <Heading />
+        <CleaningHeading />
+        <CleaningTabs current="board" />
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
@@ -68,56 +128,123 @@ export default async function AdminCleaningPage() {
     failure = error instanceof Error ? error.message : "The store could not be read.";
   }
 
-  const rows: Array<{
-    person: string;
-    devices: DeviceRow[];
-    pinSetAt: string | null;
-    hasDocument: boolean;
-  }> = [];
-  // **This screen reads the published documents and not the merged schedules**, because it is
-  // the one place that has to show what the skill said before anybody moved anything.
-  const documents = new Map<string, TeamDocument | null>();
-  const declined = new Map<string, Map<string, string>>();
   const today = todayInBangkok();
+  const last = addDays(today, BOARD_DAYS - 1);
+
+  // Both views of every person: what the skill published, and what is in force now.
+  const published = new Map<string, TeamDocument>();
+  const schedules = new Map<string, TeamDocument>();
   for (const person of people) {
-    // readNote rather than a bare key read, because the local fixture keeps the documents
-    // in the file CLEANING_LOCAL_PATH names and not in the state beside it.
     const document = parseDocument(await readNote(person).catch(() => null));
-    documents.set(person, document);
-    rows.push({
-      person,
-      devices: await listDevices(person),
-      pinSetAt: await pinSetAt(person),
-      hasDocument: Boolean(document),
-    });
-    if (!document) continue;
-    const { declinedAt } = await acceptState(person, document.visits).catch(() => ({
-      declinedAt: new Map<string, string>(),
-    }));
-    declined.set(person, declinedAt);
+    if (document) published.set(person, document);
+    const schedule = await scheduleFor(person).catch(() => null);
+    if (schedule) schedules.set(person, schedule);
   }
 
   const moves = await readAssignments().catch(() => new Map());
-  /** Who could take this clean: anybody else with a schedule of her own to merge it into,
-   * and whether her own document carries the codes for that house. */
-  // **The person who turned it down is in the list.** Paul, 19/11/2026: it does not have to go
-  // to somebody else, and picking her own name asks her again rather than moving anything.
+
+  /** Who could take this clean: everyone with a schedule to merge it into, her own name first,
+   * which asks her again rather than moving anything. Codes never travel with a clean, so
+   * whether each one holds her own code for that house is worked out per clean. */
   const candidatesFor = (owner: string, visit: Visit): Candidate[] =>
-    people
-      .filter((one) => documents.get(one))
-      .map((one) => ({
+    [...schedules.entries()]
+      .map(([one, theirs]) => ({
         person: one,
-        role: (documents.get(one) as TeamDocument).role,
-        // Her own code for that house, not merely a block: a cleaner with no slot on the
-        // lock still carries the property's gate, and those two read the same from here.
-        hasCodes: accessFor(documents.get(one) as TeamDocument, visit.property)?.ownCode === true,
+        role: theirs.role,
+        hasCodes: accessFor(theirs, visit.property)?.ownCode === true,
         self: one === owner,
       }))
       .sort((a, b) => Number(b.self) - Number(a.self));
 
-  // Every clean somebody has turned down and nobody has picked up, in the order they happen.
-  // Past ones are left out: a clean last week that was declined is a fact about last week and
-  // there is nothing left to reassign.
+  // The board, and the waiting list, out of the schedules in force.
+  const cards = new Map<string, Card>();
+  const waitingLater: Array<{
+    person: string;
+    slug: string;
+    date: string;
+    time: string;
+    line: string;
+    house: string | null;
+  }> = [];
+  let waitingCount = 0;
+  for (const [person, schedule] of schedules) {
+    const state = await acceptState(person, schedule.visits).catch(() => ({
+      waiting: new Set<string>(),
+      takenAt: new Map<string, string>(),
+      declinedAt: new Map<string, string>(),
+    }));
+    for (const visit of schedule.visits) {
+      if (visit.date < today) continue;
+      const slug = visitSlug(visit);
+      const house = propertyOf(schedule, visit)?.name ?? null;
+      const status: Status = state.declinedAt.has(slug)
+        ? "declined"
+        : state.waiting.has(slug)
+          ? "waiting"
+          : "accepted";
+      if (status === "waiting") {
+        waitingCount += 1;
+        if (visit.date > last) {
+          waitingLater.push({ person, slug, date: visit.date, time: visit.time, line: englishLine(visit), house });
+        }
+      }
+      if (visit.date > last) continue;
+      const move = moves.get(slug);
+      const seat: Seat = {
+        person,
+        role: schedule.role,
+        status,
+        at:
+          status === "declined"
+            ? (state.declinedAt.get(slug) ?? null)
+            : status === "accepted"
+              ? (state.takenAt.get(slug) ?? null)
+              : null,
+        givenBy: move && move.to === person && move.from !== person ? move.from : null,
+        movedWhen: Boolean(visit.movedTo),
+        visit,
+      };
+      const card = cards.get(slug) ?? {
+        slug,
+        date: visit.date,
+        time: visit.time,
+        house,
+        type: visit.type,
+        note: visit.note,
+        seats: [],
+      };
+      card.house ??= house;
+      card.note ??= visit.note;
+      card.seats.push(seat);
+      cards.set(slug, card);
+    }
+  }
+
+  waitingLater.sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.person.localeCompare(b.person),
+  );
+
+  // Cleaning before laundry on a card, then by name, so a card reads the same every time.
+  for (const card of cards.values()) {
+    card.seats.sort(
+      (a, b) =>
+        Number(a.role === "laundry") - Number(b.role === "laundry") ||
+        a.person.localeCompare(b.person),
+    );
+  }
+
+  // Order the cards the way the phones order visits: by date, then by the published hour.
+  const ordered = sortVisits(
+    [...cards.values()].map((card) => ({ ...card.seats[0].visit, slug: card.slug })),
+  ).map((visit) => cards.get(visit.slug as string) as Card);
+  const days: Array<{ date: string; cards: Card[] }> = [];
+  for (let i = 0; i < BOARD_DAYS; i += 1) {
+    const date = addDays(today, i);
+    days.push({ date, cards: ordered.filter((card) => card.date === date) });
+  }
+
+  // Declined and moved, out of the published documents, exactly as this screen always read them.
   const turnedDown: Array<{
     person: string;
     slug: string;
@@ -127,7 +254,6 @@ export default async function AdminCleaningPage() {
     at: string;
     candidates: Candidate[];
   }> = [];
-  // And every clean he has already moved, so that a move can be read back and undone.
   const moved: Array<{
     from: string;
     to: string;
@@ -137,20 +263,15 @@ export default async function AdminCleaningPage() {
     house: string | null;
     at: string;
   }> = [];
-  for (const person of people) {
-    const document = documents.get(person);
-    if (!document) continue;
-    const declinedAt = declined.get(person) ?? new Map<string, string>();
+  for (const [person, document] of published) {
+    const { declinedAt } = await acceptState(person, document.visits).catch(() => ({
+      declinedAt: new Map<string, string>(),
+    }));
     for (const visit of document.visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
       const house = propertyOf(document, visit)?.name ?? null;
       const move = moves.get(slug);
-      // A move whose clean has changed since has lapsed, and the clean is back with the
-      // person it was published to. And only the person it was taken from has lost it: her
-      // laundry colleague on the same job shares the slug and still has her own run. Asked
-      // through movedAway, the same test the schedules use, so this screen and her phone
-      // cannot disagree about who has the clean.
       if (move && movedAway(move, person, visit)) {
         moved.push({ from: person, to: move.to, slug, line: englishLine(visit), date: visit.date, house, at: move.at });
         continue;
@@ -160,11 +281,6 @@ export default async function AdminCleaningPage() {
       turnedDown.push({
         person,
         slug,
-        // **His screen, so the English line.** A published line is finished Thai with her name
-        // inside it, and a clean he has moved to another day has no published line left worth
-        // printing: it reads as the hour alone, which is what sent him here. This composes the
-        // day and the hour from the ISO date, which is true of every clean whatever has
-        // happened to it.
         line: englishLine(visit),
         date: visit.date,
         house,
@@ -178,43 +294,54 @@ export default async function AdminCleaningPage() {
 
   return (
     <div>
-      <Heading />
+      <CleaningHeading />
+      <CleaningTabs current="board" />
+
       {failure ? (
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {failure}
         </p>
       ) : null}
-      {!failure && rows.length === 0 ? (
+      {!failure && schedules.size === 0 ? (
         <p className="mt-4 rounded-box border border-hairline bg-surface p-4 text-sm text-muted">
-          Nothing is published yet, so there is nobody to enrol. The cleaning-schedule skill
-          publishes a document per person on every run; until it has, this screen has no rows.
+          Nothing is published yet. The cleaning-schedule skill publishes a schedule per person
+          on every run; until it has, there is no board.
         </p>
       ) : null}
+
+      {schedules.size > 0 ? (
+        <p className="mt-4 text-sm text-text">
+          <span className={turnedDown.length ? "font-semibold text-deep-red" : "text-muted"}>
+            {turnedDown.length} turned down
+          </span>
+          <span className="text-muted"> · </span>
+          <span className={waitingCount ? "font-semibold text-deep-gold" : "text-muted"}>
+            {waitingCount} waiting for an answer
+          </span>
+          <span className="text-muted"> · {moved.length} moved by you</span>
+        </p>
+      ) : null}
+
       {turnedDown.length > 0 ? (
         <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
           <h2 className="text-sm font-semibold text-deep-red">
             Turned down, waiting for you to reassign
           </h2>
           <p className="mt-1 max-w-[60ch] text-xs text-deep-red">
-            She has said she cannot do these and they are off her screens. Give one to another
-            cleaner here and it is on her schedule at once, waiting for her to accept it. The
-            cleaning-schedule skill still publishes it under the old name, so the LINE Note
-            from the last run disagrees until you move it there too.
+            These are off her screens. Give one to another cleaner and it is on that person&apos;s
+            schedule at once, waiting for her to accept. The cleaning-schedule skill does not see
+            this and still publishes it under the old name.
           </p>
           <ul className="mt-3 space-y-2">
             {turnedDown.map((one) => (
-              <li
-                key={`${one.person}-${one.date}-${one.line}`}
-                className="rounded-box bg-bg p-3 text-sm"
-              >
+              <li key={`${one.person}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
-                  {one.date}
-                  {one.house ? ` · ${one.house}` : ""} · declined by{" "}
+                  {one.house ? `${one.house} · ` : ""}declined by{" "}
                   <Link href={adminCleaningPersonPath(one.person)} className="underline">
-                    {one.person}
+                    {shown(one.person)}
                   </Link>{" "}
-                  on {one.at.slice(0, 16).replace("T", " ")}
+                  on {stamp(one.at)}
                 </p>
                 <CleaningMove slug={one.slug} from={one.person} candidates={one.candidates} />
               </li>
@@ -223,25 +350,66 @@ export default async function AdminCleaningPage() {
         </section>
       ) : null}
 
+      <div className="mt-6 space-y-3">
+        {days.map((day) => (
+          <section
+            key={day.date}
+            className={`grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)] ${
+              day.cards.length === 0 ? "opacity-60" : ""
+            }`}
+          >
+            <h2 className="whitespace-nowrap sm:pt-2">
+              {day.date === today ? "Today · " : ""}
+              {shortDay(day.date)}
+            </h2>
+            {day.cards.length === 0 ? (
+              <p className="text-xs text-muted sm:pt-3">No cleans</p>
+            ) : (
+              <div className="space-y-2">
+                {day.cards.map((card) => (
+                  <JobCard key={card.slug} card={card} schedules={schedules} candidatesFor={candidatesFor} />
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+
+      {waitingLater.length > 0 ? (
+        <section className="mt-6 rounded-box border border-hairline bg-surface p-4">
+          <h2 className="text-sm font-semibold text-text">Later, still waiting for an answer</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {waitingLater.map((one) => (
+              <li key={`${one.person}-${one.slug}`} className="text-text">
+                {one.line}
+                {one.house ? ` · ${one.house}` : ""} ·{" "}
+                <Link href={adminCleaningPersonPath(one.person)} className="underline">
+                  {shown(one.person)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {moved.length > 0 ? (
-        <section className="mt-4 rounded-box border border-hairline bg-surface p-4">
+        <section className="mt-6 rounded-box border border-hairline bg-surface p-4">
           <h2 className="text-sm font-semibold text-text">Moved to somebody else</h2>
           <p className="mt-1 max-w-[60ch] text-xs text-muted">
-            The cleaner named second has these now and the first one does not. The skill still
-            publishes them under the old name, so this holds until you change the run; giving
-            one back puts it where the skill says it belongs.
+            The second name has these now. The skill still publishes them under the first, so
+            this holds until the run changes; giving one back puts it where the skill says.
           </p>
           <ul className="mt-3 space-y-2">
             {moved.map((one) => (
               <li key={one.slug} className="rounded-box bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
-                  {one.date}
-                  {one.house ? ` · ${one.house}` : ""} · {one.from} to{" "}
+                  {one.house ? `${one.house} · ` : ""}
+                  {shown(one.from)} to{" "}
                   <Link href={adminCleaningPersonPath(one.to)} className="underline">
-                    {one.to}
+                    {shown(one.to)}
                   </Link>{" "}
-                  on {one.at.slice(0, 16).replace("T", " ")}
+                  on {stamp(one.at)}
                 </p>
                 <CleaningUndoMove slug={one.slug} to={one.to} />
               </li>
@@ -249,37 +417,97 @@ export default async function AdminCleaningPage() {
           </ul>
         </section>
       ) : null}
-
-      {rows.map((row) => (
-        <CleaningPerson
-          key={row.person}
-          person={row.person}
-          devices={row.devices}
-          pinSetAt={row.pinSetAt}
-          hasDocument={row.hasDocument}
-        />
-      ))}
     </div>
   );
 }
 
-function Heading() {
+const STATUS_STYLE: Record<Status, string> = {
+  accepted: "bg-wash-green text-deep-green",
+  waiting: "bg-wash-gold text-deep-gold",
+  declined: "bg-wash-red text-deep-red",
+};
+
+const STATUS_WORD: Record<Status, string> = {
+  accepted: "accepted",
+  waiting: "not answered",
+  declined: "declined",
+};
+
+function JobCard({
+  card,
+  schedules,
+  candidatesFor,
+}: {
+  card: Card;
+  schedules: Map<string, TeamDocument>;
+  candidatesFor: (owner: string, visit: Visit) => Candidate[];
+}) {
+  const needsYou = card.seats.some((seat) => seat.status !== "accepted");
   return (
-    <>
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        Cleaning team phones
-      </h1>
-      <p className="mt-2 max-w-[60ch] text-sm text-muted">
-        One row per person, from {storeDescription()}. An enrolment link is opened with her
-        PIN, so set that first, and it then enrols every browser she opens it in for thirty
-        days. A phone that opens the app in LINE and in its own browser is two rows, because
-        the two keep separate cookies and only her own browser can hold the offline codes.
-        Name them, or nothing on the row says which is which. Revoking one stops it opening
-        the app and touches no lock.
+    <article
+      className={`rounded-box border bg-bg p-3 ${
+        card.seats.some((seat) => seat.status === "declined")
+          ? "border-deep-red/40"
+          : needsYou
+            ? "border-deep-gold/40"
+            : "border-hairline"
+      }`}
+    >
+      <p className="text-sm font-semibold text-text">
+        {card.time || "No hour"}
+        {card.house ? ` · ${card.house}` : ""}
+        {card.type ? <span className="font-normal text-muted"> · {card.type}</span> : null}
       </p>
-    </>
+      {card.note ? <p className="mt-1 text-xs text-text">{card.note}</p> : null}
+      <ul className="mt-2 space-y-1.5">
+        {card.seats.map((seat) => {
+          const schedule = schedules.get(seat.person);
+          return (
+            <li key={seat.person} className="text-sm">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Link
+                  href={adminCleaningPersonPath(seat.person)}
+                  className="font-semibold text-text underline decoration-hairline underline-offset-2"
+                >
+                  {shown(seat.person)}
+                </Link>
+                <span className="text-xs text-muted">{seat.role}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[seat.status]}`}
+                  title={seat.at ? stamp(seat.at) : undefined}
+                >
+                  {STATUS_WORD[seat.status]}
+                </span>
+                {seat.givenBy ? (
+                  <span className="text-xs text-muted">given by you, was {shown(seat.givenBy)}</span>
+                ) : null}
+                {seat.movedWhen ? <span className="text-xs text-muted">time moved by you</span> : null}
+              </div>
+              {/* The same two controls her messages page carries, folded so the board stays a
+                  board. Her own name is first in the list and asks her again. */}
+              {schedule ? (
+                <details className="mt-1">
+                  <summary className="cursor-pointer text-xs font-semibold text-muted">Change</summary>
+                  <CleaningMove
+                    slug={card.slug}
+                    from={seat.person}
+                    candidates={candidatesFor(seat.person, seat.visit)}
+                  />
+                  <CleaningWhen
+                    slug={card.slug}
+                    person={seat.person}
+                    date={seat.visit.date}
+                    time={seat.visit.time}
+                    label={seat.visit.dayLabel ?? ""}
+                    moved={seat.movedWhen}
+                    composes={Boolean(dayWordsOf(schedule))}
+                  />
+                </details>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </article>
   );
 }

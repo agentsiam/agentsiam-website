@@ -143,9 +143,14 @@ export function cleaningPhotoSrc(path: string): string {
   return `${CLEANING_API_PHOTO}/${parts.join("/")}`;
 }
 
-/** Paul's one screen, inside the admin he already signs in to. It holds device
- * bookkeeping and never a door code or a schedule. */
+/** Paul's board of the next two weeks: every clean, who is on it and how each of them has
+ * answered, with whatever is waiting on him at the top. Never a door code. */
 export const ADMIN_CLEANING = "/admin/cleaning";
+
+/** The team's phones, PINs and enrolment links: device bookkeeping, kept off the board so the
+ * screen he opens every day shows only the work. A static segment, so it wins over the
+ * person route beside it, and a person keyed `team` could never have a messages page. */
+export const ADMIN_CLEANING_TEAM = `${ADMIN_CLEANING}/team`;
 
 /** One person's cleans and the conversation about each, which is Paul's end of the thread
  * her job screen shows. Its own screen rather than a section of the phones screen, which
