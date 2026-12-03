@@ -1058,6 +1058,19 @@ flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps
 
+- **The sales agent cannot yet follow up on LINE, WhatsApp or Messenger (03/12/2026).** The
+  agent, the Buzz agent included, is to read each owner's and renter's conversation and send
+  follow-ups a person has approved, through connectors built here and in the bridge rather than
+  bought: the website receives and stores each channel, and the bridge at
+  `/Users/paulb/code/whatsapp-bridge` becomes the one connector the agent uses for all of them.
+  Email needs none of this, because the Zoho mailbox is already reachable from Claude. Built:
+  LINE receiving and sending, under "LINE messages for the sales agent", not yet switched on.
+  Not built: the bridge does not call the LINE endpoints, and nothing yet exposes either channel
+  to the agent as a connector it can use from claude.ai or on a schedule; there is no Messenger
+  receiver, and Meta allows a Page to answer only within 24 hours of the person's last message,
+  or for up to 7 days by a person using the Human Agent tag once Meta has approved it; and
+  WhatsApp still waits on the number moving to the Cloud API app, in the entry on that number
+  below.
 - **Garden Pavilion and Thai Garden House are built and not shipped (03/12/2026).** Two
   enquiry-only S7 pages for one owner's garden compound in Don Kaeo, Mae Rim, on the branch
   `s7-don-kaeo-houses`. Three things hold them. The owner has not yet confirmed that the rent
