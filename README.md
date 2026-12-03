@@ -1104,11 +1104,14 @@ flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps
 
-- **The sales agent cannot yet follow up on LINE, WhatsApp or Messenger (03/12/2026).** The
-  agent, the Buzz agent included, is to read each owner's and renter's conversation and send
-  follow-ups a person has approved, through connectors built here and in the bridge rather than
-  bought: the website receives and stores each channel, and the bridge at
-  `/Users/paulb/code/whatsapp-bridge` becomes the one connector the agent uses for all of them.
+- **The sales agent cannot yet follow up on LINE, WhatsApp or Messenger (03/12/2026).** A
+  sales-support agent, separate from the Buzz agent Ariya, who stays on guests, is to read each
+  owner's and renter's conversation and draft follow-ups. It sends nothing itself: Paul or Nils
+  approves every message to a lead, on every channel, WhatsApp included, while Ariya's guest
+  replies go out as before. The split is by agent rather than by contact, because the CRM keeps
+  no phone number to tell a lead from a guest. It runs on connectors built here and in the
+  bridge rather than bought: the website receives and stores each channel, and the bridge at
+  `/Users/paulb/code/whatsapp-bridge` becomes the one connector both agents use.
   Email needs none of this, because the Zoho mailbox is already reachable from Claude. Built:
   LINE receiving and sending, under "LINE messages for the sales agent", not yet switched on.
   Not built: the bridge does not call the LINE endpoints, and nothing yet exposes either channel
