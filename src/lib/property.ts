@@ -57,6 +57,12 @@ export type Property = {
   lat: number;
   lng: number;
   /**
+   * Radius in metres of the neighbourhood circle on the page map, when the default 600 would
+   * leave the house outside it. Set from the distance between this public point and the
+   * profile's pin, never published as that distance.
+   */
+  mapRadius?: number;
+  /**
    * Property type, from the handoff's filter vocabulary: apartment, townhouse, house or
    * villa. English is the key, so filtering stays language-independent.
    */
@@ -702,6 +708,8 @@ export const GARDEN_PAVILION: Property = {
   // Public point, not the house: see above.
   lat: 18.88,
   lng: 98.97,
+  // The house is just over 600m from this point, so the circle is widened to hold it.
+  mapRadius: 900,
   type: "house",
   bedrooms: 1,
   bathrooms: 1,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AreaMap } from "@/components/area-map";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { StayRequestForm } from "@/components/stay-request-form";
 import { getDictionary } from "@/i18n";
@@ -162,6 +163,18 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
             <p className="mt-1.5 text-[13px] text-muted">{areaVibe(t, area)}</p>
             <p className="mt-1.5 text-[13px] text-muted">{t.addressAfterBooking}</p>
           </section>
+
+          {/* The neighbourhood on a map: a circle on the public point, never a pin. See
+              AreaMap for why. */}
+          <figure className="mt-5">
+            <AreaMap
+              lat={property.lat}
+              lng={property.lng}
+              label={t.areaMapLabel.replace("{name}", property.title)}
+              radius={property.mapRadius}
+            />
+            <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
+          </figure>
 
           {nearby.length > 0 ? (
             <section className="mt-8">
