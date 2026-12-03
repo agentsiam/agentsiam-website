@@ -108,7 +108,7 @@ export default async function DraftsAdminPage() {
                 Drafted by {d.author}, {when(d.createdTs)}
               </span>
             </div>
-            {d.note ? <p className="mt-2 text-sm text-text">{d.note}</p> : null}
+            {d.note ? <p className="mt-2 whitespace-pre-wrap text-sm text-text">{d.note}</p> : null}
 
             <div className="mt-3 rounded-[10px] bg-surface-2 p-3 text-sm">
               <p className="text-xs font-medium text-muted">
