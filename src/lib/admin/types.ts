@@ -481,6 +481,11 @@ export type PoolProperty = {
   nightly_from_thb: string;
   monthly_short_let_thb: string;
   g2_terms_agreed: string;
+  /** Who pays the introduction fee: `owner` (the default, the standard terms) or `renter`
+   * (the renter-paid alternative, where AgentSiam collects the rent and pays the owner theirs
+   * in full). Read through `feePaidBy()` in owner-delivery.ts, which takes anything else as
+   * `owner`. */
+  fee_paid_by: string;
   source: string;
   first_contact_date: string;
   last_contact_date: string;
@@ -526,6 +531,7 @@ export function emptyPoolProperty(): PoolProperty {
     nightly_from_thb: "",
     monthly_short_let_thb: "",
     g2_terms_agreed: "no",
+    fee_paid_by: "owner",
     source: "",
     first_contact_date: "",
     last_contact_date: "",

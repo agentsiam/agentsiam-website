@@ -242,8 +242,8 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     },
     terms: (() => {
       if (match.termsAgreed) return null;
-      const th = termsMessage(fee, match.property.contact_channel, "th");
-      const en = termsMessage(fee, match.property.contact_channel, "en");
+      const th = termsMessage(fee, match.property.contact_channel, "th", match.feePaidBy);
+      const en = termsMessage(fee, match.property.contact_channel, "en", match.feePaidBy);
       return th && en ? { th, en } : null;
     })(),
     details: {

@@ -286,6 +286,8 @@ function locationStep(house: PortfolioHouse, requirement: Requirement): Step {
  */
 export const SITE_HOUSE_POOL_ROWS: Record<string, string> = {
   changkhlanpoolvilla: "P-0012",
+  gardenpavilion: "P-0007",
+  thaigardenhouse: "P-0024",
 };
 
 /**

@@ -63,8 +63,10 @@ export const runtime = "nodejs";
  * search or AI answer produced the lead, and it costs the renter one line.
  *
  * Nationality, passport, identity document and payment details are not collected, here or
- * on the form. None is needed to match a property, and the renter is charged nothing for an
- * introduction.
+ * on the form. None is needed to match a property. A renter is charged nothing for an
+ * introduction to an owner-paid house; for a renter-paid one (`fee_paid_by` on the pool row)
+ * the fee is inside the one all-in price the renter is quoted, and it is never shown apart.
+ * Either way nothing is taken through this form.
  */
 
 const MAX = {
