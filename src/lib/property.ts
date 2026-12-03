@@ -708,7 +708,8 @@ export const GARDEN_PAVILION: Property = {
   // The site price Nils set: the owner's rent plus the renter's fee, over 30.5 nights, rounded
   // up. All in; the fee is never shown separately. The rent is on pool row P-0007.
   fromPrice: 950,
-  features: ["pool", "kitchen", "washer"],
+  // Not "kitchen": its label is "Full kitchen", and the profile says only "large kitchen".
+  features: ["pool", "washer"],
   beds24: null,
   currency: "THB",
   maxGuests: 2,
