@@ -418,7 +418,7 @@ console.log(`library: ${places.length} places`);
     throw new Error(
       `${clashes.length} Google Maps link(s) are used by more than one place:\n${lines.join("\n")}\n\n` +
         `One of each pair is pinned where it is not. Correct the link in ` +
-        `scripts/guide-extra.csv, or add it to SHARED_LINKS in this script with the reason ` +
+        `scripts/guide-places.csv, or add it to SHARED_LINKS in this script with the reason ` +
         `it is genuinely one listing.`,
     );
   }

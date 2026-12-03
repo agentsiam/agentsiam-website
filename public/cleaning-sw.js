@@ -90,14 +90,13 @@ const CODES = "/api/cleaning/codes";
 const GATE_HEADER = "X-Cleaning-Gate";
 
 /**
- * The header carrying the moment a saved door code page stops being allowed, in epoch
+ * The header carrying the moment a saved door code answer stops being allowed, in epoch
  * milliseconds.
  *
  * A deadline and never a flag, because this phone may have been offline for days and a flag
- * would mean "keep it forever". The app sets it only on a codes page with a live PIN
- * session behind it, and sets it to the shorter of what is left of that session and seven
- * days, so a phone lost and never online again holds the codes for a week at the outside
- * rather than for the month the session runs.
+ * would mean "keep it forever". The app sets it only on /api/cleaning/codes with a live PIN
+ * session behind it, and sets it to the end of the day at the house, never later than what
+ * is left of that session or seven days.
  *
  * The same string is CLEANING_KEEP_HEADER in src/lib/cleaning/routes.ts, which carries the
  * full reasoning, and the window itself is in src/lib/cleaning/session.ts. Duplicated as a

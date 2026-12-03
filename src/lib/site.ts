@@ -284,11 +284,11 @@ export const ROUTES: RouteMeta[] = [
   { path: "/house-for-rent-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
   // Owner page for "do I need a licence to rent out my condo short term in Chiang Mai".
   { path: "/short-term-rental-licence-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
-  // The two editorial outlets and their articles, all English-only. See src/lib/editorial.ts
-  // for why the prose is not in the dictionaries and what that costs. The index pages are
-  // listed ahead of their articles so a crawler meets the hub first, and every article route
-  // is derived from ARTICLES rather than written out, so publishing a piece puts it in the
-  // sitemap and nothing has to be remembered here.
+  // The two editorial outlets and their articles, each in the languages its `publishedIn`
+  // names. See src/lib/editorial.ts for why the prose is not in the dictionaries and what
+  // that costs. The index pages are listed ahead of their articles so a crawler meets the
+  // hub first, and every article route is derived from ARTICLES rather than written out, so
+  // publishing a piece puts it in the sitemap and nothing has to be remembered here.
   { path: "/journal", changeFrequency: "monthly", priority: 0.6, publishedIn: JOURNAL_LOCALES },
   {
     path: "/host-newsletter",

@@ -353,12 +353,11 @@ import silveroakvilla_37 from "@/photos/silveroakvilla/38-f1d7306c.jpeg";
 import silveroakvilla_38 from "@/photos/silveroakvilla/39-e85cae14.jpeg";
 import silveroakvilla_39 from "@/photos/silveroakvilla/40-6fd07ae5.jpeg";
 import silveroakvilla_40 from "@/photos/silveroakvilla/41-af53a59e.jpeg";
-import team_0 from "@/photos/team/agentsiam-team-group-portrait.jpg";
-import team_1 from "@/photos/team/Nils_m_portrait_as_Co-founder.jpeg";
-import team_2 from "@/photos/team/Paul_b__portrait_as_Co-founder.jpg";
-import team_3 from "@/photos/team/Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg";
-import team_4 from "@/photos/team/Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg";
-import team_5 from "@/photos/team/thicha_maseng_portrait_as_Project_Coordinator.jpg";
+import team_0 from "@/photos/team/Nils_m_portrait_as_Co-founder.jpeg";
+import team_1 from "@/photos/team/Paul_b__portrait_as_Co-founder.jpg";
+import team_2 from "@/photos/team/Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg";
+import team_3 from "@/photos/team/Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg";
+import team_4 from "@/photos/team/thicha_maseng_portrait_as_Project_Coordinator.jpg";
 
 export type Photo = {
   src: StaticImageData;
@@ -746,11 +745,10 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: silveroakvilla_40, file: "41-af53a59e.jpeg", alt: "The wood dining table and chairs in front of the long kitchen counter, fridge and wood cupboards" },
   ],
   "team": [
-    { src: team_0, file: "agentsiam-team-group-portrait.jpg", alt: "The AgentSiam team, the five people who run the company" },
-    { src: team_1, file: "Nils_m_portrait_as_Co-founder.jpeg", alt: "Nils, co-founder of AgentSiam" },
-    { src: team_2, file: "Paul_b__portrait_as_Co-founder.jpg", alt: "Paul, co-founder of AgentSiam" },
-    { src: team_3, file: "Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg", alt: "Patthanapong, appraisal and real estate specialist at AgentSiam" },
-    { src: team_4, file: "Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg", alt: "Jen, digital and creative consultant at AgentSiam" },
-    { src: team_5, file: "thicha_maseng_portrait_as_Project_Coordinator.jpg", alt: "Thicha, project coordinator at AgentSiam" },
+    { src: team_0, file: "Nils_m_portrait_as_Co-founder.jpeg", alt: "Nils, co-founder of AgentSiam" },
+    { src: team_1, file: "Paul_b__portrait_as_Co-founder.jpg", alt: "Paul, co-founder of AgentSiam" },
+    { src: team_2, file: "Patthanapong_p_portrait_Appraisal_&_RealEstate_Specialist_as.jpg", alt: "Patthanapong, appraisal and real estate specialist at AgentSiam" },
+    { src: team_3, file: "Phakkaya_jen_k__portrait_as_Digital_&_Creative_Consultant.jpg", alt: "Jen, digital and creative consultant at AgentSiam" },
+    { src: team_4, file: "thicha_maseng_portrait_as_Project_Coordinator.jpg", alt: "Thicha, project coordinator at AgentSiam" },
   ],
 };

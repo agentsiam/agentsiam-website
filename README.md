@@ -15,23 +15,28 @@ Verified green on 09/11/2026: `next build`, `tsc --noEmit` and `eslint .` all cl
 
 ## Routes
 
-English lives at the bare path. Thai and Chinese are prefixed. Every route exists in all
-three languages.
+English lives at the bare path. Thai and Chinese are prefixed. Every public route exists in
+all three languages.
 
 | Route | State |
 |---|---|
-| `/` | Real. Guest-led: hero, audience fork, the property, why book direct, review, owner band. |
-| `/how-it-works` | Real. The owner conversion page: six services as a menu, routes by owner situation, qualifier, TM30, FAQ. |
+| `/` | Real. Guest-led: hero, every listed house as a tile, the rating and direct reviews, long stays, why book direct, FAQ, an owner signpost. |
+| `/how-it-works` | Real. The owner conversion page: management first, what is included, the houses and the team, routes by owner situation, the other services, FAQ, the owner form. |
 | `/properties` | Real. Server-rendered search results, URL-driven filters. |
-| `/destinations` + `/destinations/<area>` | Real. Eight neighbourhoods, prerendered per locale. |
+| `/destinations` + `/destinations/<area>` | Real. Eleven neighbourhoods, prerendered per locale. |
 | `/lotushouse` | Real. Live Beds24 availability, prices, instant booking and requests. |
-| `/lotushouse/local-guide` | Real. The guest guide, filterable. Place prose is English on every locale. |
+| `/lotushouse/local-guide` + `/cosmoshouse/local-guide` | Real. The guest guide from each house, filterable. Place prose is English on every locale. |
+| `/cosmoshouse`, `/maerimhouse`, `/changkhlanpoolvilla` and the six villas in `src/lib/property.ts` | Real. Listed for enquiry only: no Beds24 IDs, no price, no booking panel. |
+| `/house-for-rent-chiang-mai` | Real. The monthly renter request form, writing to the CRM. |
+| `/short-term-rental-licence-chiang-mai` | Real. The owner licensing explainer. |
 | `/management/<city>` | Real. Owner pages for Phuket and Bangkok, from `src/lib/management-cities.ts`. |
-| `/contact` | Real. Owner intake, submits through `/api/contact` to Resend. |
+| `/contact` | Real. Owner intake, submits through `/api/contact`, mailed by Zoho SMTP (`src/lib/mailer.ts`). |
 | `/journal` + `/host-newsletter` | Real. The two editorial hubs: masthead, lead piece, email sign-up through `/api/subscribe`, a rail into the rest of the site. One article each. |
 | `/business-services` | Real. The four non-STR service pillars. Footer-linked only. |
 | `/terms-and-conditions` | Real text, **not reviewed by counsel**. |
 | `/privacy-policy` | Real text. Describes the fields the contact form actually collects. |
+| `/review/<token>` | Real. A direct-booking guest's review form, reached only by a signed link. Noindex. |
+| `/admin` and `/cleaning` | Real. The CRM admin and the cleaning team's app, outside the locale tree. See their sections below. |
 
 `/about` is gone — the design folds the company story into `/how-it-works`. `next.config.ts`
 redirects the old URL permanently, in all three languages.
@@ -92,12 +97,11 @@ wireframe. The `.dc.html` files are design references, not code to copy; they ar
 `src/` using this codebase's own patterns.
 
 What was taken from it: the design tokens (now in `src/app/globals.css`), the block sequence
-and CTA hierarchy of every page, the owner-page copy, the qualifier's verdict logic, and the
-Thai and Chinese dictionaries.
+and CTA hierarchy of every page, the owner-page copy, and the Thai and Chinese dictionaries.
 
 What was deliberately **not** taken:
 
-- **The handoff's 20 invented properties.** `src/lib/property.ts` carries the one real property
+- **The handoff's 20 invented properties.** `src/lib/property.ts` carries real houses only
   instead. The design's own argument is that nothing on the site is a claim a reader could not
   check; seeding a portfolio with fiction breaks it. The eight *areas* are real places and are
   imported, which is why `/destinations/<area>` can carry honest content long before there is
@@ -120,10 +124,11 @@ only has this repo — copy values in rather than referencing across repos at bu
 ## The guest portal
 
 Built to the handoff's Level 0 and Level 1: nav labelled by audience (Guests · Destinations ·
-Property Owners), a hero search bar as the homepage's single primary action, a two-panel fork
-band, server-rendered results, and per-neighbourhood landing pages.
+Property Owners), server-rendered results, and per-neighbourhood landing pages. The homepage
+carries neither the handoff's hero search bar nor its two-panel fork band: it leads on the
+renter offer, and search lives on `/properties`.
 
-- `src/lib/areas.ts` — the eight Chiang Mai neighbourhoods and the three cities. Areas are
+- `src/lib/areas.ts` — the eleven Chiang Mai neighbourhoods and the three cities. Areas are
   real, so an area page is honest with or without inventory. Only Chiang Mai is live; the
   other two cities are selectable and answer with a named "launching soon" page, never an
   unexplained empty result.
@@ -178,11 +183,11 @@ property.
 
 `agentsiam.com` is registered at Wix, and **Wix does not permit nameserver changes**, so
 Resend cannot verify the domain (it needs an `MX` record on a `send` subdomain, which the
-Wix DNS editor cannot create). The domain also **expires 23 September 2026**.
+Wix DNS editor cannot create). The domain's expiry date is in `DNS-EMAIL-RUNBOOK.md`.
 
 `DNS-EMAIL-RUNBOOK.md` has the full picture: the complete current zone, the two ways
 forward (send via Zoho with no DNS changes, or transfer the domain and use Cloudflare +
-Resend), and the missing DKIM/DMARC records. Read it before touching DNS or email config.
+Resend), and the missing DMARC record. Read it before touching DNS or email config.
 
 Note that pointing the domain at Vercel does **not** require moving DNS — Wix handles the
 root A record and the `www` CNAME fine.
@@ -379,9 +384,8 @@ when neither matches, so sending a second renter to the same house does not make
 row. Only non-empty values cross, so a candidate with a blank area cannot wipe an area
 somebody filled in from a later phone call, and the per-stay facts, the price for these
 dates, whether it is free for them, the status on this shortlist, stay on the candidate where
-they belong. `offered_to` is added to and never emptied. `scripts/link-shortlists-to-pool.mjs`
-did this once to the candidates written before the link existed; it reports by default and
-writes only with `--write`.
+they belong. `offered_to` is added to and never emptied. The candidates written before the
+link existed were joined to the pool once, by a script since removed from `scripts/`.
 
 **What "ready to send" means, and it is a judgement rather than a fact.** A candidate counts
 as ready when its availability reads `yes` rather than merely answered, because a property an
@@ -901,22 +905,19 @@ thing the app refused to write down anywhere. Paul's decision: the one moment th
 for is a woman at a gate needing the number for the lock, and that gate is exactly where the
 signal is not, so giving her the dates offline and not the code sent her back to LINE, which
 is the thing the app was built to replace. What makes the copy carryable is that it is not
-unconditional. `src/proxy.ts` puts a deadline on that response and only when a live PIN
-session is behind it, so a codes page fetched any other way is served and never saved; the
-deadline is the shorter of her remaining PIN session and seven days, so a phone lost and
-never online again holds the codes for a week at the outside rather than the month the session
-runs; a copy past its deadline is deleted rather than served; and a revocation wipes it with
-everything else. The header is named in `src/lib/cleaning/routes.ts` and the window is in
-`src/lib/cleaning/session.ts`.
+unconditional. `/api/cleaning/codes` puts a deadline on its answer and only when a live PIN
+session is behind it, so codes fetched any other way are served and never saved; the
+deadline is the end of the day at the house, and never later than her PIN session or seven
+days; a copy past its deadline is deleted rather than served; and a revocation wipes it with
+everything else. The header is named in `src/lib/cleaning/routes.ts` and the deadline is
+`codesKeepUntil` in `src/lib/cleaning/session.ts`.
 
-**The page is still set to `no-store`, which is not a contradiction.** The rule has not
+**The answer is still set to `no-store`, which is not a contradiction.** The rule has not
 become "the codes may be cached", it has become "the codes may be cached by us". No cache
 this app cannot reach is meant to hold them: not the browser's own HTTP cache, not a proxy in
 between. The service worker's copy is the single exception, and it is the exception precisely
 because it takes a deadline and answers to a kill switch. That is the whole difference
-between a cache we can wipe and one we cannot. What the page is set to and what it answers
-are not the same thing today: the known gap on this page's `Cache-Control` says what was
-actually observed.
+between a cache we can wipe and one we cannot.
 
 `npm run test:cleaning-sw` drives that file outside a browser and covers all of it,
 twenty-eight cases with a non-zero exit on any failure; run it after touching the worker, that
@@ -936,16 +937,12 @@ is that the app the team would have got was not the app anyone had tested.
 the properties she works at, put one on each visit, carry one access block per house and hand
 over the date as a label of its own. When it does, the schedule becomes days with jobs under
 them rather than a flat list, each job carries its house, a job screen appears behind every
-card holding the address as a tappable map link and the way into that house's codes, and the
-codes screen lists every house with the one she is going to next at the top. When it does not,
+card holding the address as a tappable map link and, on the day, that house's codes. When it
+does not,
 which is every document the skill publishes today, all of that quietly disappears and the
 screens are exactly what they were: one house, implied, with no chip, no address and one set
 of codes. That fallback is not theoretical, it is the only shape in production, and it is
 checked by pointing the local fixture at a document built before any of this existed.
-
-The codes screen takes `?house=`, and it is ordering and never filtering. The worker matches a
-saved page ignoring the query string, so one saved copy answers every one of those links and
-it has to hold every house or a phone with no signal would open the wrong gate.
 
 **Four environment variables**, documented in `.env.example`: `CLEANING_COOKIE_SECRET`, then
 either the `KV_REST_API_*` pair for the real store or `CLEANING_LOCAL_PATH` for development,
@@ -1063,36 +1060,6 @@ flow, end to end, with nothing live anywhere near it.
   Playwright WebKit, iPhone 13 and desktop. Not yet tried: a review sent from production, which
   is the first write the site makes under `as-operations/`, and the mail notice, which needs
   SMTP or Resend and was not configured locally.
-- ~~**Photographs cannot be uploaded in production, because there is no Blob store (18/11/2026).**~~
-  Resolved the same day. The store is `agentsiam-cleaning-photos`, private, in `iad1`, linked
-  to production, preview and development, and production was redeployed for it, because a
-  variable added after a deployment is built never reaches that deployment. The whole path was
-  then run against the real store: a photograph stored, read back byte for byte through the
-  gated route's own reader, carrying an expiry 31 days out, a traversal refused, the sweep
-  leaving it alone the same day and deleting it with the clock a month on, and the store left
-  empty. Paul's first two photographs from `/admin/cleaning` landed at 09:50 UTC. What the
-  rest of this entry said is kept below because it is still what a missing store looks like.
-  `npx vercel storage status` lists `upstash-kv-chestnut-ribbon` and `agentsiam-whatsapp`, both
-  Upstash for Redis, and `npx vercel env ls` carries no `BLOB_READ_WRITE_TOKEN`, so
-  `photosConfigured()` is false on every environment. From a phone that looks like this: the
-  camera button is there, the photo is picked and shrunk on the device, and the upload answers
-  503 `unconfigured`, which the thread shows as a send that failed. In the logs it looks like
-  this: `/api/cron/cleaning-photos` refuses once a day at 03:20 UTC saying
-  `BLOB_READ_WRITE_TOKEN is not set`, which is the sweep declining to run rather than a sweep
-  that broke. Words on a comment are unaffected and are the whole of what a thread carries
-  today. The fix is creating a Blob store in the Vercel dashboard and connecting it to this
-  project including development: the routes read that one variable and no code changes for it.
-  The one thing still unproven is the one that needs a phone rather than a store: a
-  photograph taken on an actual phone, through its own camera sheet, on mobile data in a
-  house. That is the same gap as the service worker's below and it needs the same thing.
-- ~~**The cleaning app cannot say how old a schedule is, in production (17/11/2026).**~~
-  Resolved the same day in `agentsiam-consulting`, commit `af1a9e7`: `documents()` in
-  `build_note.py` now puts `built_at` on every person's document as well as on the file, so
-  what `publish_note.py` stores under each key carries it and the line renders from the store.
-  It was worth finding because of how it hid: the local fixture is the whole file, so the line
-  rendered in development and would have gone missing only in production, on the one screen
-  that tells a cleaner whether what she is holding is current. Nothing in this repository
-  changed for it; the app read `built_at` off the document already.
 - **No document carries `day_words` yet, so a moved day has no Thai date until one does
   (20/11/2026).** The app composes the day from the seven weekday words and twelve month words
   a document publishes, and checks them against that document's own labels first. Nothing
@@ -1161,14 +1128,6 @@ flow, end to end, with nothing live anywhere near it.
   back for a few hours and no longer can, because the clean is gone from her screens before she
   can reach it. A mis-tap on the cross is a message to Paul, who gives it back to her from the
   admin by moving it to her, or by leaving it where the skill put it.
-- ~~**Reassigning a clean is a file edit and a re-run (18/11/2026).**~~ Resolved the same day.
-  `/admin/cleaning` moves a declined clean to another cleaner, the app applies it over the
-  published documents on every render, and the move survives later runs. What it does not change
-  is the Note or the next run, per the gap above: the skill still publishes that clean to the
-  person its file names, and it is the record in the store that keeps the clean where Paul put
-  it. **A cleaner who has no published document of her own cannot receive one**, because a moved
-  clean is merged into a document and there is nothing to merge it into; the admin refuses that
-  move rather than losing the clean.
 - **A moved clean can land without a door code (18/11/2026).** Codes are per person and per
   house: they live in the access block of each person's own document, so a clean moved to
   somebody who has none for that house arrives with no code behind it. The admin warns before
@@ -1180,42 +1139,16 @@ flow, end to end, with nothing live anywhere near it.
   house she has never been given to reads the same as one she works at every week. The codes
   file has a "Live in lock" column the skill does not read; reading it is what would close that,
   and it is a change there rather than here.
-- **`/cleaning/codes/<slug>` is still mounted and nothing links to it (18/11/2026).** The codes
-  moved onto the schedule and the job screen on 17/11/2026, fetched from `/api/cleaning/codes`
-  with a deadline on the copy, and the page they replaced was left in the tree. It still answers
-  behind the same cookie and PIN, renders the codes into the HTML rather than fetching them, and
-  carries no keep-until header, so the service worker would save that copy with no deadline on
-  it. Only one of the three could reach it, on her own phone, by typing a URL nothing has ever
-  shown her. It should be deleted; it is left standing because deleting a route is a decision and
-  it is not the one Paul asked for tonight.
-- ~~**The cleaning app's Thai is mine and has had no native read (18/11/2026).**~~ Resolved
-  the same day. A Thai speaker read every line and eleven came back corrected; they are in
-  `src/lib/cleaning/strings.ts` exactly as they were given. Two of the corrections turned on
-  how the app works rather than on Thai and were answered from the code: the enrolment link
-  binds whichever phone opens it rather than being tied to one in advance, so it now asks her
-  to open it on the phone she will use; and the marker on a changed visit compares the whole
-  job line, a new per-clean note included, so it says the job details changed rather than
-  naming the date and the time. The sheet that carries every slot, what it has to say and what
-  it must not, now records what was read and what moved:
-  `/Users/paulb/code/agentsiam/agentsiam-consulting/as-work/2026-11-16-cleaning-app-scope/thai-strings-to-write.txt`.
-  **What is still unread is the nine strings added the same evening** for accepting and
-  declining, the title at the top of her first screen among them: they are drafts of mine, they
-  are on the sheet, and they want the next native read. **And the English table**, which is mine
-  and was moved only where a correction moved the meaning; nobody on the team reads it, so it is
-  the lesser half. **And a
-  slot nobody has written still ships as silence rather than as English**: an unwritten string
-  renders as nothing and takes its element with it, at Paul's instruction of 17/11/2026, so
-  nothing in the running app says a sentence is missing. `npm run test:cleaning-strings` is
-  what finds one, and the same run refuses a Latin letter in the Thai.
-- ~~**The app reads a multi-property document the skill does not write yet (17/11/2026).**~~
-  Resolved the same day in `agentsiam-consulting`, commit `b945243`. The payload names the
-  house it is for, every visit carries it along with the date as a label of its own, access is
-  a list of one block per house, and `publish_note.py` takes several of those files and merges
-  them into one document per person. One run is still one house, because a Note names its
-  house in its own title; the merge is what makes two runs one schedule. Nothing in this
-  repository changed for it: the screens already read those fields, and a payload with no
-  property block still publishes what it published yesterday, which is the single-house path
-  production is on.
+- **Nine of the cleaning app's Thai strings and its English table have had no native read
+  (18/11/2026).** The rest of the Thai was read by a Thai speaker and is in
+  `src/lib/cleaning/strings.ts` as given. Unread are the nine strings for accepting and
+  declining, the title at the top of her first screen among them; the sheet that carries every
+  slot records which: `/Users/paulb/code/agentsiam/agentsiam-consulting/as-work/2026-11-16-cleaning-app-scope/thai-strings-to-write.txt`.
+  The English table is the lesser half, since nobody on the team reads it. **A slot nobody has
+  written ships as silence rather than as English**: an unwritten string renders as nothing and
+  takes its element with it, at Paul's instruction of 17/11/2026, so nothing in the running app
+  says a sentence is missing. `npm run test:cleaning-strings` is what finds one, and the same
+  run refuses a Latin letter in the Thai.
 - **The cleaning app's service worker has never run in a real browser (17/11/2026).** Its
   logic is covered: `npm run test:cleaning-sw` drives `public/cleaning-sw.js` outside a browser
   with its globals stubbed and its clock movable, twenty-eight cases, non-zero exit on any
@@ -1233,60 +1166,13 @@ flow, end to end, with nothing live anywhere near it.
   `TypeError: Failed to register a ServiceWorker ... An unknown error occurred when fetching the
   script` while a HEAD for that same URL answers 200 with `application/javascript; charset=utf-8`,
   so the refusal is the browser and not the file. It needs one real phone, which on this project
-  means production.
+  means production. A photograph taken through a real phone's own camera sheet, on mobile data
+  in a house, is unproven for the same reason; the upload path itself was run against the
+  production Blob store on 18/11/2026.
 
-- **The codes page does not actually answer `no-store`, and the browser cache claim above
-  rests on it (17/11/2026).** `src/proxy.ts` sets `Cache-Control: no-store, must-revalidate`
-  on `/cleaning/codes`, and what the page answers is `Cache-Control: no-cache,
-  must-revalidate`. Observed against the dev server on this tree, with a live device cookie
-  and PIN cookie, by reading the response headers directly; Next's own header for a dynamic
-  render wins over the one the proxy sets. The difference is not cosmetic: `no-store` means a
-  cache may not keep the response at all, and `no-cache` means it may keep it as long as it
-  revalidates before reusing it, so a door code may be sitting in the browser's own HTTP
-  cache on disk, which is the one place the design says it must not be. The service worker's
-  copy is unaffected and is still the only copy this app can reach, delete or put a deadline
-  on. Unverified in production: whether a production build answers the same way was not
-  checked, and it is worth the first real deploy looking at before anything else. The fix, if
-  it is needed, is not in the proxy, because a header set there is what is being overridden.
-
-- ~~**The CRM admin has never saved to GitHub (11/11/2026).**~~ Resolved 13/11/2026 by the
-  first real save. Paul added a candidate to `G-0003` from the live domain and it landed as
-  two commits in `agentsiam-consulting` at 08:56, authored `agentsiam <hi@agentsiam.com>`:
-  `9770951` for the pool row the candidate needed, then `ab73168` for the shortlist itself.
-  That is the token's Contents write, the contents API write with its `sha` check, and the
-  candidate-to-pool link, all proven in production rather than against a local checkout. One
-  thing in that path is still untried: the three-attempt conflict retry only fires when a file
-  changes between the read and the write, and nothing has contrived that. A save that changes
-  nothing is refused from 13/11/2026 with "Nothing was changed, so nothing was saved". Until
-  then it answered 200 having written nothing, because the form posts only the fields it
-  changed and `updateCsv` declines a write that would produce the same bytes, so it left
-  exactly the absence a token without Contents write leaves and the screen called it a save.
-- ~~**Nils cannot open a preview deployment (12/11/2026).**~~ Resolved 12/11/2026 by going to
-  production rather than by giving him an account. Deployment Protection on the Vercel project
-  is SSO on every deployment except custom domains, with no password protection and no bypass,
-  and the team has two members: `agentsiam` and the PunProfile bot `punprofilecareer-droid`.
-  Nils holds neither, so no preview URL can reach him. The live domain is the one surface that
-  does not ask, which is why the admin went to `main` without a preview review.
-- ~~**Both production passphrases were wrong on the first attempt (12/11/2026).**~~
-  Resolved 12/11/2026 by overwriting both from the command line and by trimming whitespace
-  at both ends of the comparison in `src/lib/admin/session.ts`, so a value carrying a
-  newline, or a phone keyboard's trailing space, can no longer shut anyone out. Sign-in on
-  the live domain works, which is the proof this entry was waiting for. Why the first pair
-  failed cannot be established and never will be: both variables are Sensitive, so nothing
-  can read back what they held. The two were created at 15:23 and the live deployment at
-  16:01, so it was built with them, and the live `/api/admin/session` answered 401 rather
-  than 503, which means it read non-empty values that simply did not match the strings
-  handed over. A trailing newline and a stale pair from an earlier round both fit everything
-  observed. The lesson is the one now in the setup section: Sensitive buys secrecy at the
-  price of ever diagnosing it.
-- ~~**The GitHub token's expiry is not written down (12/11/2026).**~~ Resolved 13/11/2026:
-  the token carries no expiry, on Paul's word. So the admin will not stop on a date nobody is
-  watching, and the entry closes rather than waiting for one. What it leaves standing is in
-  the setup section above, not here: a token that never expires is only ever revoked by hand,
-  so the day a laptop or a Vercel account is in doubt, revoking it at GitHub is a step
-  somebody has to remember. If it is ever replaced rather than revoked, the command and the
-  redeploy are under "Setting it up on Vercel", because a Vercel variable binds when a
-  deployment is created.
+- **The CRM admin's conflict retry has never fired.** Saving to `agentsiam-consulting` through
+  the GitHub contents API is proven in production. The three-attempt retry only runs when a file
+  changes between the read and the write, and nothing has contrived that.
 - **The site delivers nothing to a property owner by itself (22/11/2026).** Stage 1 of owner
   delivery is a person sending by hand: the "Ask pool owners" panel on each renter lead in the
   admin matches the pool, writes the owner message in Thai or English, and records `asked_on`
@@ -1304,12 +1190,10 @@ flow, end to end, with nothing live anywhere near it.
   worse the day an inquiry is forwarded to an owner's phone on a metered channel. The normal
   answer is a one-time code to the renter's email or phone before anything is forwarded, and
   nothing like it exists here.
-- ~~**Two renter leads carrying the same person and the same dates make two records.**~~
-  Resolved 22/11/2026: a request sharing an email address, phone or WhatsApp number, or LINE ID
-  with a request from the last 90 days is flagged "Repeat of G-####" in its `requirements` cell,
-  its inquiry record and the email, and is still recorded. Matching uses keyed fingerprints
-  (`src/lib/lead-match.ts`) and needs `LEAD_MATCH_KEY` set; without it the email says the check
-  did not run. Leads recorded before it shipped carry no fingerprint and never match.
+- **Renter leads recorded before 22/11/2026 never match as repeats.** A request sharing an
+  email address, phone or WhatsApp number, or LINE ID with one from the last 90 days is flagged
+  "Repeat of G-####" (`src/lib/lead-match.ts`), which needs `LEAD_MATCH_KEY` set; without it the
+  email says the check did not run. Older leads carry no fingerprint.
 - **The Thai and Chinese of the request form have had no native read (14/11/2026).** Sixty keys,
   the `sr*` block in the three dictionaries: the four contact channels, the date flexibility, the
   guest split, the budget unit and currency, the eight must-haves, the four questions behind the
@@ -1353,9 +1237,6 @@ flow, end to end, with nothing live anywhere near it.
   take two or three", "most owners have never been told" and "the service most owners come for"
   are gone. The first of those also survived in `mgmt2ServicesIntro`, which is the copy a reader
   actually sees on `/management/phuket` and `/management/bangkok`, and was removed separately.
-  One claim of the same class is still standing on purpose: `hwExtra5Body` says most owners'
-  photographs were taken to remember a room rather than to let it. That is a claim about amateur
-  photography rather than about AgentSiam's owners, so it wants a decision rather than a deletion.
 
 - **The two editorial outlets, and what is unreviewed in them (09/11/2026).**
   `/journal` (Journal of Chiang Mai, guests) and `/host-newsletter` (Chiang Mai Host Newsletter,
@@ -1365,7 +1246,7 @@ flow, end to end, with nothing live anywhere near it.
   with English because it was written in English, the owner outlet leads with Thai because it was
   written in Thai and because Paul set the owner audience on 09/11/2026 as Thai, then English, then
   Chinese, largest to smallest. The sitemap, the hreflang set and the canonical all read it.
-  Three things are open. A review came back on 09/11/2026 and was applied as one scripted patch:
+  Two things are open. A review came back on 09/11/2026 and was applied as one scripted patch:
   it found four of the five published occupancy figures in the owner article stale, and every
   figure in that table was then re-read off the provider's own page before it shipped. **Whether
   that review was a native read is not established, so the Thai and Chinese have no confirmed
@@ -1377,17 +1258,10 @@ flow, end to end, with nothing live anywhere near it.
   behind it to check it against. Nothing routes a reader from the body of a relevant page into
   either outlet yet: the only links in are the two footer entries and the cross-link between the
   two indexes, so `/short-term-rental-licence-chiang-mai` and `/house-for-rent-chiang-mai` do not
-  point at the owner outlet, and the neighbourhood pages do not point at the journal. And **the
-  owner outlet is called a newsletter while no list, no signup and no sending path exists**; the
-  index says so in its standfirst rather than implying one, but the name still promises a cadence
-  that nothing delivers. Either an email capture is built or the name is reconsidered.
-  ~~The capture half of that last point was resolved on 15/11/2026~~: both indexes carry a one-field
-  sign-up through `POST /api/subscribe`, and the host standfirst no longer says there is no mailing
-  list, because there now is one. **What is still open is everything after the capture**, and it is
-  listed separately below rather than left inside this entry. The same change closes the outward
-  half of the routing gap above: each index now carries a rail of the pages on this site that
-  belong beside it. The inward half, links from `/short-term-rental-licence-chiang-mai`,
-  `/house-for-rent-chiang-mai` and the neighbourhood pages back into the outlets, is still open.
+  point at the owner outlet, and the neighbourhood pages do not point at the journal. Links out
+  are in place: each index carries a rail of the pages on this site that belong beside it. Both
+  indexes carry a one-field sign-up through `POST /api/subscribe`; what is open after the capture
+  is the newsletter entry below.
 
 - **The newsletter list is a mailbox, and the promise on the page is kept by hand (15/11/2026).**
   `POST /api/subscribe` mails each sign-up to the enquiry address and that mail is the whole record:
@@ -1410,8 +1284,8 @@ flow, end to end, with nothing live anywhere near it.
   chosen, that paragraph changes and "Who else sees it" gains a bullet naming the provider. No
   recipient bullet was added now, because the sign-up goes out through the transactional email and
   mailbox providers the first bullet already names. What this entry does **not** cover is the
-  renter request form's own gap, two entries above: that one is still open and the two were not
-  written in one pass after all.
+  renter request form's own gap, the entry above on what the privacy policy says about the
+  request form: that one is still open and the two were not written in one pass.
 - **The hub chrome's Thai and Chinese have had no native read (15/11/2026).** Forty-five keys, the
   `hub*` and `sub*` blocks in the three dictionaries: the masthead facts, the reading-time label,
   the three "How this is written" lines, the six rail cards, and the whole of the sign-up form
@@ -1430,36 +1304,11 @@ flow, end to end, with nothing live anywhere near it.
   English page's 8. If a piece is ever published in one language and not translated, that check is
   gone and the rate behind its number is a guess.
 
-- ~~**The homepage hero's desktop scrim no longer carries the standfirst (15/11/2026).**~~
-  Resolved 15/11/2026 by rebuilding that scrim on px stops instead of percentages. The lantern
-  photograph replaced the Lotus House living room in the hero the same day, and the horizontal
-  scrim at 900px and up had been tuned over a flat white wall. Against a night frame the
-  standfirst measured 3.4 to 1 at 900, 3.3 at 1024, 4.4 at 1152 and 4.4 at 1440 against the 4.5
-  WCAG AA asks for body text, per glyph on the running site, with about 3 percent of its own
-  pixels under the line at the two narrow widths. It was worst at 1024, not at 1440, because the
-  text column is a fixed width, 48px of padding plus at most 470 for the standfirst, while the
-  panel grows with the viewport: the narrower the panel, the further along the gradient's falloff
-  the copy's right end sits. Raising the percentage stops cleared the numbers and emptied the
-  picture, since 0.50 at the 58 percent stop lands on the temple at 1440 and leaves a near-black
-  panel. The stops are now `0.88 0px, 0.84 300px, 0.72 520px, 0.10 800px, 0.06 100%`, which holds
-  the ink over the text column at every width and spends it by 800px. Per glyph the standfirst
-  now measures 8.5 at 900, 7.6 at 1024, 7.7 at 1152, 6.3 at 1440 and 8.2 at 1920, the headline
-  5.1 at worst against its 3.0, and the right of the frame carries less ink than the percentage
-  scrim ever gave it. A percentage gradient behind a fixed-width text column is the shape of this
-  bug.
-
 - **Channel strip shows symbols, not wordmarks (owner-page-s3-1106, 06/11/2026).**
   `src/components/channel-marquee.tsx` uses Simple Icons symbols beside each name, and Agoda and
   Vrbo have no symbol at all. Paul decided the official wordmarks replace them, sourced from each
   platform's own brand or press page with its usage terms checked (decision 84 in the consulting
   repo). Not yet sourced.
-- **Left behind by the renter homepage (homepage-renter branch, 03/11/2026).**
-  `src/components/hero-search.tsx` is no longer rendered anywhere. The fork, owner-band and
-  service-card keys the homepage used (`guestPanelTitle`, `guestPanelBody`, `ownerPanelTitle`,
-  `forGuests`, `ownerBandSub`, `ownerBandFoot`, `closingOwner`) are orphaned in all three
-  dictionaries; `guestPanelBody` still carries the "local number that answers" promise, so it
-  must not be reused while no number is published. The homepage review is shown as stored in
-  `src/lib/property.ts`, which is itself cut off with an ellipsis: the full text is not on file.
 - **Homepage Chinese strings unreviewed.** The renter homepage keys (`heroEyebrow`, `heroTitleA`,
   `heroTitleB`, `heroSub`, the eight `homeChoice*` keys, `metaHomeTitle`, `metaHomeDesc`) and
   `metaHowTitle` in `zh.ts` have had no native read. Thai approved by Paul 03/11/2026.
@@ -1468,61 +1317,26 @@ flow, end to end, with nothing live anywhere near it.
   receives Meta's WhatsApp Cloud API webhook and keeps messages in Upstash Redis
   (`src/lib/whatsapp-store.ts`); `/api/whatsapp/messages` is the bridge's read and record
   endpoint, behind `WA_BRIDGE_SECRET`. The bridge itself is outside this repo, at
-  `/Users/paulb/code/whatsapp-bridge`. ~~Open: the privacy policy does not yet say guest
-  WhatsApp messages are stored with Upstash, and nothing expires old conversations beyond the
-  500-message cap per guest.~~ Both closed 13/11/2026 in `52e096c`: the policy carries a
-  WhatsApp paragraph naming Upstash and Singapore, a line for Upstash under "Who else sees
-  it" and a retention sentence, and `RETENTION_SECONDS` in `src/lib/whatsapp-store.ts`
-  expires a conversation 365 days after its most recent message, which is the twelve months
-  the policy promises, and prunes the index on the read path. Checked on the live site in all
-  three languages 16/11/2026.
-- ~~No photography yet.~~ Resolved. Real Lotus House photography landed 15/08/2026. As of
-  24/08/2026 the published set is 46 Lotus House frames across seven rooms, plus five team
-  portraits. Three carport shots are held back in `_excluded/` for showing the house number.
-  The old generic stock library stays removed, per the design system's "no stock, no fake
-  mockups" rule.
-- ~~**No `src/photos/team/team-on-site.jpg`.**~~ Resolved. The homepage fork panel asks for
-  `team-group-portrait` instead, and `src/photos/team/agentsiam-team-group-portrait.jpg` exists,
-  so the panels render photographs rather than flat brand fills.
-- ~~No icon set.~~ Resolved 06/09/2026. `src/components/icon.tsx` is the set: the four route
-  glyphs moved there out of `how-it-works/page.tsx` when the property page wanted amenity
-  icons, and it now carries 26. The spec is in that file's header and is the one Paul
-  authorised on 25/08/2026: stroke only, `currentColor`, 24x24, always in a chip, chip
-  `aria-hidden`, literal rather than metaphorical. `design-guardrails.md` in the consulting
-  repo still says the design system carries no icons and is stale on this point.
-- ~~**No phone number or LINE ID published.**~~ Out of date, found 21/11/2026. The LINE
-  Official Account is linked from the footer since 15/11/2026 (`b2879f5`, `LineFooterLink`),
-  and the business line `CONTACT_TELEPHONE` is in the `LocalBusiness` node since 01/11/2026
-  (`80f051e`). Still true: no phone number is printed on any page, and name, address and email
-  have to match the Google Business Profile character for character.
-- ~~The company address in the footer is the Bangkok registered office.~~ Resolved
-  06/09/2026 on Paul's instruction: the registered office is and always was Chiang Mai, and
-  the Bangkok block was simply wrong. `POSTAL_ADDRESS` now reads 42 Soi 1, Wiang Ping Road,
-  Chang Khlan, Chiang Mai 50100, which is the DBD record mirrored in the consulting repo's
-  `as-context/00-company/company-identity.md`. The footer's "where we work" line went with
-  it, because the mismatch it existed to explain no longer exists, and `footWhereWeWork` was
-  deleted from all three dictionaries. `organizationSchema()` became
-  `["LocalBusiness", "Organization"]` in the same change: the type local search actually
-  reads, honest only now that the address points at the right city.
-  **Two things follow and neither is done.** The Google Business Profile still carries the
-  old address and has to be corrected to match this one character for character, or the two
-  records compete. And the registered office is the Lotus House building, so the property's
-  street address is now published on every page rather than released at booking
-  confirmation. That is a deliberate trade, written up in `src/lib/site.ts`.
-- **The `LocalBusiness` node has no `geo`, `openingHours` or `sameAs`.** (`telephone` is set,
-  see the entry above.) Each is
-  a one-line addition on the day it has a verified value. `geo` and `openingHours` are the two
-  a LocalBusiness rich result most wants. ~~`logo` is also absent.~~ Set 12/09/2026:
-  `public/agentsiam-logo.jpg`, wired into `organizationSchema()`, copied from the consulting
+  `/Users/paulb/code/whatsapp-bridge`. The privacy policy carries a WhatsApp paragraph naming
+  Upstash and Singapore, a line for Upstash under "Who else sees it" and a retention sentence,
+  and `RETENTION_SECONDS` in `src/lib/whatsapp-store.ts` expires a conversation 365 days after
+  its most recent message, which is the twelve months the policy promises, and prunes the index
+  on the read path.
+- **The Google Business Profile still carries the old address.** `POSTAL_ADDRESS` in
+  `src/lib/site.ts` is the Chiang Mai registered office, mirrored from the consulting repo's
+  `as-context/00-company/company-identity.md`, and the profile has to match it character for
+  character or the two records compete. The registered office is the Lotus House building, so
+  the property's street address is published on every page rather than released at booking
+  confirmation; that trade is written up in `src/lib/site.ts`.
+- **The `LocalBusiness` node has no `geo`, `openingHours` or `sameAs`.** Each is a one-line
+  addition on the day it has a verified value. `geo` and `openingHours` are the two a
+  LocalBusiness rich result most wants. `telephone` is `CONTACT_TELEPHONE`, though no page
+  prints a phone number, and `logo` is `public/agentsiam-logo.jpg`, copied from the consulting
   repo's brand assets, which stay the source.
-- ~~**No cancellation policy exists anywhere on the site.**~~ Resolved 02/11/2026: windows
-  30 / 7 / 50% and a THB 1,000 rebooking fee, with a line that terms stated in a booking
-  confirmation take precedence. Wording in the `cx*` dictionary keys, version in
-  `src/lib/cancellation-policy.ts`. Shown in full with a checkbox before the nights are held,
-  required by `/api/booking/checkout`, stored on the Stripe PaymentIntent metadata and the
-  Beds24 booking notes, sent in the guest confirmation email from the Stripe webhook, and on
-  `/terms-and-conditions` in English. Still open from the draft's section 4: deposit versus
-  full prepayment, Direct Sale Act s.33, and Booking.com rate parity.
+- **Three questions from the cancellation policy draft's section 4 are open**: deposit versus
+  full prepayment, Direct Sale Act s.33, and Booking.com rate parity. The policy itself is live:
+  wording in the `cx*` dictionary keys, version in `src/lib/cancellation-policy.ts`, required by
+  `/api/booking/checkout` and stored on the Stripe PaymentIntent and the Beds24 booking notes.
 - **The paid-booking half of the cancellation flow is untested end to end.** Checked live
   02/11/2026: terms box and checkbox gate on the pay path. Not yet seen: the "You accepted"
   panel on the payment step and the guest confirmation email from the Stripe webhook. Paul
@@ -1559,16 +1373,7 @@ flow, end to end, with nothing live anywhere near it.
   the policy. **Exercised 20/09/2026**, write-up in the consulting repo at
   `as-work/2026-09-20-website-pre-merge-checks/findings.md`.
 
-  ~~Whether a visitor outside Europe loads gtag correctly cannot be exercised locally
-  because the country header only exists on Vercel.~~ It can. `x-vercel-ip-country` is a
-  request header, so `/api/consent-region` was driven locally with it set: no header, `TH`,
-  `US`, `DE`, `GB`, `CH`, `RE`, `AX` and a lowercase `th` all answered correctly, and a
-  missing header answers "ask". Pressing Accept in the browser then loaded gtag at the right
-  id with `ad_storage`, `ad_user_data` and `ad_personalization` denied in the Consent Mode
-  default, which is the same code path a non-European visitor takes. ~~What is still untested
-  off Vercel is only whether Vercel sets the header at all; if it stops, the site over-asks
-  rather than over-tracks. Worth one look in the Network tab on the first production deploy
-  anyway.~~ Checked on the live site 26/10/2026 and all of it holds: a Thai visitor gets
+  The region check holds on the live site, checked 26/10/2026: a Thai visitor gets
   `{"required":false}` and no banner, gtag loads at the live id, and a real `page_view`
   reaches Google with `gcs=G101`, meaning ads storage denied. Vercel also overwrites the
   header rather than trusting it, so a visitor cannot pick their own country: requests sent
@@ -1579,17 +1384,9 @@ flow, end to end, with nothing live anywhere near it.
   The Thai and Chinese banner strings (`consentLabel`, `consentBody`, `consentAccept`,
   `consentDecline`) were read for accuracy and rendered at 375px in both languages: accurate,
   correct register against the strings around them, no truncation and no missing glyphs. That
-  was a non-native read and it missed one thing: ~~the Chinese puts spaces around "Google
-  Analytics" and "cookie", against the spacing convention the first copy review settled.~~
-  Fixed 03/10/2026: both strings now close the spaces. The four values are still in the round
-  two review brief in the consulting repo,
+  was a non-native read. The four values are still in the round two review brief in the
+  consulting repo,
   `as-work/2026-09-21-website-copy-review-delta/`, with 508 other values nobody native has read.
-
-  ~~**One defect, reproduced, not fixed.** `analytics-consent.tsx` clears `_ga` cookies inside
-  an effect that returns early when `window.gtag` is not a function, so a visitor carrying
-  `_ga` cookies from an earlier session with no stored choice could press Decline and keep the
-  cookies.~~ Fixed 03/10/2026: `clearAnalyticsCookies()` now runs on `denied` before the gtag
-  check, and only the Consent Mode update sits behind it.
 
   **Five outcome events are sent, all five are key events, and not one has ever fired.**
   `src/lib/analytics.ts` is the only thing that speaks to gtag: `contact_form_sent` from the
@@ -1615,26 +1412,16 @@ flow, end to end, with nothing live anywhere near it.
   submitted while no gtag, no `dataLayer`, no cookie and no request existed at all. The
   booking panel's three were not exercised, because reaching them means holding real nights
   in Beds24 or taking a real payment.
-- ~~**No Search Console or Bing Webmaster property is verified.**~~ Google resolved
-  31/10/2026. `https://agentsiam.com` is verified as a **URL prefix** property by the HTML
-  tag method, and `sitemap.xml` is submitted. `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` is set
-  in Vercel production, as a Config value rather than a Secret, since the token renders into
-  the page. **Deleting that variable drops the tag on the next deploy and silently
-  unverifies the property.** A Domain property for `agentsiam.com` also exists and is
-  deliberately left unverified: it needs a DNS `TXT` record in a zone that still sits at Wix,
-  and it is the better property to finish the day the zone moves, because it covers the apex,
-  `www` and every subdomain at once.
-  **Two things remain.** Verification by Google Analytics was tried first and cannot work
-  here: `analytics-consent.tsx` decides client-side after the region check, so the HTML
-  Google fetches carries no gtag and the attempt failed with "we could not find any Google
-  Analytics tracking codes on the index page". That is the privacy design working, not a
-  defect, but it rules the method out permanently. And **Bing is still unverified**;
-  `NEXT_PUBLIC_BING_SITE_VERIFICATION` is wired and unset, and Bing can import the verified
-  Google property rather than being verified separately.
-- **No aggregate rating and no review count.** One quoted Airbnb review, no verified figure
-  behind it. The homepage and the property page both render a single review as a quote
-  rather than as a rail of one, and neither states a count. The figure has to come off the
-  platform before anything on the page or in the markup can carry it.
+- **Bing Webmaster is unverified, and Search Console holds a URL prefix property only.**
+  `https://agentsiam.com` is verified in Search Console by the HTML tag method and `sitemap.xml`
+  is submitted. `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` is set in Vercel production as a Config
+  value. **Deleting that variable drops the tag on the next deploy and silently unverifies the
+  property.** A Domain property for `agentsiam.com` exists unverified: it needs a DNS `TXT`
+  record in a zone still at Wix, and it is the better property to finish the day the zone
+  moves, since it covers the apex, `www` and every subdomain. Verification through Google
+  Analytics cannot work here, because `analytics-consent.tsx` decides client-side after the
+  region check, so the HTML Google fetches carries no gtag. `NEXT_PUBLIC_BING_SITE_VERIFICATION`
+  is wired and unset, and Bing can import the verified Google property instead.
 - **The 404 boundary is client-rendered in production.** Verified 06/09/2026 against
   `next build` plus `next start`: `/nope` returns a correct 404 status and, with JavaScript,
   the full localised page inside the normal layout. With JavaScript off the body is empty.
@@ -1671,51 +1458,12 @@ flow, end to end, with nothing live anywhere near it.
   booking-confirmation-only; only the lat/lng pair is now published, which changes nothing
   the `VacationRental` `geo` gap above does not already weigh, since that item is about a
   different node (`propertySchema()` on `/lotushouse`) and is still open on its own terms.
-- ~~The share cards for `/lotushouse/local-guide` and `/destinations/*` used to fall back to
-  the site-wide owner pitch.~~ Resolved. The guide, 11/09/2026; `/destinations` and
-  `/destinations/[area]`, 12/09/2026. Each has its own `opengraph-image.tsx`, wired through
-  `pageMeta`'s `image` argument the same way `/lotushouse` already was. The area cards have
-  no photo to lead with, unlike the property and guide cards, so they use the same flat
-  brand panel the property page itself falls back to when its own photo set is empty:
-  neighbourhood name, `vibe` line, and the guide place count for that area.
-- ~~The guide was missing places that existed in two separate, unmerged spreadsheets.~~
-  Resolved. Massage and wellness, 12/09/2026: ten places (Calm Massage's four branches,
-  Sense Garden, Sense Massage Nimman, Sense Onsen Suandok, Lila Thai Massage, Daydream Sleep
-  Salon, Everyday Nails). Restaurants and cafes, 12/09/2026: twenty-eight places. 148 places
-  total, up from 110. Not by editing the sheet: `scripts/guide-extra.csv` is a local,
-  git-tracked file in the sheet's own column shape that `build-guide.mjs` merges in before
-  the coordinate-resolution and routing pipeline runs, per CLAUDE.md R11. Three restaurant
-  rows were dropped, not added: "Dash" and "B Sam Cook" were already in the guide under
-  their full names (`Dash Teak House`, `B Samcook Home16`, confirmed by matching
-  coordinates), and "San Mai" carried the same Google Maps link as "B Sam Cook", the same
-  copy-paste shape as the Sense Massage and Lila Thai mixup earlier, so its real location is
-  unknown and it was left out rather than guessed. Two candidates, Ferment Space and
-  Friend's Table, resolved correctly but route more than 12km from the house and are
-  excluded by the guide's own cutoff, not an error.
-- ~~The guide library researched in August was never merged.~~ Resolved, 10/11/2026, and
-  re-implemented on `main` in three pieces rather than cherry-picked: the branch predates the
-  08/11 routing rewrite and conflicts in seven files, and one of its commits would have undone
-  routing from the public start point. The build guards landed first, then the tag vocabulary,
-  then the data: thirteen places (six bars, two Sanmai Ramen branches, two viewpoints, a sauna,
-  a zipline booking office and an archery range) and twenty-two websites. 162 places in the
-  data, up from 149; 149 on the page, up from 138. Two of the thirteen, Chiang Mai Sauna Ice
-  Bath Eudemonia at 13.6km and Huay Tueng Thao Reservoir at 15.6km, route past the 12km cutoff
-  and sit in the data without appearing, the same as Ferment Space and Friend's Table. "San
-  Mai", left out on 12/09/2026 because it shared a Maps link with "B Sam Cook" and its location
-  was unknown, is back as `Sanmai Ramen Nimman` and `Sanmai Ramen Suriwong`, each with its own
-  link. The branch's price bands were not imported: no other note in the guide carries a dollar
-  sign and nothing on the page explains the scale, so the descriptive half of each note was
-  kept and the band dropped, which leaves five of the thirteen with an empty note. Forty of the
-  other 149 already have one. The sheet stopped being a build input the same day, which closed
-  the branch out: `scripts/guide-places.csv` is the library, `npm run guide:import` proposes
-  rows from the sheet and writes nothing without `--apply`, and `GUIDE-RUNBOOK.md` is the
-  procedure. Nothing in the repository fetches a spreadsheet any more.
 - **`/lotushouse/local-guide` drops any place more than 12km away, and paginates the rest.**
   Both Paul's decisions, 11/09/2026. Before this the guide showed every place in
   `GUIDE_PLACES` regardless of distance, sorted into the "Further out" filter rather than
   excluded, and rendered the entire filtered list in one `<ul>`, which read as an endless
   scroll on the default "Everything" view. `MAX_DISTANCE_M` in
-  `local-guide/page.tsx` now drops anything past 12km using `GUIDE_DISTANCES`' routed
+  `src/components/local-guide.tsx` now drops anything past 12km using `GUIDE_DISTANCES`' routed
   `metres`, and the list renders `PAGE_SIZE` (24) cards at a time behind a "Show more" link
   that carries the count in the URL (`?n=`), the same URL-state pattern as every other
   filter on the page.
@@ -1727,40 +1475,18 @@ flow, end to end, with nothing live anywhere near it.
   snippets to expect. Since 06/09/2026 `/lotushouse` carries a second, separate `FAQPage` for
   the seven guest questions, which is subject to the same limit.
 
-- ~~The Chinese webfont loaded on every page in every language.~~ Resolved 06/09/2026. The
-  language switcher's 中文 label pulled 1.14MB of Noto Sans SC onto every route, because no
-  Latin or Thai face carries those glyphs and all four font stacks ended in the SC variable.
-  The variable is applied on `zh` only, the stacks read it as `var(--font-noto-sc,
-  sans-serif)` so they stay valid without it, and the weight list dropped from four to two.
-  A Chinese page went from 4.6MB of webfont to 2.3MB. `preload: false` on that face is
-  load-bearing and must stay.
-- ~~All three dictionaries shipped in the shared client chunk.~~ Resolved 06/09/2026. The
-  404 boundary was a client component, which made `getDictionary` a client import. The
-  layout passes it six strings through a context instead. Two other approaches were tried
-  and are recorded in `src/components/not-found-strings.tsx`.
-- ~~The whole dictionary was serialised as a client prop.~~ Resolved 06/09/2026 on the home
-  page and the local guide, which were shipping 778 keys so that a search bar could read
-  twelve and a map could read one. `PropertyFilters` (23 keys), `ContactForm` (31),
-  `Qualifier` (52) and `BookingPanel` (89) still take the whole dictionary; each is a
-  genuinely wide consumer and the same narrowing would be worth doing if `/properties` or
-  `/contact` ever matters as much as the home page.
+- **Four client components are handed the whole dictionary from the server**:
+  `PropertyFilters`, `ContactForm`, `BookingPanel` and `SubscribeForm`. The home page and the
+  local guide pass only the keys they read. Narrowing the rest is worth doing if
+  `/properties` or `/contact` ever matters as much as the home page.
 - **Photo `alt` text is English on every locale.** It comes from
   `src/lib/photos.generated.ts`, which reads the image files' own metadata, so it cannot be
   fixed in the dictionaries. Every `<img>` carrying it declares `lang="en"`, which stops a
   Thai or Chinese voice engine reading an English sentence in the wrong language, but the
   text itself is still English. The real fix is captions in the file metadata, or a
   translated layer over the manifest.
-  ~~The gallery's own "Open photo" buttons in `photo-gallery.tsx` were the one path this
-  missed.~~ Resolved 12/09/2026: `aria-label` is a flat string, so `labels.openPhoto.replace(
-  "{alt}", ...)` spliced the English caption into a Thai or Chinese phrase with no way to
-  mark the join, the exact case the `lang="en"` fix elsewhere could not reach. Two `sr-only`
-  spans and `aria-labelledby` now, one per language, same pattern as the visible figcaption
-  a few lines below it already used.
-- ~~`whyC` on the homepage promised "Phone or LINE, 24/7"~~ and the site published neither a
-  number nor a LINE ID. Resolved 12/09/2026: reworded to name email, the one channel
-  verified live on the running site.
-- **`NEXT_PUBLIC_WHATSAPP_NUMBER` is unset in production**, found while fixing the item
-  above. `src/components/whatsapp-cta.tsx` is fully built and is the guide's primary
+- **`NEXT_PUBLIC_WHATSAPP_NUMBER` is unset in production.**
+  `src/components/whatsapp-cta.tsx` is fully built and is the guide's primary
   "talk to us" prompt, but checked directly against agentsiam.com on 12/09/2026 and again on
   16/11/2026: no `wa.me` link anywhere on the page, and the variable is absent from the
   Vercel production environment. Every WhatsApp call to action on the live site is currently
@@ -1776,24 +1502,9 @@ flow, end to end, with nothing live anywhere near it.
   own README still records as carrying Meta's test number, and added to the Google Business
   Profile in the form the site will carry. The ordered steps and the traps are in
   `/Users/paulb/code/agentsiam/handoff-whatsapp-channel.md`.
-- ~~`robots.txt` disallowed `/opengraph-image`, the `og:image` URL of nearly every page.~~
-  Resolved 04/11/2026: nothing is disallowed now. Facebook's and X's crawlers are reported to
-  honour robots rules, so a Disallow on the card could blank the preview of any link pasted
-  into a group. **That impact is inferred from third-party reports, not confirmed**: Meta's
-  own documentation says its crawler may bypass robots.txt. Run the Facebook Sharing Debugger
-  on `https://www.agentsiam.com/` once to settle whether previews were ever broken.
 
-- ~~The homepage, `/properties` and `/house-for-rent-chiang-mai` shared the owner-pitch card.~~
-  Resolved 04/11/2026. The homepage turned renter-first on 03/11/2026 and kept the site-wide
-  card ("Know if it's worth it before you commit to it. Feasibility study, vacation rental
-  permission, and management."), so pasting it into a guest group showed an offer to someone
-  who came to rent. `/properties/opengraph-image.tsx` is the renter card, and the homepage
-  names it explicitly: a file-based card cannot sit at the locale root beside the site-wide
-  one. `/house-for-rent-chiang-mai` has its own. Both use the Lotus House living room, not
-  the terrace tub shot, and read their words from the English dictionary (`heroEyebrow`, `heroTitleA`, `heroTitleB`, `hfrEyebrow`, `hfrH1`), so they
-  cannot drift from the pages. The owner pages (`/how-it-works`, `/business-services`, the
-  licence page) keep the owner card on purpose. `src/lib/og-photo-card.tsx` is the shared
-  renderer. The five older cards still carry their own copy of the wordmark and could adopt it.
+- **Five older share cards carry their own copy of the wordmark** rather than using
+  `src/lib/og-photo-card.tsx`, the shared renderer the renter cards use.
 
 - **The hero photograph is atmosphere on a phone, not a picture (15/11/2026).** Both frames are
   now the same house: `src/photos/_hero/house_garden_hero_wide.jpg` at 900px and up, and
@@ -1875,15 +1586,9 @@ link if the old one has gone stale.
 
 ## What went live unverified
 
-The positioning question this section used to hold open is settled by what is published: this
-site replaced the older business-consulting one, and those four services sit at
-`/business-services`.
-
-Two things were written here on 24/08/2026 as hard blockers to clear before any deploy. The
-deploy happened and neither was ever recorded as closed. The first is now tested and works. The
-second is now half answered: the request path is verified, the paid path is not, and the wiring
-is not what this section long said it was. Read item 2 before trusting that path, and record the
-paid run here when it happens.
+Two things were blockers before the first deploy. The first is tested and works. The second is
+half answered: the request path is verified and the paid path is not. Read item 2 before
+trusting that path, and record the paid run here when it happens.
 
 1. **Contact form delivery, end to end: VERIFIED 09/11/2026.** A marked test enquiry was
    submitted through the live form at `/contact` and arrived in the `hi@agentsiam.com` Zoho
@@ -1892,7 +1597,7 @@ paid run here when it happens.
    locale. `POST /api/contact` returned 200 and the page showed its success state. The transport
    is Zoho SMTP, not Resend, and it sends from `paul@agentsiam.com` to `hi@agentsiam.com`, so
    `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `CONTACT_TO_EMAIL` are all set in
-   Vercel. `.env.example` documents all seventeen variables. A mail from the monthly stay
+   Vercel. `.env.example` documents every variable the app reads. A mail from the monthly stay
    request form is in the same inbox, so that path sends too, though it was not tested here.
    The test enquiry is still in the inbox and wants deleting by hand.
 2. **A real Beds24 test booking, end to end. The request half is VERIFIED 10/11/2026; the paid
@@ -1947,11 +1652,6 @@ paid run here when it happens.
    whether `CRON_SECRET` is set as opposed to only `BEDS24_WEBHOOK_SECRET`, because only the first
    makes Vercel's scheduled request authenticate and the hold sweep 401s in silence otherwise.
 
-The homepage fork panel photograph is in place: it asks for `team-group-portrait` and
-`src/photos/team/agentsiam-team-group-portrait.jpg` exists, so both panels render photographs.
-The original brief for a team-on-site frame is in `src/photos/team/README.md` if a landscape
-site-visit shot is ever wanted instead.
-
 Closed, kept here so they are not re-opened by mistake:
 
 - ~~**T&Cs have not been through counsel.**~~ Cleared for draft 1 by Paul, 24/08/2026.
@@ -1972,14 +1672,10 @@ Closed, kept here so they are not re-opened by mistake:
   lane had a licence plate redacted before being republished. The rule follows the fact
   rather than the format. See that folder's README.
 
-Then, the deploy itself: connect the GitHub repo to Vercel, set `NEXT_PUBLIC_SITE_URL` on
-preview deployments so previews don't advertise the production canonical, ship to a preview URL
-first, and only repoint DNS once the list above is clear.
-
-**Vercel must be on Pro before the first production deploy.** `vercel.json` carries the real
-`*/10 * * * *` hold sweep, and Hobby caps crons at once per day, so Vercel rejects it at deploy
-time. Upgrade the team first, then deploy. `scripts/check-cron.mjs` guards the other direction:
-a production build carrying the daily stopgap is refused.
+**The Vercel team has to stay on Pro.** `vercel.json` carries the real `*/10 * * * *` hold
+sweep, and Hobby caps crons at once per day, so Vercel rejects it at deploy time.
+`scripts/check-cron.mjs` guards the other direction: a production build carrying the daily
+stopgap is refused.
 
 **A note on git locks.** This checkout moved out of Google Drive on 15/08/2026, which fixed
 the old "Operation not permitted" failure on `.git/index.lock`. Two zero-byte lock files

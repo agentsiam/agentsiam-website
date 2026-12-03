@@ -5,7 +5,7 @@
     "write a guide where two places share one.",
     "",
     "Here rather than in a column because the sheet has these columns for no place and is spent",
-    "input (CLAUDE.md R11), while scripts/guide-extra.csv keeps the sheet's own column shape. One",
+    "input (CLAUDE.md R11), while scripts/guide-places.csv keeps the sheet's own column shape. One",
     "file holds every addition, so the answer to what a place carries is in one place whichever",
     "source the place itself came from.",
     "",

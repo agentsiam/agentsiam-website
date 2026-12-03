@@ -15,9 +15,15 @@ import { type Dictionary, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
 import {
+  ATRIUM_VILLA,
   COSMOS_HOUSE,
+  COURTYARD_VILLA,
   FEATURED_PROPERTY,
+  GARDEN_VILLA,
+  JASMINE_VILLA,
   MAE_RIM_HOUSE,
+  MID_CENTURY_VILLA,
+  SILVER_OAK_VILLA,
   propertyCoverPhoto,
   unitKey,
 } from "@/lib/property";
@@ -91,24 +97,26 @@ export default async function HowItWorksPage({
   const heroImage = { alt: "", sizes: "(min-width: 1440px) 1400px, 100vw", priority: true };
   const heroWide = getImageProps({ ...heroImage, src: heroWideSrc }).props;
   const heroTall = getImageProps({ ...heroImage, src: heroMobileSrc }).props;
-  // One cover frame per house, the one we run ourselves first, then two more so the three
-  // are three addresses rather than three rooms of one.
+  // One cover frame per house listed with us, the one we run ourselves first, then the rest
+  // in the order /properties shows them. The frames each property already shows there are
+  // reused through `propertyCoverPhoto`, so a reader who scrolls on does not meet a
+  // different picture of the same house. A listing being live is the owner's agreement to
+  // it, so every house listed with us belongs here.
   //
-  // This block used to be three frames of Lotus House, which was right while its claim was
-  // "a house we run ourselves". The claim is now what is listed with us, and three rooms of
-  // one house under that heading is the old claim wearing a new one. The frames each
-  // property already shows on /properties are reused through `propertyCoverPhoto`, so a
-  // reader who scrolls on does not meet a different picture of the same house.
-  //
-  // WHICH THREE IS NOT AN AESTHETIC CHOICE. Six of the nine properties carry photography
-  // taken from the owner's marketing flyer, whose ownership their profiles in the
-  // consulting repo record as not established and whose publication is an open item on each
-  // of them. Those six do not belong in a block that argues the company is worth trusting
-  // with a house, whatever they look like. Lotus House is AgentSiam's own shoot; Cosmos
-  // House and Mae Rim House came from the owner and carry no such flag. If a flagged
-  // property is ever cleared, or a real shoot replaces a flyer frame, this list is where
-  // that shows up.
-  const proofHouses = [FEATURED_PROPERTY, COSMOS_HOUSE, MAE_RIM_HOUSE].flatMap((property) => {
+  // Chang Khlan Pool Villa is the one listing left out: AgentSiam does not manage it, it is
+  // on the site for enquiry only under S7 renter introduction, and this block sits under
+  // copy about what we do for the houses we take on.
+  const proofHouses = [
+    FEATURED_PROPERTY,
+    COSMOS_HOUSE,
+    MAE_RIM_HOUSE,
+    COURTYARD_VILLA,
+    JASMINE_VILLA,
+    SILVER_OAK_VILLA,
+    MID_CENTURY_VILLA,
+    ATRIUM_VILLA,
+    GARDEN_VILLA,
+  ].flatMap((property) => {
     const photo = propertyCoverPhoto(property);
     return photo ? [{ property, photo }] : [];
   });
@@ -326,7 +334,8 @@ export default async function HowItWorksPage({
           <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
             {t.proofBody}
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          {/* Three across at every width, so nine frames are three rows on a phone, not nine. */}
+          <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
             {proofHouses.map(({ property, photo }) => (
               <div key={unitKey(property)} className="relative aspect-4/3 overflow-hidden rounded-box">
                 <Image
@@ -335,7 +344,7 @@ export default async function HowItWorksPage({
                   lang="en"
                   placeholder="blur"
                   fill
-                  sizes="(min-width: 640px) 340px, 100vw"
+                  sizes="(min-width: 640px) 340px, 33vw"
                   className="object-cover"
                 />
               </div>
