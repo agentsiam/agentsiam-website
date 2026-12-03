@@ -294,7 +294,7 @@ export const PROPERTY: RecordSpec = {
       title: "Next step",
       hint: "Where things stand with this owner, and whether they have accepted the introduction terms.",
       next: true,
-      keys: ["status", "g2_terms_agreed", "last_contact_date", "first_contact_date"],
+      keys: ["status", "g2_terms_agreed", "fee_paid_by", "last_contact_date", "first_contact_date"],
     },
     {
       title: "Owner and contact",
@@ -366,6 +366,13 @@ export const PROPERTY: RecordSpec = {
       hint: "The monthly rate for the shortest let offered, a bare number. Used to rank",
     },
     { key: "g2_terms_agreed", label: "G2 terms agreed", kind: "select", options: YES_NO_UNKNOWN },
+    {
+      key: "fee_paid_by",
+      label: "Fee paid by",
+      kind: "select",
+      options: ["owner", "renter"],
+      hint: "Renter: the renter pays the fee on top of the rent, and the owner gets their full rent from us",
+    },
     { key: "source", label: "Source", kind: "text", hint: "Where it was found", wide: true },
     { key: "first_contact_date", label: "First contact", kind: "date" },
     { key: "last_contact_date", label: "Last contact", kind: "date" },

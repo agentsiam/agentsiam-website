@@ -146,6 +146,8 @@ export type PoolMatch = {
   /** The candidate on this lead's shortlist that is this property, if there is one. */
   candidate: Candidate | null;
   termsAgreed: boolean;
+  /** Who pays the introduction fee for this house, from the pool row's `fee_paid_by`. */
+  feePaidBy: FeePaidBy;
   /** Earlier leads, from a repeat, where this property was already asked. */
   askedForEarlier: { leadId: string; askedOn: string }[];
 };
@@ -217,11 +219,24 @@ export function matchPool(
       misses,
       candidate,
       termsAgreed: property.g2_terms_agreed.trim().toLowerCase() === "yes",
+      feePaidBy: feePaidBy(property),
       askedForEarlier,
     };
   });
 
   return matches.sort((a, b) => a.misses.length - b.misses.length);
+}
+
+/**
+ * Who pays the introduction fee, from the pool row's `fee_paid_by` column: `owner`, the
+ * standard terms, or `renter`, the renter-paid alternative in the price book's
+ * `renter_introduction.renter_paid_collection`. Anything else, a blank cell or a row written
+ * before the column existed, reads as `owner`, the column's default.
+ */
+export type FeePaidBy = "owner" | "renter";
+
+export function feePaidBy(property: Pick<PoolProperty, "fee_paid_by">): FeePaidBy {
+  return (property.fee_paid_by ?? "").trim().toLowerCase() === "renter" ? "renter" : "owner";
 }
 
 /* ---------------------------------------------------------------------------------------
@@ -406,10 +421,23 @@ export function termsMessage(
   fee: IntroductionFee | null,
   channel: string,
   language: OwnerLanguage,
+  paidBy: FeePaidBy = "owner",
 ): string | null {
   if (!fee) return null;
   const th = language === "th";
   const cap = th ? (CAP_IN_THAI[fee.cap] ?? fee.cap) : fee.cap;
+  // Renter-paid: the renter pays the fee on top of the rent, AgentSiam collects the whole rent
+  // and pays the owner theirs in full. The owner is told they pay nothing and get their full
+  // rent; the renter's fee is not theirs to know and is not mentioned. This Thai is NOT yet
+  // reviewed by Paul and must be before it ships.
+  const feeLine =
+    paidBy === "renter"
+      ? th
+        ? "สำหรับการเช่าครั้งนี้ ท่านไม่ต้องชำระค่าแนะนำใด ๆ ให้แก่เรา และท่านจะได้รับค่าเช่าเต็มจำนวนจาก AgentSiam ครับ"
+        : "There is no fee for you on this let: you pay us nothing, and you receive your full rent from AgentSiam."
+      : th
+        ? `ค่าแนะนำคือ ${fee.ratePct}% ของค่าเช่าสำหรับการเช่าครั้งนี้ โดยไม่เกิน${cap} ท่านจะชำระค่าแนะนำเฉพาะเมื่อการเช่าเกิดขึ้นจริงเท่านั้น และผู้เช่าไม่ต้องชำระค่าใช้จ่ายใด ๆ ให้แก่เราครับ`
+        : `The fee is ${fee.ratePct}% of the rent for this let, never more than ${cap}. You pay it only if the let goes ahead, and the renter pays us nothing.`;
   // Paul's reviewed Thai, 01/12/2026. "ในแชตนี้" is the review's; on email it becomes
   // "ทางอีเมลนี้", which the review did not cover.
   const replyHere = isEmailChannel(channel) ? "ทางอีเมลนี้" : "ในแชตนี้";
@@ -417,9 +445,7 @@ export function termsMessage(
     th
       ? "ขอบคุณครับ ก่อนที่เราจะส่งข้อมูลผู้เช่าให้ท่าน เราขอแจ้งเงื่อนไขการแนะนำผู้เช่าก่อนครับ"
       : "Thank you. Before we pass you the renter's details, here are our introduction terms.",
-    th
-      ? `ค่าแนะนำคือ ${fee.ratePct}% ของค่าเช่าสำหรับการเช่าครั้งนี้ โดยไม่เกิน${cap} ท่านจะชำระค่าแนะนำเฉพาะเมื่อการเช่าเกิดขึ้นจริงเท่านั้น และผู้เช่าไม่ต้องชำระค่าใช้จ่ายใด ๆ ให้แก่เราครับ`
-      : `The fee is ${fee.ratePct}% of the rent for this let, never more than ${cap}. You pay it only if the let goes ahead, and the renter pays us nothing.`,
+    feeLine,
     th
       ? `หากท่านตกลงตามเงื่อนไขข้างต้น กรุณาตอบกลับ${replyHere}ได้เลยครับ แล้วเราจะส่งชื่อและช่องทางติดต่อของผู้เช่าให้ทันทีครับ`
       : "If you agree, just reply here and we will send you the renter's name and contact straight away.",
