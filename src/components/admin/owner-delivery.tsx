@@ -42,6 +42,8 @@ export type DeliveryRow = {
   steps?: StepChip[];
   /** Its place in the top five, counting from 1. */
   rank?: number;
+  /** A thumbnail of its first saved photo, when it has one. */
+  photo?: string | null;
   /** Set when the row fills a top-five place only because fewer than five passed. */
   nearMiss?: string;
 };
@@ -161,32 +163,49 @@ export function OwnerDeliveryRow({
 
   return (
     <li className="rounded-panel border border-hairline bg-bg p-5 text-sm">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        {row.rank ? <span className="font-semibold text-text">{row.rank}.</span> : null}
-        <a
-          href={adminPropertyPath(row.propertyId)}
-          className="font-semibold text-primary hover:underline"
-        >
-          {row.propertyId} {row.name}
-        </a>
-        <span
-          className={`rounded-box px-2 py-0.5 text-xs font-semibold ${
-            row.termsAgreed ? "bg-wash-green text-deep-green" : "bg-surface-2 text-muted"
-          }`}
-        >
-          {row.termsAgreed ? "terms accepted" : "terms not accepted"}
-        </span>
-        {row.askedOn ? (
-          <span className="text-xs font-semibold text-deep-green">asked {row.askedOn}</span>
+      <div className="flex items-start gap-4">
+        {row.photo ? (
+          <a href={adminPropertyPath(row.propertyId)} className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a signed-in route, see PoolPhotos */}
+            <img
+              src={row.photo}
+              alt=""
+              loading="lazy"
+              className="h-16 w-16 rounded-box object-cover"
+            />
+          </a>
         ) : null}
-      </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="font-semibold">
+              {row.rank ? <span className="text-text">{row.rank}. </span> : null}
+              <a
+                href={adminPropertyPath(row.propertyId)}
+                className="text-primary hover:underline"
+              >
+                {row.propertyId} {row.name}
+              </a>
+            </span>
+            <span
+              className={`rounded-box px-2 py-0.5 text-xs font-semibold ${
+                row.termsAgreed ? "bg-wash-green text-deep-green" : "bg-surface-2 text-muted"
+              }`}
+            >
+              {row.termsAgreed ? "terms accepted" : "terms not accepted"}
+            </span>
+            {row.askedOn ? (
+              <span className="text-xs font-semibold text-deep-green">asked {row.askedOn}</span>
+            ) : null}
+          </div>
 
-      <p className="mt-1 text-xs text-muted">
-        {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handle]
-          .filter(Boolean)
-          .join(", ") || "no details recorded"}
-        {row.status ? `. Pool status: ${row.status}` : ""}
-      </p>
+          <p className="mt-1 text-xs text-muted">
+            {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handle]
+              .filter(Boolean)
+              .join(", ") || "no details recorded"}
+            {row.status ? `. Pool status: ${row.status}` : ""}
+          </p>
+        </div>
+      </div>
 
       {row.nearMiss ? (
         <p className="mt-2 text-xs font-semibold text-deep-red">Near miss: {row.nearMiss}</p>

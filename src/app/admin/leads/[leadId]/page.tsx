@@ -6,9 +6,12 @@ import {
   adminLeadEditPath,
   adminLeadPath,
   NEW_CANDIDATE,
+  poolPhotoUrl,
 } from "@/lib/admin/routes";
 import {
+  coverPhoto,
   LEAD_ID,
+  listPoolPhotos,
   readBlocked,
   readInquiry,
   readLead,
@@ -202,6 +205,18 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     earlier,
     live: await liveCalendars(requirement.checkIn, requirement.checkOut),
   });
+  // The first photo of each pool house in the five, as a thumbnail to choose by eye. At most
+  // five folder reads, each failing soft to no picture.
+  const firstPhoto = new Map(
+    await Promise.all(
+      ranking.top
+        .filter((pick) => pick.house.source === "pool")
+        .map(async (pick) => {
+          const names = await listPoolPhotos(pick.house.key).catch(() => []);
+          return [pick.house.key, coverPhoto(names)] as const;
+        }),
+    ),
+  );
   const deliveryRows: DeliveryRow[] = matchPool(
     requirement,
     properties,
@@ -467,6 +482,9 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
                   row={{
                     ...withSteps(row),
                     rank: index + 1,
+                    photo: firstPhoto.get(pick.house.key)
+                      ? poolPhotoUrl(pick.house.key, firstPhoto.get(pick.house.key) as string, 240)
+                      : null,
                     nearMiss: pick.nearMiss ? missReasons(pick).join("; ") : undefined,
                   }}
                 />

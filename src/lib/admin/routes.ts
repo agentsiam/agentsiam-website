@@ -35,6 +35,12 @@ export function adminPropertyPath(propertyId: string): string {
   return `${ADMIN_PROPERTIES}/${propertyId}`;
 }
 
+/** A pool photo through the admin's own route, at one of its three widths. */
+export function poolPhotoUrl(propertyId: string, name: string, width: 240 | 640 | 1600): string {
+  const query = new URLSearchParams({ property: propertyId, name, w: String(width) });
+  return `/api/admin/pool-photo?${query.toString()}`;
+}
+
 export function adminClientPath(clientId: string): string {
   return `${ADMIN_CLIENTS}/${clientId}`;
 }
