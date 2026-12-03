@@ -128,7 +128,7 @@ export default async function AdminCleaningPersonPage({
   return (
     <div>
       <Link href={ADMIN_CLEANING} className="text-sm font-semibold text-muted">
-        Cleaning team phones
+        Cleaning board
       </Link>
       <h1
         className="mt-2 text-xl font-semibold text-text"

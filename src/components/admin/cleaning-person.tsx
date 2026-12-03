@@ -162,8 +162,13 @@ export function CleaningPerson({
                 enrolled {device.enrolledAt.slice(0, 10)}, last seen{" "}
                 {device.lastSeenAt.slice(0, 10)}
               </span>
+              {/* The browser string is how two rows from one handset are told apart when
+                  nobody has named them yet, and noise once they have. Folded, not dropped. */}
               {device.agent ? (
-                <span className="max-w-full truncate text-xs text-muted">{device.agent}</span>
+                <details className="max-w-full text-xs text-muted">
+                  <summary className="cursor-pointer">browser</summary>
+                  <span className="break-all">{device.agent}</span>
+                </details>
               ) : null}
               <button
                 type="button"

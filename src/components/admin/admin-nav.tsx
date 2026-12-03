@@ -43,7 +43,7 @@ const GROUPS: Section[][] = [
   ],
   [
     { href: ADMIN_REVIEWS, label: "Guest reviews", match: startsWith(ADMIN_REVIEWS) },
-    { href: ADMIN_CLEANING, label: "Cleaning phones", match: startsWith(ADMIN_CLEANING) },
+    { href: ADMIN_CLEANING, label: "Cleaning", match: startsWith(ADMIN_CLEANING) },
     { href: ADMIN_BLOCKED, label: "Blocked operators", match: startsWith(ADMIN_BLOCKED) },
   ],
 ];
