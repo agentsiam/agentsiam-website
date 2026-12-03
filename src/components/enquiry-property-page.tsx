@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AreaMap } from "@/components/area-map";
 import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
@@ -211,6 +212,18 @@ export function EnquiryPropertyPage({
             <p className="mt-1.5 text-[13px] text-muted">{areaVibe(t, area)}</p>
             <p className="mt-1.5 text-[13px] text-muted">{t.addressAfterBooking}</p>
           </section>
+
+          {/* The neighbourhood on a map: a circle on the public point, never a pin. See
+              AreaMap for why. */}
+          <figure className="mt-5">
+            <AreaMap
+              lat={property.lat}
+              lng={property.lng}
+              label={t.areaMapLabel.replace("{name}", property.title)}
+              radius={property.mapRadius}
+            />
+            <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
+          </figure>
 
           {nearby.length > 0 ? (
             <section className="mt-8">
