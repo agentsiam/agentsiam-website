@@ -47,9 +47,9 @@ import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
  * addresses the guest as คุณ. The area names in the form stay English on every locale,
  * because that value is what reaches the mailbox.
  *
- * The approach for homes we do not list (finding service, owners only, every home checked
- * with photos, exact location and a speed test) is Ariya's, 01/11/2026. The owner's fee
- * stays off the page: the owner pays it.
+ * The approach for homes we do not list (finding service, owners only) is Ariya's,
+ * 01/11/2026. Nothing here says such a home is checked: AgentSiam promises nothing about a
+ * home it does not run (narrative-system.md, G2). The owner's fee stays off the page.
  */
 
 const PATH = "/house-for-rent-chiang-mai";
