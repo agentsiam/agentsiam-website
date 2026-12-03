@@ -96,8 +96,23 @@ const SHORT_DAY = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+const SHORT_DAY_NO_MONTH = new Intl.DateTimeFormat("en-GB", {
+  weekday: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 function shortDay(iso: string): string {
   return SHORT_DAY.format(Date.parse(`${iso}T00:00:00Z`));
+}
+
+/** "Fri 4 to Sun 6 Dec", with the month once when both ends share it. */
+function dayRange(from: string, until: string): string {
+  const start =
+    from.slice(0, 7) === until.slice(0, 7)
+      ? SHORT_DAY_NO_MONTH.format(Date.parse(`${from}T00:00:00Z`))
+      : shortDay(from);
+  return `${start} to ${shortDay(until)}`;
 }
 
 function stamp(iso: string | null): string {
@@ -238,10 +253,19 @@ export default async function AdminCleaningBoardPage() {
   const ordered = sortVisits(
     [...cards.values()].map((card) => ({ ...card.seats[0].visit, slug: card.slug })),
   ).map((visit) => cards.get(visit.slug as string) as Card);
-  const days: Array<{ date: string; cards: Card[] }> = [];
+  // A run of days with nothing on them is one row, "Fri 4 to Mon 14 Dec", so a quiet
+  // fortnight does not bury its one clean under thirteen rows saying so. Today always stands
+  // on its own, empty or not, because it is the row he looks for first.
+  const days: Array<{ date: string; until: string | null; cards: Card[] }> = [];
   for (let i = 0; i < BOARD_DAYS; i += 1) {
     const date = addDays(today, i);
-    days.push({ date, cards: ordered.filter((card) => card.date === date) });
+    const cards = ordered.filter((card) => card.date === date);
+    const previous = days[days.length - 1];
+    if (cards.length === 0 && previous && previous.cards.length === 0 && previous.date !== today) {
+      previous.until = date;
+      continue;
+    }
+    days.push({ date, until: null, cards });
   }
 
   // Declined and moved, out of the published documents, exactly as this screen always read them.
@@ -354,16 +378,16 @@ export default async function AdminCleaningBoardPage() {
         {days.map((day) => (
           <section
             key={day.date}
-            className={`grid gap-x-4 gap-y-2 sm:grid-cols-[9rem_minmax(0,1fr)] ${
+            className={`grid gap-x-4 gap-y-1 sm:grid-cols-[12rem_minmax(0,1fr)] ${
               day.cards.length === 0 ? "opacity-60" : ""
             }`}
           >
-            <h2 className="whitespace-nowrap sm:pt-2">
+            <h2 className={day.cards.length === 0 ? "" : "sm:pt-2"}>
               {day.date === today ? "Today · " : ""}
-              {shortDay(day.date)}
+              {day.until ? dayRange(day.date, day.until) : shortDay(day.date)}
             </h2>
             {day.cards.length === 0 ? (
-              <p className="text-xs text-muted sm:pt-3">No cleans</p>
+              <p className="text-xs text-muted sm:pt-1">No cleans</p>
             ) : (
               <div className="space-y-2">
                 {day.cards.map((card) => (
