@@ -51,3 +51,7 @@ src/photos/**/raw/
 !.env.example
 
 _to_delete/
+
+# Claude Code per-machine state: worktrees under .claude/worktrees and the local launch.json.
+.claude/worktrees/
+.claude/launch.json
