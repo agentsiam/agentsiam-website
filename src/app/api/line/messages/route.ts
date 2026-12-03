@@ -9,13 +9,18 @@ export const dynamic = "force-dynamic";
 /**
  * The bridge's LINE endpoint: read conversations, and send. Never called by a browser.
  *
- * Behind the same `Authorization: Bearer <WA_BRIDGE_SECRET>` as `/api/whatsapp/messages`,
- * because the caller is the same bridge, and one secret for one caller is one fewer to
- * rotate. Without it every answer is 401.
+ * **Reading and sending take different secrets, and that is the point of the file.** The
+ * sales-support agent drafts and must hold nothing that sends, yet its connector has to
+ * read conversations. So GET takes `WA_BRIDGE_SECRET`, the bridge's read secret, shared
+ * with `/api/whatsapp/messages`, while POST takes only `LINE_SEND_SECRET`, which belongs to
+ * the command a person runs to send an approved draft and never to an agent's
+ * configuration. A draft-only connector holding the read secret can read and cannot send.
+ * Unset, POST answers 401 to everybody: sending fails shut.
  *
- * GET                   conversations, most recent first
- * GET ?userId=<id>      one conversation, oldest first
- * POST                  send a text and record it: { userId, text, sentBy?, retryKey? }
+ * GET                   conversations, most recent first          WA_BRIDGE_SECRET
+ * GET ?userId=<id>      one conversation, oldest first            WA_BRIDGE_SECRET
+ * POST                  send a text and record it                 LINE_SEND_SECRET
+ *                       { userId, text, sentBy?, retryKey? }
  *
  * It differs from the WhatsApp endpoint in one way on purpose. There the bridge sends to
  * Meta itself and then records here, so a crash between the two leaves a sent message with
@@ -27,8 +32,7 @@ export const dynamic = "force-dynamic";
  * sends what it is given.
  */
 
-function authorised(request: Request): boolean {
-  const secret = process.env.WA_BRIDGE_SECRET;
+function authorised(request: Request, secret: string | undefined): boolean {
   const given = Buffer.from(request.headers.get("authorization") ?? "");
   const expected = Buffer.from(`Bearer ${secret}`);
   return Boolean(secret) && given.length === expected.length && timingSafeEqual(given, expected);
@@ -37,7 +41,7 @@ function authorised(request: Request): boolean {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(request: Request) {
-  if (!authorised(request)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  if (!authorised(request, process.env.WA_BRIDGE_SECRET)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
   if (!STORE_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
   const params = new URL(request.url).searchParams;
@@ -54,7 +58,12 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!authorised(request)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  if (!authorised(request, process.env.LINE_SEND_SECRET)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  // The same value in both would hand the drafting agent the send secret without anybody
+  // noticing, so it is refused rather than tolerated.
+  if (process.env.LINE_SEND_SECRET === process.env.WA_BRIDGE_SECRET) {
+    return NextResponse.json({ error: "LINE_SEND_SECRET must differ from WA_BRIDGE_SECRET." }, { status: 503 });
+  }
   if (!STORE_READY || !LINE_API_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
   const m = (await request.json().catch(() => ({}))) as {

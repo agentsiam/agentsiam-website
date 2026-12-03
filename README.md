@@ -565,7 +565,12 @@ messages: `src/lib/line-store.ts`, under `line:` keys in the same Upstash databa
 |---|---|---|
 | `POST /api/line/webhook` | Records messages, follows, blocks and unsends, and emails each to the team | LINE, signed with the channel secret |
 | `GET /api/line/messages` | Lists conversations, or one of them with `?userId=` | The bridge, with `WA_BRIDGE_SECRET` |
-| `POST /api/line/messages` | Pushes one text to one person and records it | The bridge, after a person has approved the draft |
+| `POST /api/line/messages` | Pushes one text to one person and records it | The bridge's send command, run by a person on an approved draft, with `LINE_SEND_SECRET` |
+
+**Reading and sending take different secrets.** The sales-support agent drafts and holds nothing
+that sends, but its connector has to read conversations, so reading takes `WA_BRIDGE_SECRET` and
+sending takes only `LINE_SEND_SECRET`. That second value lives with the command a person runs and
+never in an agent's configuration. Unset, or set to the same value as the first, nothing sends.
 
 **Sending refuses two people:** anyone with no conversation in the store, and anyone who has
 blocked the account. LINE has no reply window like WhatsApp's 24 hours, so a follow-up can go at
@@ -588,8 +593,8 @@ documentation, which is not reachable from the sandbox, and were not checked aga
    there is none, enable the Messaging API in LINE Official Account Manager, under Settings,
    which creates it. Basic settings: copy the Channel secret. Messaging API tab: issue a
    long-lived Channel access token and copy it.
-2. Vercel, Settings, Environment Variables: `LINE_CHANNEL_SECRET` and
-   `LINE_CHANNEL_ACCESS_TOKEN`, Production, Sensitive. Redeploy.
+2. Vercel, Settings, Environment Variables: `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`
+   and `LINE_SEND_SECRET`, Production, Sensitive. Redeploy.
 3. The Messaging API tab again: Webhook URL `https://www.agentsiam.com/api/line/webhook`, Use
    webhook on, Webhook redelivery on, then Verify.
 
