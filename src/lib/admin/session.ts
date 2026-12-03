@@ -51,6 +51,29 @@ const NAME_PATTERN = /^[\p{L}][\p{L} .'-]{0,39}$/u;
  * None of those should shut a colleague out of a live admin, and the set of passphrases
  * that differ only by the space around them has one member.
  */
+/**
+ * What is wrong with a value that does not parse, without any of the value itself. The
+ * engine's own message is never shown, because it quotes the text around the failure, and
+ * that text is a passphrase. Only its character position is taken from it.
+ */
+function describeBadJson(raw: string, thrown: unknown): string {
+  const facts: string[] = [];
+  const first = raw.charAt(0);
+  const last = raw.charAt(raw.length - 1);
+  if (first !== "{") {
+    facts.push(/["'\u201c\u2018`]/.test(first) ? "wrapped in quotes" : "does not start with {");
+  }
+  if (last !== "}") facts.push("does not end with }");
+  if (/[\u201c\u201d\u2018\u2019]/.test(raw)) facts.push("contains curly quotes");
+  if (/\\/.test(raw)) facts.push("contains a backslash");
+  const message = thrown instanceof Error ? thrown.message : "";
+  const position = /position (\d+)/.exec(message);
+  if (position) facts.push(`fails at character ${Number(position[1]) + 1}`);
+  return facts.length > 0
+    ? `ADMIN_PEOPLE is not valid JSON: ${facts.join(", ")}.`
+    : "ADMIN_PEOPLE is not valid JSON.";
+}
+
 function readPeople(): { people: Array<{ who: string; passphrase: string }>; error: string | null } {
   const byName = new Map<string, string>();
   const older: Array<[string, string | undefined]> = [
@@ -68,8 +91,8 @@ function readPeople(): { people: Array<{ who: string; passphrase: string }>; err
     let parsed: unknown = null;
     try {
       parsed = JSON.parse(raw);
-    } catch {
-      error = "ADMIN_PEOPLE is not valid JSON.";
+    } catch (thrown) {
+      error = describeBadJson(raw, thrown);
     }
     if (!error && (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))) {
       error = "ADMIN_PEOPLE is not a JSON object of name to passphrase.";
