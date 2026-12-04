@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
-import { adminLeadPath } from "@/lib/admin/routes";
+import { adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
 import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/store";
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
@@ -8,9 +8,9 @@ import { StagePill } from "@/components/admin/stage-pill";
 /**
  * Every renter lead, with how far its shortlist has got.
  *
- * The leads are read from renter-leads.csv in the document store and never written here:
- * the CSV stays the source of truth for the lead, worked there and through Claude as it is
- * today. The shortlist beside each one is this admin's own file.
+ * The leads are read from renter-leads.csv in the document store, which stays the source of
+ * truth for the lead. A row is added at /admin/leads/new and edited on the lead's own edit
+ * page; the shortlist beside each one is this admin's own file.
  *
  * Dynamic on every request. A cached lead list would show a stage somebody has already
  * moved on from, and this page exists to be looked at before picking up the phone.
@@ -49,15 +49,23 @@ export default async function AdminHome() {
 
   return (
     <>
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        Renter leads
-      </h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1
+          className="text-xl font-semibold text-text"
+          style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
+        >
+          Renter leads
+        </h1>
+        <Link
+          href={adminLeadPath(NEW_RECORD)}
+          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
+        >
+          Add a renter lead
+        </Link>
+      </div>
       <p className="mt-2 text-sm text-muted">
-        {leads.length} in {LEADS_FILE}. Open one to build its shortlist. Stage, dates and the
-        next action are read from that file and changed there.
+        {leads.length} in {LEADS_FILE}. Open one to build its shortlist or edit its row. Add one
+        here when the enquiry came by email, phone or a forward rather than the form on the site.
       </p>
 
       <div className="mt-6 overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg">

@@ -115,7 +115,7 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
     fromForm: true,
     checkIn: inquiry.check_in,
     checkOut: inquiry.check_out,
-    nights: String(inquiry.nights),
+    nights: inquiry.nights == null ? lead.nights : String(inquiry.nights),
     datesAsTyped: "",
     flexibility: inquiry.date_flexibility,
     adults: inquiry.adults,

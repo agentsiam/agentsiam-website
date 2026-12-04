@@ -544,6 +544,18 @@ the children's ages, eight fixed must-haves, pets, smoking, who is coming, a veh
 to answer in, and the consent answer with the exact words the renter was shown, in the language
 they were shown them in.
 
+**An enquiry that did not come through the form is added at `/admin/leads/new`.** Email, phone,
+a colleague's forward: the same row form as editing a lead, plus an optional box for the
+structured enquiry as one JSON object in the shape of the files in `inquiries/`. `POST
+/api/admin/rows` checks that box before writing anything, appends the row, then writes
+`inquiries/G-####.json` with the id the store gave it; a `lead_id` in the paste is ignored. A field
+of the inquiry shape the paste leaves out is written blank rather than guessed, and extra fields
+are kept. A key named like a handle (`email`, `phone`, `contact_handle` and so on), an email
+address, or a `+` phone number anywhere in it refuses the save, because handles stay in the
+mailbox until an owner has accepted the introduction terms. If the row lands and the enquiry does
+not, the error names the id that was added, so nobody adds the lead twice. Signing in is the same
+`ADMIN_PEOPLE` passphrase as every other screen; there is no separate key for an agent.
+
 **Neither file carries a contact handle**, which is the CRM's own rule in
 `01-crm/README.md` and `01-crm/shortlists/README.md`: no guest email address and no guest phone
 number, because those stay in the mailbox the enquiry arrived in. The row names the channels the
