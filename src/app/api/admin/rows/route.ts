@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { CsvError } from "@/lib/admin/csv";
 import { cleanChanges, recordSpec } from "@/lib/admin/records";
+import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import {
   addClient,
   addLead,
@@ -11,6 +12,7 @@ import {
   updateLead,
   updateOwnerLead,
   updateProperty,
+  writeManualInquiry,
   StoreError,
 } from "@/lib/admin/store";
 
@@ -29,6 +31,11 @@ export const runtime = "nodejs";
  * With an `id` it changes that row and refuses if it is not there. Without one it adds a
  * row and answers with the id it was given. The store's own retry handles two people saving
  * at once; nothing here needs to know about that.
+ *
+ * A new renter lead may carry `inquiry`, the structured enquiry as JSON text, for a lead that
+ * arrived by email or phone rather than through the request form. It is checked before
+ * anything is written, so a refused enquiry leaves no row behind, and written to
+ * `inquiries/<id>.json` once the row has its id.
  */
 
 export async function POST(request: Request) {
@@ -41,6 +48,7 @@ export async function POST(request: Request) {
     changes?: unknown;
     historyEntry?: unknown;
     body?: unknown;
+    inquiry?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -67,6 +75,18 @@ export async function POST(request: Request) {
   // Null rather than "" when it was not sent: a client saved from a form that did not show
   // the prose must keep the prose, while one that sent an empty box meant to empty it.
   const prose = typeof body.body === "string" ? body.body : null;
+
+  const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
+  if (inquiryText.trim() && (id || spec.kind !== "renter")) {
+    return NextResponse.json(
+      { error: "A structured enquiry is only taken when adding a renter lead." },
+      { status: 400 },
+    );
+  }
+  const parsedInquiry = parseManualInquiry(inquiryText);
+  if ("error" in parsedInquiry) {
+    return NextResponse.json({ error: parsedInquiry.error }, { status: 400 });
+  }
 
   if (id && !new RegExp(`^${spec.idPrefix}-\\d{4}$`).test(id)) {
     return NextResponse.json({ error: `${id} is not a ${spec.one} ID.` }, { status: 400 });
@@ -105,6 +125,23 @@ export async function POST(request: Request) {
           : spec.kind === "client"
             ? await addClient(cleaned.changes, session.who)
             : await addProperty(cleaned.changes, session.who);
+
+    if (parsedInquiry.inquiry) {
+      try {
+        await writeManualInquiry(added, parsedInquiry.inquiry, session.who);
+      } catch (error) {
+        // The row is already in the file, so saying "nothing was saved" would invite a second
+        // row. Name the id that was added and what is missing from it.
+        const reason = error instanceof Error ? error.message : "the store did not answer";
+        return NextResponse.json(
+          {
+            id: added,
+            error: `Renter lead ${added} was added, but its structured enquiry was not saved: ${reason}. Do not add the lead again.`,
+          },
+          { status: 409 },
+        );
+      }
+    }
     return NextResponse.json({ id: added });
   } catch (error) {
     // A CsvError is the request's fault: an id that is not in the file, or a column that

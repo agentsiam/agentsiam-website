@@ -98,6 +98,7 @@ export function RowForm({
   isNew,
   backTo,
   newRowBase,
+  inquiryBox = false,
 }: {
   spec: RecordSpec;
   values: Values;
@@ -111,10 +112,14 @@ export function RowForm({
    * a function prop cannot cross that boundary; passing one renders a 500 rather than a
    * type error, which is how this was found. */
   newRowBase: string;
+  /** A box for the structured enquiry as JSON, shown only when adding a renter lead. */
+  inquiryBox?: boolean;
 }) {
   const [form, setForm] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
   const [prose, setProse] = useState(body ?? "");
+  const [inquiry, setInquiry] = useState("");
+  const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -155,6 +160,7 @@ export function RowForm({
           changes: changed(),
           historyEntry: hasHistory ? historyEntry : undefined,
           body: hasBody && !isNew ? prose : undefined,
+          inquiry: takesInquiry && inquiry.trim() ? inquiry : undefined,
         }),
       });
       if (response.ok) {
@@ -225,6 +231,24 @@ export function RowForm({
             rows={3}
             value={historyEntry}
             onChange={(event) => setHistoryEntry(event.target.value)}
+          />
+        </section>
+      ) : null}
+
+      {takesInquiry ? (
+        <section className="rounded-panel border border-hairline bg-bg p-5">
+          <Label
+            htmlFor="structured-inquiry"
+            label="Structured enquiry, optional"
+            hint="The enquiry as one JSON object, in the shape of the files in inquiries/, saved beside the row once it has its id. Leave it empty for a lead with nothing beyond the row. Unknown answers stay blank; an email address or phone number anywhere in it refuses the save."
+          />
+          <textarea
+            id="structured-inquiry"
+            className={`${INPUT} font-mono`}
+            rows={12}
+            spellCheck={false}
+            value={inquiry}
+            onChange={(event) => setInquiry(event.target.value)}
           />
         </section>
       ) : null}
