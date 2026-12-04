@@ -212,6 +212,9 @@ export async function readSession(token: string | undefined): Promise<AdminSessi
     const { who, expires } = parsed as { who?: unknown; expires?: unknown };
     if (typeof who !== "string" || typeof expires !== "number") return null;
     if (expires < Date.now()) return null;
+    // A name taken out of ADMIN_PEOPLE ends that colleague's session at the next redeploy,
+    // rather than when the cookie would have expired.
+    if (!PEOPLE.some((person) => person.who === who)) return null;
     return { who, expires };
   } catch {
     return null;

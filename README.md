@@ -455,7 +455,9 @@ openssl rand -base64 32
 Everyone who signs in is an AS Admin: any AgentSiam colleague. `ADMIN_PEOPLE` is one JSON object
 of name to passphrase, one key per colleague, for example
 `{"Paul": "...", "Nils": "...", "Ploy": "..."}`. Adding a colleague is adding a key and
-redeploying; taking one out is deleting the key and redeploying. A name is letters, spaces,
+redeploying; taking one out is deleting the key and redeploying, and that redeploy also ends any
+session they already have, because every request checks the name in the cookie against the
+list. Renaming a key signs that colleague out the same way. A name is letters, spaces,
 apostrophes, dots and hyphens, at most 40 characters, because it is written into commit messages
 and history. Never give two colleagues the same passphrase: which passphrase signed in is what the
 admin writes against a save as `added_by` and `updated_by`, so a shared one signs in neither of
@@ -559,8 +561,8 @@ property with a Beds24 room is `managed property`, one without is `listed with A
 slug at all is an `open requirement`, which is what most leads actually are. Nothing is sent to
 an owner by the site; a person sends from the admin's "Ask pool owners" panel. See "Known gaps".
 
-**Rotating and revoking.** Changing `ADMIN_COOKIE_SECRET` and redeploying signs both people out,
-which is how a session is revoked. Deleting the token on GitHub stops reads and saves together:
+**Rotating and revoking.** Taking one colleague out of `ADMIN_PEOPLE` and redeploying ends that
+colleague's session. Changing `ADMIN_COOKIE_SECRET` and redeploying signs everyone out. Deleting the token on GitHub stops reads and saves together:
 sign-in still works and every page then shows a store error, which is the quickest way to shut
 the admin without touching a deployment.
 
