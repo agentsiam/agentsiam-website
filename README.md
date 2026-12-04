@@ -462,10 +462,6 @@ admin writes against a save as `added_by` and `updated_by`, so a shared one sign
 them. A value that is not a JSON object lets nobody in through it, and the sign-in page says so
 without showing any of it.
 
-`ADMIN_PASSPHRASE_PAUL` and `ADMIN_PASSPHRASE_NILS` are the older form. They are still read, so a
-deployment that has not moved keeps working, and a name in `ADMIN_PEOPLE` wins over the same name
-there. Once `ADMIN_PEOPLE` holds everyone, delete both from Vercel.
-
 **3. The variables.** Vercel, the project, Settings, Environment Variables. Three of them:
 `ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE` and `CRM_GITHUB_TOKEN`.
 Tick Preview to test on a branch, and Production when it goes live; the two can hold different
@@ -476,17 +472,20 @@ Vercel, and the token takes precedence over it anyway.
 Sensitive is a one-way door, and the cost is worth knowing before paying it: afterwards nothing
 can read the value back, not the dashboard, not the API with `decrypt=true`, not
 `vercel env pull`. A passphrase that does not work therefore cannot be diagnosed, only
-overwritten. Because the value cannot be read back, adding or changing one colleague means
-writing the whole object again, with everyone in it. Write it from the command line, which asks
-for the value rather than taking it in the command, so no sample passphrase can be stored by
-accident, and redeploy:
+overwritten. Because the value cannot be read back, adding or removing one colleague means
+writing the whole list again, with everyone who should remain in it. Use the script, which asks
+for each name and then each passphrase at a hidden prompt, builds the JSON itself, refuses a bad
+name or a shared passphrase, and says saved only once Vercel's timestamp has changed. Then
+redeploy:
 
 ```bash
-vercel env add ADMIN_PEOPLE production --sensitive --force
+cd "/Users/paulb/code/agentsiam/agentsiam-website" && python3 scripts/set-admin-people.py
 ```
 
-Paste the whole JSON object at the prompt. Whitespace around each passphrase is trimmed, on the
-stored value and on the typed one, so a newline pasted with it does not shut anyone out.
+Typing the JSON by hand at `vercel env add` went wrong three ways on the first setup: a stray
+quote, a value without its braces, and `--force` reporting success while the stored value stayed
+as it was. The sign-in page says what is wrong with a value that does not parse, without showing
+any of it.
 
 **4. Redeploy.** A deployment carries the variables it was built with, so adding one does not
 reach a build that already exists. Deployments, the branch's newest build, Redeploy.

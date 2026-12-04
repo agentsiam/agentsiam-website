@@ -34,15 +34,11 @@ const NAME_PATTERN = /^[\p{L}][\p{L} .'-]{0,39}$/u;
  * redeploying; removing one is deleting the key. JSON because a passphrase can hold any
  * character, so no separator is safe.
  *
- * ADMIN_PASSPHRASE_PAUL and ADMIN_PASSPHRASE_NILS are the older form, read only so a
- * deployment that has not moved to ADMIN_PEOPLE keeps working. A name in ADMIN_PEOPLE wins
- * over the same name there.
- *
  * Fail closed on a bad value: ADMIN_PEOPLE that is not a JSON object of strings contributes
  * nobody, and a name outside NAME_PATTERN is skipped. ADMIN_PEOPLE_ERROR says which, so the
  * sign-in page can tell whoever set it up.
  *
- * Every reference is a literal process.env.NAME, because Next inlines process.env references
+ * The reference is a literal process.env.ADMIN_PEOPLE, because Next inlines process.env references
  * into the edge bundle at build time and a dynamic lookup resolves to undefined there.
  *
  * Trimmed at both ends, here and on the way in. Whitespace around a passphrase is never
@@ -61,7 +57,7 @@ function describeBadJson(raw: string, thrown: unknown): string {
   const first = raw.charAt(0);
   const last = raw.charAt(raw.length - 1);
   if (first !== "{") {
-    facts.push(/["'\u201c\u2018`]/.test(first) ? "wrapped in quotes" : "does not start with {");
+    facts.push("does not start with {");
   }
   if (last !== "}") facts.push("does not end with }");
   if (/[\u201c\u201d\u2018\u2019]/.test(raw)) facts.push("contains curly quotes");
@@ -76,14 +72,6 @@ function describeBadJson(raw: string, thrown: unknown): string {
 
 function readPeople(): { people: Array<{ who: string; passphrase: string }>; error: string | null } {
   const byName = new Map<string, string>();
-  const older: Array<[string, string | undefined]> = [
-    ["Paul", process.env.ADMIN_PASSPHRASE_PAUL],
-    ["Nils", process.env.ADMIN_PASSPHRASE_NILS],
-  ];
-  for (const [who, value] of older) {
-    const passphrase = (value ?? "").trim();
-    if (passphrase) byName.set(who, passphrase);
-  }
 
   let error: string | null = null;
   const raw = (process.env.ADMIN_PEOPLE ?? "").trim();
