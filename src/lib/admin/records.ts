@@ -777,6 +777,11 @@ export function cleanChanges(
     if (field.required && value === "") {
       return { error: `${field.label} cannot be empty.` };
     }
+    // Every date in the CSV files is ISO, and the work queue reads nothing else as a date: a
+    // next action dated 5/12/2026 would never come due.
+    if (field.kind === "date" && value !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return { error: `${field.label} cannot be "${value}". A date is written YYYY-MM-DD, such as 2026-12-05.` };
+    }
     if (field.pattern && value !== "" && !new RegExp(`^(?:${field.pattern.source})$`).test(value)) {
       return { error: `${field.label} cannot be "${value}". ${field.pattern.says}` };
     }
