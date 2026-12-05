@@ -287,7 +287,7 @@ export function RowForm({
           <Label
             htmlFor="structured-inquiry"
             label="Structured enquiry, optional"
-            hint="The enquiry as one JSON object, in the shape of the files in inquiries/, saved beside the row once it has its id. Leave it empty for a lead with nothing beyond the row. Unknown answers stay blank; an email address or phone number anywhere in it refuses the save."
+            hint="The enquiry as one JSON object, in the shape of the files in inquiries/, saved beside the row once it has its id. Leave it empty for a lead with nothing beyond the row. Unknown answers stay blank; an email address or phone number anywhere in it refuses the save, and the renter's name and the stage belong on the row, not here."
           />
           <textarea
             id="structured-inquiry"

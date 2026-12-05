@@ -575,9 +575,13 @@ structured enquiry as one JSON object in the shape of the files in `inquiries/`.
 /api/admin/rows` checks that box before writing anything, appends the row, then writes
 `inquiries/G-####.json` with the id the store gave it; a `lead_id` in the paste is ignored. A field
 of the inquiry shape the paste leaves out is written blank rather than guessed, and extra fields
-are kept. A key named like a handle (`email`, `phone`, `contact_handle` and so on), an email
-address, or a `+` phone number anywhere in it refuses the save, because handles stay in the
-mailbox until an owner has accepted the introduction terms. If the row lands and the enquiry does
+are kept. A key named like a handle (`email`, `phone`, `contact_handle`, `line_user_id` and so
+on) or like the renter's name, an email address, or a phone number written either way (`+66…` or
+the Thai `08…`) anywhere in it refuses the save, because handles stay in the mailbox until an
+owner has accepted the introduction terms and the name stays on the row. So does a column of the
+row itself, such as `stage` or `next_action`, which is set on the row. `contact_keys` and
+`repeat_of` are dropped like `lead_id`: the site computes them from the handles a request arrives
+with, and a hand-entered lead gives it none. If the row lands and the enquiry does
 not, the error names the id that was added, so nobody adds the lead twice. Signing in is the same
 `ADMIN_PEOPLE` passphrase as every other screen. An agent does not use this screen; see "Agents
 reach leads through their own key".
