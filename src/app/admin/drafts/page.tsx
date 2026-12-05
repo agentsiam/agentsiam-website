@@ -10,8 +10,8 @@ import {
 } from "@/lib/whatsapp-store";
 
 /**
- * Follow-ups the sales-support agent has drafted for owner and renter leads, for Paul or
- * Nils to send or discard. Nothing the agent writes reaches anyone until it is sent from
+ * Follow-ups the sales-support agent has drafted for owner and renter leads, for a colleague
+ * signed in to the admin to send or discard. Nothing the agent writes reaches anyone until it is sent from
  * here, by whoever is signed in.
  *
  * Each draft is shown under the last few messages of its conversation, because a follow-up

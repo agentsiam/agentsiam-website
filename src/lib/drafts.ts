@@ -8,7 +8,7 @@ import {
 } from "@/lib/whatsapp-store";
 
 /**
- * Follow-ups the sales-support agent has drafted, waiting for Paul or Nils.
+ * Follow-ups the sales-support agent has drafted, waiting for a colleague signed in to the admin.
  *
  * The rule this file exists to hold: every message to an owner or a renter lead is drafted
  * by the agent and sent by a person. The agent's connector can create and withdraw a draft

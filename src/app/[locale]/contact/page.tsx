@@ -6,7 +6,12 @@ import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
 import { FEATURED_PROPERTY } from "@/lib/property";
-import { CONTACT_EMAIL, pageMeta } from "@/lib/site";
+import {
+  CONTACT_EMAIL,
+  CONTACT_TELEPHONE,
+  CONTACT_TELEPHONE_HREF,
+  pageMeta,
+} from "@/lib/site";
 import { ContactForm } from "./contact-form";
 
 export async function generateMetadata({
@@ -114,6 +119,15 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
                   {CONTACT_EMAIL}
                 </a>
                 .
+              </p>
+              <p>
+                {t.contactPhoneLabel}{" "}
+                <a
+                  className="text-primary hover:underline"
+                  href={CONTACT_TELEPHONE_HREF}
+                >
+                  {CONTACT_TELEPHONE}
+                </a>
               </p>
             </div>
           </div>

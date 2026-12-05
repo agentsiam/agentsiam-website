@@ -389,8 +389,8 @@ owner has said is not free cannot be sent, while a licence of `unknown` still co
 in, because whether that is good enough to send is for whoever presses send. Both readings are
 mine rather than the brief's, and both are on screen rather than buried in a gate.
 
-**Five environment variables, all server-side**, documented in `.env.example`:
-`ADMIN_COOKIE_SECRET`, `ADMIN_PASSPHRASE_PAUL`, `ADMIN_PASSPHRASE_NILS`, and then either
+**Four environment variables, all server-side**, documented in `.env.example`:
+`ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE`, and then either
 `CRM_GITHUB_TOKEN` for production or `CRM_LOCAL_PATH` for local development. Unset, the admin
 fails closed: the sign-in page says it is not configured and nothing else answers. The token is
 a fine-grained GitHub token with Contents read and write on `agentsiam-consulting` and nothing
@@ -423,7 +423,7 @@ them, and a test write is undone with `git checkout --` on the file.
 
 ### Setting it up on Vercel
 
-Done once, and none of it lives in this repository: a GitHub token, and four variables in the
+Done once, and none of it lives in this repository: a GitHub token, and three variables in the
 Vercel project. Until both exist, `/admin` on any deployment answers a sign-in form that says it
 is not configured.
 
@@ -445,19 +445,27 @@ Scoped that narrowly, the worst a leaked token can do is commit to the document 
 git history. A token with access to every repository would be a different object entirely, so
 this is the one setting not to be generous with.
 
-**2. The three secrets.** `ADMIN_COOKIE_SECRET` is any 32 characters or more, and under 32 is
+**2. The secrets.** `ADMIN_COOKIE_SECRET` is any 32 characters or more, and under 32 is
 treated as unset rather than as weak:
 
 ```bash
 openssl rand -base64 32
 ```
 
-The two passphrases are one each for Paul and Nils, never shared between them, because which
-passphrase signed in is what the admin writes against a candidate as `added_by` and `updated_by`.
-Shared passphrases make that field a lie.
+Everyone who signs in is an AS Admin: any AgentSiam colleague. `ADMIN_PEOPLE` is one JSON object
+of name to passphrase, one key per colleague, for example
+`{"Paul": "...", "Nils": "...", "Ploy": "..."}`. Adding a colleague is adding a key and
+redeploying; taking one out is deleting the key and redeploying, and that redeploy also ends any
+session they already have, because every request checks the name in the cookie against the
+list. Renaming a key signs that colleague out the same way. A name is letters, spaces,
+apostrophes, dots and hyphens, at most 40 characters, because it is written into commit messages
+and history. Never give two colleagues the same passphrase: which passphrase signed in is what the
+admin writes against a save as `added_by` and `updated_by`, so a shared one signs in neither of
+them. A value that is not a JSON object lets nobody in through it, and the sign-in page says so
+without showing any of it.
 
-**3. The variables.** Vercel, the project, Settings, Environment Variables. Four of them:
-`ADMIN_COOKIE_SECRET`, `ADMIN_PASSPHRASE_PAUL`, `ADMIN_PASSPHRASE_NILS` and `CRM_GITHUB_TOKEN`.
+**3. The variables.** Vercel, the project, Settings, Environment Variables. Three of them:
+`ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE` and `CRM_GITHUB_TOKEN`.
 Tick Preview to test on a branch, and Production when it goes live; the two can hold different
 passphrases and the same token. Mark them Sensitive so they cannot be read back out of the
 dashboard. Leave `CRM_LOCAL_PATH` unset there: it is a path on a laptop, it means nothing on
@@ -466,16 +474,20 @@ Vercel, and the token takes precedence over it anyway.
 Sensitive is a one-way door, and the cost is worth knowing before paying it: afterwards nothing
 can read the value back, not the dashboard, not the API with `decrypt=true`, not
 `vercel env pull`. A passphrase that does not work therefore cannot be diagnosed, only
-overwritten. When that happens, write it again from the command line, where the bytes going in
-are under your eye, and redeploy:
+overwritten. Because the value cannot be read back, adding or removing one colleague means
+writing the whole list again, with everyone who should remain in it. Use the script, which asks
+for each name and then each passphrase at a hidden prompt, builds the JSON itself, refuses a bad
+name or a shared passphrase, and says saved only once Vercel's timestamp has changed. Then
+redeploy:
 
 ```bash
-printf '%s' 'the-passphrase' | vercel env add ADMIN_PASSPHRASE_PAUL production --sensitive --force
+cd "/Users/paulb/code/agentsiam/agentsiam-website" && python3 scripts/set-admin-people.py
 ```
 
-`printf '%s'` rather than `echo` matters: a newline inside the stored value was once enough to
-shut someone out. `whoSignedIn` now trims both the stored value and the typed one, so it is no
-longer enough, but the habit costs nothing.
+Typing the JSON by hand at `vercel env add` went wrong three ways on the first setup: a stray
+quote, a value without its braces, and `--force` reporting success while the stored value stayed
+as it was. The sign-in page says what is wrong with a value that does not parse, without showing
+any of it.
 
 **4. Redeploy.** A deployment carries the variables it was built with, so adding one does not
 reach a build that already exists. Deployments, the branch's newest build, Redeploy.
@@ -532,6 +544,19 @@ the children's ages, eight fixed must-haves, pets, smoking, who is coming, a veh
 to answer in, and the consent answer with the exact words the renter was shown, in the language
 they were shown them in.
 
+**An enquiry that did not come through the form is added at `/admin/leads/new`.** Email, phone,
+a colleague's forward: the same row form as editing a lead, plus an optional box for the
+structured enquiry as one JSON object in the shape of the files in `inquiries/`. `POST
+/api/admin/rows` checks that box before writing anything, appends the row, then writes
+`inquiries/G-####.json` with the id the store gave it; a `lead_id` in the paste is ignored. A field
+of the inquiry shape the paste leaves out is written blank rather than guessed, and extra fields
+are kept. A key named like a handle (`email`, `phone`, `contact_handle` and so on), an email
+address, or a `+` phone number anywhere in it refuses the save, because handles stay in the
+mailbox until an owner has accepted the introduction terms. If the row lands and the enquiry does
+not, the error names the id that was added, so nobody adds the lead twice. Signing in is the same
+`ADMIN_PEOPLE` passphrase as every other screen. An agent does not use this screen; see "Agents
+reach leads through their own key".
+
 **Neither file carries a contact handle**, which is the CRM's own rule in
 `01-crm/README.md` and `01-crm/shortlists/README.md`: no guest email address and no guest phone
 number, because those stay in the mailbox the enquiry arrived in. The row names the channels the
@@ -549,10 +574,41 @@ property with a Beds24 room is `managed property`, one without is `listed with A
 slug at all is an `open requirement`, which is what most leads actually are. Nothing is sent to
 an owner by the site; a person sends from the admin's "Ask pool owners" panel. See "Known gaps".
 
-**Rotating and revoking.** Changing `ADMIN_COOKIE_SECRET` and redeploying signs both people out,
-which is how a session is revoked. Deleting the token on GitHub stops reads and saves together:
+**Rotating and revoking.** Taking one colleague out of `ADMIN_PEOPLE` and redeploying ends that
+colleague's session. Changing `ADMIN_COOKIE_SECRET` and redeploying signs everyone out. Deleting the token on GitHub stops reads and saves together:
 sign-in still works and every page then shows a store error, which is the quickest way to shut
 the admin without touching a deployment.
+
+### Agents reach leads through their own key
+
+`/api/agent/leads` is how a Buzz agent reads, adds and changes renter leads and owner leads, and
+nothing else: no admin page, no client, no pool property, no review, no cleaning job. It sits
+outside `/admin` and the proxy, and checks a bearer key from `AGENT_TOKENS`, one JSON object of
+agent name to key, the same shape as `ADMIN_PEOPLE`. A key under 32 characters is ignored, a key
+two agents share opens neither, and unset, every request is refused. Every save is a commit
+saying "by <agent> through the agent API", so the document store's history tells an agent's save
+from a person's.
+
+| Method | Body or query | Does |
+|---|---|---|
+| GET | `kind=renter` or `kind=owner` | Every row |
+| GET | `kind=...&id=G-0010` | One row, and its inquiry record when there is one |
+| POST | `{kind, changes, inquiry?, notADuplicate?, dryRun?}` | Adds a lead; the store assigns the id |
+| PATCH | `{kind, id, changes?, inquiryChanges?, historyEntry?, dryRun?}` | Changes the named columns and nothing else |
+
+The field rules are the admin's, from `src/lib/admin/records.ts`. Three are stricter, because no
+person is looking at a screen: a column the record does not write is refused by name rather than
+dropped; a new lead whose name, ignoring case and punctuation, is already in the table is refused
+with the existing ids until `notADuplicate` says otherwise; and `dryRun` validates a write and
+answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
+lead's structured enquiry and refuse a contact handle exactly as the add form does.
+`historyEntry` is the owner pipeline's dated history line; a renter lead has no history column.
+
+The agent's side is the `agentsiam-crm` MCP server in `/Users/paulb/.buzz/.claude/mcp/`, with its
+key in `~/.config/agentsiam-crm/key` and `agentsiam-crm-key.py` beside the server to create,
+check and rotate it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
+the deploy the old key still works, because a variable reaches the site only in a build made
+after it was set. Revoking is deleting the agent's entry from `AGENT_TOKENS` and redeploying.
 
 ## LINE messages for the sales agent
 
@@ -608,8 +664,8 @@ documentation, which is not reachable from the sandbox, and were not checked aga
 
 ## Follow-ups the sales agent drafts
 
-The sales-support agent writes follow-ups to owner and renter leads and sends none of them. Paul
-or Nils sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
+The sales-support agent writes follow-ups to owner and renter leads and sends none of them. A
+colleague signed in to the admin sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
 and the record says who sent it because it reads the sign-in rather than a typed name. Ariya's
 replies to guests do not pass through here. `src/lib/drafts.ts` holds the rules.
 

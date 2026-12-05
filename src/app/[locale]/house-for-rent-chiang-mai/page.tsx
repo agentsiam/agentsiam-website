@@ -47,9 +47,9 @@ import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
  * addresses the guest as คุณ. The area names in the form stay English on every locale,
  * because that value is what reaches the mailbox.
  *
- * The approach for homes we do not list (finding service, owners only, every home checked
- * with photos, exact location and a speed test) is Ariya's, 01/11/2026. The owner's fee
- * stays off the page: the owner pays it.
+ * The approach for homes we do not list (finding service, owners only) is Ariya's,
+ * 01/11/2026. Nothing here says such a home is checked: AgentSiam promises nothing about a
+ * home it does not run (narrative-system.md, G2). The owner's fee stays off the page.
  */
 
 const PATH = "/house-for-rent-chiang-mai";
@@ -195,7 +195,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
         </dl>
       </section>
 
-      {/* shape: step-band -- what happens after the request. The competitor baseline carries
+      {/* shape: numbered-sequence -- what happens after the request. The competitor baseline carries
           a visible numbered funnel on the page; this is ours, and it was an ordered list. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">{COPY.howTitle}</h2>
@@ -236,7 +236,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
         <Faq items={COPY.faq.map((item) => ({ q: item.q, a: item.a }))} />
       </section>
 
-      {/* shape: area-chips -- the neighbourhoods, as the way out to the area pages. */}
+      {/* shape: cross-link -- the neighbourhoods, as the way out to the area pages. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <h2 className="font-display text-[20px] font-bold tracking-[-0.015em]">
           {t.navDestinations}

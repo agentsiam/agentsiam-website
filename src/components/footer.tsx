@@ -7,7 +7,12 @@ import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
 import { MANAGEMENT_CITIES } from "@/lib/management-cities";
 import { FEATURED_PROPERTY } from "@/lib/property";
-import { CONTACT_EMAIL, POSTAL_ADDRESS } from "@/lib/site";
+import {
+  CONTACT_EMAIL,
+  CONTACT_TELEPHONE,
+  CONTACT_TELEPHONE_HREF,
+  POSTAL_ADDRESS,
+} from "@/lib/site";
 
 /**
  * Ink footer from the handoff. Two rules from the design carried over:
@@ -137,6 +142,12 @@ export function Footer({ locale }: { locale: Locale }) {
               className="hit text-[13.5px] text-white/80 hover:text-white"
             >
               {CONTACT_EMAIL}
+            </a>
+            <a
+              href={CONTACT_TELEPHONE_HREF}
+              className="hit text-[13.5px] text-white/80 hover:text-white"
+            >
+              {CONTACT_TELEPHONE}
             </a>
             <LineFooterLink label={t.lineFooterLink} />
           </div>

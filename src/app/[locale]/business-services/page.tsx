@@ -144,7 +144,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
         </p>
       </section>
 
-      {/* shape: pillar-bento -- The four pillars, two per row so the fourth does not orphan.
+      {/* shape: service-card-stack -- The four pillars, two per row so the fourth does not orphan.
           Each card: claim, name, scope, deliverables, the gap, the limit. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-16">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">

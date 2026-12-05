@@ -37,8 +37,13 @@ export const CONTACT_EMAIL = "hi@agentsiam.com";
 export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
 
 // The business line, as listed on the Google Business Profile, in international form for
-// schema.org. Declared in the LocalBusiness node so it matches that profile.
-export const CONTACT_TELEPHONE = "+66 98 482 5832";
+// schema.org. Published in three places that must match that profile character for
+// character: the LocalBusiness node, the footer and the contact page. It is also the
+// WhatsApp number, so NEXT_PUBLIC_WHATSAPP_NUMBER carries the same digits.
+export const CONTACT_TELEPHONE = "+66 98 331 8083";
+
+/** CONTACT_TELEPHONE as a tel: href, digits and the plus only. */
+export const CONTACT_TELEPHONE_HREF = `tel:${CONTACT_TELEPHONE.replace(/[^\d+]/g, "")}`;
 
 /**
  * The registered postal address, as published.

@@ -543,7 +543,44 @@ export async function writeInquiry(inquiry: Inquiry): Promise<void> {
   );
 }
 
-/** Null when the lead was entered by hand and so has no inquiry record. */
+/**
+ * The structured enquiry for a lead added in the admin rather than by the request form,
+ * written once, right after its row. Same replace-not-merge as `writeInquiry`, for the same
+ * reason; a separate function only so the commit says who entered it and where.
+ */
+export async function writeManualInquiry(
+  leadId: string,
+  inquiry: Record<string, unknown>,
+  who: string,
+): Promise<void> {
+  const record = { lead_id: leadId, ...inquiry };
+  await updateJson<Record<string, unknown>>(
+    inquiryFile(leadId),
+    () => record,
+    () => record,
+    `Renter inquiry ${leadId}, entered in the admin by ${who}`,
+  );
+}
+
+/**
+ * Fields changed in a renter lead's enquiry, merged over what is there, or over a bare
+ * record when the lead was entered without one. Top-level fields only: a list or an object
+ * sent here replaces the one in the file rather than merging into it.
+ */
+export async function updateInquiryFields(
+  leadId: string,
+  changes: Record<string, unknown>,
+  who: string,
+): Promise<void> {
+  await updateJson<Record<string, unknown>>(
+    inquiryFile(leadId),
+    () => ({ lead_id: leadId }),
+    (current) => ({ ...current, ...changes, lead_id: leadId }),
+    `Renter inquiry ${leadId} edited by ${who}`,
+  );
+}
+
+/** Null when the lead was entered by hand without a structured enquiry. */
 export async function readInquiry(leadId: string): Promise<Inquiry | null> {
   const stored = await readStored(inquiryFile(leadId));
   if (!stored) return null;

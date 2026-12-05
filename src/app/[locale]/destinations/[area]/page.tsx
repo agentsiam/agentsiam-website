@@ -168,7 +168,7 @@ export default async function AreaPage({
         </span>
       </div>
 
-      {/* shape: photo-band -- What the area looks like, under what it is called.
+      {/* shape: page-header -- What the area looks like, under what it is called.
 
           Placed after the header rather than above the h1 on purpose: this is a reading
           page measured at container-prose, and a band above the title turns it into a
@@ -219,7 +219,7 @@ export default async function AreaPage({
         </section>
       ) : null}
 
-      {/* shape: guide-list -- The guide's own entries for this area. Omitted, not emptied,
+      {/* shape: fact-grid -- The guide's own entries for this area. Omitted, not emptied,
           where the area has none: an empty section is a claim that there is nothing there,
           and what is true is that we have not been. */}
       {shown.length > 0 ? (
@@ -314,7 +314,7 @@ export default async function AreaPage({
         </section>
       ) : null}
 
-      {/* shape: inventory -- What we manage here. Unchanged: the empty copy is the most
+      {/* shape: property-grid -- What we manage here. Unchanged: the empty copy is the most
           load-bearing paragraph on the page and is not softened. */}
       {properties.length > 0 ? (
         <section className="mt-12">
