@@ -63,10 +63,6 @@ export const en = {
   whyB: "The people who run the house",
   whyBBody: "Not a call centre in another timezone. We live in Chiang Mai, answer your messages ourselves, and can be at the house.",
   whyC: "TM30 filed for you",
-  // Was "Phone or LINE, 24/7": neither is published anywhere on the site, and the
-  // WhatsApp CTA that was meant to carry this is dark in production, NEXT_PUBLIC_WHATSAPP_NUMBER
-  // unset. Email is the one channel actually live, verified against the running site
-  // 12/09/2026. Revisit once WhatsApp is confirmed on.
   whyCBody: "We file the TM30 report to Immigration for every foreign guest ourselves, so it is never left to you.",
 
   guestReviews: "What guests said",
