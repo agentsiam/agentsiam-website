@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
 import { CsvError } from "@/lib/admin/csv";
 import { inquiryChangesProblem, parseManualInquiry } from "@/lib/admin/manual-inquiry";
-import { cleanChanges, recordSpec, writableFields, type RecordSpec } from "@/lib/admin/records";
+import {
+  cleanChanges,
+  leadRowProblem,
+  recordSpec,
+  writableFields,
+  type RecordSpec,
+} from "@/lib/admin/records";
 import {
   addLead,
   addOwnerLead,
@@ -204,6 +210,11 @@ export async function POST(request: Request) {
   if ("error" in cleaned) return refuse(cleaned.error, 400);
   const name = cleaned.changes.name ?? "";
   if (!name) return refuse(isProperty ? "A new property needs a name." : "A new lead needs a name.", 400);
+  // A new lead starts at `new` unless the agent says otherwise, as one added in the admin
+  // does, so no row reaches the work queue without a stage.
+  if (!isProperty && !cleaned.changes.stage) cleaned.changes.stage = "new";
+  const stageRule = isProperty ? null : leadRowProblem(cleaned.changes, cleaned.changes);
+  if (stageRule) return refuse(stageRule, 400);
 
   const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
   if (inquiryText.trim() && which.kind !== "renter") {
@@ -312,6 +323,10 @@ export async function PATCH(request: Request) {
         changed[key] = value;
         before[key] = current[key] ?? "";
       }
+    }
+    if (!isProperty) {
+      const stageRule = leadRowProblem({ ...current, ...changed }, changed);
+      if (stageRule) return refuse(stageRule, 400);
     }
     const inquiryPatch = (inquiryChanges ?? null) as Record<string, unknown> | null;
     const hasInquiry = inquiryPatch !== null && Object.keys(inquiryPatch).length > 0;

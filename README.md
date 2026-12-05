@@ -363,6 +363,12 @@ Whether a registered property was already ours is a person's call, so the regist
 shows what in the pool, the owner leads and the other registrations shares distinctive words with
 its owner or address, and decides nothing. The agent API does not reach either file.
 
+**A lead's stage is checked against its own row before it is written.** A lead set to `lost`
+needs its lost reason and one set to `nurture` needs the date to pick it up again, on the admin
+form and through the agent API alike. A date is written `YYYY-MM-DD` or the save is refused,
+because the work queue sorts on it. An owner the agent API adds under a new name is still refused
+when the email address or phone number in their contact cell is already on another owner's row.
+
 **Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
 date, with closed leads last, and each lead carries what it is still missing: first what it needs
 before it can be worked, then for an owner what it needs before a proposal, and for a renter

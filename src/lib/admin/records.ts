@@ -739,6 +739,32 @@ export function writableFields(spec: RecordSpec): FieldSpec[] {
   return spec.fields.filter((field) => !field.readOnly);
 }
 
+/** Whether a save changes anything the stage rule below reads, and so has to be held to it. */
+export function touchesStageRule(changes: Record<string, string>): boolean {
+  return ["stage", "lost_reason", "next_action_date"].some((key) => key in changes);
+}
+
+/**
+ * What the CRM README's stage table asks of a whole lead row once a save is merged into it: a
+ * lost lead says why, and a nurtured one says when it is picked up again. Only a save that
+ * touches the stage, the reason or the date is held to it, so an older row that breaks the
+ * rule can still take a note or a history line until someone puts it right.
+ */
+export function leadRowProblem(
+  row: Record<string, string | undefined>,
+  changes: Record<string, string>,
+): string | null {
+  if (!touchesStageRule(changes)) return null;
+  const stage = (row.stage ?? "").trim();
+  if (stage === "lost" && !(row.lost_reason ?? "").trim()) {
+    return "A lost lead needs its lost reason: say why, in their words where you have them.";
+  }
+  if (stage === "nurture" && !(row.next_action_date ?? "").trim()) {
+    return "A nurtured lead needs a next action date, the day to pick it up again.";
+  }
+  return null;
+}
+
 /**
  * Keep only what this record may be sent, and refuse a value outside a fixed list.
  *

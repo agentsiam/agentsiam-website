@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { CsvError } from "@/lib/admin/csv";
-import { cleanChanges, recordSpec } from "@/lib/admin/records";
+import { cleanChanges, leadRowProblem, recordSpec, touchesStageRule } from "@/lib/admin/records";
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import { registrationProblem } from "@/lib/admin/registrations";
 import type { Registration } from "@/lib/admin/types";
@@ -12,6 +12,8 @@ import {
   addPartner,
   addProperty,
   addRegistration,
+  readLeads,
+  readOwnerLeads,
   readPartners,
   readRegistrations,
   updateClient,
@@ -143,6 +145,18 @@ export async function POST(request: Request) {
       );
       if (refused) return NextResponse.json({ error: refused }, { status: 400 });
       if (!id && !cleaned.changes.status) cleaned.changes.status = "pending";
+    }
+
+    // A lead is held to the stage table once a save touches the stage, the lost reason or the
+    // next action date: lost says why, nurture says when.
+    if ((spec.kind === "owner" || spec.kind === "renter") && touchesStageRule(cleaned.changes)) {
+      const leads = (spec.kind === "owner" ? await readOwnerLeads() : await readLeads()) as unknown as Record<
+        string,
+        string
+      >[];
+      const current = id ? leads.find((row) => row.lead_id === id) : undefined;
+      const refused = leadRowProblem({ ...current, ...cleaned.changes }, cleaned.changes);
+      if (refused) return NextResponse.json({ error: refused }, { status: 400 });
     }
 
     if (id) {
