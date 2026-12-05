@@ -24,7 +24,10 @@ import {
   LICENCES,
   OWNER_SEGMENTS,
   OWNER_STAGES,
-  OWNER_TYPES,
+  PARTNER_STATUSES,
+  PARTNER_TYPES,
+  REGISTRATION_STATUSES,
+  YES_NO,
   POOL_KINDS,
   QUALIFICATIONS,
   TIERS,
@@ -68,7 +71,7 @@ export type FieldSpec = {
   pattern?: { source: string; says: string };
 };
 
-export type RecordKind = "renter" | "owner" | "property" | "client";
+export type RecordKind = "renter" | "owner" | "property" | "client" | "partner" | "registration";
 
 export type RecordSpec = {
   kind: RecordKind;
@@ -478,7 +481,7 @@ export const CLIENT: RecordSpec = {
   listColumns: [
     { key: "name", label: "Name" },
     { key: "status", label: "Status" },
-    { key: "area", label: "Area" },
+    { key: "source_lead_id", label: "Owner lead" },
     { key: "tier", label: "Tier" },
     { key: "fee_pct", label: "Fee %" },
     { key: "contract_renewal_date", label: "Renewal" },
@@ -487,21 +490,21 @@ export const CLIENT: RecordSpec = {
     { key: "client_id", label: "Client ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
     { key: "status", label: "Status", kind: "select", options: CLIENT_STATUSES },
-    { key: "segment", label: "Segment", kind: "select", options: OWNER_SEGMENTS },
-    { key: "area", label: "Area", kind: "text" },
     {
-      key: "nationality",
-      label: "Nationality",
+      key: "source_lead_id",
+      label: "Owner lead",
       kind: "text",
-      hint: "Affects structure and who can hold a compliance registration",
+      required: true,
+      hint: "The L-number. The owner as a person, contact details and history, is that row",
+      pattern: { source: "L-\\d{4}", says: "an owner lead ID, such as L-0004" },
     },
-    { key: "owner_type", label: "Owner type", kind: "select", options: OWNER_TYPES },
-    { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
-    { key: "contact_info", label: "Contact", kind: "text" },
-    { key: "preferred_language", label: "Preferred language", kind: "text" },
-    { key: "source_lead_id", label: "Source lead", kind: "text", hint: "The L-number they came from" },
-    { key: "source", label: "Source", kind: "select", options: LEAD_SOURCES },
-    { key: "referred_by", label: "Referred by", kind: "text" },
+    {
+      key: "registration_id",
+      label: "Partner registration",
+      kind: "text",
+      hint: "The RG-number when a partner introduced this owner, else blank",
+      pattern: { source: "RG-\\d{4}", says: "a registration ID, such as RG-0001" },
+    },
     { key: "tier", label: "Tier", kind: "select", options: TIERS },
     { key: "fee_pct", label: "Fee %", kind: "number" },
     { key: "onboarding_fee_thb", label: "Onboarding fee, THB", kind: "number" },
@@ -520,11 +523,185 @@ export const CLIENT: RecordSpec = {
   ],
 };
 
+/**
+ * A real estate agent or agency in the Partner Referral Programme. The terms are
+ * service-model.md's; this is who they are, whether the agreement is signed, and how they are
+ * paid. Their tax and bank documents are held with the signed agreement and never here.
+ */
+export const PARTNER: RecordSpec = {
+  kind: "partner",
+  one: "partner",
+  many: "partners",
+  idColumn: "partner_id",
+  idPrefix: "PT",
+  nameColumn: "name",
+  file: `${CRM}/partners.csv`,
+  sections: [
+    {
+      title: "Next step",
+      hint: NEXT_STEP_HINT,
+      next: true,
+      keys: ["status", "next_action", "next_action_date"],
+    },
+    {
+      title: "Partner",
+      keys: ["partner_id", "name", "company", "partner_type", "lead_id", "source"],
+    },
+    { title: "Contact", keys: ["contact_channel", "contact_info", "line_user_id"] },
+    {
+      title: "Agreement and payment",
+      hint: "No registration is accepted before the agreement is signed. The documents themselves never go in this repository.",
+      keys: ["agreement_signed_date", "documents_on_file"],
+    },
+    { title: "Notes", keys: ["notes", "history"] },
+  ],
+  listColumns: [
+    { key: "name", label: "Name" },
+    { key: "company", label: "Company" },
+    { key: "partner_type", label: "Type" },
+    { key: "status", label: "Status" },
+    { key: "agreement_signed_date", label: "Agreement signed" },
+    { key: "next_action", label: "Next action" },
+  ],
+  filters: [
+    { key: "status", label: "Status" },
+    { key: "partner_type", label: "Type" },
+  ],
+  fields: [
+    { key: "partner_id", label: "Partner ID", kind: "text", readOnly: true },
+    { key: "name", label: "Name", kind: "text", required: true },
+    { key: "company", label: "Company", kind: "text", hint: "Blank for an individual" },
+    {
+      key: "partner_type",
+      label: "Partner type",
+      kind: "select",
+      options: PARTNER_TYPES,
+      hint: "Decides the document they issue and the withholding, tax-treatment.md section 5",
+    },
+    {
+      key: "status",
+      label: "Status",
+      kind: "select",
+      options: PARTNER_STATUSES,
+      hint: "Prospect until the partner agreement is signed",
+    },
+    { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
+    { key: "contact_info", label: "Contact", kind: "text" },
+    LINE_USER_ID,
+    {
+      key: "lead_id",
+      label: "Owner lead",
+      kind: "text",
+      hint: "Their L-number when the same person is also an owner lead",
+      pattern: { source: "L-\\d{4}", says: "an owner lead ID, such as L-0004" },
+    },
+    { key: "agreement_signed_date", label: "Agreement signed", kind: "date" },
+    {
+      key: "documents_on_file",
+      label: "Tax and bank documents on file",
+      kind: "select",
+      options: YES_NO,
+      hint: "Tax ID, Thai ID or company certificate, and bank details, held with the agreement",
+    },
+    { key: "source", label: "Channel", kind: "select", options: LEAD_SOURCES },
+    { key: "next_action", label: "Next action", kind: "text", wide: true },
+    { key: "next_action_date", label: "Next action date", kind: "date" },
+    { key: "notes", label: "Notes", kind: "textarea", wide: true },
+    { key: "history", label: "History", kind: "textarea", wide: true, hint: "Dated lines, newest last, separated by ||" },
+  ],
+};
+
+/**
+ * One property a partner registered. The 90 days to sign and the 12 months of commission are
+ * worked out from the two dates here, never stored.
+ */
+export const REGISTRATION: RecordSpec = {
+  kind: "registration",
+  one: "registration",
+  many: "registrations",
+  idColumn: "registration_id",
+  idPrefix: "RG",
+  nameColumn: "owner_name",
+  file: `${CRM}/partner-registrations.csv`,
+  sections: [
+    {
+      title: "Pre-check",
+      hint: "A property already in the pool or on an owner lead when it was registered is not eligible. One partner per property.",
+      next: true,
+      keys: ["status", "precheck_notes"],
+    },
+    {
+      title: "As the partner registered it",
+      keys: ["registration_id", "partner_id", "registered_date", "owner_name", "property_address"],
+    },
+    {
+      title: "In our records",
+      hint: "The pool row and owner lead, once the property has passed and both exist",
+      keys: ["property_id", "owner_lead_id"],
+    },
+    {
+      title: "Signature",
+      hint: "Set when the owner signs. The commission runs 12 months from the signed date",
+      keys: ["client_id", "signed_date"],
+    },
+    { title: "Notes", keys: ["notes"] },
+  ],
+  listColumns: [
+    { key: "partner_id", label: "Partner" },
+    { key: "owner_name", label: "Owner" },
+    { key: "property_address", label: "Property" },
+    { key: "registered_date", label: "Registered" },
+    { key: "status", label: "Status" },
+    { key: "property_id", label: "Pool row" },
+  ],
+  filters: [
+    { key: "status", label: "Status" },
+    { key: "partner_id", label: "Partner" },
+  ],
+  fields: [
+    { key: "registration_id", label: "Registration ID", kind: "text", readOnly: true },
+    {
+      key: "partner_id",
+      label: "Partner",
+      kind: "text",
+      required: true,
+      pattern: { source: "PT-\\d{4}", says: "a partner ID, such as PT-0001" },
+    },
+    { key: "registered_date", label: "Registered", kind: "date", required: true, hint: "The day the partner sent it" },
+    { key: "owner_name", label: "Owner's name", kind: "text", required: true },
+    { key: "property_address", label: "Property address", kind: "text", required: true, wide: true },
+    {
+      key: "property_id",
+      label: "Pool row",
+      kind: "text",
+      pattern: { source: "P-\\d{4}", says: "a pool property ID, such as P-0007" },
+    },
+    {
+      key: "owner_lead_id",
+      label: "Owner lead",
+      kind: "text",
+      pattern: { source: "L-\\d{4}", says: "an owner lead ID, such as L-0004" },
+    },
+    { key: "status", label: "Status", kind: "select", options: REGISTRATION_STATUSES },
+    { key: "precheck_notes", label: "Pre-check notes", kind: "textarea", wide: true },
+    {
+      key: "client_id",
+      label: "Client",
+      kind: "text",
+      pattern: { source: "C-\\d{4}", says: "a client ID, such as C-0001" },
+    },
+    { key: "signed_date", label: "Signed", kind: "date" },
+    { key: "notes", label: "Notes", kind: "textarea", wide: true },
+  ],
+};
+
 export const RECORDS: Record<RecordKind, RecordSpec> = {
   renter: RENTER,
   owner: OWNER,
   property: PROPERTY,
   client: CLIENT,
+  partner: PARTNER,
+  registration: REGISTRATION,
 };
 
 export function recordSpec(kind: string): RecordSpec | null {

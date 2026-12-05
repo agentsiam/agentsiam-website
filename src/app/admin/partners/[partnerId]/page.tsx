@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireSession } from "@/lib/admin/guard";
+import { Problem } from "@/components/admin/problem";
+import { RowForm } from "@/components/admin/row-form";
+import { StagePill } from "@/components/admin/stage-pill";
+import { emptyRow } from "@/lib/admin/empty";
+import { ADMIN_PARTNERS, ADMIN_REGISTRATIONS, adminOwnerPath, adminRegistrationPath, NEW_RECORD } from "@/lib/admin/routes";
+import { PARTNER } from "@/lib/admin/records";
+import { signBy } from "@/lib/admin/registrations";
+import { PARTNER_ID, readPartner, readRegistrations, storeProblem } from "@/lib/admin/store";
+import type { Registration } from "@/lib/admin/types";
+
+/** One partner: the row as a form, and every property they registered. */
+
+export const dynamic = "force-dynamic";
+
+export default async function PartnerPage({ params }: { params: Promise<{ partnerId: string }> }) {
+  await requireSession();
+  const { partnerId } = await params;
+  const isNew = partnerId === NEW_RECORD;
+  if (!isNew && !PARTNER_ID.test(partnerId)) notFound();
+
+  const problem = storeProblem();
+  if (problem) return <Problem>{problem}</Problem>;
+
+  let values = emptyRow(PARTNER);
+  let registrations: Registration[] = [];
+  if (!isNew) {
+    const partner = await readPartner(partnerId);
+    if (!partner) notFound();
+    values = { ...values, ...(partner as unknown as Record<string, string>) };
+    registrations = (await readRegistrations().catch(() => [])).filter((row) => row.partner_id === partnerId);
+  }
+  const signed = values.status === "active" && values.agreement_signed_date.trim() !== "";
+
+  return (
+    <>
+      <h1
+        className="text-xl font-semibold text-text"
+        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
+      >
+        {isNew ? "New partner" : `${values.partner_id} ${values.name}`}
+      </h1>
+      {!isNew && values.lead_id ? (
+        <p className="mt-2 text-sm">
+          Also owner lead{" "}
+          <Link href={adminOwnerPath(values.lead_id)} className="text-primary hover:underline">
+            {values.lead_id}
+          </Link>
+        </p>
+      ) : null}
+
+      {!isNew ? (
+        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-base font-semibold text-text">
+              {registrations.length === 0 ? "Registrations" : `Registrations (${registrations.length})`}
+            </h2>
+            <Link
+              href={`${ADMIN_REGISTRATIONS}/${NEW_RECORD}?partner=${values.partner_id}`}
+              className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
+            >
+              Register a property
+            </Link>
+          </div>
+          {!signed ? (
+            <p className="mt-2 text-deep-gold">
+              The partner agreement is not signed yet, so a registration can be recorded as pending
+              but not accepted.
+            </p>
+          ) : null}
+          {registrations.length === 0 ? (
+            <p className="mt-2 text-muted">None yet.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-hairline">
+              {registrations.map((row) => (
+                <li key={row.registration_id} className="flex flex-wrap items-center gap-3 py-2">
+                  <Link href={adminRegistrationPath(row.registration_id)} className="font-semibold text-primary hover:underline">
+                    {row.registration_id}
+                  </Link>
+                  <span>{row.owner_name}</span>
+                  <span className="text-muted">{row.property_address}</span>
+                  <StagePill stage={row.status} />
+                  <span className="text-xs text-muted">sign by {signBy(row) ?? "no date"}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
+      <RowForm spec={PARTNER} values={values} isNew={isNew} backTo={ADMIN_PARTNERS} newRowBase={ADMIN_PARTNERS} />
+    </>
+  );
+}

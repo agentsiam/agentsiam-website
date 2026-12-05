@@ -650,3 +650,47 @@ export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProper
 /** From the client template's own comments, which are the registry's vocabulary. */
 export const CLIENT_STATUSES = ["active", "paused", "churned"] as const;
 export const OWNER_TYPES = ["resident", "absentee_thailand", "absentee_overseas"] as const;
+
+/** The Partner Referral Programme's two records: the agent or agency, and each property they
+ * register. Defined in the CRM README, "Partners and referral registrations"; the terms are
+ * service-model.md's. */
+export const PARTNER_TYPES = ["vat-company", "non-vat-company", "individual"] as const;
+export const PARTNER_STATUSES = ["prospect", "active", "inactive"] as const;
+export const REGISTRATION_STATUSES = ["pending", "accepted", "rejected", "lapsed", "signed", "ended"] as const;
+/** A registration in one of these holds its property: no other partner may register it. */
+export const HOLDING_STATUSES = ["pending", "accepted", "signed"] as const;
+export const YES_NO = ["yes", "no"] as const;
+
+export type Partner = {
+  partner_id: string;
+  name: string;
+  company: string;
+  partner_type: string;
+  status: string;
+  contact_channel: string;
+  contact_info: string;
+  line_user_id: string;
+  lead_id: string;
+  agreement_signed_date: string;
+  documents_on_file: string;
+  source: string;
+  next_action: string;
+  next_action_date: string;
+  notes: string;
+  history: string;
+};
+
+export type Registration = {
+  registration_id: string;
+  partner_id: string;
+  registered_date: string;
+  owner_name: string;
+  property_address: string;
+  property_id: string;
+  owner_lead_id: string;
+  status: string;
+  precheck_notes: string;
+  client_id: string;
+  signed_date: string;
+  notes: string;
+};

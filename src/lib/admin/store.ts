@@ -54,7 +54,9 @@ import type {
   Lead,
   OwnerInquiry,
   OwnerLead,
+  Partner,
   PoolProperty,
+  Registration,
   Shortlist,
 } from "./types";
 
@@ -70,6 +72,8 @@ export const LEADS_FILE = `${CRM}/renter-leads.csv`;
 export const OWNERS_FILE = `${CRM}/leads.csv`;
 export const POOL_FILE = `${CRM}/property-pool.csv`;
 export const BLOCKED_FILE = `${CRM}/blocked-operators.json`;
+export const PARTNERS_FILE = `${CRM}/partners.csv`;
+export const REGISTRATIONS_FILE = `${CRM}/partner-registrations.csv`;
 export const CLIENTS_DIR = `${CRM}/clients`;
 export const CLIENT_TEMPLATE = `${CRM}/clients/_template.md`;
 
@@ -83,6 +87,8 @@ export const LEAD_ID = /^G-\d{4}$/;
 export const OWNER_ID = /^L-\d{4}$/;
 export const PROPERTY_ID = /^P-\d{4}$/;
 export const CLIENT_ID = /^C-\d{4}$/;
+export const PARTNER_ID = /^PT-\d{4}$/;
+export const REGISTRATION_ID = /^RG-\d{4}$/;
 
 export function shortlistFile(leadId: string): string {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
@@ -768,6 +774,66 @@ export async function addProperty(values: Partial<PoolProperty>, who: string): P
   );
 }
 
+export async function readPartners(): Promise<Partner[]> {
+  const rows = await readRows(PARTNERS_FILE, "partners");
+  return rows.filter((row) => PARTNER_ID.test(row.partner_id ?? "")) as Partner[];
+}
+
+export async function readPartner(partnerId: string): Promise<Partner | null> {
+  return (await readPartners()).find((row) => row.partner_id === partnerId) ?? null;
+}
+
+export async function updatePartner(partnerId: string, changes: Partial<Partner>, who: string): Promise<void> {
+  if (!PARTNER_ID.test(partnerId)) throw new StoreError(`Not a partner ID: ${partnerId}`);
+  await updateCsv(
+    PARTNERS_FILE,
+    (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>),
+    `Partner ${partnerId} edited in the admin by ${who}`,
+  );
+}
+
+export async function addPartner(values: Partial<Partner>, who: string): Promise<string> {
+  return appendWithId(
+    PARTNERS_FILE,
+    "partner_id",
+    "PT",
+    values as Record<string, string>,
+    (id) => `Partner ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+  );
+}
+
+export async function readRegistrations(): Promise<Registration[]> {
+  const rows = await readRows(REGISTRATIONS_FILE, "registrations");
+  return rows.filter((row) => REGISTRATION_ID.test(row.registration_id ?? "")) as Registration[];
+}
+
+export async function readRegistration(registrationId: string): Promise<Registration | null> {
+  return (await readRegistrations()).find((row) => row.registration_id === registrationId) ?? null;
+}
+
+export async function updateRegistration(
+  registrationId: string,
+  changes: Partial<Registration>,
+  who: string,
+): Promise<void> {
+  if (!REGISTRATION_ID.test(registrationId)) throw new StoreError(`Not a registration ID: ${registrationId}`);
+  await updateCsv(
+    REGISTRATIONS_FILE,
+    (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>),
+    `Registration ${registrationId} edited in the admin by ${who}`,
+  );
+}
+
+export async function addRegistration(values: Partial<Registration>, who: string): Promise<string> {
+  return appendWithId(
+    REGISTRATIONS_FILE,
+    "registration_id",
+    "RG",
+    values as Record<string, string>,
+    (id) => `Registration ${id}, ${values.partner_id || "no partner"} for ${values.owner_name || "no owner name"}, added in the admin by ${who}`,
+  );
+}
+
 /**
  * The pool row a shortlist candidate is, creating it if the pool has never seen this
  * building, and recording that it was put to this lead.
@@ -991,16 +1057,8 @@ const CLIENT_KEYS = [
   "client_id",
   "name",
   "status",
-  "segment",
-  "area",
-  "nationality",
-  "owner_type",
-  "contact_channel",
-  "contact_info",
-  "preferred_language",
   "source_lead_id",
-  "source",
-  "referred_by",
+  "registration_id",
   "tier",
   "fee_pct",
   "onboarding_fee_thb",

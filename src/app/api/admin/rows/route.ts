@@ -3,15 +3,23 @@ import { currentSession } from "@/lib/admin/guard";
 import { CsvError } from "@/lib/admin/csv";
 import { cleanChanges, recordSpec } from "@/lib/admin/records";
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
+import { registrationProblem } from "@/lib/admin/registrations";
+import type { Registration } from "@/lib/admin/types";
 import {
   addClient,
   addLead,
   addOwnerLead,
+  addPartner,
   addProperty,
+  addRegistration,
+  readPartners,
+  readRegistrations,
   updateClient,
   updateLead,
   updateOwnerLead,
+  updatePartner,
   updateProperty,
+  updateRegistration,
   writeManualInquiry,
   StoreError,
 } from "@/lib/admin/store";
@@ -107,7 +115,39 @@ export async function POST(request: Request) {
   }
 
   try {
+    // A registration is checked against the programme's rules before anything is written:
+    // the partner exists and has signed before one is accepted, and one partner per property.
+    if (spec.kind === "registration") {
+      const all = await readRegistrations();
+      const current = id ? all.find((row) => row.registration_id === id) : undefined;
+      if (id && !current) return NextResponse.json({ error: `No registration ${id}.` }, { status: 400 });
+      const base: Registration = current ?? {
+        registration_id: "",
+        partner_id: "",
+        registered_date: "",
+        owner_name: "",
+        property_address: "",
+        property_id: "",
+        owner_lead_id: "",
+        status: "pending",
+        precheck_notes: "",
+        client_id: "",
+        signed_date: "",
+        notes: "",
+      };
+      const merged = { ...base, ...cleaned.changes } as Registration;
+      const refused = registrationProblem(
+        merged,
+        all.filter((row) => row.registration_id !== id),
+        await readPartners(),
+      );
+      if (refused) return NextResponse.json({ error: refused }, { status: 400 });
+      if (!id && !cleaned.changes.status) cleaned.changes.status = "pending";
+    }
+
     if (id) {
+      if (spec.kind === "partner") await updatePartner(id, cleaned.changes, session.who);
+      if (spec.kind === "registration") await updateRegistration(id, cleaned.changes, session.who);
       if (spec.kind === "renter") await updateLead(id, cleaned.changes, session.who);
       if (spec.kind === "owner") {
         await updateOwnerLead(id, cleaned.changes, session.who, historyEntry);
@@ -124,7 +164,11 @@ export async function POST(request: Request) {
           ? await addOwnerLead(cleaned.changes, session.who)
           : spec.kind === "client"
             ? await addClient(cleaned.changes, session.who)
-            : await addProperty(cleaned.changes, session.who);
+            : spec.kind === "partner"
+              ? await addPartner(cleaned.changes, session.who)
+              : spec.kind === "registration"
+                ? await addRegistration(cleaned.changes, session.who)
+                : await addProperty(cleaned.changes, session.who);
 
     if (parsedInquiry.inquiry) {
       try {

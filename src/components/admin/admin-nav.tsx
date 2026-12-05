@@ -8,6 +8,8 @@ import {
   ADMIN_CLIENTS,
   ADMIN_DRAFTS,
   ADMIN_OWNERS,
+  ADMIN_PARTNERS,
+  ADMIN_REGISTRATIONS,
   ADMIN_PROPERTIES,
   ADMIN_REVIEWS,
   ADMIN_ROOT,
@@ -41,6 +43,11 @@ const GROUPS: Section[][] = [
     { href: ADMIN_OWNERS, label: "Owner leads", match: startsWith(ADMIN_OWNERS) },
     { href: ADMIN_PROPERTIES, label: "Property pool", match: startsWith(ADMIN_PROPERTIES) },
     { href: ADMIN_CLIENTS, label: "Clients", match: startsWith(ADMIN_CLIENTS) },
+    {
+      href: ADMIN_PARTNERS,
+      label: "Partners",
+      match: (path) => startsWith(ADMIN_PARTNERS)(path) || startsWith(ADMIN_REGISTRATIONS)(path),
+    },
     { href: ADMIN_DRAFTS, label: "Follow-ups", match: startsWith(ADMIN_DRAFTS) },
   ],
   [

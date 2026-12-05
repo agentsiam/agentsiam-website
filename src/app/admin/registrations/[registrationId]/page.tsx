@@ -1,0 +1,133 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireSession } from "@/lib/admin/guard";
+import { Problem } from "@/components/admin/problem";
+import { RowForm } from "@/components/admin/row-form";
+import { emptyRow } from "@/lib/admin/empty";
+import {
+  ADMIN_REGISTRATIONS,
+  adminOwnerPath,
+  adminPartnerPath,
+  adminPropertyPath,
+  adminRegistrationPath,
+  NEW_RECORD,
+} from "@/lib/admin/routes";
+import { REGISTRATION } from "@/lib/admin/records";
+import { commissionEnds, precheckMatches, signBy } from "@/lib/admin/registrations";
+import {
+  PARTNER_ID,
+  readOwnerLeads,
+  readPartner,
+  readProperties,
+  readRegistrations,
+  REGISTRATION_ID,
+  storeProblem,
+} from "@/lib/admin/store";
+import type { Registration } from "@/lib/admin/types";
+
+/**
+ * One registration, with what the pre-check needs beside it: anything in the pool, the owner
+ * leads or the other registrations that might be the same property. Whether it is the same
+ * property is a person's call, so the page shows candidates and decides nothing.
+ */
+
+export const dynamic = "force-dynamic";
+
+const KIND_LABEL = { property: "Pool", owner: "Owner lead", registration: "Registration" } as const;
+
+export default async function RegistrationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ registrationId: string }>;
+  searchParams: Promise<{ partner?: string }>;
+}) {
+  await requireSession();
+  const { registrationId } = await params;
+  const isNew = registrationId === NEW_RECORD;
+  if (!isNew && !REGISTRATION_ID.test(registrationId)) notFound();
+
+  const problem = storeProblem();
+  if (problem) return <Problem>{problem}</Problem>;
+
+  let values = emptyRow(REGISTRATION);
+  const fromPartner = (await searchParams).partner ?? "";
+  if (isNew) values = { ...values, status: "pending", partner_id: PARTNER_ID.test(fromPartner) ? fromPartner : "" };
+
+  const all = await readRegistrations().catch(() => [] as Registration[]);
+  if (!isNew) {
+    const row = all.find((item) => item.registration_id === registrationId);
+    if (!row) notFound();
+    values = { ...values, ...(row as unknown as Record<string, string>) };
+  }
+  const registration = values as unknown as Registration;
+  const partner = values.partner_id ? await readPartner(values.partner_id).catch(() => null) : null;
+  const matches = isNew
+    ? []
+    : precheckMatches(
+        registration,
+        await readProperties().catch(() => []),
+        await readOwnerLeads().catch(() => []),
+        all.filter((item) => item.registration_id !== registrationId),
+      );
+  const pathOf = { property: adminPropertyPath, owner: adminOwnerPath, registration: adminRegistrationPath };
+
+  return (
+    <>
+      <h1
+        className="text-xl font-semibold text-text"
+        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
+      >
+        {isNew ? "New registration" : `${values.registration_id} ${values.owner_name}`}
+      </h1>
+      {partner ? (
+        <p className="mt-2 text-sm">
+          Registered by{" "}
+          <Link href={adminPartnerPath(partner.partner_id)} className="text-primary hover:underline">
+            {partner.partner_id} {partner.name}
+          </Link>
+          {partner.status !== "active" ? <span className="text-deep-gold">, agreement not signed</span> : null}
+        </p>
+      ) : null}
+
+      {!isNew ? (
+        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+          <h2 className="text-base font-semibold text-text">Pre-check</h2>
+          <p className="mt-1 text-muted">
+            Sign by {signBy(registration) ?? "no date"}. Commission ends{" "}
+            {commissionEnds(registration) ?? "once signed, 12 months on"}.
+          </p>
+          {matches.length === 0 ? (
+            <p className="mt-2">Nothing in the pool, the owner leads or other registrations shares a word with this owner or address.</p>
+          ) : (
+            <>
+              <p className="mt-2 text-deep-gold">
+                These share a word with the owner&apos;s name or the address. If one is this property, and it
+                was in our records before {values.registered_date || "the registration"}, the registration is rejected.
+              </p>
+              <ul className="mt-2 space-y-1">
+                {matches.map((match) => (
+                  <li key={`${match.kind}-${match.id}`}>
+                    <span className="text-xs text-muted">{KIND_LABEL[match.kind]}</span>{" "}
+                    <Link href={pathOf[match.kind](match.id)} className="font-semibold text-primary hover:underline">
+                      {match.id}
+                    </Link>{" "}
+                    {match.label}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      ) : null}
+
+      <RowForm
+        spec={REGISTRATION}
+        values={values}
+        isNew={isNew}
+        backTo={ADMIN_REGISTRATIONS}
+        newRowBase={ADMIN_REGISTRATIONS}
+      />
+    </>
+  );
+}

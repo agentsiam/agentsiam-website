@@ -351,9 +351,17 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Renter leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
 | Owner leads | The acquisition pipeline, with dated history | `01-crm/leads.csv` |
 | Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
-| Clients | Signed owners, one markdown record each | `01-crm/clients/C-####-slug.md` |
+| Clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
+| Partners | Agents and agencies in the Partner Referral Programme, and each property they registered, with its pre-check | `01-crm/partners.csv`, `01-crm/partner-registrations.csv` |
 | Blocked operators | Who AgentSiam will not source through | `01-crm/blocked-operators.json` |
 | Guest reviews | Review links for direct bookings, and the reviews guests send back to be published or declined | `as-operations/guest-reviews/guest-reviews.json` |
+
+**A registration is checked before it is written.** The save route refuses one whose partner
+is not in `partners.csv`, one set to `accepted` or `signed` before the partner's agreement is
+signed, and a second registration holding a property another holds: one partner per property.
+Whether a registered property was already ours is a person's call, so the registration's page
+shows what in the pool, the owner leads and the other registrations shares distinctive words with
+its owner or address, and decides nothing. The agent API does not reach either file.
 
 **Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
 date, with closed leads last, and each lead carries what it is still missing: first what it needs
