@@ -16,6 +16,7 @@
 
 import { getDictionary } from "@/i18n";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
+import { CONTACT_CHANNELS, LICENCES, POOL_KINDS, WALKABLE } from "./types";
 import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 
 export type OwnerLanguage = "th" | "en";
@@ -496,11 +497,12 @@ export function renterDetailsMessage(
  * A pool row as a shortlist candidate.
  * ------------------------------------------------------------------------------------- */
 
-const ALLOWED = {
-  channel: ["LINE", "phone", "WhatsApp", "Facebook", "email", "Airbnb"],
-  pool: ["private", "shared", "none"],
-  walkable: ["yes", "no"],
-  licence: ["hotel licence", "non-hotel exemption certificate", "none", "unknown"],
+/** The admin's own lists, so a value added there is recognised here too. */
+const ALLOWED: Record<"channel" | "pool" | "walkable" | "licence", string[]> = {
+  channel: [...CONTACT_CHANNELS],
+  pool: [...POOL_KINDS],
+  walkable: [...WALKABLE],
+  licence: [...LICENCES],
 };
 
 /** The first value the admin recognises, case-insensitively, or the fallback. Pool rows are

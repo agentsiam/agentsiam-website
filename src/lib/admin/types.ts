@@ -19,14 +19,19 @@ export const CANDIDATE_STATUSES = [
 export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
 
 /** The channels an owner or manager is actually reached on. Blank is allowed: the lead row
- * sometimes records a handle without saying which channel it belongs to. */
+ * sometimes records a handle without saying which channel it belongs to. An owner lead, a
+ * pool row and a partner list every channel the person uses, separated by semicolons; a
+ * shortlist candidate names the one it is worked in. `website` is the owner's own site or
+ * its contact form. */
 export const CONTACT_CHANNELS = [
   "LINE",
   "phone",
   "WhatsApp",
+  "WeChat",
   "Facebook",
   "email",
   "Airbnb",
+  "website",
 ] as const;
 
 export const POOL_KINDS = ["private", "shared", "none"] as const;

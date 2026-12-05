@@ -297,7 +297,13 @@ export const OWNER: RecordSpec = {
     { key: "property_type", label: "Property type", kind: "text" },
     { key: "area", label: "Area", kind: "text" },
     { key: "units", label: "Units", kind: "number" },
-    { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
+    {
+      key: "contact_channel",
+      label: "Contact channel",
+      kind: "multiselect",
+      options: CONTACT_CHANNELS,
+      hint: "Every channel they use",
+    },
     { key: "contact_info", label: "Contact", kind: "text" },
     LINE_USER_ID,
     {
@@ -413,7 +419,13 @@ export const PROPERTY: RecordSpec = {
       kind: "text",
       hint: "The owner's L-#### in Owner leads, when there is one",
     },
-    { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
+    {
+      key: "contact_channel",
+      label: "Contact channel",
+      kind: "multiselect",
+      options: CONTACT_CHANNELS,
+      hint: "Every channel they use",
+    },
     { key: "contact_handle", label: "Contact handle", kind: "text" },
     { key: "area", label: "Area", kind: "text" },
     {
@@ -585,7 +597,13 @@ export const PARTNER: RecordSpec = {
       options: PARTNER_STATUSES,
       hint: "Prospect until the partner agreement is signed",
     },
-    { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
+    {
+      key: "contact_channel",
+      label: "Contact channel",
+      kind: "multiselect",
+      options: CONTACT_CHANNELS,
+      hint: "Every channel they use",
+    },
     { key: "contact_info", label: "Contact", kind: "text" },
     LINE_USER_ID,
     {
