@@ -38,6 +38,30 @@ const LOCK_SECONDS = 120;
 export const WHATSAPP_WINDOW_SECONDS = 60 * 60 * 24;
 const MAX_TEXT = 5000;
 
+/**
+ * Who may send or discard a draft: the names in DRAFT_APPROVERS, comma-separated, matched
+ * against the name the admin sign-in carries, ignoring case and the space around it. Any
+ * colleague in ADMIN_PEOPLE can sign in and read the drafts, and only these can decide them,
+ * because every message to an owner or a renter lead is Paul's or Nils's to approve. Unset,
+ * nobody can, and the screen says so: a list nobody wrote must not mean everyone.
+ */
+const APPROVERS = (process.env.DRAFT_APPROVERS ?? "")
+  .split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
+
+/** Why `who` may not send or discard drafts, or null when they may. */
+export function decisionRefusal(who: string): string | null {
+  if (APPROVERS.length === 0) {
+    return "Nobody can send follow-ups on this deployment yet: DRAFT_APPROVERS is not set.";
+  }
+  const key = who.trim().toLowerCase();
+  if (APPROVERS.some((name) => name.toLowerCase() === key)) return null;
+  const names =
+    APPROVERS.length === 1 ? APPROVERS[0] : `${APPROVERS.slice(0, -1).join(", ")} and ${APPROVERS[APPROVERS.length - 1]}`;
+  return `Only ${names} can send or discard follow-ups.`;
+}
+
 export type DraftChannel = "line" | "whatsapp";
 export type DraftStatus = "pending" | "sent" | "discarded" | "unknown";
 
@@ -170,6 +194,8 @@ export async function discardDraft(id: string, who: string): Promise<Result<Draf
  * Called only from the admin. Answers with the draft as it now stands.
  */
 export async function sendDraft(id: string, who: string, approvedText: string): Promise<Result<Draft>> {
+  const refusal = decisionRefusal(who);
+  if (refusal) return { ok: false, status: 403, error: refusal };
   const text = approvedText.trim();
   if (!text) return { ok: false, status: 400, error: "There is nothing to send." };
   if (text.length > MAX_TEXT) return { ok: false, status: 400, error: `A message is at most ${MAX_TEXT} characters.` };

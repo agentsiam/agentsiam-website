@@ -15,11 +15,14 @@ export function DraftDecision({
   text,
   channel,
   blocked,
+  mayDecide,
 }: {
   id: string;
   text: string;
   channel: string;
   blocked: string | null;
+  /** False for a colleague who can read drafts but is not one of DRAFT_APPROVERS. */
+  mayDecide: boolean;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(text);
@@ -59,7 +62,7 @@ export function DraftDecision({
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <button
           type="button"
-          disabled={busy || Boolean(blocked) || value.trim() === ""}
+          disabled={busy || !mayDecide || Boolean(blocked) || value.trim() === ""}
           onClick={() => decide("send")}
           className="pill-primary py-2 text-[13px] disabled:opacity-40"
         >
@@ -67,7 +70,7 @@ export function DraftDecision({
         </button>
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !mayDecide}
           onClick={() => decide("discard")}
           className="rounded-full border border-hairline px-4 py-2 text-[13px] font-semibold disabled:opacity-40"
         >

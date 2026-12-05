@@ -664,9 +664,15 @@ documentation, which is not reachable from the sandbox, and were not checked aga
 
 ## Follow-ups the sales agent drafts
 
-The sales-support agent writes follow-ups to owner and renter leads and sends none of them. A
-colleague signed in to the admin sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
-and the record says who sent it because it reads the sign-in rather than a typed name. Ariya's
+The sales-support agent writes follow-ups to owner and renter leads and sends none of them. Paul
+or Nils sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
+and the record says who sent it because it reads the sign-in rather than a typed name.
+
+**Only the names in `DRAFT_APPROVERS` send or discard.** Every colleague in `ADMIN_PEOPLE` can sign
+in and read the drafts, so the sign-in alone would let any of them write to an owner from the
+AgentSiam account. `DRAFT_APPROVERS=Paul,Nils` on Vercel, spelled as the keys in `ADMIN_PEOPLE`,
+is what holds the rule; anyone else sees the drafts with Send and Discard switched off, and the
+route refuses them with 403. Unset, nobody can send, and the screen says so. Ariya's
 replies to guests do not pass through here. `src/lib/drafts.ts` holds the rules.
 
 | Route | Does | Called by |

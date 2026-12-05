@@ -2,7 +2,7 @@ import { DraftDecision } from "@/components/admin/draft-decision";
 import { Problem } from "@/components/admin/problem";
 import { requireSession } from "@/lib/admin/guard";
 import { ADMIN_DRAFTS } from "@/lib/admin/routes";
-import { DRAFTS_READY, listDrafts, sendBlocker, type Draft } from "@/lib/drafts";
+import { decisionRefusal, DRAFTS_READY, listDrafts, sendBlocker, type Draft } from "@/lib/drafts";
 import { getConversation as getLineConversation, readMessages as readLineMessages } from "@/lib/line-store";
 import {
   getConversation as getWhatsAppConversation,
@@ -53,7 +53,8 @@ async function context(d: Draft): Promise<{ name?: string; thread: Line[] }> {
 }
 
 export default async function DraftsAdminPage() {
-  await requireSession(ADMIN_DRAFTS);
+  const session = await requireSession(ADMIN_DRAFTS);
+  const refusal = decisionRefusal(session.who);
 
   let drafts: Draft[] = [];
   let readError: string | null = DRAFTS_READY ? null : "The store is not configured on this deployment.";
@@ -84,6 +85,10 @@ export default async function DraftsAdminPage() {
         Drafted by the sales-support agent for owner and renter leads. Nothing here has been sent.
         Send goes from the AgentSiam account, under your name in the record.
       </p>
+
+      {refusal && !readError ? (
+        <p className="mt-6 rounded-[10px] bg-surface-2 p-3 text-sm text-text">{refusal}</p>
+      ) : null}
 
       {readError ? (
         <div className="mt-6">
@@ -138,7 +143,13 @@ export default async function DraftsAdminPage() {
               <p className="mt-3 text-sm text-deep-red">Last attempt: {d.error}</p>
             ) : null}
 
-            <DraftDecision id={d.id} text={d.text} channel={CHANNEL[d.channel]} blocked={blocked} />
+            <DraftDecision
+              id={d.id}
+              text={d.text}
+              channel={CHANNEL[d.channel]}
+              blocked={blocked}
+              mayDecide={!refusal}
+            />
           </li>
         ))}
       </ul>
