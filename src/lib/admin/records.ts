@@ -24,6 +24,7 @@ import {
   LICENCES,
   OWNER_SEGMENTS,
   OWNER_STAGES,
+  RENTER_STAGES,
   PARTNER_STATUSES,
   PARTNER_TYPES,
   REGISTRATION_STATUSES,
@@ -181,7 +182,7 @@ export const RENTER: RecordSpec = {
   fields: [
     { key: "lead_id", label: "Lead ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
-    { key: "stage", label: "Stage", kind: "select", options: OWNER_STAGES },
+    { key: "stage", label: "Stage", kind: "select", options: RENTER_STAGES },
     { key: "owner", label: "Owned by", kind: "select", options: PEOPLE },
     { key: "contact_channel", label: "Contact channel", kind: "text", hint: "How they reached us" },
     LINE_USER_ID,

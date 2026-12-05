@@ -91,7 +91,7 @@ export type Shortlist = {
 };
 
 /**
- * A renter lead, exactly the sixteen columns of renter-leads.csv.
+ * A renter lead, exactly the seventeen columns of renter-leads.csv.
  *
  * Editable in the admin since 12/11/2026. The file is still worked by hand and by Claude,
  * so a save writes only the cells the form changed and leaves the rest of the row as it
@@ -300,6 +300,11 @@ export const OWNER_STAGES = [
   "lost",
   "nurture",
 ] as const;
+
+/** A renter lead's stages: the owner pipeline's, then `booked`, the renter lead's own close.
+ * Once a stay is booked Beds24 holds it and the lead needs nothing more, which is why the
+ * work queue counts it closed beside `won` and `lost`. */
+export const RENTER_STAGES = [...OWNER_STAGES, "booked"] as const;
 
 /** A, B or C, graded by judgement against the CRM README's qualification section. Blank
  * until there is enough to grade, which is a real state and not a missing value. */
