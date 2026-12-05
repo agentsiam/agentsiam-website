@@ -8,6 +8,7 @@ import {
   assetUrl,
   CONTACT_EMAIL,
   CONTACT_TELEPHONE,
+  SAME_AS,
   POSTAL_ADDRESS,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -20,7 +21,7 @@ import {
  * property facts from property.ts, the amenity names from the dictionaries, the photos
  * from the generated manifest.
  *
- * Three things are deliberately absent, and should stay absent until the data exists:
+ * Two things are deliberately absent until the data exists, and one is limited:
  *
  * - **No aggregateRating and no review count.** There is one quoted Airbnb review and no
  *   verified score behind it. A rating in markup that no page can show is the exact thing
@@ -33,8 +34,7 @@ import {
  *   Test, which reports the listing invalid on the missing geo alone. The block is still
  *   correct for every other reader, and the property page earns a valid Local business
  *   result regardless.
- * - **No sameAs on the organisation.** No profile under the AgentSiam name is confirmed
- *   yet. It is a one-line addition on the day it becomes true. `telephone` is set, to the
+ * - **sameAs lists only confirmed profiles**, from `SAME_AS` in site.ts. `telephone` is set, to the
  *   business line on the Google Business Profile. `logo` is set: `public/agentsiam-logo.jpg`
  *   is a copy of the asset named in the design system, `AS Brand Creative Assets/
  *   agentsiam-logo.jpg`, which stays the source per that repo's R6.
@@ -65,8 +65,7 @@ const SCHEMA_CONTEXT = "https://schema.org";
  * type honest. `Organization` remains in the type array so anything reading for the more
  * general type still resolves.
  *
- * Still absent, and each is a one-line addition on the day it becomes true: `sameAs`,
- * because no profile under the AgentSiam name is confirmed; `geo` and `openingHours`, which are the two fields a LocalBusiness rich
+ * Still absent, and each is a one-line addition on the day it becomes true: `geo` and `openingHours`, which are the two fields a LocalBusiness rich
  * result most wants and neither of which has a verified value yet.
  */
 export function organizationSchema(): Record<string, unknown> {
@@ -79,6 +78,7 @@ export function organizationSchema(): Record<string, unknown> {
     url: SITE_URL,
     email: CONTACT_EMAIL,
     telephone: CONTACT_TELEPHONE,
+    sameAs: [...SAME_AS],
     description: SITE_DESCRIPTION,
     logo: assetUrl("/agentsiam-logo.jpg"),
     address: {

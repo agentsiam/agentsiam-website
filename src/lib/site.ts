@@ -46,6 +46,13 @@ export const CONTACT_TELEPHONE = "+66 98 331 8083";
 export const CONTACT_TELEPHONE_HREF = `tel:${CONTACT_TELEPHONE.replace(/[^\d+]/g, "")}`;
 
 /**
+ * Profiles under the AgentSiam name, published as the organisation's sameAs. Only a profile
+ * that is confirmed as ours goes here. The Facebook Page has no username yet, so its address
+ * is the numeric one; replace it if a username is set.
+ */
+export const SAME_AS = ["https://www.facebook.com/profile.php?id=61596141749774"] as const;
+
+/**
  * The registered postal address, as published.
  *
  * Written down once because two places publish it and they must not drift: the footer
