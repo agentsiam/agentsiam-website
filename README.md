@@ -357,8 +357,12 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Guest reviews | Review links for direct bookings, and the reviews guests send back to be published or declined | `as-operations/guest-reviews/guest-reviews.json` |
 
 **A registration is checked before it is written.** The save route refuses one whose partner
-is not in `partners.csv`, one set to `accepted` or `signed` before the partner's agreement is
-signed, and a second registration holding a property another holds: one partner per property.
+is not in `partners.csv`; one moved to `accepted` or `signed` before the partner's agreement is
+signed or while the partner is not `active`; one set to `signed` without the client it became,
+or with a signing date more than ninety days after it was registered, because by then it has
+lapsed and the property earns no commission; and a second registration holding a property
+another holds: one partner per property. Moving a registration to `lapsed` stays a person's
+act, done on its page.
 Whether a registered property was already ours is a person's call, so the registration's page
 shows what in the pool, the owner leads and the other registrations shares distinctive words with
 its owner or address, and decides nothing. The agent API does not reach either file.

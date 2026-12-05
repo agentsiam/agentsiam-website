@@ -9,18 +9,42 @@ import { HOLDING_STATUSES, type OwnerLead, type Partner, type PoolProperty, type
 const HOLDING = new Set<string>(HOLDING_STATUSES);
 
 /** Why this registration may not be saved as it stands, or null. `row` is the registration
- * as it would be after the save; `others` is every other registration in the file. */
+ * as it would be after the save; `before` is the registration as it stands now, undefined for
+ * a new one; `others` is every other registration in the file. */
 export function registrationProblem(
   row: Registration,
+  before: Registration | undefined,
   others: Registration[],
   partners: Partner[],
 ): string | null {
   const partner = partners.find((item) => item.partner_id === row.partner_id);
   if (!partner) return `There is no partner ${row.partner_id}. Add the partner first.`;
 
-  if (row.status === "accepted" || row.status === "signed") {
-    if (partner.status !== "active" || !partner.agreement_signed_date.trim()) {
+  // The partner agreement has to exist when a registration is accepted, and one that goes
+  // straight to signed is accepted in the same step. Checked at that moment only: one
+  // accepted earlier stays editable whatever has happened to the partner since.
+  const held = (status: string | undefined) => status === "accepted" || status === "signed";
+  if (held(row.status) && !held(before?.status)) {
+    if (!partner.agreement_signed_date.trim()) {
       return `${partner.partner_id} has not signed the partner agreement, and no registration is accepted before it is.`;
+    }
+    if (partner.status !== "active") {
+      return `${partner.partner_id} is ${partner.status || "not active"}, so no registration of theirs is accepted. Make the partner active first if they are working with us again.`;
+    }
+  }
+
+  // The owner signs within 90 days of registration or the registration lapses, and the
+  // commission runs from the day they sign, so a signed registration carries both.
+  if (row.status === "signed") {
+    if (!ISO.test(row.signed_date)) {
+      return "A signed registration needs the day the owner signed, as YYYY-MM-DD: the commission runs from it.";
+    }
+    if (!row.client_id.trim()) {
+      return "A signed registration names the client record the owner became, its C-####.";
+    }
+    const last = signBy(row);
+    if (last && row.signed_date > last) {
+      return `The owner signed on ${row.signed_date}, after ${last}, the last day of the 90 from registration. The registration has lapsed, and that property earns no commission.`;
     }
   }
 
@@ -43,9 +67,15 @@ function addDays(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** The same day of the month, or the month's last day where that day does not exist, so a
+ * signature on 29 February ends on 28 February rather than running into March. */
 function addMonths(iso: string, months: number): string {
   const date = new Date(`${iso}T00:00:00Z`);
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
   date.setUTCMonth(date.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
   return date.toISOString().slice(0, 10);
 }
 
@@ -56,7 +86,7 @@ export function signBy(row: Registration): string | null {
   return ISO.test(row.registered_date) ? addDays(row.registered_date, 90) : null;
 }
 
-/** The last day of commission: 12 months from signature. */
+/** The day commission stops: twelve months from signature, on its anniversary. */
 export function commissionEnds(row: Registration): string | null {
   return ISO.test(row.signed_date) ? addMonths(row.signed_date, 12) : null;
 }

@@ -140,6 +140,7 @@ export async function POST(request: Request) {
       const merged = { ...base, ...cleaned.changes } as Registration;
       const refused = registrationProblem(
         merged,
+        current,
         all.filter((row) => row.registration_id !== id),
         await readPartners(),
       );
