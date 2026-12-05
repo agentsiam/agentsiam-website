@@ -604,9 +604,11 @@ answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` c
 lead's structured enquiry and refuse a contact handle exactly as the add form does.
 `historyEntry` is the owner pipeline's dated history line; a renter lead has no history column.
 
-The agent's side is the `agentsiam-crm` MCP server in `/Users/paulb/.buzz/.claude/mcp/`, with its
-key in `~/.config/agentsiam-crm/key` and `agentsiam-crm-key.py` beside the server to create,
-check and rotate it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
+The agent's side is the `sales-crm` MCP server, kept in the bridge at
+`/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support
+Agent's own settings folder, `/Users/paulb/.buzz-sales-support/claude`, never from the shared Buzz
+files. Its key is in `~/.config/agentsiam-crm/key`, and the key script in the same bridge folder
+creates, checks and rotates it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
 the deploy the old key still works, because a variable reaches the site only in a build made
 after it was set. Revoking is deleting the agent's entry from `AGENT_TOKENS` and redeploying.
 
