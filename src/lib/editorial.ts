@@ -1045,8 +1045,146 @@ const OCCUPANCY_FORECAST: Article = {
   ],
 };
 
+const WHERE_TO_STAY: Article = {
+  slug: "where-to-stay-in-chiang-mai",
+  outlet: "journal",
+  datePublished: "2026-12-05",
+  checkedOn: "2026-12-05",
+  // English first and, until the Thai and Chinese are written in one pass (R9), English only.
+  publishedIn: ["en"],
+  image: { set: "areas", file: "nimman." },
+  body: {
+    en: {
+      topic: "Neighbourhoods",
+      title: "Where to stay in Chiang Mai for a month or more, area by area",
+      metaTitle: "Where to stay in Chiang Mai: Nimman, Santitham, Old City, Chang Khlan",
+      metaDesc:
+        "Which Chiang Mai neighbourhood suits a long stay: Nimman, Santitham, the Old City and Chang Khlan compared on work, food, noise and getting around.",
+      standfirst:
+        "Most guides answer this question with Nimman and stop. Nimman is a good answer for some people and an expensive habit for others, and the right neighbourhood depends less on the area than on what your ordinary weekday looks like. Here are the four central areas people actually choose between, with the trade each one asks you to make.",
+      answers: [
+        {
+          q: "For working from cafés and co-working",
+          a: "Nimman. Coffee is close to a local industry there, and most cafés are half full of people working.",
+        },
+        {
+          q: "For a long stay on a budget",
+          a: "Santitham. North of the moat and east of Nimman, it is where a lot of people who live in Chiang Mai actually live, and food is cheap and good.",
+        },
+        {
+          q: "For a first visit of a week or less",
+          a: "The Old City. The main temples sit within twenty minutes of each other on foot.",
+        },
+        {
+          q: "For the Old City and the river both on foot",
+          a: "Chang Khlan, around the Night Bazaar, which turns residential a block behind the main road.",
+        },
+      ],
+      sections: [
+        {
+          heading: "The question to ask before choosing an area",
+          body: [
+            "Picture an ordinary Tuesday. Where do you work, where do you eat twice a day, and how do you get between them? Someone who works in cafés and eats out three times a day wants a different street from someone who works at a desk at home and cooks. The four areas below are all central, and none is more than a short ride from the others. The difference is what is on your doorstep.",
+          ],
+        },
+        {
+          heading: "Is Nimman the best area to stay in Chiang Mai?",
+          body: [
+            "Nimmanhaemin Road and the numbered sois that run off it, west of the Old City beside the university, with Doi Suthep behind. Roasters, design shops and restaurants that open late fill the lower sois, and co-working is within walking distance. The trade is distance: the moat is a ten minute drive or a long flat walk, and you pay for being where everyone else wants to be.",
+          ],
+        },
+        {
+          heading: "Santitham, where people who live in Chiang Mai live",
+          body: [
+            "North of the moat and east of Nimman. The markets are for residents rather than visitors, and the rents are why the cafés have not taken the whole street. Nimman is fifteen to twenty five minutes on foot from most of it. Little here is a sight, so it suits a long stay better than a short first visit, and the walk to the moat is not a pleasant one at midday.",
+          ],
+        },
+        {
+          heading: "Staying in the Old City",
+          body: [
+            "The square kilometre inside the moat. Wat Phra Singh, Wat Chedi Luang and Wat Chiang Man are all within walking distance of each other, and on Sunday evening Ratchadamnoen closes for the Walking Street. It is the best base for a short first visit and a harder one for a long stay with a car: parking inside the moat is genuinely difficult and the lanes are narrow. After dark some lanes are loud and some are silent.",
+          ],
+        },
+        {
+          heading: "Chang Khlan, between the Old City and the river",
+          body: [
+            "The strip between the south east corner of the Old City and the Ping, built around the Night Bazaar. Behind the bazaar it turns residential fast: lanes of houses, the wet market at Kad Kom, small kitchens that open at six in the morning, and the reopened Khlong Mae Kha canal walkway. This is where we manage houses ourselves, so it is the part of Chiang Mai we know best, and we say so because it colours this paragraph. The trade: Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
+          ],
+          table: {
+            title: "The four areas side by side",
+            head: ["Area", "Suits", "Think twice if"],
+            rows: [
+              [
+                "Nimman",
+                "Working trips, cafés and co-working on foot, eating out without a ride",
+                "You want the temples on the doorstep, or a lower monthly cost",
+              ],
+              [
+                "Santitham",
+                "Long stays where food cost matters; Nimman nearby without Nimman prices",
+                "It is your first visit and you want sights within walking distance",
+              ],
+              [
+                "Old City",
+                "A first visit, three or four nights, no vehicle",
+                "You are staying a month with a car",
+              ],
+              [
+                "Chang Khlan",
+                "The Old City and the river both on foot; late food; local markets",
+                "You need quiet at all hours",
+              ],
+            ],
+            note: "All four are central. A ride between any two is usually short, so a wrong choice costs you some minutes each day, not the trip.",
+          },
+        },
+        {
+          heading: "Two things that matter more than the area",
+          body: [
+            "The air between late February and April. Burning season affects every neighbourhood equally, because the smoke sits over the whole valley. If your month falls in it, a well-sealed home with an air purifier matters more than the street.",
+            "The connection, if you work. Ask the owner for a speed test before you commit, whatever the area.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "What is the best area to stay in Chiang Mai for digital nomads?",
+          a: "Nimman, if you work from cafés and co-working spaces and do not mind paying for the convenience. Santitham, next door, if you want the same cafés within a walk at a lower daily cost.",
+        },
+        {
+          q: "Is it better to stay in Nimman or the Old City?",
+          a: "For a short first visit, the Old City, because the temples are within walking distance. For a month of work, Nimman, because the cafés, co-working and late restaurants are on foot.",
+        },
+        {
+          q: "Where do long-term residents live in Chiang Mai?",
+          a: "Santitham, north of the moat, is where a lot of people who live in Chiang Mai actually live. The markets are for residents and food is cheap and good.",
+        },
+        {
+          q: "Is Chang Khlan a good area to stay in?",
+          a: "For walking to both the Old City and the river, and for eating where the neighbourhood eats, yes. The blocks nearest the Night Bazaar and the main road stay busy late, so it suits people who do not need quiet at all hours.",
+        },
+        {
+          q: "Can I rent a house by the month in these areas?",
+          a: "Yes. Tell us your dates, size, area and budget, and we look for a privately owned home that fits, from owners and never from other agents.",
+        },
+      ],
+      limits:
+        "These descriptions come from the neighbourhoods as we know them and from our own area pages. We manage houses in Chang Khlan, so we know that area in more detail than the other three. Rents move with the season and the home, so this piece quotes none.",
+      related: [
+        { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
+        { label: "When to come to Chiang Mai", path: "/journal/when-to-visit-chiang-mai" },
+        { label: "Nimman", path: "/destinations/nimman" },
+        { label: "Santitham", path: "/destinations/santitham" },
+        { label: "The Old City", path: "/destinations/old-city" },
+        { label: "Chang Khlan", path: "/destinations/chang-khlan" },
+      ],
+    },
+  },
+  sources: [],
+};
+
 /** Every article, newest first. The outlet index filters this. */
-export const ARTICLES: Article[] = [WHEN_TO_VISIT, OCCUPANCY_FORECAST];
+export const ARTICLES: Article[] = [WHERE_TO_STAY, WHEN_TO_VISIT, OCCUPANCY_FORECAST];
 
 export function articlesForOutlet(outlet: OutletSlug): Article[] {
   return ARTICLES.filter((article) => article.outlet === outlet);

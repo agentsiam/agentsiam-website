@@ -223,22 +223,26 @@ export function ArticlePage({
           <p className="mt-2.5 max-w-[640px] text-[14px] leading-relaxed text-muted">
             {copy.limits}
           </p>
-          <h3 className="mt-6 text-[14px] font-semibold text-ink">{t.articleSourcesTitle}</h3>
-          <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-muted">
-            {article.sources.map((source) => (
-              <li key={source.url}>
-                <a
-                  href={source.url}
-                  rel="noopener"
-                  target="_blank"
-                  className="underline hover:text-primary"
-                  lang="en"
-                >
-                  {source.name}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {article.sources.length > 0 && (
+            <>
+              <h3 className="mt-6 text-[14px] font-semibold text-ink">{t.articleSourcesTitle}</h3>
+              <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-muted">
+                {article.sources.map((source) => (
+                  <li key={source.url}>
+                    <a
+                      href={source.url}
+                      rel="noopener"
+                      target="_blank"
+                      className="underline hover:text-primary"
+                      lang="en"
+                    >
+                      {source.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
       </div>
     </div>
