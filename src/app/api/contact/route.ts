@@ -203,6 +203,9 @@ export async function POST(request: Request) {
           units: "1",
           contact_channel: emailOk ? "email" : "phone",
           contact_info: contactInfo,
+          // A link we sent one owner is tagged utm_medium=outreach (the CRM README's UTM
+          // scheme), so a form that follows our message stays an outbound lead.
+          origin: attribution.utm_medium.toLowerCase() === "outreach" ? "outbound" : "inbound",
           source: "website-form",
           stage: "new",
           next_action: "Reply within two working days, in the language they wrote in",

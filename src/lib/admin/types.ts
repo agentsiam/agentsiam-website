@@ -309,17 +309,30 @@ export const OWNER_SEGMENTS = [
 
 export const TIERS = ["essential", "full", "landed"] as const;
 
+/** Who started the contact: the owner came to us, or we went to them. A Facebook group lead
+ * can be either, which is why this is its own column and not a kind of `source`. */
+export const LEAD_ORIGINS = ["inbound", "outbound"] as const;
+
+/** Where the contact happened, the `source` column, read beside `origin`. The listing
+ * channels are the pool-outreach skill's "Found at" list, so a lead and its pool row name
+ * the same place the same way. */
 export const LEAD_SOURCES = [
   "personal-network",
   "referral",
-  "facebook-group",
-  "line",
-  "seo",
   "agent-partner",
-  "inbound",
+  "facebook-group",
+  "facebook-page",
+  "facebook-marketplace",
+  "line",
+  "line-openchat",
+  "airbnb",
+  "agoda",
+  "booking",
+  "ddproperty",
+  "walk-by",
+  "seo",
   "website-form",
-  /** We found them ourselves, sourcing a property for a renter. Where is on the pool row. */
-  "proactive-search",
+  "other",
 ] as const;
 
 /** The five owner ICPs in service-model.md, by the three answers that decide one. The form
@@ -341,7 +354,7 @@ export const ENTRY_ASKS = [
   "other",
 ] as const;
 
-/** An owner lead, exactly the twenty-eight columns of leads.csv. The last eight came with the
+/** An owner lead, exactly the columns of leads.csv. The last eight came with the
  * owner form writing its own leads: when it arrived, the confirmed and suggested ICP, what the
  * owner asked for, and the three attribution fields a person filters on. The full attribution
  * is in the owner inquiry record, `owner-inquiries/L-####.json`. */
@@ -356,6 +369,7 @@ export type OwnerLead = {
   contact_info: string;
   /** Optional, and kept out of `emptyOwnerLead`, so no form posts it unless it was typed. */
   line_user_id?: string;
+  origin: string;
   source: string;
   referred_by: string;
   qualification: string;
@@ -557,6 +571,7 @@ export function emptyOwnerLead(): OwnerLead {
     units: "",
     contact_channel: "",
     contact_info: "",
+    origin: "",
     source: "",
     referred_by: "",
     qualification: "",
