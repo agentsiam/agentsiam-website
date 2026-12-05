@@ -8,6 +8,7 @@ import {
   CONTACT_EMAIL,
   CRISP_WEBSITE_ID,
   GA_MEASUREMENT_ID,
+  LEGAL_LOCALES,
   POSTAL_ADDRESS,
   PRIVACY_UPDATED,
   policyUpdated,
@@ -47,6 +48,7 @@ export async function generateMetadata({
     description: t.metaPrivacyDesc,
     path: "/privacy-policy",
     locale,
+    publishedIn: LEGAL_LOCALES,
   });
 }
 
