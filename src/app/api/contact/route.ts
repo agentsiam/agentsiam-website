@@ -7,6 +7,7 @@ import {
   writeOwnerInquiry,
 } from "@/lib/admin/store";
 import type { Attribution, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
+import { isoDay } from "@/lib/admin/readiness";
 import { today } from "@/lib/admin/types";
 import { ATTRIBUTION_MAX } from "@/lib/attribution";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
@@ -93,11 +94,11 @@ function cleanAttribution(value: unknown): Attribution {
   return out;
 }
 
-/** Two working days out, the reply the site promises, as the ISO date the CRM writes. Thai
- * public holidays are not known here, so a reply due across Songkran reads a day or two
- * early, which is the safe side to be wrong on. */
-function twoWorkingDaysFrom(day: Date): string {
-  const next = new Date(day);
+/** Two working days after an ISO day, the reply the site promises, as the date the CRM
+ * writes. Thai public holidays are not known here, so a reply due across Songkran reads a day
+ * or two early, which is the safe side to be wrong on. */
+function twoWorkingDaysFrom(day: string): string {
+  const next = new Date(`${day}T00:00:00Z`);
   let added = 0;
   while (added < 2) {
     next.setUTCDate(next.getUTCDate() + 1);
@@ -172,9 +173,25 @@ export async function POST(request: Request) {
     repeatOf = findOwnerByContact(await readOwnerLeads(), emailOk ? email : "", phone);
     if (repeatOf) {
       leadId = repeatOf.lead_id;
+      // The site promises a reply within two working days to every enquiry, a repeat one
+      // too. A next step already due sooner stands; a later or missing one gives way to the
+      // reply, and is kept after it so the plan for this owner is not lost. The stage is
+      // left to a person: a lost or won lead keeps it, and the email is what reaches them.
+      const replyBy = twoWorkingDaysFrom(receivedOn);
+      const planned = isoDay(repeatOf.next_action_date);
+      const previous = (repeatOf.next_action ?? "").trim();
+      const reply =
+        !planned || planned > replyBy
+          ? {
+              next_action: `Reply to their repeat website enquiry, in the language they wrote in${
+                previous ? `. Then: ${previous}` : ""
+              }`,
+              next_action_date: replyBy,
+            }
+          : {};
       await updateOwnerLead(
         leadId,
-        { last_contact_date: receivedOn },
+        { last_contact_date: receivedOn, ...reply },
         "the owner form",
         `Website form again from ${page}, ${listed === "Yes" ? "listed" : "not listed"}, ` +
           `${bedrooms} bed ${propertyType}, ${area}. In their words: ${message || "(no message)"}`,
@@ -209,7 +226,7 @@ export async function POST(request: Request) {
           source: "website-form",
           stage: "new",
           next_action: "Reply within two working days, in the language they wrote in",
-          next_action_date: twoWorkingDaysFrom(new Date()),
+          next_action_date: twoWorkingDaysFrom(receivedOn),
           notes,
           history: `${receivedOn}: Website form enquiry received from ${page} (the owner form)`,
           received_date: receivedOn,
@@ -265,8 +282,15 @@ export async function POST(request: Request) {
     .filter(Boolean)
     .join(" / ");
 
+  // NOT RECORDED is kept for an enquiry with no row at all, the one somebody has to log by
+  // hand. A lead whose row exists but whose enquiry record or history line did not save is
+  // named by its id instead, so following the email can never add the same owner twice.
+  const unrecorded = recordProblem !== null && !leadId;
+
   const rows: [string, string][] = [
-    ...(recordProblem ? ([["NOT RECORDED", recordProblem]] as [string, string][]) : []),
+    ...(recordProblem
+      ? ([[unrecorded ? "NOT RECORDED" : "Record incomplete", recordProblem]] as [string, string][])
+      : []),
     ["Lead", leadId ? (repeatOf ? `${leadId}, a repeat enquiry` : `${leadId}, new`) : "none"],
     ["Name", name],
     ["ICP", icp],
@@ -290,11 +314,11 @@ export async function POST(request: Request) {
     message || "(no message)",
   );
 
-  const subject = recordProblem
+  const subject = unrecorded
     ? `NOT RECORDED, website enquiry: ${name} (${icp}${propertyType ? `, ${propertyType}` : ""})`
     : `Website enquiry ${leadId}${repeatOf ? ", repeat" : ""}: ${name} (${icp}${
         propertyType ? `, ${propertyType}` : ""
-      })`;
+      })${recordProblem ? ", record incomplete" : ""}`;
 
   let sent = false;
   if (MAIL_CONFIGURED) {
@@ -314,7 +338,7 @@ export async function POST(request: Request) {
   if (!sent) {
     // Recorded but nobody told is still a lead in the CRM; not recorded and nobody told is
     // the only case where the honest answer is that it did not go.
-    if (recordProblem) {
+    if (unrecorded) {
       return NextResponse.json(
         { error: `Sending failed. Please email us at ${CONTACT_EMAIL}.` },
         { status: 502 },
