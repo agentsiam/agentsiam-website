@@ -640,6 +640,14 @@ quota, which every push counts against.
 adds the account, and the notification email for that follow carries it. Nothing writes it to the
 owner's pool row yet: see "Known gaps".
 
+**A lead is linked to its LINE conversation by hand.** `line_user_id` on a renter or owner lead is
+pasted by Paul or Nils from the `LINE: <name>` email, because they know whose lead it is and nothing
+in a LINE message says so. The field refuses anything not shaped like a LINE user ID, a LINE ID such
+as `somchai123` included. Both lead pages say whose LINE the ID is, read from the record here, so a
+wrong paste shows before a draft is refused. The sales agent drafts on LINE to the ID it reads off
+the lead. The column has to be in the CSV header before an ID is saved; `01-crm/README.md` says what
+it is.
+
 **What the record cannot hold.** A reply typed in the LINE Official Account app never reaches the
 webhook, because LINE sends a webhook what users do and not what the account does. A conversation
 answered from that app reads here as the person talking to nobody, so a reply the agent should
