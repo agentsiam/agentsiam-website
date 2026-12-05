@@ -317,6 +317,11 @@ export const OWNER_SEGMENTS = [
   "new_buyer",
 ] as const;
 
+/** An owner lead's `property_type`, the CRM README's four. It drives qualification, so it is
+ * a fixed word rather than a description; a pool row's own `property_type` stays the words
+ * the house was found with. */
+export const OWNER_PROPERTY_TYPES = ["condo", "townhouse", "house", "villa"] as const;
+
 export const TIERS = ["essential", "full", "landed"] as const;
 
 /** Who started the contact: the owner came to us, or we went to them. A Facebook group lead

@@ -22,6 +22,7 @@ import {
   LEAD_TYPES,
   SERVICES,
   LICENCES,
+  OWNER_PROPERTY_TYPES,
   OWNER_SEGMENTS,
   OWNER_STAGES,
   RENTER_STAGES,
@@ -295,7 +296,7 @@ export const OWNER: RecordSpec = {
       hint: "A pursue hard, B worth working, C deprioritise",
     },
     { key: "segment", label: "Segment", kind: "select", options: OWNER_SEGMENTS },
-    { key: "property_type", label: "Property type", kind: "text" },
+    { key: "property_type", label: "Property type", kind: "select", options: OWNER_PROPERTY_TYPES },
     { key: "area", label: "Area", kind: "text" },
     { key: "units", label: "Units", kind: "number" },
     {
