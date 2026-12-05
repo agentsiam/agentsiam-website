@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isLocale } from "@/i18n/config";
-import { readGuestReviews, updateGuestReviews } from "@/lib/admin/store";
+import { updateGuestReviews } from "@/lib/admin/store";
+import { today } from "@/lib/admin/types";
 import { readReviewToken } from "@/lib/guest-reviews/link";
 import {
   REVIEW_COUNTRY_MAX,
@@ -23,7 +24,16 @@ export const runtime = "nodejs";
  * publishes it in /admin/reviews. One review per booking: sending again replaces a pending
  * one, and is refused once it has been decided, so a guest cannot rewrite a published
  * review into something else.
+ *
+ * That check runs inside the write, against the file as it is committed, so a review
+ * published or declined while this one was on its way is never put back to pending.
  */
+class AlreadyDecided extends Error {
+  constructor(readonly status: GuestReview["status"]) {
+    super(`The review is already ${status}.`);
+  }
+}
+
 export async function POST(request: Request) {
   if (rateLimit("review", callerIp(request), { max: 5, windowMs: 10 * 60 * 1000 })) {
     return NextResponse.json({ error: "rate" }, { status: 429 });
@@ -62,11 +72,6 @@ export async function POST(request: Request) {
   }
 
   const id = `${issued.property}-${issued.bookingId}`;
-  const existing = (await readGuestReviews()).reviews.find((review) => review.id === id);
-  if (existing && existing.status !== "pending") {
-    return NextResponse.json({ error: "decided" }, { status: 409 });
-  }
-
   const review: GuestReview = {
     id,
     property: issued.property,
@@ -76,16 +81,28 @@ export async function POST(request: Request) {
     name,
     country,
     lang,
-    submittedOn: new Date().toISOString().slice(0, 10),
+    submittedOn: today(),
     status: "pending",
   };
 
-  await updateGuestReviews(
-    (current) => ({
-      reviews: [...current.reviews.filter((item) => item.id !== id), review],
-    }),
-    `Guest review received for ${issued.property}, booking ${issued.bookingId}, pending`,
-  );
+  try {
+    await updateGuestReviews(
+      (current) => {
+        const existing = current.reviews.find((item) => item.id === id);
+        if (existing && existing.status !== "pending") throw new AlreadyDecided(existing.status);
+        return { reviews: [...current.reviews.filter((item) => item.id !== id), review] };
+      },
+      `Guest review received for ${issued.property}, booking ${issued.bookingId}, pending`,
+    );
+  } catch (error) {
+    if (!(error instanceof AlreadyDecided)) throw error;
+    // Published and declined say different things to the guest: one is on the site, the
+    // other is not, and telling a guest their declined review "has been published" is false.
+    return NextResponse.json(
+      { error: error.status === "declined" ? "declined" : "decided" },
+      { status: 409 },
+    );
+  }
 
   // A note to the inbox so a review does not sit unread. Best effort: the review is saved
   // whether or not the mail goes.

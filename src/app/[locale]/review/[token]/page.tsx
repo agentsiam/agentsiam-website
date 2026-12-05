@@ -80,6 +80,7 @@ export default async function ReviewPage({ params }: PageProps<"/[locale]/review
           errorInvalid: t.reviewErrorInvalid.replace("{min}", String(REVIEW_TEXT_MIN)),
           errorLink: t.reviewErrorLink,
           errorDecided: t.reviewErrorDecided,
+          errorDeclined: t.reviewErrorDeclined,
           errorGeneric: t.reviewErrorGeneric,
         }}
       />

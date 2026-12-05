@@ -1494,12 +1494,14 @@ export const zh: Dictionary = {
   reviewErrorInvalid: "请评分、填写至少{min}个字的评价和名字，并勾选同意。",
   reviewErrorLink: "此评价链接无效。请联系我们，我们会给您发送新链接。",
   reviewErrorDecided: "此次入住的评价已发布，无法再修改。如需撤回，请联系我们。",
+  // 06/12/2026: not yet read by a native speaker.
+  reviewErrorDeclined: "您为此次入住提交的评价已处理完毕，未在我们的网站上显示，因此无法再修改。如有疑问，请联系我们。",
   reviewErrorGeneric: "出了点问题，评价未能保存。请重试。",
   reviewBadLinkTitle: "此链接无效",
   reviewsDirectTitle: "直接向我们预订的住客评价",
   reviewsDirectSummary: "{n}条评价，平均{r}分（满分5分）",
   reviewsDirectSummaryOne: "1条评价，{r}分（满分5分）",
-  reviewRequestMessage: "感谢您入住{name}。如果您有两分钟时间，我们很想听听您的入住体验：{link}\n\n您的评价将发布在我们的网站上，无论好评差评，我们都会发布。\n\n谢谢！\nAgentSiam团队",
+  reviewRequestMessage: "感谢您入住{name}。如果您有两分钟时间，我们很想听听您的入住体验：{link}\n\n您的评价将发布在我们的网站上，无论好评差评，我们都会发布，除非评价涉及他人隐私、含有辱骂内容或与入住无关。\n\n谢谢！\nAgentSiam团队",
 
   // -- Garden Pavilion and Thai Garden House, S7 enquiry pages. Thai and Chinese await Paul's review ----
   gpTagline: "清迈湄林 Don Kaeo，一间卧室、带顶棚的露台，私家花园内有共用泳池",

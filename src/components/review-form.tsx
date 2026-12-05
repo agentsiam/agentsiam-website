@@ -17,6 +17,7 @@ type Labels = {
   errorInvalid: string;
   errorLink: string;
   errorDecided: string;
+  errorDeclined: string;
   errorGeneric: string;
 };
 
@@ -72,9 +73,11 @@ export function ReviewForm({
           ? labels.errorLink
           : body.error === "decided"
             ? labels.errorDecided
-            : body.error === "invalid"
-              ? labels.errorInvalid
-              : labels.errorGeneric,
+            : body.error === "declined"
+              ? labels.errorDeclined
+              : body.error === "invalid"
+                ? labels.errorInvalid
+                : labels.errorGeneric,
       );
     } catch {
       setError(labels.errorGeneric);

@@ -30,7 +30,8 @@ export async function POST(request: Request) {
   if (action !== "publish" && action !== "decline") {
     return NextResponse.json({ error: "Publish or decline." }, { status: 400 });
   }
-  if (action === "decline" && !(reason in DECLINE_REASONS)) {
+  // Own keys only: `in` also accepts "toString" and "constructor" from the prototype.
+  if (action === "decline" && !Object.hasOwn(DECLINE_REASONS, reason)) {
     return NextResponse.json({ error: "A decline needs one of the listed reasons." }, { status: 400 });
   }
 

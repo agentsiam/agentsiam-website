@@ -1728,12 +1728,13 @@ export const en = {
   reviewErrorInvalid: "Please give a rating, a review of at least {min} characters and a name, and tick the agreement.",
   reviewErrorLink: "This review link is not valid. Write to us and we will send you a new one.",
   reviewErrorDecided: "A review for this stay has already been published, so it can no longer be changed. Write to us if you would like it withdrawn.",
+  reviewErrorDeclined: "The review you sent for this stay has already been decided and is not shown on our website, so it can no longer be changed. Write to us if you have a question about it.",
   reviewErrorGeneric: "Something went wrong and the review was not saved. Please try again.",
   reviewBadLinkTitle: "This link does not work",
   reviewsDirectTitle: "From guests who booked with us",
   reviewsDirectSummary: "{r} out of 5 from {n} reviews",
   reviewsDirectSummaryOne: "{r} out of 5 from 1 review",
-  reviewRequestMessage: "Thank you for staying at {name}. If you have two minutes, we would love to hear how it went: {link}\n\nYour review goes on our website, and we publish every review, good or bad.\n\nThank you,\nThe AgentSiam team",
+  reviewRequestMessage: "Thank you for staying at {name}. If you have two minutes, we would love to hear how it went: {link}\n\nYour review goes on our website, and we publish every review, good or bad, unless it shares private details, is abusive or is not about the stay.\n\nThank you,\nThe AgentSiam team",
 
   // -- Garden Pavilion and Thai Garden House, S7 enquiry pages. Thai and Chinese await Paul's review ----
   gpTagline: "One bedroom, a covered verandah and a shared pool in a private garden in Don Kaeo, Mae Rim",
