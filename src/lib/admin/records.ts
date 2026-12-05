@@ -384,7 +384,7 @@ export const PROPERTY: RecordSpec = {
     },
     {
       title: "Owner and contact",
-      keys: ["property_id", "name", "run_by", "owner_lead_id", "contact_channel", "contact_handle"],
+      keys: ["property_id", "name", "run_by", "owner_lead_id", "contact_channel", "contact_handle", "line_id"],
     },
     {
       title: "The house",
@@ -427,6 +427,12 @@ export const PROPERTY: RecordSpec = {
       hint: "Every channel they use",
     },
     { key: "contact_handle", label: "Contact handle", kind: "text" },
+    {
+      key: "line_id",
+      label: "LINE ID",
+      kind: "text",
+      hint: "As they gave it, such as somchai123. Not the LINE user ID, which lives on their owner lead",
+    },
     { key: "area", label: "Area", kind: "text" },
     {
       key: "area_key",

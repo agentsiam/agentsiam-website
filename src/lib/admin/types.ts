@@ -474,7 +474,7 @@ export function appendHistory(history: string, entry: string): string {
 
 /** A property AgentSiam does not manage, found while sourcing for a renter lead, kept after
  * the lead closes so the next renter starts from what is already known. Exactly the
- * twenty-eight columns of property-pool.csv. */
+ * twenty-nine columns of property-pool.csv. */
 export type PoolProperty = {
   property_id: string;
   name: string;
@@ -485,6 +485,10 @@ export type PoolProperty = {
   owner_lead_id: string;
   contact_channel: string;
   contact_handle: string;
+  /** The owner's LINE ID as they gave it, a handle such as somchai123 or a phone number LINE
+   * finds them by. Not the `line_user_id` an owner lead carries, which AgentSiam's own LINE
+   * account issues and which is the only one a message can be addressed to. */
+  line_id: string;
   area: string;
   /** One slug from src/lib/areas.ts, or blank when the house is in none of them. The `area`
    * cell stays as the words it was found with; this is what the ranking reads. */
@@ -542,6 +546,7 @@ export function emptyPoolProperty(): PoolProperty {
     owner_lead_id: "",
     contact_channel: "",
     contact_handle: "",
+    line_id: "",
     area: "",
     area_key: "",
     map_link: "",
