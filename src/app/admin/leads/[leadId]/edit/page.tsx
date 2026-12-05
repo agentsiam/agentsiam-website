@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { LineLink } from "@/components/admin/line-link";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { adminLeadPath } from "@/lib/admin/routes";
@@ -37,6 +38,7 @@ export default async function EditLeadPage({ params }: { params: Promise<{ leadI
       <p className="mt-2 text-sm text-muted">
         The lead&apos;s own row in {RENTER.file}. Its shortlist is on the lead page.
       </p>
+      <LineLink userId={lead.line_user_id} />
 
       <RowForm
         spec={RENTER}

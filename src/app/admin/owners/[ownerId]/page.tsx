@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { LineLink } from "@/components/admin/line-link";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { ADMIN_OWNERS, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
@@ -72,6 +73,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
       >
         {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
       </h1>
+      {!isNew ? <LineLink userId={values.line_user_id} /> : null}
 
       {!isNew ? (
         <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">

@@ -6,17 +6,21 @@ import { cleanChanges, recordSpec, writableFields, type RecordSpec } from "@/lib
 import {
   addLead,
   addOwnerLead,
+  addProperty,
   LEAD_ID,
   OWNER_ID,
+  PROPERTY_ID,
   readInquiry,
   readLeads,
   readOwnerInquiry,
   readOwnerLeads,
+  readProperties,
   storeProblem,
   StoreError,
   updateInquiryFields,
   updateLead,
   updateOwnerLead,
+  updateProperty,
   writeManualInquiry,
 } from "@/lib/admin/store";
 
@@ -24,31 +28,39 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Renter and owner leads for agents: the Sales Support Agent's way into the CRM.
+ * Renter leads, owner leads and the property pool for agents: the Sales Support Agent's way
+ * into the CRM.
  *
  * Outside /admin on purpose. The admin is a signed-in person with every screen; this is a key
- * per agent, from AGENT_TOKENS (src/lib/admin/agent-auth.ts), that opens these two tables and
- * nothing else. The field rules are the admin's own, from src/lib/admin/records.ts, so an
+ * per agent, from AGENT_TOKENS (src/lib/admin/agent-auth.ts), that opens these three tables
+ * and nothing else. The field rules are the admin's own, from src/lib/admin/records.ts, so an
  * agent cannot write a column or a value a person could not.
  *
  * Stricter than the form in three ways, because nobody is looking at a screen:
  * - a key the record does not accept is refused by name rather than dropped;
- * - adding a lead whose name is already in the table is refused, naming the existing ids,
+ * - adding a row whose name is already in the table is refused, naming the existing ids,
  *   until the request says `notADuplicate: true`;
  * - every write can be sent with `dryRun: true` first, which validates it and answers with
  *   what would be written, and writes nothing.
  *
- * GET    ?kind=renter|owner            every row
- * GET    ?kind=renter|owner&id=G-0010  one row, and its inquiry record when there is one
- * POST   { kind, changes, inquiry?, notADuplicate?, dryRun? }               add a lead
+ * GET    ?kind=renter|owner|property            every row
+ * GET    ?kind=renter|owner|property&id=G-0010  one row, and its inquiry record when there is one
+ * POST   { kind, changes, inquiry?, notADuplicate?, dryRun? }               add a row
  * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
  *
  * `inquiry` (a new renter lead, JSON text) and `inquiryChanges` (an existing renter lead,
  * an object of top-level fields) carry the structured enquiry; both refuse contact handles.
  * `historyEntry` is the owner pipeline's dated history line.
+ *
+ * A pool property is a row in property-pool.csv, `P-####` in `property_id`. The answers keep
+ * the lead shape, `leads` and `lead`, so the agent's tools read all three tables one way; a
+ * property's `inquiry` is always null. Its name is matched for duplicates with spaces ignored
+ * as well, because building names arrive as "The Base" and "TheBase". None of `inquiry`,
+ * `inquiryChanges` or `historyEntry` applies to it, and each is refused rather than ignored.
+ * Its photos are not here: they are added in the admin.
  */
 
-type Kind = "renter" | "owner";
+type Kind = "renter" | "owner" | "property";
 
 function refuse(error: string, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error, ...extra }, { status });
@@ -65,19 +77,41 @@ function gate(request: Request): { who: string } | NextResponse {
   return { who: `${agent} through the agent API` };
 }
 
+const KIND_REFUSAL = "kind must be renter, owner or property.";
+
 function kindOf(value: unknown): { kind: Kind; spec: RecordSpec } | null {
-  if (value !== "renter" && value !== "owner") return null;
+  if (value !== "renter" && value !== "owner" && value !== "property") return null;
   const spec = recordSpec(value);
   return spec ? { kind: value, spec } : null;
 }
 
 function idPattern(kind: Kind): RegExp {
-  return kind === "renter" ? LEAD_ID : OWNER_ID;
+  return kind === "renter" ? LEAD_ID : kind === "owner" ? OWNER_ID : PROPERTY_ID;
 }
 
 async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
-  const rows = kind === "renter" ? await readLeads() : await readOwnerLeads();
+  const rows =
+    kind === "renter"
+      ? await readLeads()
+      : kind === "owner"
+        ? await readOwnerLeads()
+        : await readProperties();
   return rows as unknown as Record<string, string>[];
+}
+
+/** Whether a body field carries anything. A tool that always sends the key, as null or an
+ * empty string, has not asked for it. */
+function carries(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  return typeof value !== "string" || value.trim() !== "";
+}
+
+/** Why a property request carries something only a lead takes, or null. */
+function propertyRefusal(body: Record<string, unknown>): string | null {
+  if (carries(body.inquiry)) return "A property has no structured enquiry; inquiry is only for a renter lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
+  if (carries(body.historyEntry)) return "A property has no history column; put it in notes instead.";
+  return null;
 }
 
 /** A name with case, punctuation and spacing ignored, so "Alisa  Konoreva." is Alisa. */
@@ -86,6 +120,13 @@ function nameKey(name: string): string {
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+}
+
+/** What two rows must share to count as the same: for a building, the name with the spaces
+ * gone too. Letters of any script are kept, so two Thai names never match on being empty. */
+function duplicateKey(kind: Kind, name: string): string {
+  const key = nameKey(name);
+  return kind === "property" ? key.replace(/\s+/g, "") : key;
 }
 
 /** Refuse a key the record does not write, by name, rather than drop it. */
@@ -106,17 +147,21 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const which = kindOf(url.searchParams.get("kind"));
-  if (!which) return refuse("kind must be renter or owner.", 400);
+  if (!which) return refuse(KIND_REFUSAL, 400);
   const id = (url.searchParams.get("id") ?? "").trim();
 
   try {
     const rows = await rowsOf(which.kind);
     if (!id) return NextResponse.json({ kind: which.kind, leads: rows });
     if (!idPattern(which.kind).test(id)) return refuse(`${id} is not a ${which.spec.one} ID.`, 400);
-    const lead = rows.find((row) => row.lead_id === id);
+    const lead = rows.find((row) => row[which.spec.idColumn] === id);
     if (!lead) return refuse(`${id} is not in ${which.spec.file}.`, 404);
     const inquiry =
-      which.kind === "renter" ? await readInquiry(id) : await readOwnerInquiry(id);
+      which.kind === "renter"
+        ? await readInquiry(id)
+        : which.kind === "owner"
+          ? await readOwnerInquiry(id)
+          : null;
     return NextResponse.json({ kind: which.kind, lead, inquiry });
   } catch (error) {
     return storeFailure(error);
@@ -141,9 +186,14 @@ export async function POST(request: Request) {
   if (!body) return refuse("The request must be one JSON object.", 400);
 
   const which = kindOf(body.kind);
-  if (!which) return refuse("kind must be renter or owner.", 400);
+  if (!which) return refuse(KIND_REFUSAL, 400);
+  const isProperty = which.kind === "property";
   if (typeof body.changes !== "object" || body.changes === null || Array.isArray(body.changes)) {
-    return refuse("changes must be an object of the lead's columns.", 400);
+    return refuse(`changes must be an object of the ${isProperty ? "property" : "lead"}'s columns.`, 400);
+  }
+  if (isProperty) {
+    const refusal = propertyRefusal(body);
+    if (refusal) return refuse(refusal, 400);
   }
   const input = body.changes as Record<string, unknown>;
   const unknown = unknownKeys(which.spec, input);
@@ -153,7 +203,7 @@ export async function POST(request: Request) {
   const cleaned = cleanChanges(which.spec, input);
   if ("error" in cleaned) return refuse(cleaned.error, 400);
   const name = cleaned.changes.name ?? "";
-  if (!name) return refuse("A new lead needs a name.", 400);
+  if (!name) return refuse(isProperty ? "A new property needs a name." : "A new lead needs a name.", 400);
 
   const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
   if (inquiryText.trim() && which.kind !== "renter") {
@@ -164,12 +214,15 @@ export async function POST(request: Request) {
 
   try {
     const rows = await rowsOf(which.kind);
+    const wanted = duplicateKey(which.kind, name);
     const matches = rows
-      .filter((row) => nameKey(row.name ?? "") === nameKey(name))
-      .map((row) => row.lead_id);
+      .filter((row) => duplicateKey(which.kind, row.name ?? "") === wanted)
+      .map((row) => row[which.spec.idColumn]);
     if (matches.length > 0 && body.notADuplicate !== true) {
       return refuse(
-        `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that lead, or send notADuplicate: true if this is a different person.`,
+        isProperty
+          ? `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that row, or send notADuplicate: true if this is a different property.`
+          : `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that lead, or send notADuplicate: true if this is a different person.`,
         409,
         { matches },
       );
@@ -187,7 +240,9 @@ export async function POST(request: Request) {
     const id =
       which.kind === "renter"
         ? await addLead(cleaned.changes, gated.who)
-        : await addOwnerLead(cleaned.changes, gated.who);
+        : which.kind === "owner"
+          ? await addOwnerLead(cleaned.changes, gated.who)
+          : await addProperty(cleaned.changes, gated.who);
     if (parsed.inquiry) {
       try {
         await writeManualInquiry(id, parsed.inquiry, gated.who);
@@ -213,14 +268,19 @@ export async function PATCH(request: Request) {
   if (!body) return refuse("The request must be one JSON object.", 400);
 
   const which = kindOf(body.kind);
-  if (!which) return refuse("kind must be renter or owner.", 400);
+  if (!which) return refuse(KIND_REFUSAL, 400);
+  const isProperty = which.kind === "property";
   const id = typeof body.id === "string" ? body.id.trim() : "";
   if (!idPattern(which.kind).test(id)) return refuse(`${id || "No id"} is not a ${which.spec.one} ID.`, 400);
+  if (isProperty) {
+    const refusal = propertyRefusal(body);
+    if (refusal) return refuse(refusal, 400);
+  }
 
   const input =
     body.changes === undefined ? {} : (body.changes as Record<string, unknown> | null);
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return refuse("changes must be an object of the lead's columns.", 400);
+    return refuse(`changes must be an object of the ${isProperty ? "property" : "lead"}'s columns.`, 400);
   }
   const unknown = unknownKeys(which.spec, input);
   if (unknown.length > 0) {
@@ -242,7 +302,7 @@ export async function PATCH(request: Request) {
 
   try {
     const rows = await rowsOf(which.kind);
-    const current = rows.find((row) => row.lead_id === id);
+    const current = rows.find((row) => row[which.spec.idColumn] === id);
     if (!current) return refuse(`${id} is not in ${which.spec.file}.`, 404);
 
     const changed: Record<string, string> = {};
@@ -272,7 +332,8 @@ export async function PATCH(request: Request) {
 
     if (Object.keys(changed).length > 0 || historyEntry) {
       if (which.kind === "renter") await updateLead(id, changed, gated.who);
-      else await updateOwnerLead(id, changed, gated.who, historyEntry);
+      else if (which.kind === "owner") await updateOwnerLead(id, changed, gated.who, historyEntry);
+      else await updateProperty(id, changed, gated.who);
     }
     if (hasInquiry) await updateInquiryFields(id, inquiryPatch, gated.who);
     return NextResponse.json({

@@ -49,6 +49,10 @@ export type FieldSpec = {
   wide?: boolean;
   /** Shown, never written. The id, which is assigned once and never changed. */
   readOnly?: boolean;
+  /** For a value with one exact shape. `source` is a regular expression the whole value must
+   * match, kept as a string because the spec crosses to the form as plain data; `says` is
+   * the sentence the refusal ends with. A blank value always passes. */
+  pattern?: { source: string; says: string };
 };
 
 export type RecordKind = "renter" | "owner" | "property" | "client";
@@ -95,6 +99,28 @@ const PEOPLE = ["Paul", "Nils"] as const;
 const CRM = "as-salesmarketing/01-crm";
 
 /**
+ * The LINE user ID: what the sales agent's LINE drafts are addressed to. A person pastes it
+ * from the `LINE: <name>` email onto the lead, because they know which lead the person is.
+ *
+ * Not a contact handle in the sense the CRM keeps out of these files. LINE issues one per
+ * person per provider, so it reaches them only through AgentSiam's own LINE account and an
+ * owner shown it could not use it to go round us. A LINE ID such as `somchai123` is the
+ * handle, and is refused here by its shape.
+ */
+const LINE_USER_ID: FieldSpec = {
+  key: "line_user_id",
+  label: "LINE user ID",
+  kind: "text",
+  hint: "From the LINE email about them. Lets the sales agent draft to them on LINE",
+  pattern: {
+    source: "U[0-9a-f]{32}",
+    says:
+      "A LINE user ID is U and 32 letters and digits, copied from the LINE email about them. " +
+      "Their LINE ID, such as somchai123, is not it and cannot be used to write to them.",
+  },
+};
+
+/**
  * Renter leads, renter-leads.csv.
  *
  * `contact_channel` and `source` are free text here although the shortlist uses a fixed list
@@ -116,7 +142,7 @@ export const RENTER: RecordSpec = {
       next: true,
       keys: ["stage", "owner", "next_action", "next_action_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "contact_channel"] },
+    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "line_user_id"] },
     {
       title: "What they need",
       hint: "The stay as they asked for it. The top five on the lead page is ranked against this.",
@@ -137,6 +163,7 @@ export const RENTER: RecordSpec = {
     { key: "stage", label: "Stage", kind: "select", options: OWNER_STAGES },
     { key: "owner", label: "Owned by", kind: "select", options: PEOPLE },
     { key: "contact_channel", label: "Contact channel", kind: "text", hint: "How they reached us" },
+    LINE_USER_ID,
     { key: "source", label: "Source", kind: "text" },
     { key: "received_date", label: "Received", kind: "date" },
     { key: "dates_requested", label: "Dates requested", kind: "text", wide: true },
@@ -173,7 +200,7 @@ export const OWNER: RecordSpec = {
       next: true,
       keys: ["stage", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "contact_info"] },
+    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "contact_info", "line_user_id"] },
     {
       title: "Their property",
       keys: ["segment", "property_type", "area", "units", "est_monthly_revenue_thb"],
@@ -245,6 +272,7 @@ export const OWNER: RecordSpec = {
     { key: "units", label: "Units", kind: "number" },
     { key: "contact_channel", label: "Contact channel", kind: "select", options: CONTACT_CHANNELS },
     { key: "contact_info", label: "Contact", kind: "text" },
+    LINE_USER_ID,
     { key: "source", label: "Source", kind: "select", options: LEAD_SOURCES },
     { key: "referred_by", label: "Referred by", kind: "text" },
     { key: "tier_target", label: "Tier target", kind: "select", options: TIERS },
@@ -483,6 +511,9 @@ export function cleanChanges(
     }
     if (field.required && value === "") {
       return { error: `${field.label} cannot be empty.` };
+    }
+    if (field.pattern && value !== "" && !new RegExp(`^(?:${field.pattern.source})$`).test(value)) {
+      return { error: `${field.label} cannot be "${value}". ${field.pattern.says}` };
     }
     changes[field.key] = value;
   }

@@ -581,8 +581,9 @@ the admin without touching a deployment.
 
 ### Agents reach leads through their own key
 
-`/api/agent/leads` is how a Buzz agent reads, adds and changes renter leads and owner leads, and
-nothing else: no admin page, no client, no pool property, no review, no cleaning job. It sits
+`/api/agent/leads` is how a Buzz agent reads, adds and changes renter leads, owner leads and
+property pool rows, and nothing else: no admin page, no client, no pool photo, no review, no
+cleaning job. It sits
 outside `/admin` and the proxy, and checks a bearer key from `AGENT_TOKENS`, one JSON object of
 agent name to key, the same shape as `ADMIN_PEOPLE`. A key under 32 characters is ignored, a key
 two agents share opens neither, and unset, every request is refused. Every save is a commit
@@ -591,9 +592,9 @@ from a person's.
 
 | Method | Body or query | Does |
 |---|---|---|
-| GET | `kind=renter` or `kind=owner` | Every row |
+| GET | `kind=renter`, `kind=owner` or `kind=property` | Every row |
 | GET | `kind=...&id=G-0010` | One row, and its inquiry record when there is one |
-| POST | `{kind, changes, inquiry?, notADuplicate?, dryRun?}` | Adds a lead; the store assigns the id |
+| POST | `{kind, changes, inquiry?, notADuplicate?, dryRun?}` | Adds a row; the store assigns the id |
 | PATCH | `{kind, id, changes?, inquiryChanges?, historyEntry?, dryRun?}` | Changes the named columns and nothing else |
 
 The field rules are the admin's, from `src/lib/admin/records.ts`. Three are stricter, because no
@@ -603,6 +604,13 @@ with the existing ids until `notADuplicate` says otherwise; and `dryRun` validat
 answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
 lead's structured enquiry and refuse a contact handle exactly as the add form does.
 `historyEntry` is the owner pipeline's dated history line; a renter lead has no history column.
+
+A pool property is `kind=property`, a row of `01-crm/property-pool.csv` with its `P-####` in
+`property_id`, written under the pool form's own field rules. The answers keep the lead shape,
+`leads` and `lead`, so the agent's tools read the three tables one way, and a property's `inquiry`
+is null. Its duplicate check ignores spaces as well as case and punctuation, because building
+names arrive as "The Base" and "TheBase". `inquiry`, `inquiryChanges` and `historyEntry` are
+refused for a property rather than ignored, and photos are added in the admin, not here.
 
 The agent's side is the `sales-crm` MCP server, kept in the bridge at
 `/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support
@@ -639,6 +647,14 @@ quota, which every push counts against.
 **A follow is where an owner's LINE user ID comes from.** LINE gives the ID only once the person
 adds the account, and the notification email for that follow carries it. Nothing writes it to the
 owner's pool row yet: see "Known gaps".
+
+**A lead is linked to its LINE conversation by hand.** `line_user_id` on a renter or owner lead is
+pasted by Paul or Nils from the `LINE: <name>` email, because they know whose lead it is and nothing
+in a LINE message says so. The field refuses anything not shaped like a LINE user ID, a LINE ID such
+as `somchai123` included. Both lead pages say whose LINE the ID is, read from the record here, so a
+wrong paste shows before a draft is refused. The sales agent drafts on LINE to the ID it reads off
+the lead. The column has to be in the CSV header before an ID is saved; `01-crm/README.md` says what
+it is.
 
 **What the record cannot hold.** A reply typed in the LINE Official Account app never reaches the
 webhook, because LINE sends a webhook what users do and not what the account does. A conversation

@@ -113,6 +113,8 @@ export type Lead = {
   owner: string;
   next_action_date: string;
   lost_reason: string;
+  /** Blank, or absent in a file whose header predates the column. See LINE_USER_ID in records.ts. */
+  line_user_id?: string;
 };
 
 /**
@@ -350,6 +352,8 @@ export type OwnerLead = {
   units: string;
   contact_channel: string;
   contact_info: string;
+  /** Optional, and kept out of `emptyOwnerLead`, so no form posts it unless it was typed. */
+  line_user_id?: string;
   source: string;
   referred_by: string;
   qualification: string;
