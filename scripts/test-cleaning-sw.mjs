@@ -5,8 +5,8 @@
  *
  * **What it proves.** The worker's branching, which is where its risk is: what it refuses to
  * touch, what it saves, what it serves when fetch throws, and that a navigation coming back
- * redirected to the ask-Paul page wipes the cache. Twenty-eight cases, a line each, non-zero
- * exit on any failure.
+ * redirected to the ask-Paul page wipes the cache. Thirty cases, a line each, non-zero exit
+ * on any failure.
  *
  * Six of them are the door codes, which this worker keeps as of 17/11/2026 and used to refuse
  * outright, and that reversal is what makes them the cases worth running before every change
@@ -79,8 +79,9 @@ class FakeCache {
     }
     return false;
   }
+  /** Requests, as a real Cache answers, not the URL strings they are stored under. */
   async keys() {
-    return [...this.store.keys()];
+    return [...this.store.keys()].map((url) => ({ url }));
   }
 }
 
@@ -236,7 +237,7 @@ const check = (name, pass, detail) => results.push({ name, pass, detail });
 
 async function cachedKeys(sw) {
   const cache = await sw.caches.open("cleaning-v1");
-  return (await cache.keys()).map((k) => k.replace(ORIGIN, ""));
+  return (await cache.keys()).map((k) => k.url.replace(ORIGIN, ""));
 }
 
 {
@@ -258,6 +259,34 @@ async function cachedKeys(sw) {
     `left: ${left.join(", ") || "none"}`,
   );
   check("activate claims the open pages", sw.counts.claim === 1, `${sw.counts.claim} call(s)`);
+}
+
+{
+  // The page the codes used to be rendered into, /cleaning/codes/<slug>, answered with no
+  // deadline, so a copy a phone saved from it would be kept and served for good. Activating
+  // this worker has to clear it and leave her schedule where it is.
+  const sw = load();
+  const kept = await sw.caches.open("cleaning-v1");
+  await kept.put(`${ORIGIN}/cleaning`, response("her schedule"));
+  await kept.put(`${ORIGIN}/cleaning/codes/job-one`, response("THE DOOR CODES, NO DEADLINE"));
+  await sw.activate();
+  const keys = await cachedKeys(sw);
+  check(
+    "activate clears a saved copy of the retired codes page and keeps the schedule",
+    keys.length === 1 && keys[0] === "/cleaning",
+    `cached: ${keys.join(", ") || "nothing"}`,
+  );
+
+  sw.setNetwork(async () =>
+    response("THE DOOR CODES, NO DEADLINE", { url: `${ORIGIN}/cleaning/codes/job-one` }),
+  );
+  await sw.request(request("/cleaning/codes/job-one", { mode: "navigate" }));
+  const after = await cachedKeys(sw);
+  check(
+    "nothing under the retired codes page is saved again",
+    !after.some((key) => key.startsWith("/cleaning/codes/")),
+    `cached: ${after.join(", ") || "nothing"}`,
+  );
 }
 
 {

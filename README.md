@@ -1106,18 +1106,20 @@ runs; a copy past its deadline is deleted rather than served; and a revocation w
 everything else. The header is named in `src/lib/cleaning/routes.ts` and the window is in
 `src/lib/cleaning/session.ts`.
 
-**The page is still set to `no-store`, which is not a contradiction.** The rule has not
+**The answer is still set to `no-store`, which is not a contradiction.** The rule has not
 become "the codes may be cached", it has become "the codes may be cached by us". No cache
 this app cannot reach is meant to hold them: not the browser's own HTTP cache, not a proxy in
 between. The service worker's copy is the single exception, and it is the exception precisely
 because it takes a deadline and answers to a kill switch. That is the whole difference
-between a cache we can wipe and one we cannot. What the page is set to and what it answers
-are not the same thing today: the known gap on this page's `Cache-Control` says what was
-actually observed.
+between a cache we can wipe and one we cannot. `/api/cleaning/codes` sets that header
+itself, which a route handler can and a page could not: the page the codes used to be rendered
+into answered `no-cache` whatever the proxy set, which is part of why it is gone.
 
 `npm run test:cleaning-sw` drives that file outside a browser and covers all of it,
-twenty-eight cases with a non-zero exit on any failure; run it after touching the worker, that
-header or that window. Six of the cases are the door codes, which is where the risk now is.
+thirty cases with a non-zero exit on any failure; run it after touching the worker, that
+header or that window. Eight of the cases are the door codes, which is where the risk now is,
+two of them the retired codes page: a copy a phone saved from it is cleared when the worker
+activates, and nothing under it is saved again.
 What it cannot cover is a browser, which is the known gap below.
 
 **One host, and deliberately no subdomain.** The team's app is served at
@@ -1406,7 +1408,9 @@ flow, end to end, with nothing live anywhere near it.
   house she has never been given to reads the same as one she works at every week. The codes
   file has a "Live in lock" column the skill does not read; reading it is what would close that,
   and it is a change there rather than here.
-- **`/cleaning/codes/<slug>` is still mounted and nothing links to it (18/11/2026).** The codes
+- ~~**`/cleaning/codes/<slug>` is still mounted and nothing links to it (18/11/2026).**~~
+  Resolved 06/12/2026: the page is deleted, and the worker clears any copy a phone saved from
+  it when it activates and never saves one again. What follows is what the gap was. The codes
   moved onto the schedule and the job screen on 17/11/2026, fetched from `/api/cleaning/codes`
   with a deadline on the copy, and the page they replaced was left in the tree. It still answers
   behind the same cookie and PIN, renders the codes into the HTML rather than fetching them, and
@@ -1444,7 +1448,7 @@ flow, end to end, with nothing live anywhere near it.
   production is on.
 - **The cleaning app's service worker has never run in a real browser (17/11/2026).** Its
   logic is covered: `npm run test:cleaning-sw` drives `public/cleaning-sw.js` outside a browser
-  with its globals stubbed and its clock movable, twenty-eight cases, non-zero exit on any
+  with its globals stubbed and its clock movable, thirty cases, non-zero exit on any
   failure, and it proves the branching that matters. The API and the enrolment link pass
   through untouched whatever they answer, a schedule saved from a good load is served when
   fetch throws, a cold cache fails rather than inventing a page, a navigation coming back
@@ -1461,8 +1465,10 @@ flow, end to end, with nothing live anywhere near it.
   so the refusal is the browser and not the file. It needs one real phone, which on this project
   means production.
 
-- **The codes page does not actually answer `no-store`, and the browser cache claim above
-  rests on it (17/11/2026).** `src/proxy.ts` sets `Cache-Control: no-store, must-revalidate`
+- ~~**The codes page does not actually answer `no-store`, and the browser cache claim above
+  rests on it (17/11/2026).**~~ Resolved 06/12/2026 by deleting the page. The codes come from
+  `/api/cleaning/codes`, a route handler, which sets `no-store` itself; what production
+  answers for it has not been read. What follows is what the gap was. `src/proxy.ts` sets `Cache-Control: no-store, must-revalidate`
   on `/cleaning/codes`, and what the page answers is `Cache-Control: no-cache,
   must-revalidate`. Observed against the dev server on this tree, with a live device cookie
   and PIN cookie, by reading the response headers directly; Next's own header for a dynamic

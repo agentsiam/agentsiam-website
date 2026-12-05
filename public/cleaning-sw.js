@@ -73,6 +73,14 @@ const NO_ACCESS = "/cleaning/no-access";
 const CODES = "/api/cleaning/codes";
 
 /**
+ * Where that page lived, /cleaning/codes/<slug>, codes rendered into it and no deadline on
+ * the answer. A phone that opened it may hold that copy still, and with no deadline it would
+ * be kept and served for good, so activate clears every saved copy under this path and
+ * nothing under it is saved again.
+ */
+const RETIRED_CODES_PAGE = `${ROOT}/codes/`;
+
+/**
  * The header the app sets on the PIN gate, which is the one page under /cleaning that is
  * served and never saved.
  *
@@ -113,8 +121,15 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      for (const name of await caches.keys()) {
+      const names = await caches.keys();
+      for (const name of names) {
         if (name !== CACHE) await caches.delete(name);
+      }
+      if (names.includes(CACHE)) {
+        const cache = await caches.open(CACHE);
+        for (const saved of await cache.keys()) {
+          if (new URL(saved.url).pathname.startsWith(RETIRED_CODES_PAGE)) await cache.delete(saved);
+        }
       }
       await self.clients.claim();
     })(),
@@ -144,6 +159,7 @@ function keptUntil(response) {
 function mayKeep(url, response) {
   if (!response.ok || response.type !== "basic") return false;
   if (response.headers.get(GATE_HEADER)) return false;
+  if (url.pathname.startsWith(RETIRED_CODES_PAGE)) return false;
   if (url.pathname === CODES) return keptUntil(response) > Date.now();
   return true;
 }
