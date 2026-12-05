@@ -1520,4 +1520,7 @@ export const zh: Dictionary = {
   donKaeoFaqAddressA: "入住确定之后。本页只显示所在区域。",
   donKaeoFaqExactA: "卧室、床、卫浴和入住人数均为房东为这栋房屋给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
   donKaeoPoolNote: "泳池与同一院落内的另一栋房屋共用。",
+
+  // -- Contact page phone line ---------------------------------------------
+  contactPhoneLabel: "电话和 WhatsApp：",
 };

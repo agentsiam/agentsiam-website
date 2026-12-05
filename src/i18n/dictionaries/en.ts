@@ -1758,6 +1758,10 @@ export const en = {
   donKaeoFaqAddressA: "Once your stay is agreed. This page shows the area only.",
   donKaeoFaqExactA: "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   donKaeoPoolNote: "The pool is shared with the one other house in the compound.",
+
+  // -- Contact page phone line ---------------------------------------------
+  // Label before CONTACT_TELEPHONE on the contact page. The footer shows the number unlabelled, like the email.
+  contactPhoneLabel: "Phone and WhatsApp:",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };
