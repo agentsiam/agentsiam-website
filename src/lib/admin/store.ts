@@ -695,27 +695,78 @@ export async function addOwnerLeadFromForm(
   );
 }
 
+const EMAIL_IN_TEXT = /[^\s@;,<>()"']+@[^\s@;,<>()"']+\.[a-z]{2,}/g;
+const PHONE_IN_TEXT = /\+?\d[\d\s().-]{6,}\d/g;
+
 /**
- * The owner whose row already carries this email or phone, if one does, so a second enquiry
- * from the same person lands on their row rather than opening a second lead.
+ * The handles in a contact cell, as keys two cells can be compared on: each email address,
+ * whole and in lower case, and each phone number as its last nine digits, so +66 81 234 5678
+ * and 081 234 5678 are one number. A run of fewer than eight digits is not a phone number,
+ * and neither is an ISO date someone typed beside a handle.
+ */
+function handleKeys(text: string): string[] {
+  const keys = new Set<string>();
+  const lower = text.toLowerCase();
+  for (const email of lower.match(EMAIL_IN_TEXT) ?? []) keys.add(`email:${email}`);
+  for (const run of lower.replace(EMAIL_IN_TEXT, " ").match(PHONE_IN_TEXT) ?? []) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(run)) continue;
+    const digits = run.replace(/\D/g, "");
+    if (digits.length >= 8) keys.add(`phone:${digits.slice(-9)}`);
+  }
+  return [...keys];
+}
+
+/** A LINE ID typed into the owner form's "phone / LINE" box, when what was typed is not a
+ * number. Five characters at the least and one letter, so a stray word cannot match. */
+function lineHandle(value: string): string | null {
+  const handle = value
+    .trim()
+    .toLowerCase()
+    .replace(/^line(\s*id)?\s*[:：]?\s*/, "")
+    .replace(/^@/, "");
+  if (/^\+?[\d\s().-]+$/.test(handle)) return null;
+  return /^[a-z0-9._-]{5,}$/.test(handle) && /[a-z]/.test(handle) ? handle : null;
+}
+
+/** The words of a contact cell a LINE ID could be, `@` dropped, an email address never. */
+function handleWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(EMAIL_IN_TEXT, " ")
+    .split(/[^a-z0-9._@-]+/)
+    .map((word) => word.replace(/^@/, ""))
+    .filter(Boolean);
+}
+
+/**
+ * The owner whose row already carries this email, phone or LINE ID, if one does, so a second
+ * enquiry from the same person lands on their row rather than opening a second lead.
  *
- * Matched inside `contact_info`, which is free text worked by hand as well: an email is
- * matched case-insensitively, a phone on its digits alone, and a phone shorter than eight
- * digits is not matched at all, because "LINE: abc12" must not collide with anything.
+ * Matched inside `contact_info`, which is free text worked by hand as well: an email as a
+ * whole address, never as part of a longer one; a phone on its last nine digits; and a LINE
+ * ID, which the form's "phone / LINE" box also takes, as a whole word of the cell.
  */
 export function findOwnerByContact(
   leads: OwnerLead[],
   email: string,
   phone: string,
 ): OwnerLead | null {
-  const wantedEmail = email.trim().toLowerCase();
-  const wantedDigits = phone.replace(/\D/g, "");
+  const wanted = new Set(handleKeys(`${email} ${phone}`));
+  const handle = lineHandle(phone);
   for (const lead of leads) {
     const info = lead.contact_info ?? "";
-    if (wantedEmail && info.toLowerCase().includes(wantedEmail)) return lead;
-    if (wantedDigits.length >= 8 && info.replace(/\D/g, "").includes(wantedDigits)) return lead;
+    if (handleKeys(info).some((key) => wanted.has(key))) return lead;
+    if (handle && handleWords(info).includes(handle)) return lead;
   }
   return null;
+}
+
+/** Every owner lead whose contact cell shares an email address or a phone number with this
+ * one: what the agent API checks before it adds an owner under a name it has not seen. */
+export function ownersSharingContact(leads: OwnerLead[], info: string): OwnerLead[] {
+  const wanted = new Set(handleKeys(info));
+  if (wanted.size === 0) return [];
+  return leads.filter((lead) => handleKeys(lead.contact_info ?? "").some((key) => wanted.has(key)));
 }
 
 /** The owner enquiry record, written once, right after its row exists. A repeat enquiry from

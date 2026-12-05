@@ -15,6 +15,7 @@ import {
   addProperty,
   LEAD_ID,
   OWNER_ID,
+  ownersSharingContact,
   PROPERTY_ID,
   readInquiry,
   readLeads,
@@ -29,6 +30,7 @@ import {
   updateProperty,
   writeManualInquiry,
 } from "@/lib/admin/store";
+import type { OwnerLead } from "@/lib/admin/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -226,14 +228,32 @@ export async function POST(request: Request) {
   try {
     const rows = await rowsOf(which.kind);
     const wanted = duplicateKey(which.kind, name);
-    const matches = rows
+    const byName = rows
       .filter((row) => duplicateKey(which.kind, row.name ?? "") === wanted)
       .map((row) => row[which.spec.idColumn]);
+    // An owner is the same person under another spelling of their name as often as not, so
+    // the email addresses and phone numbers in the new row are checked too, the way the
+    // owner form checks a repeat enquiry.
+    const byContact =
+      which.kind === "owner" && cleaned.changes.contact_info
+        ? ownersSharingContact(rows as unknown as OwnerLead[], cleaned.changes.contact_info)
+            .map((lead) => lead.lead_id)
+            .filter((id) => !byName.includes(id))
+        : [];
+    const matches = [...byName, ...byContact];
     if (matches.length > 0 && body.notADuplicate !== true) {
+      const found = [
+        byName.length ? `${name} is already in ${which.spec.file} as ${byName.join(", ")}.` : "",
+        byContact.length
+          ? `${byContact.join(", ")} in ${which.spec.file} ${byContact.length === 1 ? "has" : "have"} the same email or phone.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
       return refuse(
         isProperty
-          ? `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that row, or send notADuplicate: true if this is a different property.`
-          : `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that lead, or send notADuplicate: true if this is a different person.`,
+          ? `${found} Update that row, or send notADuplicate: true if this is a different property.`
+          : `${found} Update that lead, or send notADuplicate: true if this is a different person.`,
         409,
         { matches },
       );
