@@ -19,6 +19,8 @@ import {
   ICPS,
   LEAD_ORIGINS,
   LEAD_SOURCES,
+  LEAD_TYPES,
+  SERVICES,
   LICENCES,
   OWNER_SEGMENTS,
   OWNER_STAGES,
@@ -34,7 +36,17 @@ import { AREAS } from "@/lib/areas";
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
 const AREA_KEYS = AREAS.map((area) => area.slug);
 
-export type FieldKind = "text" | "textarea" | "select" | "date" | "number";
+export type FieldKind = "text" | "textarea" | "select" | "multiselect" | "date" | "number";
+
+/** How a `multiselect` is written into one CSV cell: its choices in list order. */
+export const MULTI_SEPARATOR = "; ";
+
+export function splitMulti(value: string): string[] {
+  return value
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
 
 export type FieldSpec = {
   /** The CSV column, exactly as the header writes it. */
@@ -42,8 +54,8 @@ export type FieldSpec = {
   label: string;
   hint?: string;
   kind: FieldKind;
-  /** For `select`. Blank is always offered as well: an unanswered question is a real state
-   * in these files and not a missing value. */
+  /** For `select` and `multiselect`. Blank is always allowed as well: an unanswered question
+   * is a real state in these files and not a missing value. */
   options?: readonly string[];
   required?: boolean;
   /** Spans both columns of the form grid. For anything long enough to need the width. */
@@ -90,6 +102,11 @@ export type FormSection = {
   keys: string[];
   /** The one section that says what to do next, drawn so it is seen first. */
   next?: boolean;
+  /** Not drawn. Its fields stay in the file and stay writable through the API, and are not
+   * swept into "Other". */
+  hidden?: boolean;
+  /** A name the page can hang extra content on, drawn at the foot of the section. */
+  slot?: string;
 };
 
 const NEXT_STEP_HINT = "What happens next, and when. Keep it current and the lead never goes cold.";
@@ -201,9 +218,14 @@ export const OWNER: RecordSpec = {
       next: true,
       keys: ["stage", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "contact_info", "line_user_id"] },
+    {
+      title: "Source",
+      keys: ["lead_id", "name", "type", "contact_channel", "contact_info", "line_user_id"],
+      slot: "properties",
+    },
     {
       title: "Their property",
+      hidden: true,
       keys: ["segment", "property_type", "area", "units", "est_monthly_revenue_thb"],
     },
     {
@@ -222,7 +244,7 @@ export const OWNER: RecordSpec = {
     { key: "stage", label: "Stage" },
     { key: "icp", label: "ICP", fallback: "icp_suggested" },
     { key: "entry_ask", label: "Asked for" },
-    { key: "origin", label: "Origin" },
+    { key: "origin", label: "Source" },
     { key: "source", label: "Channel" },
     { key: "qualification", label: "Grade" },
     { key: "property_type", label: "Property" },
@@ -234,7 +256,7 @@ export const OWNER: RecordSpec = {
     { key: "stage", label: "Stage" },
     { key: "icp", label: "ICP" },
     { key: "entry_ask", label: "Asked for" },
-    { key: "origin", label: "Origin" },
+    { key: "origin", label: "Source" },
     { key: "source", label: "Channel" },
   ],
   fields: [
@@ -257,9 +279,9 @@ export const OWNER: RecordSpec = {
     {
       key: "entry_ask",
       label: "Asked for",
-      kind: "select",
+      kind: "multiselect",
       options: ENTRY_ASKS,
-      hint: "What the owner came in asking for, beside the ICP that says where the lead is going",
+      hint: "The services the owner came in asking for, or nothing, beside the ICP that says where the lead is going",
     },
     { key: "received_date", label: "Received", kind: "date" },
     {
@@ -277,8 +299,14 @@ export const OWNER: RecordSpec = {
     { key: "contact_info", label: "Contact", kind: "text" },
     LINE_USER_ID,
     {
+      key: "type",
+      label: "Type",
+      kind: "select",
+      options: LEAD_TYPES,
+    },
+    {
       key: "origin",
-      label: "Origin",
+      label: "Source",
       kind: "select",
       options: LEAD_ORIGINS,
       hint: "Inbound if they came to us, outbound if we found them and made the first contact",
@@ -288,10 +316,16 @@ export const OWNER: RecordSpec = {
       label: "Channel",
       kind: "select",
       options: LEAD_SOURCES,
-      hint: "Where the contact happened. Who started it is Origin",
+      hint: "Where the contact happened. Who started it is Source",
     },
     { key: "referred_by", label: "Referred by", kind: "text" },
-    { key: "tier_target", label: "Tier target", kind: "select", options: TIERS },
+    {
+      key: "tier_target",
+      label: "Service target",
+      kind: "multiselect",
+      options: SERVICES,
+      hint: "The services we aim to sell them, from service-model.md",
+    },
     { key: "est_monthly_revenue_thb", label: "Est. monthly revenue, THB", kind: "number" },
     { key: "next_action", label: "Next action", kind: "text", wide: true },
     { key: "next_action_date", label: "Next action date", kind: "date" },
@@ -520,6 +554,19 @@ export function cleanChanges(
     if (!(field.key in input)) continue;
     const raw = input[field.key];
     const value = typeof raw === "string" ? raw.trim() : raw === undefined || raw === null ? "" : String(raw);
+    if (field.kind === "multiselect" && field.options) {
+      const options = field.options;
+      const chosen = splitMulti(value);
+      const unknown = chosen.find((part) => !options.includes(part));
+      if (unknown !== undefined) {
+        return {
+          error: `${field.label} cannot include "${unknown}". Each choice is one of: ${options.join(", ")}, separated by semicolons, or left blank.`,
+        };
+      }
+      // Written in list order and once each, so the same set is always the same cell.
+      changes[field.key] = options.filter((option) => chosen.includes(option)).join(MULTI_SEPARATOR);
+      continue;
+    }
     if (field.options && value !== "" && !field.options.includes(value)) {
       return {
         error: `${field.label} cannot be "${value}". It is one of: ${field.options.join(", ")}, or left blank.`,

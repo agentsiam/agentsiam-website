@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
-import type { FieldSpec, RecordSpec } from "@/lib/admin/records";
+import { MULTI_SEPARATOR, splitMulti, type FieldSpec, type RecordSpec } from "@/lib/admin/records";
 
 /**
  * One form for every CRM row the admin edits: a renter lead, an owner lead, a pool
@@ -37,6 +37,8 @@ function Field({
         <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
       ) : field.kind === "textarea" ? (
         <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
+      ) : field.kind === "multiselect" ? (
+        <MultiSelect field={field} value={value} onChange={onChange} />
       ) : field.kind === "select" ? (
         <select {...common} onChange={(event) => onChange(event.target.value)}>
           <option value="">not set</option>
@@ -64,6 +66,41 @@ function Field({
   );
 }
 
+/** Checkboxes, written back as one cell in the list's order. A value the file holds and the
+ * list does not know is shown and kept, the same courtesy the single select gives. */
+function MultiSelect({
+  field,
+  value,
+  onChange,
+}: {
+  field: FieldSpec;
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const options = field.options ?? [];
+  const chosen = splitMulti(value);
+  const unknown = chosen.filter((part) => !options.includes(part));
+  function toggle(option: string) {
+    const next = chosen.includes(option)
+      ? chosen.filter((part) => part !== option)
+      : [...chosen, option];
+    onChange([...options.filter((o) => next.includes(o)), ...unknown].join(MULTI_SEPARATOR));
+  }
+  return (
+    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-text">
+      {options.map((option) => (
+        <label key={option} className="inline-flex items-center gap-1.5">
+          <input type="checkbox" checked={chosen.includes(option)} onChange={() => toggle(option)} />
+          {option}
+        </label>
+      ))}
+      {unknown.length > 0 ? (
+        <span className="text-muted">{unknown.join(", ")} (not in this list)</span>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * The form's fields in their sections, in the spec's order, each field once. A field no
  * section names lands in a final "Other" section rather than disappearing, and a spec with
@@ -71,14 +108,19 @@ function Field({
  */
 function groupFields(
   spec: RecordSpec,
-): { title: string; hint?: string; next?: boolean; fields: RecordSpec["fields"] }[] {
+): { title: string; hint?: string; next?: boolean; slot?: string; fields: RecordSpec["fields"] }[] {
   if (!spec.sections || spec.sections.length === 0) return [{ title: "", fields: spec.fields }];
   const byKey = new Map(spec.fields.map((field) => [field.key, field]));
   const placed = new Set<string>();
-  const groups = spec.sections.map((section) => ({
+  // A hidden section's fields count as placed, so they are not swept into "Other".
+  for (const section of spec.sections) {
+    if (section.hidden) for (const key of section.keys) placed.add(key);
+  }
+  const groups = spec.sections.filter((section) => !section.hidden).map((section) => ({
     title: section.title,
     hint: section.hint,
     next: section.next,
+    slot: section.slot,
     fields: section.keys.flatMap((key) => {
       const field = byKey.get(key);
       if (!field || placed.has(key)) return [];
@@ -87,7 +129,7 @@ function groupFields(
     }),
   }));
   const rest = spec.fields.filter((field) => !placed.has(field.key));
-  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, fields: rest });
+  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, slot: undefined, fields: rest });
   return groups.filter((group) => group.fields.length > 0);
 }
 
@@ -99,6 +141,7 @@ export function RowForm({
   backTo,
   newRowBase,
   inquiryBox = false,
+  slots = {},
 }: {
   spec: RecordSpec;
   values: Values;
@@ -114,6 +157,9 @@ export function RowForm({
   newRowBase: string;
   /** A box for the structured enquiry as JSON, shown only when adding a renter lead. */
   inquiryBox?: boolean;
+  /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
+   * so it must not be a form itself. */
+  slots?: Record<string, ReactNode>;
 }) {
   const [form, setForm] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
@@ -185,9 +231,9 @@ export function RowForm({
         </p>
       ) : null}
 
-      {groups.map((group) => (
+      {groups.map((group, index) => (
         <section
-          key={group.title}
+          key={`${index}-${group.title}`}
           className={`rounded-panel border bg-bg p-5 ${
             group.next ? "border-sand shadow-[inset_4px_0_0_var(--color-sand)]" : "border-hairline"
           }`}
@@ -215,6 +261,7 @@ export function RowForm({
               />
             ))}
           </div>
+          {group.slot && slots[group.slot] ? <div className="mt-5">{slots[group.slot]}</div> : null}
         </section>
       ))}
 

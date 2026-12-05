@@ -24,8 +24,10 @@ export const dynamic = "force-dynamic";
 
 export default async function PropertyPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ propertyId: string }>;
+  searchParams: Promise<{ owner?: string }>;
 }) {
   await requireSession();
   const { propertyId } = await params;
@@ -37,6 +39,9 @@ export default async function PropertyPage({
   if (problem) return <Problem>{problem}</Problem>;
 
   let values = emptyPoolProperty();
+  // A new property added from an owner lead's page arrives with that lead as its owner.
+  const fromOwner = (await searchParams).owner ?? "";
+  if (isNew && OWNER_ID.test(fromOwner)) values = { ...values, owner_lead_id: fromOwner };
   if (!isNew) {
     const property = await readProperty(propertyId);
     if (!property) notFound();

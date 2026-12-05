@@ -341,18 +341,18 @@ export const LEAD_SOURCES = [
  * occupancy yet, never two ICPs. */
 export const ICPS = ["ICP1", "ICP2", "ICP3", "ICP4", "ICP5"] as const;
 
+/** The services in service-model.md, by their codes. What an owner asked for and what we aim
+ * to sell them are both recorded as a set of these. */
+export const SERVICES = ["S1", "S2", "S3", "S4", "S5", "S6", "S7"] as const;
+
 /** What the owner asked for when they arrived, beside the ICP that says where the lead is
- * going. The list is the owner lead nurture playbook's, in the document store at
- * as-context/02-playbooks/owner-lead-nurture/: if it changes there, this constant changes. */
-export const ENTRY_ASKS = [
-  "management",
-  "cleaning only",
-  "co-host",
-  "study",
-  "permission",
-  "price only",
-  "other",
-] as const;
+ * going: the services they named, or `nothing`. The list is the owner lead nurture
+ * playbook's, in the document store at as-context/02-playbooks/owner-lead-nurture/: if it
+ * changes there, this constant changes. */
+export const ENTRY_ASKS = [...SERVICES, "nothing"] as const;
+
+/** Who the contact is to us, whatever they own. */
+export const LEAD_TYPES = ["owner", "investor", "agent", "supplier"] as const;
 
 /** An owner lead, exactly the columns of leads.csv. The last eight came with the
  * owner form writing its own leads: when it arrived, the confirmed and suggested ICP, what the
@@ -367,6 +367,7 @@ export type OwnerLead = {
   units: string;
   contact_channel: string;
   contact_info: string;
+  type: string;
   /** Optional, and kept out of `emptyOwnerLead`, so no form posts it unless it was typed. */
   line_user_id?: string;
   origin: string;
@@ -571,6 +572,7 @@ export function emptyOwnerLead(): OwnerLead {
     units: "",
     contact_channel: "",
     contact_info: "",
+    type: "",
     origin: "",
     source: "",
     referred_by: "",

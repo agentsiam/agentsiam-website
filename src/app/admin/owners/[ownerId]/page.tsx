@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { LineLink } from "@/components/admin/line-link";
+import { LinkProperty, type PoolChoice } from "@/components/admin/link-property";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
-import { ADMIN_OWNERS, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
+import { ADMIN_OWNERS, ADMIN_PROPERTIES, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import {
   OWNER_ID,
@@ -33,6 +34,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
   let values = emptyOwnerLead();
   let inquiry: OwnerInquiry | null = null;
   let houses: OwnerHouses = { pool: [], site: [] };
+  let choices: PoolChoice[] = [];
   if (!isNew) {
     const lead = await readOwnerLead(ownerId);
     if (!lead) notFound();
@@ -43,7 +45,13 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
     // losing the page over: the row above is the record.
     inquiry = await readOwnerInquiry(ownerId).catch(() => null);
     // The same soft failure for the pool: the houses are a convenience beside the record.
-    houses = housesOfOwner(ownerId, await readProperties().catch(() => []));
+    const pool = await readProperties().catch(() => []);
+    houses = housesOfOwner(ownerId, pool);
+    // Every pool property not already this lead's, unlinked ones first.
+    choices = pool
+      .filter((row) => (row.owner_lead_id ?? "").trim() !== ownerId)
+      .map((row) => ({ id: row.property_id, name: row.name, linkedTo: (row.owner_lead_id ?? "").trim() }))
+      .sort((a, b) => Number(Boolean(a.linkedTo)) - Number(Boolean(b.linkedTo)) || a.id.localeCompare(b.id));
   }
   const houseCount = houses.pool.length + houses.site.length;
 
@@ -65,6 +73,52 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
 
   const history = historyEntries(values.history);
 
+  // The lead's properties, drawn inside the form's Source section: the pool rows that name
+  // this lead, the listed houses beside them, and a way to link one more.
+  const propertiesPanel = isNew ? null : (
+    <div className="border-t border-hairline pt-4 text-sm">
+        <h3 className="text-sm font-semibold text-text">
+          {houseCount === 0 ? "Properties" : `Properties (${houseCount})`}
+        </h3>
+        {houseCount === 0 ? (
+          <p className="mt-2 text-muted">
+            No property is linked to this lead yet.
+          </p>
+        ) : (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {houses.pool.map((row) => (
+              <li key={row.property_id}>
+                <Link href={adminPropertyPath(row.property_id)} className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
+                  <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
+                    Pool {row.property_id}
+                  </span>
+                  {row.name}
+                </Link>
+              </li>
+            ))}
+            {houses.site.map((house) => (
+              <li key={house.slug}>
+                <a href={`/${house.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
+                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
+                    agentsiam.com
+                  </span>
+                  {house.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <LinkProperty leadId={values.lead_id} choices={choices} />
+        <p className="mt-2 text-xs text-muted">
+          Not in the pool yet?{" "}
+          <Link href={`${ADMIN_PROPERTIES}/${NEW_RECORD}?owner=${values.lead_id}`} className="underline">
+            Add it to the pool
+          </Link>{" "}
+          with this lead as its owner.
+        </p>
+      </div>
+  );
+
   return (
     <>
       <h1
@@ -75,44 +129,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
       </h1>
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
 
-      {!isNew ? (
-        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-          <h2 className="text-sm font-semibold text-text">
-            {houseCount === 0 ? "Houses" : `Houses (${houseCount})`}
-          </h2>
-          {houseCount === 0 ? (
-            <p className="mt-2 text-muted">
-              No house is linked to this lead yet. A pool house is linked from its own page, in
-              its Owner lead field.
-            </p>
-          ) : (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {houses.pool.map((row) => (
-                <li key={row.property_id}>
-                  <Link href={adminPropertyPath(row.property_id)} className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
-                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
-                      Pool {row.property_id}
-                    </span>
-                    {row.name}
-                  </Link>
-                </li>
-              ))}
-              {houses.site.map((house) => (
-                <li key={house.slug}>
-                  <a href={`/${house.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
-                    <span className="rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
-                      agentsiam.com
-                    </span>
-                    {house.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
-
       <RowForm
+        slots={propertiesPanel ? { properties: propertiesPanel } : {}}
         spec={OWNER}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
