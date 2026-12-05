@@ -258,6 +258,15 @@ type RouteMeta = {
   priority: number;
 };
 
+/**
+ * Where the privacy policy and the terms are published. Their prose is English in every
+ * locale, under a TranslationNote, so a Thai or Chinese URL is the English text again and
+ * was reported as duplicate content. Listed as English only, the sitemap drops those two
+ * URLs and their canonical points at the English page. Add a locale here the day its
+ * translation is written.
+ */
+export const LEGAL_LOCALES = ["en"] as const satisfies readonly Locale[];
+
 // The full route list, in English form. `/about` is gone: the design folds the company
 // story into /how-it-works, and next.config.ts redirects the old URL there.
 export const ROUTES: RouteMeta[] = [
@@ -328,8 +337,13 @@ export const ROUTES: RouteMeta[] = [
   ),
   { path: "/contact", changeFrequency: "yearly", priority: 0.7 },
   { path: "/business-services", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/terms-and-conditions", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
+  {
+    path: "/terms-and-conditions",
+    changeFrequency: "yearly",
+    priority: 0.3,
+    publishedIn: LEGAL_LOCALES,
+  },
+  { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3, publishedIn: LEGAL_LOCALES },
 ];
 
 // The generated card from src/app/opengraph-image.tsx. Next only attaches a file-based OG

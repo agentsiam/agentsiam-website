@@ -1943,23 +1943,15 @@ flow, end to end, with nothing live anywhere near it.
 - ~~`whyC` on the homepage promised "Phone or LINE, 24/7"~~ and the site published neither a
   number nor a LINE ID. Resolved 12/09/2026: reworded to name email, the one channel
   verified live on the running site.
-- **`NEXT_PUBLIC_WHATSAPP_NUMBER` is unset in production**, found while fixing the item
-  above. `src/components/whatsapp-cta.tsx` is fully built and is the guide's primary
-  "talk to us" prompt, but checked directly against agentsiam.com on 12/09/2026 and again on
-  16/11/2026: no `wa.me` link anywhere on the page, and the variable is absent from the
-  Vercel production environment. Every WhatsApp call to action on the live site is currently
-  invisible by design, per the component's own comment ("Unset hides every WhatsApp call to
-  action"), not broken. It quietly changes a second button as well: the homepage builds "Book
-  a video viewing" as a WhatsApp link where the number is configured and falls back to
-  `/house-for-rent-chiang-mai#request` where it is not, so that button opens the monthly
-  rental form rather than a chat.
-  **The number exists and the channel does not.** +66 98 331 8083 was opened for AgentSiam
-  and confirmed 13/11/2026 as the one to publish, `66983318083` as the variable, digits only
-  with the country code and no plus. Setting the variable is the last step rather than the
-  fix: the number has first to be moved onto the Cloud API app at Meta, which the bridge's
-  own README still records as carrying Meta's test number, and added to the Google Business
-  Profile in the form the site will carry. The ordered steps and the traps are in
-  `/Users/paulb/code/agentsiam/handoff-whatsapp-channel.md`.
+- ~~**`NEXT_PUBLIC_WHATSAPP_NUMBER` is unset in production**~~, found while fixing the item
+  above, so every WhatsApp call to action was hidden and the homepage "Book a video viewing"
+  button opened the monthly rental form instead of a chat. Resolved 05/12/2026: set to
+  `66983318083` in Vercel production and redeployed. Checked live in English, Thai and
+  Chinese: the launcher on both guide pages and the homepage button open `wa.me/66983318083`.
+  The same number is `CONTACT_TELEPHONE` in `src/lib/site.ts`, shown as text in the footer and
+  on the contact page and declared in the `LocalBusiness` node, matching the Google Business
+  Profile. **Not yet verified:** that a message from a phone which has never contacted the
+  number reaches the team through `/api/whatsapp/webhook` rather than only the handset.
 - ~~`robots.txt` disallowed `/opengraph-image`, the `og:image` URL of nearly every page.~~
   Resolved 04/11/2026: nothing is disallowed now. Facebook's and X's crawlers are reported to
   honour robots rules, so a Disallow on the card could blank the preview of any link pasted

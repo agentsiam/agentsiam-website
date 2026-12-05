@@ -4,7 +4,7 @@ import { CancellationTerms } from "@/components/cancellation-terms";
 import { TranslationNote } from "@/components/translation-note";
 import { getDictionary } from "@/i18n";
 import { isLocale } from "@/i18n/config";
-import { policyUpdated, pageMeta } from "@/lib/site";
+import { LEGAL_LOCALES, policyUpdated, pageMeta } from "@/lib/site";
 
 /**
  * The handoff ships this page as an empty stub with a "Not yet written" box, on the
@@ -29,6 +29,7 @@ export async function generateMetadata({
     description: t.metaTermsDesc,
     path: "/terms-and-conditions",
     locale,
+    publishedIn: LEGAL_LOCALES,
   });
 }
 
