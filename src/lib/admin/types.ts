@@ -247,9 +247,16 @@ export function candidateId(propertyName: string, taken: string[]): string {
   return `${base}-${Date.now()}`;
 }
 
-/** Today in ISO, the form every date in the document store takes. */
+/** Today in ISO, the form every date in the document store takes, as the day it is in
+ * Chiang Mai. UTC would date anything done there before seven in the morning to the day
+ * before, while the work queue judges what is due by the Bangkok day. */
 export function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }
 
 export function emptyCandidate(): Candidate {
