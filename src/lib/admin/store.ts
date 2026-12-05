@@ -562,6 +562,24 @@ export async function writeManualInquiry(
   );
 }
 
+/**
+ * Fields changed in a renter lead's enquiry, merged over what is there, or over a bare
+ * record when the lead was entered without one. Top-level fields only: a list or an object
+ * sent here replaces the one in the file rather than merging into it.
+ */
+export async function updateInquiryFields(
+  leadId: string,
+  changes: Record<string, unknown>,
+  who: string,
+): Promise<void> {
+  await updateJson<Record<string, unknown>>(
+    inquiryFile(leadId),
+    () => ({ lead_id: leadId }),
+    (current) => ({ ...current, ...changes, lead_id: leadId }),
+    `Renter inquiry ${leadId} edited by ${who}`,
+  );
+}
+
 /** Null when the lead was entered by hand without a structured enquiry. */
 export async function readInquiry(leadId: string): Promise<Inquiry | null> {
   const stored = await readStored(inquiryFile(leadId));

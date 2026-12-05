@@ -1,0 +1,287 @@
+import { NextResponse } from "next/server";
+import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
+import { CsvError } from "@/lib/admin/csv";
+import { inquiryChangesProblem, parseManualInquiry } from "@/lib/admin/manual-inquiry";
+import { cleanChanges, recordSpec, writableFields, type RecordSpec } from "@/lib/admin/records";
+import {
+  addLead,
+  addOwnerLead,
+  LEAD_ID,
+  OWNER_ID,
+  readInquiry,
+  readLeads,
+  readOwnerInquiry,
+  readOwnerLeads,
+  storeProblem,
+  StoreError,
+  updateInquiryFields,
+  updateLead,
+  updateOwnerLead,
+  writeManualInquiry,
+} from "@/lib/admin/store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * Renter and owner leads for agents: the Sales Support Agent's way into the CRM.
+ *
+ * Outside /admin on purpose. The admin is a signed-in person with every screen; this is a key
+ * per agent, from AGENT_TOKENS (src/lib/admin/agent-auth.ts), that opens these two tables and
+ * nothing else. The field rules are the admin's own, from src/lib/admin/records.ts, so an
+ * agent cannot write a column or a value a person could not.
+ *
+ * Stricter than the form in three ways, because nobody is looking at a screen:
+ * - a key the record does not accept is refused by name rather than dropped;
+ * - adding a lead whose name is already in the table is refused, naming the existing ids,
+ *   until the request says `notADuplicate: true`;
+ * - every write can be sent with `dryRun: true` first, which validates it and answers with
+ *   what would be written, and writes nothing.
+ *
+ * GET    ?kind=renter|owner            every row
+ * GET    ?kind=renter|owner&id=G-0010  one row, and its inquiry record when there is one
+ * POST   { kind, changes, inquiry?, notADuplicate?, dryRun? }               add a lead
+ * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
+ *
+ * `inquiry` (a new renter lead, JSON text) and `inquiryChanges` (an existing renter lead,
+ * an object of top-level fields) carry the structured enquiry; both refuse contact handles.
+ * `historyEntry` is the owner pipeline's dated history line.
+ */
+
+type Kind = "renter" | "owner";
+
+function refuse(error: string, status: number, extra: Record<string, unknown> = {}) {
+  return NextResponse.json({ error, ...extra }, { status });
+}
+
+function gate(request: Request): { who: string } | NextResponse {
+  if (!AGENT_ACCESS_CONFIGURED) return refuse("Agent access is not configured.", 503);
+  const agent = agentOf(request);
+  if (!agent) return refuse("That key does not open the CRM.", 401);
+  const problem = storeProblem();
+  if (problem) return refuse(problem, 503);
+  // What the commit messages say, so the document store's history tells a person's save
+  // from an agent's.
+  return { who: `${agent} through the agent API` };
+}
+
+function kindOf(value: unknown): { kind: Kind; spec: RecordSpec } | null {
+  if (value !== "renter" && value !== "owner") return null;
+  const spec = recordSpec(value);
+  return spec ? { kind: value, spec } : null;
+}
+
+function idPattern(kind: Kind): RegExp {
+  return kind === "renter" ? LEAD_ID : OWNER_ID;
+}
+
+async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
+  const rows = kind === "renter" ? await readLeads() : await readOwnerLeads();
+  return rows as unknown as Record<string, string>[];
+}
+
+/** A name with case, punctuation and spacing ignored, so "Alisa  Konoreva." is Alisa. */
+function nameKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Refuse a key the record does not write, by name, rather than drop it. */
+function unknownKeys(spec: RecordSpec, changes: Record<string, unknown>): string[] {
+  const allowed = new Set(writableFields(spec).map((field) => field.key));
+  return Object.keys(changes).filter((key) => !allowed.has(key));
+}
+
+function storeFailure(error: unknown) {
+  if (error instanceof CsvError) return refuse(error.message, 400);
+  if (error instanceof StoreError) return refuse(error.message, 409);
+  throw error;
+}
+
+export async function GET(request: Request) {
+  const gated = gate(request);
+  if (gated instanceof NextResponse) return gated;
+
+  const url = new URL(request.url);
+  const which = kindOf(url.searchParams.get("kind"));
+  if (!which) return refuse("kind must be renter or owner.", 400);
+  const id = (url.searchParams.get("id") ?? "").trim();
+
+  try {
+    const rows = await rowsOf(which.kind);
+    if (!id) return NextResponse.json({ kind: which.kind, leads: rows });
+    if (!idPattern(which.kind).test(id)) return refuse(`${id} is not a ${which.spec.one} ID.`, 400);
+    const lead = rows.find((row) => row.lead_id === id);
+    if (!lead) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+    const inquiry =
+      which.kind === "renter" ? await readInquiry(id) : await readOwnerInquiry(id);
+    return NextResponse.json({ kind: which.kind, lead, inquiry });
+  } catch (error) {
+    return storeFailure(error);
+  }
+}
+
+async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body = (await request.json()) as unknown;
+    return body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function POST(request: Request) {
+  const gated = gate(request);
+  if (gated instanceof NextResponse) return gated;
+  const body = await readBody(request);
+  if (!body) return refuse("The request must be one JSON object.", 400);
+
+  const which = kindOf(body.kind);
+  if (!which) return refuse("kind must be renter or owner.", 400);
+  if (typeof body.changes !== "object" || body.changes === null || Array.isArray(body.changes)) {
+    return refuse("changes must be an object of the lead's columns.", 400);
+  }
+  const input = body.changes as Record<string, unknown>;
+  const unknown = unknownKeys(which.spec, input);
+  if (unknown.length > 0) {
+    return refuse(`${which.spec.one} has no writable column ${unknown.join(", ")}.`, 400);
+  }
+  const cleaned = cleanChanges(which.spec, input);
+  if ("error" in cleaned) return refuse(cleaned.error, 400);
+  const name = cleaned.changes.name ?? "";
+  if (!name) return refuse("A new lead needs a name.", 400);
+
+  const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
+  if (inquiryText.trim() && which.kind !== "renter") {
+    return refuse("A structured enquiry is only taken for a renter lead.", 400);
+  }
+  const parsed = parseManualInquiry(inquiryText);
+  if ("error" in parsed) return refuse(parsed.error, 400);
+
+  try {
+    const rows = await rowsOf(which.kind);
+    const matches = rows
+      .filter((row) => nameKey(row.name ?? "") === nameKey(name))
+      .map((row) => row.lead_id);
+    if (matches.length > 0 && body.notADuplicate !== true) {
+      return refuse(
+        `${name} is already in ${which.spec.file} as ${matches.join(", ")}. Update that lead, or send notADuplicate: true if this is a different person.`,
+        409,
+        { matches },
+      );
+    }
+
+    if (body.dryRun === true) {
+      return NextResponse.json({
+        dryRun: true,
+        wouldAdd: cleaned.changes,
+        inquiry: parsed.inquiry,
+        matches,
+      });
+    }
+
+    const id =
+      which.kind === "renter"
+        ? await addLead(cleaned.changes, gated.who)
+        : await addOwnerLead(cleaned.changes, gated.who);
+    if (parsed.inquiry) {
+      try {
+        await writeManualInquiry(id, parsed.inquiry, gated.who);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "the store did not answer";
+        return refuse(
+          `${which.spec.one} ${id} was added, but its structured enquiry was not saved: ${reason}. Do not add the lead again; send the enquiry as inquiryChanges on ${id}.`,
+          409,
+          { id },
+        );
+      }
+    }
+    return NextResponse.json({ id });
+  } catch (error) {
+    return storeFailure(error);
+  }
+}
+
+export async function PATCH(request: Request) {
+  const gated = gate(request);
+  if (gated instanceof NextResponse) return gated;
+  const body = await readBody(request);
+  if (!body) return refuse("The request must be one JSON object.", 400);
+
+  const which = kindOf(body.kind);
+  if (!which) return refuse("kind must be renter or owner.", 400);
+  const id = typeof body.id === "string" ? body.id.trim() : "";
+  if (!idPattern(which.kind).test(id)) return refuse(`${id || "No id"} is not a ${which.spec.one} ID.`, 400);
+
+  const input =
+    body.changes === undefined ? {} : (body.changes as Record<string, unknown> | null);
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return refuse("changes must be an object of the lead's columns.", 400);
+  }
+  const unknown = unknownKeys(which.spec, input);
+  if (unknown.length > 0) {
+    return refuse(`${which.spec.one} has no writable column ${unknown.join(", ")}.`, 400);
+  }
+  const cleaned = cleanChanges(which.spec, input);
+  if ("error" in cleaned) return refuse(cleaned.error, 400);
+
+  const historyEntry = typeof body.historyEntry === "string" ? body.historyEntry.trim() : "";
+  if (historyEntry && which.kind !== "owner") {
+    return refuse("A renter lead has no history column; put it in next_action instead.", 400);
+  }
+  const inquiryChanges = body.inquiryChanges;
+  if (inquiryChanges !== undefined) {
+    if (which.kind !== "renter") return refuse("inquiryChanges is only for a renter lead.", 400);
+    const problem = inquiryChangesProblem(inquiryChanges);
+    if (problem) return refuse(problem, 400);
+  }
+
+  try {
+    const rows = await rowsOf(which.kind);
+    const current = rows.find((row) => row.lead_id === id);
+    if (!current) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+
+    const changed: Record<string, string> = {};
+    const before: Record<string, string> = {};
+    for (const [key, value] of Object.entries(cleaned.changes)) {
+      if ((current[key] ?? "") !== value) {
+        changed[key] = value;
+        before[key] = current[key] ?? "";
+      }
+    }
+    const inquiryPatch = (inquiryChanges ?? null) as Record<string, unknown> | null;
+    const hasInquiry = inquiryPatch !== null && Object.keys(inquiryPatch).length > 0;
+    if (Object.keys(changed).length === 0 && !historyEntry && !hasInquiry) {
+      return refuse("Nothing would change, so nothing was saved.", 400);
+    }
+
+    if (body.dryRun === true) {
+      return NextResponse.json({
+        dryRun: true,
+        id,
+        before,
+        after: changed,
+        historyEntry: historyEntry || null,
+        inquiryChanges: hasInquiry ? inquiryPatch : null,
+      });
+    }
+
+    if (Object.keys(changed).length > 0 || historyEntry) {
+      if (which.kind === "renter") await updateLead(id, changed, gated.who);
+      else await updateOwnerLead(id, changed, gated.who, historyEntry);
+    }
+    if (hasInquiry) await updateInquiryFields(id, inquiryPatch, gated.who);
+    return NextResponse.json({
+      id,
+      changed: Object.keys(changed),
+      history: Boolean(historyEntry),
+      inquiry: hasInquiry,
+    });
+  } catch (error) {
+    return storeFailure(error);
+  }
+}

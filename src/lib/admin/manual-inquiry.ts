@@ -69,6 +69,19 @@ function findHandle(value: unknown, path: string): string | null {
 export type ManualInquiry = Record<string, unknown>;
 
 /**
+ * The reason a set of changes to an existing enquiry would be refused, or null. Same handle
+ * rule as a whole enquiry; nothing is filled in, because a change names only what changed.
+ */
+export function inquiryChangesProblem(changes: unknown): string | null {
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+    return "inquiryChanges must be one JSON object of the fields to change.";
+  }
+  if ("lead_id" in changes) return "inquiryChanges cannot change lead_id.";
+  const handle = findHandle(changes, "");
+  return handle ? `inquiryChanges was refused: ${handle}. Contact handles stay out of the CRM.` : null;
+}
+
+/**
  * Every field of `Inquiry` (src/lib/admin/types.ts) as blank: "" for text, null for a number
  * nobody gave, [] for a list. The lead page and the owner messages read these fields
  * directly, so an enquiry pasted without one of them crashed the lead page. A field the
