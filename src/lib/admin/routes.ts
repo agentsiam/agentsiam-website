@@ -14,6 +14,7 @@ export const ADMIN_OWNERS = "/admin/owners";
 export const ADMIN_PROPERTIES = "/admin/properties";
 export const ADMIN_CLIENTS = "/admin/clients";
 export const ADMIN_REVIEWS = "/admin/reviews";
+export const ADMIN_DRAFTS = "/admin/drafts";
 
 export function adminLeadPath(leadId: string): string {
   return `/admin/leads/${leadId}`;

@@ -9,6 +9,7 @@ import {
   CRISP_WEBSITE_ID,
   GA_MEASUREMENT_ID,
   LEGAL_LOCALES,
+  LINE_RECORDING,
   POSTAL_ADDRESS,
   PRIVACY_UPDATED,
   policyUpdated,
@@ -224,6 +225,23 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
             steps taken at your request, and the performance of your booking where one
             follows.
           </p>
+          {/* Only once /api/line/webhook can record anything: see LINE_RECORDING. */}
+          {LINE_RECORDING ? (
+            <p>
+              <strong>Messages you send us on LINE.</strong> If you add our LINE Official
+              Account or write to it, we receive the name on your LINE profile, the language
+              your LINE app is set to, an identifier for you that works only with us, whether
+              you have added or blocked the account, and what you write. Where you send a
+              photograph, a video, a voice message or a file we record that you sent one, and
+              the name of a file, not its content. A message you unsend is removed from our
+              record. We use all of it to answer you, to follow up on a request or a proposal
+              you have asked us for, and to arrange or host your stay. The conversation is
+              kept for us by Upstash, on servers in Singapore. LINE is operated by LY
+              Corporation, which carries the message to us under its own policy, as it does
+              any other LINE message. The lawful basis is the steps taken at your request,
+              and the performance of your booking or your owner engagement where one follows.
+            </p>
+          ) : null}
           {GA_MEASUREMENT_ID ? (
             <>
               <p>
@@ -330,7 +348,8 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
               the box that allows it, and only as described under What we collect above
             </li>
             <li>
-              Upstash, which stores the WhatsApp conversations described above
+              Upstash, which stores the WhatsApp{LINE_RECORDING ? " and LINE" : ""} conversations
+              described above
             </li>
             <li>
               our payment provider, when you pay for a booking
@@ -361,7 +380,13 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
             host newsletter is kept until you ask us to stop sending them, and is deleted
             when you do. A WhatsApp conversation is kept for twelve
             months from your most recent message in it, then deleted, and we hold only
-            the five hundred most recent messages of one at any time. Booking records
+            the five hundred most recent messages of one at any time.
+            {LINE_RECORDING
+              ? " A LINE conversation is kept for twelve months from the last time you wrote to" +
+                " us, we wrote to you or you added the account, then deleted, with the same" +
+                " limit of five hundred messages."
+              : ""}{" "}
+            Booking records
             are kept for five years, which is the minimum the Thai Accounting Act and
             the Revenue Code require for the accounts and tax records a paid booking
             creates. Lodger registration is kept for at least one year in the form the

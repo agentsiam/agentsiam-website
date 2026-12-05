@@ -149,6 +149,17 @@ export const LINE_QR_SRC = "/line-qr.png";
 export const CRISP_WEBSITE_ID = process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID ?? "";
 
 /**
+ * Whether LINE conversations are being recorded, which is whether /api/line/webhook can
+ * verify a delivery at all. Gates the privacy policy's LINE paragraph and its date, on the
+ * same principle as the chat widget: the policy cannot describe a store of LINE messages
+ * that does not exist, nor stay silent about one that does.
+ *
+ * Server-side only. In a client component this reads false, and only the boolean is ever
+ * evaluated, so the secret never reaches a bundle.
+ */
+export const LINE_RECORDING = Boolean(process.env.LINE_CHANNEL_SECRET);
+
+/**
  * Search-engine ownership tokens. Both optional, both empty by default.
  *
  * `GOOGLE_SITE_VERIFICATION` is the content value of the `google-site-verification` meta
@@ -190,7 +201,11 @@ export const POLICY_UPDATED = "2026-08-14";
 // and Upstash paragraph added on 13/11/2026 is in the policy whatever that env var says,
 // so both states were last changed on the same day and one date is the honest answer.
 // The terms carry their own literal and are untouched by this.
-export const PRIVACY_UPDATED = "2026-11-22";
+//
+// It depends on a condition again for LINE, whose paragraph renders only with
+// LINE_RECORDING: a deployment without it shows the text of 22/11/2026, unchanged, and
+// should say so.
+export const PRIVACY_UPDATED = LINE_RECORDING ? "2026-12-03" : "2026-11-22";
 
 /**
  * An ISO date written the way the reader's own locale writes dates.
