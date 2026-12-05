@@ -1,9 +1,12 @@
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
+import { DueFlag, GapsCell } from "@/components/admin/readiness";
+import { housesOfOwner } from "@/lib/admin/house-links";
+import { byDue, dueOf, ownerGaps } from "@/lib/admin/readiness";
 import { adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
-import { readOwnerLeads, storeProblem } from "@/lib/admin/store";
+import { readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
 import type { OwnerLead } from "@/lib/admin/types";
 
 /**
@@ -41,13 +44,32 @@ export default async function OwnersPage({
     );
   }
 
+  // The pool says which leads already have a property, which is half of one gap. A failed
+  // read costs only that: the list is still the record.
+  const pool = await readProperties().catch(() => []);
+  const byId = new Map(leads.map((lead) => [lead.lead_id, lead]));
+  const ordered = byDue(leads);
+
   return (
     <RecordList
       spec={OWNER}
-      rows={leads as unknown as Record<string, string>[]}
+      rows={ordered as unknown as Record<string, string>[]}
+      extraColumns={[
+        {
+          label: "Due",
+          render: (row) => <DueFlag due={dueOf(byId.get(row.lead_id)!)} date={row.next_action_date} />,
+        },
+        {
+          label: "Missing",
+          render: (row) => {
+            const houses = housesOfOwner(row.lead_id, pool);
+            return <GapsCell gaps={ownerGaps(byId.get(row.lead_id)!, houses.pool.length + houses.site.length)} />;
+          },
+        },
+      ]}
       pathFor={adminOwnerPath}
       active={active}
-      blurb="Work next_action_date daily. A lead with no next action and no date is a lead you have dropped."
+      blurb="In the order to work them: overdue first, then due today, then by date. Missing is what a lead lacks before it can be worked, then before a proposal."
     />
   );
 }

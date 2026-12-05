@@ -250,7 +250,6 @@ export const OWNER: RecordSpec = {
     { key: "property_type", label: "Property" },
     { key: "area", label: "Area" },
     { key: "next_action", label: "Next action" },
-    { key: "next_action_date", label: "When" },
   ],
   filters: [
     { key: "stage", label: "Stage" },

@@ -355,6 +355,13 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Blocked operators | Who AgentSiam will not source through | `01-crm/blocked-operators.json` |
 | Guest reviews | Review links for direct bookings, and the reviews guests send back to be published or declined | `as-operations/guest-reviews/guest-reviews.json` |
 
+**Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
+date, with closed leads last, and each lead carries what it is still missing: first what it needs
+before it can be worked, then for an owner what it needs before a proposal, and for a renter
+what it needs before a house is sourced. The same shows at the head of the lead's page. The
+minimum is the CRM README's "Minimum data", and `src/lib/admin/readiness.ts` computes it on every
+read, the way a shortlist candidate's ready to send is computed. Nothing is written.
+
 **The data is files in the document store, not a database.** Paul's decision of 11/11/2026.
 Every save from the admin is a commit to that repository, so git history is the audit trail,
 Claude can still read a record, and a person can still edit one by hand.

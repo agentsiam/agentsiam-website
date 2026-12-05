@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { LineLink } from "@/components/admin/line-link";
+import { GapsPanel } from "@/components/admin/readiness";
+import { dueOf, renterGaps } from "@/lib/admin/readiness";
 import {
   adminCandidatePath,
   adminLeadEditPath,
@@ -300,6 +302,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         </Link>
       </div>
       <LineLink userId={lead.line_user_id} />
+      <GapsPanel gaps={renterGaps(lead)} due={dueOf(lead)} />
 
       <section className="mt-5 rounded-panel border border-sand bg-bg p-5 text-sm shadow-[inset_4px_0_0_var(--color-sand)]">
         <h2 className="flex items-center gap-2 text-base font-semibold text-text">

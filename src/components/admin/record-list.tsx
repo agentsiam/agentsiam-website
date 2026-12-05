@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { NEW_RECORD } from "@/lib/admin/routes";
 import type { RecordSpec } from "@/lib/admin/records";
 import { StagePill } from "./stage-pill";
@@ -16,6 +17,7 @@ export function RecordList({
   pathFor,
   blurb,
   active = {},
+  extraColumns = [],
 }: {
   spec: RecordSpec;
   rows: Record<string, string>[];
@@ -24,6 +26,8 @@ export function RecordList({
   /** The filters in the URL, by column. A plain GET form sets them, so a filtered list is a
    * link that can be sent to someone. */
   active?: Record<string, string>;
+  /** Columns computed from the row rather than read from it, drawn after the spec's own. */
+  extraColumns?: { label: string; render: (row: Record<string, string>) => ReactNode }[];
 }) {
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   const filters = spec.filters ?? [];
@@ -112,6 +116,11 @@ export function RecordList({
                     {column.label}
                   </th>
                 ))}
+                {extraColumns.map((column) => (
+                  <th key={column.label} className="px-3 py-2">
+                    {column.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -138,6 +147,11 @@ export function RecordList({
                       ) : (
                         <span className="text-muted">not set</span>
                       )}
+                    </td>
+                  ))}
+                  {extraColumns.map((column) => (
+                    <td key={column.label} className="px-3 py-3 align-top">
+                      {column.render(row)}
                     </td>
                   ))}
                 </tr>

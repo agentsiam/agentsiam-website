@@ -4,6 +4,8 @@ import { adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
 import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/store";
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
+import { DueFlag, GapsCell } from "@/components/admin/readiness";
+import { byDue, dueOf, renterGaps } from "@/lib/admin/readiness";
 
 /**
  * Every renter lead, with how far its shortlist has got.
@@ -35,7 +37,7 @@ export default async function AdminHome() {
   let leads: Lead[];
   let shortlists: Shortlist[];
   try {
-    leads = await readLeads();
+    leads = byDue(await readLeads());
     shortlists = await Promise.all(leads.map((lead) => readShortlist(lead.lead_id)));
   } catch (error) {
     return (
@@ -64,7 +66,7 @@ export default async function AdminHome() {
         </Link>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {leads.length} in {LEADS_FILE}. Open one to build its shortlist or edit its row. Add one
+        {leads.length} in {LEADS_FILE}, overdue first, then by date. Open one to build its shortlist or edit its row. Add one
         here when the enquiry came by email, phone or a forward rather than the form on the site.
       </p>
 
@@ -77,9 +79,10 @@ export default async function AdminHome() {
               <th className="px-3 py-2">Nights</th>
               <th className="px-3 py-2">Guests</th>
               <th className="px-3 py-2">Stage</th>
-              <th className="px-3 py-2">Next action</th>
+              <th className="px-3 py-2">Due</th>
               <th className="px-3 py-2">Owner</th>
               <th className="px-3 py-2">Shortlist</th>
+              <th className="px-3 py-2">Missing</th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +112,9 @@ export default async function AdminHome() {
                   <td className="px-3 py-3 align-top">
                     <StagePill stage={lead.stage} />
                   </td>
-                  <td className="px-3 py-3 align-top text-xs">{lead.next_action_date}</td>
+                  <td className="px-3 py-3 align-top">
+                    <DueFlag due={dueOf(lead)} date={lead.next_action_date} />
+                  </td>
                   <td className="px-3 py-3 align-top">{lead.owner}</td>
                   <td className="px-3 py-3 align-top">
                     {candidates.length === 0 ? (
@@ -122,6 +127,9 @@ export default async function AdminHome() {
                         </div>
                       </>
                     )}
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <GapsCell gaps={renterGaps(lead)} />
                   </td>
                 </tr>
               );

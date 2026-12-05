@@ -1,0 +1,107 @@
+import { todayInBangkok } from "@/lib/cleaning/document";
+import { OWNER, RENTER, type RecordSpec } from "./records";
+import type { Lead, OwnerLead } from "./types";
+
+/**
+ * What a lead still needs before it can be worked, and whether its next action is due.
+ *
+ * The minimum is the CRM README's, "Minimum data": a person, a way to reach them, where they
+ * came from and a dated next step before a lead is nurtured; for an owner, what the nurture
+ * playbook and the proposal builder need before a proposal; for a renter, what the
+ * renter-options skill needs before anyone sources a house. Computed on every read and never
+ * written, the same way "ready to send" is on a shortlist candidate.
+ */
+
+const CLOSED = new Set(["won", "lost", "booked"]);
+
+export type Due = "overdue" | "today" | "upcoming" | "none";
+
+/** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. */
+export function isoDay(value: string | undefined): string | null {
+  const text = (value ?? "").trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (iso) return text;
+  const dmy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+  return null;
+}
+
+export function dueOf(row: { stage: string; next_action_date: string }, today = todayInBangkok()): Due {
+  if (CLOSED.has(row.stage)) return "none";
+  const day = isoDay(row.next_action_date);
+  if (!day) return "none";
+  return day < today ? "overdue" : day === today ? "today" : "upcoming";
+}
+
+const DUE_ORDER: Record<Due, number> = { overdue: 0, today: 1, upcoming: 2, none: 3 };
+
+/** Open leads first; among them overdue, then today, then upcoming by date, then undated;
+ * closed leads last. The order the day's work is done in. */
+export function byDue<T extends { stage: string; next_action_date: string }>(
+  rows: T[],
+  today = todayInBangkok(),
+): T[] {
+  return [...rows].sort((a, b) => {
+    const closed = Number(CLOSED.has(a.stage)) - Number(CLOSED.has(b.stage));
+    if (closed) return closed;
+    const due = DUE_ORDER[dueOf(a, today)] - DUE_ORDER[dueOf(b, today)];
+    if (due) return due;
+    return (isoDay(a.next_action_date) ?? "9999").localeCompare(isoDay(b.next_action_date) ?? "9999");
+  });
+}
+
+export type Gaps = {
+  /** The step the lead is short of, or null when nothing is missing or the lead is closed. */
+  step: string | null;
+  missing: string[];
+};
+
+function label(spec: RecordSpec, key: string): string {
+  return spec.fields.find((field) => field.key === key)?.label ?? key;
+}
+
+function blank(row: Record<string, string | undefined>, key: string): boolean {
+  return !(row[key] ?? "").trim();
+}
+
+function gaps(
+  spec: RecordSpec,
+  row: Record<string, string | undefined>,
+  steps: { step: string; keys: string[]; extra?: string[] }[],
+): Gaps {
+  if (CLOSED.has(row.stage ?? "")) return { step: null, missing: [] };
+  for (const { step, keys, extra = [] } of steps) {
+    const missing = [...keys.filter((key) => blank(row, key)).map((key) => label(spec, key)), ...extra];
+    if (missing.length) return { step, missing };
+  }
+  return { step: null, missing: [] };
+}
+
+/** An owner lead. `properties` is how many pool rows or site houses it is linked to. */
+export function ownerGaps(lead: OwnerLead, properties: number): Gaps {
+  const row = lead as unknown as Record<string, string | undefined>;
+  const reach = blank(row, "contact_info") && blank(row, "line_user_id") ? ["a way to reach them"] : [];
+  const property =
+    properties === 0 && (blank(row, "property_type") || blank(row, "area")) ? ["a property"] : [];
+  return gaps(OWNER, row, [
+    {
+      step: "to work",
+      keys: ["name", "type", "origin", "source", "received_date", "next_action", "next_action_date"],
+      extra: [...reach, ...property],
+    },
+    {
+      step: "to propose",
+      keys: ["icp", "entry_ask", "property_type", "qualification", "tier_target", "est_monthly_revenue_thb"],
+    },
+  ]);
+}
+
+/** A renter lead. */
+export function renterGaps(lead: Lead): Gaps {
+  const row = lead as unknown as Record<string, string | undefined>;
+  const dates = blank(row, "dates_requested") && blank(row, "nights") ? ["dates or nights"] : [];
+  return gaps(RENTER, row, [
+    { step: "to work", keys: ["name", "contact_channel", "owner", "next_action", "next_action_date"] },
+    { step: "to source", keys: ["guests", "area_wanted", "budget_thb"], extra: dates },
+  ]);
+}
