@@ -318,6 +318,8 @@ export const LEAD_SOURCES = [
   "agent-partner",
   "inbound",
   "website-form",
+  /** We found them ourselves, sourcing a property for a renter. Where is on the pool row. */
+  "proactive-search",
 ] as const;
 
 /** The five owner ICPs in service-model.md, by the three answers that decide one. The form
