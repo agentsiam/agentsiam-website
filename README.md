@@ -767,10 +767,9 @@ has the job now.
 
 **It is live and in use.** The whole of what follows is built and running at
 `agentsiam.com/cleaning`, with four people published to it. What is not finished is listed under
-"Known gaps" and nowhere else: the biggest are that the schedule run publishes no houses yet, so
-no row can name one; that the LINE Note and the app now disagree on purpose where a clean was
-declined or moved; and that a cleaner's map link is a search rather than a share link. Those are
-changes in `/Users/paulb/code/agentsiam/agentsiam-consulting`, not here.
+"Known gaps" and nowhere else: the biggest are that the LINE Note and the app now disagree on
+purpose where a clean was declined or moved, and that a cleaner's map link is a search rather
+than a share link. Those are changes in `/Users/paulb/code/agentsiam/agentsiam-consulting`, not here.
 
 **The shape of a day in it.** New work reaches her on a screen of its own that she cannot walk
 past, one clean per blue panel, accept or decline on each. What she accepts joins her schedule;
@@ -849,9 +848,11 @@ screen rather than the team's; it says so on itself and nothing links to it.
 | `/cleaning/job/<slug>` | the same two | One job: the line, the house, the address, the people on it, the codes on the day, and the thread about it |
 | `/api/cleaning/codes` | the same PIN, never asked for twice | Her gate and door codes as data, fetched into the schedule and the job screen rather than rendered into them. Kept by the service worker alone, on a deadline, and by no other cache |
 | `/cleaning/enrol/<token>` | the link, plus her PIN | The one URL that answers without a cookie. A GET greets her and asks for her code; the POST behind the button enrols that browser. One link enrols as many browsers as she opens it in |
+| `/cleaning/check` | the device cookie, deliberately not the PIN | The service worker diagnostic: what this browser thinks of its own worker, and no schedule, address or door code. Paul's screen, in English, and linked from nowhere |
 | `/cleaning/no-access` | nothing | The one thing a phone with no working access is ever told: ask Paul for a new link in LINE. Where a wrong code is the trouble she is sent back to the link instead, which says so in her own language |
 | `/admin/cleaning` | the admin session | Paul's board: the next fourteen days, one card per job with the cleaner and the laundry run on it and how each answered, a folded control on each to give it to someone else or move its day and hour; above it every clean somebody turned down, and below it what is still unanswered later and every clean he has moved, with a way to give it back |
 | `/admin/cleaning/team` | the admin session | The team's phones: each person, her enrolled browsers with a name and a revoke on each one, a PIN each, a fresh link each |
+| `/admin/cleaning/<person>` | the admin session | One person's cleans still ahead of her, whether she accepted or declined each and when, the control to give her a clean, and the thread about each clean, which is the other end of the one on her phone |
 
 **The sign-in, which is the largest piece.** Three people who will not manage passwords, so
 there is no password and no account. Paul sends a link in LINE and she opens it with the
@@ -1323,8 +1324,10 @@ flow, end to end, with nothing live anywhere near it.
   rendered in development and would have gone missing only in production, on the one screen
   that tells a cleaner whether what she is holding is current. Nothing in this repository
   changed for it; the app read `built_at` off the document already.
-- **No document carries `day_words` yet, so a moved day has no Thai date until one does
-  (20/11/2026).** The app composes the day from the seven weekday words and twelve month words
+- ~~**No document carries `day_words` yet, so a moved day has no Thai date until one does
+  (20/11/2026).**~~ Resolved by 24/11/2026: `build_note.py` writes them since commit `f28798e`
+  in `agentsiam-consulting`, and every document in the store, built that day, carries them.
+  What follows is what a document without them does. The app composes the day from the seven weekday words and twelve month words
   a document publishes, and checks them against that document's own labels first. Nothing
   publishes them: `build_note.py` in `/Users/paulb/code/agentsiam/agentsiam-consulting` holds
   the tables in `L10N["th"]`, Monday first and 1 to 12, and has to write them into each
@@ -1341,7 +1344,9 @@ flow, end to end, with nothing live anywhere near it.
   no per-visit field to render. The reason exists nowhere at all and is a habit as much as a
   field: four values and an optional line, chosen when a clean is moved. Until both land, a moved
   clean and a new one look the same on the card.
-- **The run publishes no houses, so no row can name one (19/11/2026).** The app draws a house
+- ~~**The run publishes no houses, so no row can name one (19/11/2026).**~~ Resolved by
+  24/11/2026: every document in the store, built that day, names one house and every visit in it
+  names its house. What follows is what the app did without one. The app draws a house
   on every row that has one, as a name and a shape, and production publishes documents whose
   `properties` list is empty and whose every visit has a null property: the house exists in that
   document only inside the queue title the skill wrote. The app falls back to printing that title
@@ -1351,7 +1356,9 @@ flow, end to end, with nothing live anywhere near it.
   follow when it lands: every row gets its own house, and **every slug changes**, because a slug
   is the date, the hour and the house, so every clean is asked for again once and every comment
   thread opened before it stays under the old slug.
-- **A backup cleaner cannot be reached at all until the run publishes her (19/11/2026).** ป้า is
+- ~~**A backup cleaner cannot be reached at all until the run publishes her (19/11/2026).**~~
+  Resolved by 24/11/2026: since commit `ff78949` in `agentsiam-consulting` the run publishes a
+  document for every roster member, and the backup's is in the store with no visits in it. ป้า is
   on the roster as the backup, with no place in the rota and her work given to her by hand. The
   skill builds a document per roster member **who appears in a job**, so a person with no jobs
   gets no document, and without one she cannot be enrolled, cannot be given a PIN, does not
