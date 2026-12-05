@@ -43,13 +43,18 @@ export function cardStaticParams() {
  * The fact line on a property card: bedrooms, and the pool where there is one. Facts that do
  * not move, so a card already pasted into a group never shows a stale number. No price on
  * purpose: rates change and a shared preview is cached by the platform, not by us.
+ *
+ * The pool label says "Private pool", so a house whose pool is shared passes
+ * `{ privatePool: false }` and the card names no pool at all.
  */
-export function propertyFacts(property: { bedrooms: number; features: readonly string[] }): string {
+export function propertyFacts(
+  property: { bedrooms: number; features: readonly string[] },
+  { privatePool = property.features.includes("pool") }: { privatePool?: boolean } = {},
+): string {
   const t = getDictionary("en");
-  return [
-    `${property.bedrooms} ${t.bedrooms.toLowerCase()}`,
-    property.features.includes("pool") ? t.factPool : null,
-  ]
+  const bedrooms =
+    property.bedrooms === 1 ? "1 bedroom" : `${property.bedrooms} ${t.bedrooms.toLowerCase()}`;
+  return [bedrooms, privatePool ? t.factPool : null]
     .filter(Boolean)
     .join(" · ");
 }
