@@ -5,9 +5,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
  *
  * `AGENT_TOKENS` is one JSON object of agent name to key, like `ADMIN_PEOPLE` is of person to
  * passphrase, for example `{"Sales Support Agent": "<64 hex characters>"}`. A key is sent as
- * `Authorization: Bearer <key>`. It opens renter and owner leads and nothing else: not the
- * admin pages, not clients, the property pool, reviews or the cleaning app, because no other
- * route reads it. Taking an agent out is deleting its key and redeploying.
+ * `Authorization: Bearer <key>`. It opens renter leads, owner leads and the property pool's
+ * rows and nothing else: not the admin pages, not clients, pool photos, reviews or the
+ * cleaning app, because no other route reads it. Taking an agent out is deleting its key and redeploying.
  *
  * A key under 32 characters is ignored rather than accepted as weak, and a key two agents
  * share opens neither, because the commit would not say which agent wrote it. Unset or
