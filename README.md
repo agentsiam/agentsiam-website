@@ -1241,8 +1241,10 @@ holding both houses. Build each with `--publish` to its own file, then merge the
 python3 .claude/skills/cleaning-schedule/scripts/publish_note.py   <fixture>/lotus.json <fixture>/cosmos.json --dry-run
 ```
 
-Drop `--dry-run` to publish to the store, or merge them into one local file by calling
-`documents_from` in that script. The pair is the only way to see the multi-property screens,
+Never drop `--dry-run` here. The fixtures use the real roster keys, `da` and `aun`, so
+without it the script writes these invented schedules and codes into the store the live app
+reads, over the ones Da and Aun open at work. Merge them into one local file instead, by
+calling `documents_from` in that script. The pair is the only way to see the multi-property screens,
 since one house publishes a document that deliberately does not mention houses at all, and
 their jobs are arranged to collide on two days so that the day screen, the house marks and the
 time ordering all have something to show.
