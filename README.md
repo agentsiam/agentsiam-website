@@ -554,7 +554,8 @@ are kept. A key named like a handle (`email`, `phone`, `contact_handle` and so o
 address, or a `+` phone number anywhere in it refuses the save, because handles stay in the
 mailbox until an owner has accepted the introduction terms. If the row lands and the enquiry does
 not, the error names the id that was added, so nobody adds the lead twice. Signing in is the same
-`ADMIN_PEOPLE` passphrase as every other screen; there is no separate key for an agent.
+`ADMIN_PEOPLE` passphrase as every other screen. An agent does not use this screen; see "Agents
+reach leads through their own key".
 
 **Neither file carries a contact handle**, which is the CRM's own rule in
 `01-crm/README.md` and `01-crm/shortlists/README.md`: no guest email address and no guest phone
@@ -577,6 +578,37 @@ an owner by the site; a person sends from the admin's "Ask pool owners" panel. S
 colleague's session. Changing `ADMIN_COOKIE_SECRET` and redeploying signs everyone out. Deleting the token on GitHub stops reads and saves together:
 sign-in still works and every page then shows a store error, which is the quickest way to shut
 the admin without touching a deployment.
+
+### Agents reach leads through their own key
+
+`/api/agent/leads` is how a Buzz agent reads, adds and changes renter leads and owner leads, and
+nothing else: no admin page, no client, no pool property, no review, no cleaning job. It sits
+outside `/admin` and the proxy, and checks a bearer key from `AGENT_TOKENS`, one JSON object of
+agent name to key, the same shape as `ADMIN_PEOPLE`. A key under 32 characters is ignored, a key
+two agents share opens neither, and unset, every request is refused. Every save is a commit
+saying "by <agent> through the agent API", so the document store's history tells an agent's save
+from a person's.
+
+| Method | Body or query | Does |
+|---|---|---|
+| GET | `kind=renter` or `kind=owner` | Every row |
+| GET | `kind=...&id=G-0010` | One row, and its inquiry record when there is one |
+| POST | `{kind, changes, inquiry?, notADuplicate?, dryRun?}` | Adds a lead; the store assigns the id |
+| PATCH | `{kind, id, changes?, inquiryChanges?, historyEntry?, dryRun?}` | Changes the named columns and nothing else |
+
+The field rules are the admin's, from `src/lib/admin/records.ts`. Three are stricter, because no
+person is looking at a screen: a column the record does not write is refused by name rather than
+dropped; a new lead whose name, ignoring case and punctuation, is already in the table is refused
+with the existing ids until `notADuplicate` says otherwise; and `dryRun` validates a write and
+answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
+lead's structured enquiry and refuse a contact handle exactly as the add form does.
+`historyEntry` is the owner pipeline's dated history line; a renter lead has no history column.
+
+The agent's side is the `agentsiam-crm` MCP server in `/Users/paulb/.buzz/.claude/mcp/`, with its
+key in `~/.config/agentsiam-crm/key` and `agentsiam-crm-key.py` beside the server to create,
+check and rotate it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
+the deploy the old key still works, because a variable reaches the site only in a build made
+after it was set. Revoking is deleting the agent's entry from `AGENT_TOKENS` and redeploying.
 
 ## The cleaning team's schedule app
 
