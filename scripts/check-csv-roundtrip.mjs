@@ -1,8 +1,8 @@
 /**
  * Holds the CSV writer to the real CRM files.
  *
- * The admin edits rows in renter-leads.csv, leads.csv and property-pool.csv, files that are
- * also worked by hand and by Claude. The rule it has to keep is narrow and absolute: a cell
+ * The admin edits rows in renter-leads.csv, leads.csv, property-pool.csv, partners.csv and
+ * partner-registrations.csv, files that are also worked by hand and by Claude. The rule it has to keep is narrow and absolute: a cell
  * nobody edited comes back out byte for byte. So this reads each real file, writes it
  * straight back out and compares the bytes, then changes one cell and checks that the diff
  * is exactly that one cell.
@@ -28,9 +28,15 @@ const store =
   "/Users/paulb/code/agentsiam/agentsiam-consulting";
 
 const FILES = [
-  { path: "as-salesmarketing/01-crm/renter-leads.csv", idColumn: "lead_id" },
-  { path: "as-salesmarketing/01-crm/leads.csv", idColumn: "lead_id" },
-  { path: "as-salesmarketing/01-crm/property-pool.csv", idColumn: "property_id" },
+  { path: "as-salesmarketing/01-crm/renter-leads.csv", idColumn: "lead_id", prefix: "G" },
+  { path: "as-salesmarketing/01-crm/leads.csv", idColumn: "lead_id", prefix: "L" },
+  { path: "as-salesmarketing/01-crm/property-pool.csv", idColumn: "property_id", prefix: "P" },
+  { path: "as-salesmarketing/01-crm/partners.csv", idColumn: "partner_id", prefix: "PT" },
+  {
+    path: "as-salesmarketing/01-crm/partner-registrations.csv",
+    idColumn: "registration_id",
+    prefix: "RG",
+  },
 ];
 
 let failures = 0;
@@ -65,19 +71,27 @@ for (const file of FILES) {
   };
   check("read and written back is byte for byte the same file", rewritten === text, rewritten === text ? "" : firstDifference());
 
-  const ids = csvColumn(text, file.idColumn);
+  // A file with its header and no rows yet has nothing to edit, so the edit checks run on
+  // one appended row: the writer is still held to the file's real header.
+  let base = text;
+  let ids = csvColumn(text, file.idColumn);
+  if (ids.length === 0) {
+    base = appendCsvRow(text, { [file.idColumn]: `${file.prefix}-0001` });
+    ids = csvColumn(base, file.idColumn);
+    console.log("  note  no rows yet, so the edit checks run on one appended row");
+  }
   if (ids.length === 0) {
     check("has at least one row to edit", false, "no ids in the file");
     continue;
   }
 
-  const header = parseCsv(text)[0];
+  const header = parseCsv(base)[0];
   const target = ids[0];
   const column = header.find((name) => name !== file.idColumn && name !== "");
   const marker = 'edited, with a comma, a "quote" and a trailing space ';
-  const edited = updateCsvRow(text, file.idColumn, target, { [column]: marker });
+  const edited = updateCsvRow(base, file.idColumn, target, { [column]: marker });
 
-  const before = parseCsv(text);
+  const before = parseCsv(base);
   const after = parseCsv(edited);
   check("the edit keeps the row count", before.length === after.length);
   const changedCells = [];
@@ -97,17 +111,17 @@ for (const file of FILES) {
       marker,
   );
 
-  const added = appendCsvRow(text, { [file.idColumn]: "Z-9999" });
+  const added = appendCsvRow(base, { [file.idColumn]: "Z-9999" });
   check("appending adds one row", parseCsv(added).length === before.length + 1);
   check(
     "an appended row has every column the header names",
     parseCsv(added).at(-1).length === header.length,
   );
-  check("appending leaves the original rows untouched", added.startsWith(text));
+  check("appending leaves the original rows untouched", added.startsWith(base));
 
   let refused = false;
   try {
-    updateCsvRow(text, file.idColumn, target, { not_a_real_column: "x" });
+    updateCsvRow(base, file.idColumn, target, { not_a_real_column: "x" });
   } catch {
     refused = true;
   }
@@ -115,14 +129,13 @@ for (const file of FILES) {
 
   let missingRefused = false;
   try {
-    updateCsvRow(text, file.idColumn, "NOPE-0000", { [column]: "x" });
+    updateCsvRow(base, file.idColumn, "NOPE-0000", { [column]: "x" });
   } catch {
     missingRefused = true;
   }
   check("updating an id that is not there is refused rather than appended", missingRefused);
 
-  const prefix = target.split("-")[0];
-  const next = nextId(ids, prefix);
+  const next = nextId(ids, file.prefix);
   check(
     `nextId gives ${next}, which is not already taken`,
     !ids.includes(next) && /^[A-Z]+-\d{4}$/.test(next),
