@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { INPUT, Label } from "@/components/admin/fields";
+import { Caption, INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
+import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { DateChips } from "@/components/admin/reschedule";
 import { StagePath } from "@/components/admin/stage-path";
 import {
@@ -12,7 +13,7 @@ import {
   type FieldSpec,
   type RecordSpec,
 } from "@/lib/admin/records";
-import { SAVED_PARAM, ADDED_PARAM } from "@/lib/admin/saved";
+import { SAVED_PARAM, ADDED_PARAM, nothingChanged } from "@/lib/admin/saved";
 import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
 /**
@@ -28,10 +29,33 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  * it says out loud before a save, the stage rule, it says by calling the route's own check.
  *
  * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
- * admin or by closing the tab.
+ * admin, the browser's Back button, signing out or closing the tab.
+ *
+ * A save is measured against the form's baseline: the values it was opened with, field by
+ * field. The page can be drawn again under an open form, as linking a pool property does, and
+ * the new values then replace what is on screen for every field nobody has touched, while a
+ * field that has been edited keeps the edit and its baseline. The save sends that baseline as
+ * `expect`, and the route refuses it if the file has moved on since, rather than putting the
+ * old value back over a colleague's.
  */
 
 type Values = Record<string, string>;
+
+/**
+ * The form after the page was drawn again with `next`: an untouched field shows the new value
+ * and takes it as its baseline; an edited one keeps both the edit and the baseline it was
+ * edited from.
+ */
+function redrawn(form: Values, base: Values, next: Values): { form: Values; base: Values } {
+  const nextForm: Values = { ...form };
+  const nextBase: Values = { ...base };
+  for (const key of new Set([...Object.keys(next), ...Object.keys(form)])) {
+    if ((form[key] ?? "") !== (base[key] ?? "")) continue;
+    nextForm[key] = next[key] ?? "";
+    nextBase[key] = next[key] ?? "";
+  }
+  return { form: nextForm, base: nextBase };
+}
 
 function Field({
   field,
@@ -44,16 +68,32 @@ function Field({
 }) {
   const id = `field-${field.key}`;
   const common = { id, className: INPUT, value, required: field.required };
+  const span = field.wide ? "sm:col-span-2" : "";
+
+  // A value shown but not editable has no input for a label to name, and a set of checkboxes
+  // is named as a group by its legend.
+  if (field.readOnly) {
+    return (
+      <div className={span || undefined}>
+        <Caption label={field.label} hint={field.hint} />
+        <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
+      </div>
+    );
+  }
+  if (field.kind === "multiselect") {
+    return (
+      <fieldset className={`min-w-0 ${span}`.trim()}>
+        <Caption as="legend" label={field.label} hint={field.hint} />
+        <MultiSelect field={field} value={value} onChange={onChange} />
+      </fieldset>
+    );
+  }
 
   return (
-    <div className={field.wide ? "sm:col-span-2" : undefined}>
+    <div className={span || undefined}>
       <Label htmlFor={id} label={field.label} hint={field.hint} />
-      {field.readOnly ? (
-        <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
-      ) : field.kind === "textarea" ? (
+      {field.kind === "textarea" ? (
         <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
-      ) : field.kind === "multiselect" ? (
-        <MultiSelect field={field} value={value} onChange={onChange} />
       ) : field.kind === "select" ? (
         <select {...common} onChange={(event) => onChange(event.target.value)}>
           <option value="">not set</option>
@@ -77,7 +117,7 @@ function Field({
           onChange={(event) => onChange(event.target.value)}
         />
       )}
-      {field.key === "next_action_date" && !field.readOnly ? <DateChips onPick={onChange} /> : null}
+      {field.key === "next_action_date" ? <DateChips onPick={onChange} /> : null}
     </div>
   );
 }
@@ -185,17 +225,38 @@ export function RowForm({
   stageGuide?: StageGuideRow[];
 }) {
   const [form, setForm] = useState<Values>(values);
+  // What each field held when the form was opened, or when the page last gave it a value
+  // nobody had touched: what a save is measured against and what it sends as `expect`.
+  const [base, setBase] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
   const [prose, setProse] = useState(body ?? "");
+  const [baseProse, setBaseProse] = useState(body ?? "");
+  // The page's own values as last drawn. A refresh hands the form new ones, and they are taken
+  // in here, during the render, rather than in an effect that would first draw the old ones.
+  const [drawn, setDrawn] = useState({ values, body });
+  if (drawn.values !== values || drawn.body !== body) {
+    setDrawn({ values, body });
+    const next = redrawn(form, base, values);
+    setForm(next.form);
+    setBase(next.base);
+    if (prose === baseProse) {
+      setProse(body ?? "");
+      setBaseProse(body ?? "");
+    }
+  }
   const [inquiry, setInquiry] = useState("");
   const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
+  // Said in place of a refusal when the file already held what was sent.
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   // Set when the page is about to be left on purpose: after a save, or after the person said
   // to leave without saving. The unsaved-changes guard stands down for that one navigation.
   const leaving = useRef(false);
+  // Set once a save has landed and the page is on its way to the next one.
+  const saved = useRef(false);
 
   const hasHistory = spec.kind === "owner";
   const groups = groupFields(spec);
@@ -217,17 +278,28 @@ export function RowForm({
     if (isNew) return form;
     const diff: Values = {};
     for (const [key, value] of Object.entries(form)) {
-      if (value !== (values[key] ?? "")) diff[key] = value;
+      if (value !== (base[key] ?? "")) diff[key] = value;
     }
     return diff;
   }
 
-  // Measured against what the page was opened with, for a new row as for an existing one: a
-  // blank form left blank is not a change.
+  const proseEdited = hasBody && !isNew && prose !== baseProse;
+
+  /** For each field this save changes, what it held before the edit; the prose too when it
+   * was edited. The route compares them with the file and refuses the save if any moved. */
+  function expected(changes: Values): Values {
+    const expect: Values = {};
+    for (const key of Object.keys(changes)) expect[key] = base[key] ?? "";
+    if (proseEdited) expect.body = baseProse;
+    return expect;
+  }
+
+  // Measured against the baseline, for a new row as for an existing one: a blank form left
+  // blank is not a change.
   const dirty =
-    Object.entries(form).some(([key, value]) => value !== (values[key] ?? "")) ||
+    Object.entries(form).some(([key, value]) => value !== (base[key] ?? "")) ||
     historyEntry.trim() !== "" ||
-    (hasBody && prose !== (body ?? "")) ||
+    proseEdited ||
     inquiry.trim() !== "";
   // The route refuses a lost lead without a reason and a nurtured one without a date. Saying so
   // as the stage is picked saves a round trip to be told.
@@ -239,50 +311,24 @@ export function RowForm({
     if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [error]);
 
-  // Cmd+S or Ctrl+S saves, as in every editor, rather than saving the page as HTML.
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        formRef.current?.requestSubmit();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useSaveShortcut(formRef);
+  // Leaving with changes not saved asks first: by a link, by Back or Forward, by closing or
+  // reloading the tab, or by signing out. See leave-guard.ts.
+  useLeaveGuard(dirty, leaving);
 
-  // Leaving with changes not saved asks first. Closing or reloading the tab gets the browser's
-  // own question; a link inside the admin gets this one, because moving between pages here
-  // does not unload the document and the browser would let the changes go without a word.
+  // A saved form must not come back as it was left. Back after a save reloads this page, and
+  // the browser would fill the boxes with what was typed, a history line already saved among
+  // it, while the form's own state is empty: what shows would not be what a save sends. The
+  // form is marked autocomplete off, which is what tells the browser not to restore. A browser
+  // that keeps the whole page in its back-forward cache restores the state as well, so a page
+  // shown from there after a save is read again.
   useEffect(() => {
-    if (!dirty) return;
-    function onBeforeUnload(event: BeforeUnloadEvent) {
-      if (leaving.current) return;
-      event.preventDefault();
-      event.returnValue = "";
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted && saved.current) window.location.reload();
     }
-    function onClick(event: MouseEvent) {
-      if (leaving.current || event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest?.("a[href]");
-      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
-      const to = new URL(link.href, window.location.href);
-      if (to.origin !== window.location.origin) return;
-      if (to.pathname === window.location.pathname && to.search === window.location.search) return;
-      if (window.confirm("This record has changes that are not saved. Leave without saving them?")) {
-        leaving.current = true;
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [dirty]);
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   /** Where to go once the save has landed, carrying the ID so the next page can say so. */
   function landing(id: string): string {
@@ -294,8 +340,17 @@ export function RowForm({
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    // In a queue, a record looked at and left as it was goes on to the next one. The route
+    // refuses a save that changes nothing, so "Save and next" used to stop dead on a record
+    // that needed nothing. Nothing is posted, so the next page does not say it was saved.
+    if (afterSave && !isNew && !dirty) {
+      window.location.assign(afterSave);
+      return;
+    }
     setBusy(true);
     setError("");
+    setNote("");
+    const changes = changed();
     try {
       const response = await fetch("/api/admin/rows", {
         method: "POST",
@@ -303,9 +358,13 @@ export function RowForm({
         body: JSON.stringify({
           kind: spec.kind,
           id: isNew ? undefined : form[spec.idColumn],
-          changes: changed(),
+          changes,
+          // A new row has nothing to have changed under it.
+          expect: isNew ? undefined : expected(changes),
           historyEntry: hasHistory ? historyEntry : undefined,
-          body: hasBody && !isNew ? prose : undefined,
+          // Only prose that was edited is sent, so a save of the fields above cannot put back
+          // prose someone else has changed in the file since this page was opened.
+          body: proseEdited ? prose : undefined,
           inquiry: takesInquiry && inquiry.trim() ? inquiry : undefined,
         }),
       });
@@ -313,10 +372,27 @@ export function RowForm({
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
         leaving.current = true;
+        saved.current = true;
         window.location.assign(landing(id));
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string };
+      // The file already holds what this save would write: a colleague made the same change,
+      // or the save went twice. Nothing is lost, so a queue goes on to the next record, and a
+      // form on its own says so and reads as having no changes.
+      if (!isNew && nothingChanged(response.status, body)) {
+        if (afterSave) {
+          leaving.current = true;
+          window.location.assign(afterSave);
+          return;
+        }
+        setBase({ ...form });
+        setNote("Nothing to save: the file already holds these values.");
+        setBusy(false);
+        return;
+      }
+      // A refusal leaves every edit on screen, a stale save included: the route answers 409
+      // and names the fields someone else changed, and the person decides what to keep.
       setError(body.error ?? "The save did not land.");
     } catch {
       setError("The save could not be sent. Check the connection and try again.");
@@ -325,7 +401,7 @@ export function RowForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={save} className="mt-6 space-y-6">
+    <form ref={formRef} onSubmit={save} autoComplete="off" className="mt-6 space-y-6">
       {error ? (
         <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {error}
@@ -356,7 +432,7 @@ export function RowForm({
             <StagePath
               stages={stageField.options ?? []}
               value={form.stage ?? ""}
-              saved={values.stage ?? ""}
+              saved={base.stage ?? ""}
               guide={stageGuide}
               onPick={(stage) => setForm((current) => ({ ...current, stage }))}
             />
@@ -432,7 +508,7 @@ export function RowForm({
         </section>
       ) : null}
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
+      <div data-save-bar className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
         {/* In the bar that stays on screen, because the fields it watches are halfway down. */}
         {isNew && spec.kind === "owner" ? (
           <DuplicateCheck
@@ -448,11 +524,15 @@ export function RowForm({
           disabled={busy}
           className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
-          {busy ? "Saving" : isNew ? `Add ${spec.one}` : afterSave ? "Save and next" : "Save"}
+          {busy ? "Saving" : isNew ? `Add ${spec.one}` : afterSave ? (dirty ? "Save and next" : "Next") : "Save"}
         </button>
         <a href={backTo} className="text-sm text-primary hover:underline">
           Cancel
         </a>
+        {/* In the bar, where the save was pressed, rather than at the top of a long form. */}
+        <span role="status" className="text-xs text-text">
+          {dirty ? "" : note}
+        </span>
         <span className="ml-auto hidden text-xs text-muted sm:inline">
           {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
         </span>

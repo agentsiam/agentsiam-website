@@ -76,12 +76,15 @@ const BUTTON =
 const PRIMARY =
   "rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-xs font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-50";
 
-function CopyBox({ text, disabled }: { text: string; disabled?: boolean }) {
+/** A message to copy. `label` names the box, which has no visible label of its own: the step
+ * above it says what it is, but a screen reader reached the box with no name at all. */
+function CopyBox({ text, label, disabled }: { text: string; label: string; disabled?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-2">
       <textarea
         readOnly
+        aria-label={label}
         value={text}
         rows={Math.min(14, text.split("\n").length + 1)}
         className="w-full rounded-box border border-hairline bg-surface-2 p-3 font-mono text-xs text-text"
@@ -119,6 +122,7 @@ export function OwnerDeliveryRow({
 }) {
   const router = useRouter();
   const [language, setLanguage] = useState<Language>("th");
+  const languageName = language === "th" ? "Thai" : "English";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [contact, setContact] = useState("");
@@ -165,7 +169,9 @@ export function OwnerDeliveryRow({
     <li className="rounded-panel border border-hairline bg-bg p-5 text-sm">
       <div className="flex items-start gap-4">
         {row.photo ? (
-          <a href={adminPropertyPath(row.propertyId)} className="shrink-0">
+          // The photo goes where the property's name beside it goes. It is left out of the tab
+          // order and of what a screen reader reads, which met it as a link with no name.
+          <a href={adminPropertyPath(row.propertyId)} tabIndex={-1} aria-hidden="true" className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element -- a signed-in route, see PoolPhotos */}
             <img
               src={row.photo}
@@ -198,7 +204,9 @@ export function OwnerDeliveryRow({
             ) : null}
           </div>
 
-          <p className="mt-1 text-xs text-muted">
+          {/* The handle can be a whole link, with no space to break at: it breaks anywhere, so a
+              phone does not get a page wider than its screen. */}
+          <p className="mt-1 text-xs text-muted wrap-anywhere">
             {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handle]
               .filter(Boolean)
               .join(", ") || "no details recorded"}
@@ -261,7 +269,7 @@ export function OwnerDeliveryRow({
       <p className="mt-3 text-xs font-semibold text-muted">
         1. Ask if it is free. The requirement only: no fee, no name, no contact, no budget.
       </p>
-      <CopyBox text={row.ask[language]} />
+      <CopyBox text={row.ask[language]} label={`${row.propertyId}: ask if it is free, in ${languageName}`} />
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -282,7 +290,7 @@ export function OwnerDeliveryRow({
       ) : (
         <>
           {row.terms ? (
-            <CopyBox text={row.terms[language]} />
+            <CopyBox text={row.terms[language]} label={`${row.propertyId}: the terms, in ${languageName}`} />
           ) : (
             <p className="mt-1 text-xs text-deep-red">
               No terms message: the fee could not be read from the price book.
@@ -311,7 +319,11 @@ export function OwnerDeliveryRow({
               maxLength={200}
             />
           </label>
-          <CopyBox text={details} disabled={contact.trim().length === 0} />
+          <CopyBox
+            text={details}
+            label={`${row.propertyId}: the renter's details, in ${languageName}`}
+            disabled={contact.trim().length === 0}
+          />
         </>
       ) : (
         <p className="mt-1 text-xs text-muted">

@@ -255,7 +255,7 @@ export default async function OwnerPage({
             {attribution.map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="text-muted">{label}</dt>
-                <dd className="text-text">{value || <span className="text-muted">none</span>}</dd>
+                <dd className="min-w-0 text-text wrap-anywhere">{value || <span className="text-muted">none</span>}</dd>
               </div>
             ))}
           </dl>
@@ -269,9 +269,11 @@ export default async function OwnerPage({
       {history.length > 0 ? (
         <section className="mt-8">
           <h2 className="text-sm font-semibold text-text">History</h2>
+          {/* A history line can carry a link or a message ID with no space to break at. On a phone
+              it would push the page wider than the screen, so it breaks anywhere instead. */}
           <ol className="mt-3 space-y-2 rounded-panel border border-hairline bg-bg p-5 text-sm">
             {history.map((entry, index) => (
-              <li key={`${index}-${entry.slice(0, 24)}`} className="text-text">
+              <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
                 {entry}
               </li>
             ))}
@@ -282,7 +284,9 @@ export default async function OwnerPage({
         </section>
       ) : null}
 
-      {activity ? <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} /> : null}
+      {activity ? (
+        <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      ) : null}
     </>
   );
 }

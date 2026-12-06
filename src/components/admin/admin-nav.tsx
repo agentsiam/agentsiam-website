@@ -134,6 +134,17 @@ async function readCounts(): Promise<void> {
   }
 }
 
+/**
+ * Reads the counts again now, for a change saved without leaving the page. A quick reschedule
+ * or a move on the board draws the page again where it stands, so the address does not change
+ * and the badges, Today's among them, kept the old numbers until a section was opened more
+ * than 30 seconds after they were last read.
+ */
+export function recount(): void {
+  lastRead = 0;
+  void readCounts();
+}
+
 export function AdminNav({ className = "" }: { className?: string }) {
   const path = usePathname() ?? "";
   const ref = useRef<HTMLElement>(null);

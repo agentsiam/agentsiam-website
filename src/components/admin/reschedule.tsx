@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { recount } from "@/components/admin/admin-nav";
 import { bangkokToday, proseDate, RESCHEDULE_CHOICES } from "@/lib/admin/dates";
+import { nothingChanged } from "@/lib/admin/saved";
 
 /**
  * Moving a next action date, the commonest edit in the CRM, without opening the record.
@@ -37,11 +39,15 @@ export function QuickReschedule({
   kind,
   id,
   choices = 3,
+  saved,
 }: {
   kind: "renter" | "owner" | "partner";
   id: string;
   /** How many of the four choices to offer, from the nearest. */
   choices?: number;
+  /** The next action date as stored when the page was drawn. Given, it is sent as `expect`,
+   * so a page left open cannot put its choice over a date someone else has since set. */
+  saved?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -55,14 +61,29 @@ export function QuickReschedule({
       const response = await fetch("/api/admin/rows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, id, changes: { next_action_date: iso } }),
+        body: JSON.stringify({
+          kind,
+          id,
+          changes: { next_action_date: iso },
+          expect: saved === undefined ? undefined : { next_action_date: saved },
+        }),
       });
       if (response.ok) {
-        setMoved(proseDate(iso));
+        setMoved(`Moved to ${proseDate(iso)}`);
+        recount();
+        router.refresh();
+      } else if (response.status === 409) {
+        setError(`Not moved: someone changed ${id} after this page was opened. The page now shows it as it is.`);
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "The date did not save.");
+        if (nothingChanged(response.status, body)) {
+          // The date was already the one picked, set since the page was drawn.
+          setMoved(`Already on ${proseDate(iso)}`);
+          router.refresh();
+        } else {
+          setError(body.error ?? "The date did not save.");
+        }
       }
     } catch {
       setError("The date could not be sent. Check the connection and try again.");
@@ -87,7 +108,7 @@ export function QuickReschedule({
       ))}
       {moved && !error ? (
         <span role="status" className="text-xs text-deep-green">
-          Moved to {moved}
+          {moved}
         </span>
       ) : null}
       {error ? (

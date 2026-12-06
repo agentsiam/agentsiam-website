@@ -25,6 +25,19 @@
 }
 
 /*
+ * The header and its row of sections stay at the top of the screen, and a record form's save
+ * bar at its foot. With no room kept for them, a field reached by Tab was scrolled only just
+ * into view and sat under the bar, or under the header going back up, where what was typed
+ * could not be seen. The room is a little more than each is tall: the header with its row is
+ * 114 pixels at every width, the bar about 62. The selector stays within the admin, whose
+ * layout is the only one with this body.
+ */
+html:has(> body.admin-shell) {
+  scroll-padding-top: 8rem;
+  scroll-padding-bottom: 6rem;
+}
+
+/*
  * Tables and panels. In the components layer, so a page that sets its own padding or width on
  * a cell keeps it: these only add what no page sets, the header band, the row hover and the
  * hairlines.

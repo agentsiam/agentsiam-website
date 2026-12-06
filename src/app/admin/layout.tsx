@@ -6,6 +6,7 @@ import "./admin.css";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { CommandPalette, FindButton } from "@/components/admin/command-palette";
+import { FocusRoom } from "@/components/admin/focus-room";
 import { SavedNotice } from "@/components/admin/saved-notice";
 import { SignOut } from "@/components/admin/sign-out";
 import { Logo } from "@/components/logo";
@@ -125,6 +126,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <SavedNotice />
             </Suspense>
             <CommandPalette />
+            <FocusRoom />
           </>
         ) : null}
 

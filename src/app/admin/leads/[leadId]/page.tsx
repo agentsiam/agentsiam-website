@@ -216,7 +216,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
       "The blocked operators list could not be read, so no pool house can be checked against it and none is suggested. Reload the page to try again.",
     );
   }
-  const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4}/g)].map((hit) => hit[0]);
+  const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4,}/g)].map((hit) => hit[0]);
   const earlier = await Promise.all(
     earlierIds.map(async (id) => ({
       leadId: id,
@@ -550,7 +550,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         </div>
       ) : null}
 
-      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} />
+      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
 
       <p className="mt-8 text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">

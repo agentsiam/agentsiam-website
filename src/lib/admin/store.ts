@@ -1632,77 +1632,144 @@ export type Activity = {
 
 const run = promisify(execFile);
 
+/** Where a record's file used to live. Commits from before a rename touched the old path, and
+ * neither GitHub's list of the commits to a path nor `git log` for it goes back past the
+ * rename. (`git log --follow` would, but not together with `--grep`.) */
+const FORMER_PATHS: Record<string, string[]> = {
+  [LEADS_FILE]: [`${CRM}/guest-leads.csv`],
+};
+
+/** GitHub lists a file's commits a hundred to a page. At most this many pages are read, the
+ * file's latest thousand commits, so opening a record never waits on a whole history. */
+const COMMIT_PAGE = 100;
+const MOST_PAGES = 10;
+/** The most commits naming a record that `git log` is asked for in a local checkout. */
+const MOST_LOCAL = 1000;
+
+type GitHubCommit = {
+  sha: string;
+  html_url?: string;
+  commit: { message: string; author?: { date?: string }; committer?: { date?: string } };
+};
+
+/** A refusal from GitHub, in the words the panel prints. */
+class GitHubRefusal extends Error {}
+
+async function githubCommitPage(path: string, page: number): Promise<{ commits: GitHubCommit[]; last: number }> {
+  const query = new URLSearchParams({ path, sha: BRANCH, per_page: String(COMMIT_PAGE), page: String(page) });
+  const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${query.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new GitHubRefusal(`GitHub answered ${response.status} listing the commits to ${path}.`);
+  // The Link header names the last page; the last page itself, or a list of one page, has none.
+  const last = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(response.headers.get("link") ?? "");
+  return { commits: (await response.json()) as GitHubCommit[], last: last ? Number(last[1]) : page };
+}
+
+/** A file's commits on GitHub, as far back as `MOST_PAGES` reach. The first page says how many
+ * there are, and the rest are asked for together. `more` when older ones were not read. */
+async function githubCommits(path: string): Promise<{ commits: GitHubCommit[]; more: boolean }> {
+  const first = await githubCommitPage(path, 1);
+  const last = Math.min(first.last, MOST_PAGES);
+  const rest = await Promise.all(Array.from({ length: last - 1 }, (_, index) => githubCommitPage(path, index + 2)));
+  return { commits: [first, ...rest].flatMap((page) => page.commits), more: first.last > MOST_PAGES };
+}
+
+function newestFirst(a: Activity, b: Activity): number {
+  return (Date.parse(b.when) || 0) - (Date.parse(a.when) || 0);
+}
+
 /**
  * The commits that changed one record's file and name the record, newest first: every save
  * from the admin, which names the ID in its message, and any commit by hand that does.
  *
- * From GitHub's commit list for the file, the last hundred, or from `git log` in a local
- * checkout. A commit that changed the row without naming it is not found, which is why the
- * page says these are the commits that name it. Fails soft: the panel says it could not read
- * the history and the page carries on.
+ * From GitHub's commit lists for the file and for where it lived before a rename, or from
+ * `git log` for both in a local checkout. Only the first hundred of GitHub's list used to be
+ * read, so once a hundred later saves to the file named other records, the panel was empty
+ * and said no commit named this one. Now up to `MOST_PAGES` pages are read, and `more` says
+ * when the file has older commits than that, so the page can say the search stopped.
+ *
+ * A commit that changed the row without naming it is not found, which is why the page says
+ * these are the commits that name it. Fails soft: the panel says it could not read the
+ * history and the page carries on.
  */
 export async function readActivity(
   path: string,
   id: string,
-): Promise<{ entries: Activity[]; problem: string | null }> {
+): Promise<{ entries: Activity[]; problem: string | null; more: boolean }> {
   const names = new RegExp(`(^|[^A-Za-z0-9-])${id.replace(/-/g, "\\-")}(?![0-9])`);
   const mode = storeMode();
   try {
     if (mode === "github") {
-      const query = new URLSearchParams({ path, sha: BRANCH, per_page: "100" });
-      const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${query.toString()}`, {
-        headers: {
-          Authorization: `Bearer ${TOKEN}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        return { entries: [], problem: `GitHub answered ${response.status} listing the commits to ${path}.` };
+      const reads = await Promise.all([path, ...(FORMER_PATHS[path] ?? [])].map(githubCommits));
+      const seen = new Set<string>();
+      const entries: Activity[] = [];
+      for (const item of reads.flatMap((read) => read.commits)) {
+        if (seen.has(item.sha)) continue;
+        seen.add(item.sha);
+        const subject = item.commit.message.split("\n")[0];
+        if (!names.test(subject)) continue;
+        entries.push({
+          sha: item.sha,
+          when: item.commit.author?.date ?? item.commit.committer?.date ?? "",
+          subject,
+          url: item.html_url ?? `https://github.com/${REPO}/commit/${item.sha}`,
+        });
       }
-      const commits = (await response.json()) as {
-        sha: string;
-        html_url?: string;
-        commit: { message: string; author?: { date?: string }; committer?: { date?: string } };
-      }[];
-      return {
-        entries: commits
-          .map((item) => ({
-            sha: item.sha,
-            when: item.commit.author?.date ?? item.commit.committer?.date ?? "",
-            subject: item.commit.message.split("\n")[0],
-            url: item.html_url ?? `https://github.com/${REPO}/commit/${item.sha}`,
-          }))
-          .filter((entry) => names.test(entry.subject)),
-        problem: null,
-      };
+      return { entries: entries.sort(newestFirst), problem: null, more: reads.some((read) => read.more) };
     }
     if (mode === "local") {
       const root = resolve(LOCAL);
       if (!existsSync(join(root, ".git"))) {
-        return { entries: [], problem: "This copy of the document store is not a git checkout, so it has no history to read." };
+        return {
+          entries: [],
+          problem: "This copy of the document store is not a git checkout, so it has no history to read.",
+          more: false,
+        };
       }
+      // Only the commits whose message carries the ID, so the limit counts this record's own.
       const { stdout } = await run(
         "git",
-        ["-C", root, "log", "-n", "200", "--format=%H%x09%aI%x09%s", "--", path],
+        [
+          "-C",
+          root,
+          "log",
+          "-F",
+          `--grep=${id}`,
+          "-n",
+          String(MOST_LOCAL),
+          "--format=%H%x09%aI%x09%s",
+          "--",
+          path,
+          ...(FORMER_PATHS[path] ?? []),
+        ],
         { maxBuffer: 4 * 1024 * 1024 },
       );
+      const lines = stdout.split("\n").filter(Boolean);
       return {
-        entries: stdout
-          .split("\n")
-          .filter(Boolean)
+        entries: lines
           .map((line) => {
             const [sha, when, ...rest] = line.split("\t");
             return { sha, when, subject: rest.join("\t"), url: null };
           })
           .filter((entry) => names.test(entry.subject)),
         problem: null,
+        more: lines.length >= MOST_LOCAL,
       };
     }
-    return { entries: [], problem: storeProblem() };
+    return { entries: [], problem: storeProblem(), more: false };
   } catch (error) {
-    return { entries: [], problem: `The history could not be read: ${error instanceof Error ? error.message : "unknown error"}` };
+    if (error instanceof GitHubRefusal) return { entries: [], problem: error.message, more: false };
+    return {
+      entries: [],
+      problem: `The history could not be read: ${error instanceof Error ? error.message : "unknown error"}`,
+      more: false,
+    };
   }
 }
 
