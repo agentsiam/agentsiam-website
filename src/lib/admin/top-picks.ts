@@ -26,7 +26,9 @@
  *    area, or when the house's area is not on the list. Out elsewhere.
  *
  * Also out, whatever the steps say: an owner already asked about the same renter on an
- * earlier lead, which the repeat warning exists for.
+ * earlier lead, which the repeat warning exists for. And never suggested at all, not even
+ * to fill a place: a house the caller says is refused, which is a pool row the blocked
+ * check refuses, because a save of that house would be refused too.
  *
  * Sorting compares the four grades in step order, so availability decides first and location
  * last; a tie goes to the cheaper stay. When fewer than five are left, the closest misses fill the places, each labelled with
@@ -37,7 +39,9 @@
 
 import { AREAS, distanceKm, type Area } from "@/lib/areas";
 import { PROPERTIES, type Property } from "@/lib/property";
-import type { Candidate, PoolProperty } from "./types";
+import { BUDGET_UNITS, CURRENCIES } from "@/lib/stay-request";
+import { budgetAsWritten } from "@/lib/stay-request-record";
+import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 import type { Requirement } from "./owner-delivery";
 
 export const TOP_PICKS = 5;
@@ -102,9 +106,85 @@ function firstNumber(value: string): number | null {
   return match ? Number(match[0]) : null;
 }
 
+/**
+ * An amount of baht as people type it into a cell: "16000", "16,000", "16 000", "16,000.50",
+ * "฿16,000", "THB 16,000", "16,000 THB", "16000 baht", "16000 บาท", "16k" or "16.5k". Null
+ * for anything else, a range, a rate per night or month, or a sentence, because a price
+ * guessed from those ranks a house as firmly as a real one would. Before this, "16,000" read
+ * as no rate at all, and a house that fitted dropped out of the five.
+ */
+export function bahtAmount(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  const match = value
+    .trim()
+    .match(
+      /^(?:฿|thb)?\s*(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(\.\d{1,2})?\s*(k)?\s*(?:฿|thb|baht|บาท)?$/i,
+    );
+  if (!match) return null;
+  const amount = Number(`${match[1].replace(/[,\s]/g, "")}${match[2] ?? ""}`) * (match[3] ? 1000 : 1);
+  return Number.isFinite(amount) ? amount : null;
+}
+
 function nightsOf(requirement: Requirement): number | null {
   const nights = firstNumber(requirement.nights);
   return nights !== null && nights > 0 ? nights : null;
+}
+
+/** What the renter said they would pay, before it is turned into a total for the stay. */
+export type BudgetAsked = { amount: number | null; unit: string; currency: string };
+
+/** "25,000 THB per month", the way the form writes the row's budget, or that without the
+ * currency or the unit, with the form's own currencies and units; null for anything else. */
+const BUDGET_IN_ROW = new RegExp(
+  `^(.+?)(?:\\s+(${CURRENCIES.join("|")}))?(?:\\s+(${BUDGET_UNITS.join("|")}))?$`,
+  "i",
+);
+
+/**
+ * The renter's budget for the ranking. A lead entered by hand has only its row, read as it
+ * always was: the first number, with no unit, so it is compared by hand. A form lead's budget
+ * comes from the enquiry record unless the row now states a different one: the row is where
+ * a person corrects it, and the enquiry record cannot be edited in the admin. A row giving the
+ * same amount in more words, "up to 30,000 THB per month, slightly flexible", is the same
+ * budget, and one giving a different amount in words of its own is compared by hand.
+ */
+export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
+  const rowText = (typeof lead.budget_thb === "string" ? lead.budget_thb : "").trim();
+  const firstAmount = Number(rowText.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null;
+  const byHand: BudgetAsked = { amount: firstAmount, unit: "", currency: "THB" };
+  if (!inquiry) return byHand;
+
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const fromForm: BudgetAsked = {
+    amount: bahtAmount(inquiry.budget_amount),
+    unit: text(inquiry.budget_unit),
+    currency: text(inquiry.budget_currency),
+  };
+  // budgetAsWritten calls a number method on the amount, which a hand-edited record may
+  // not hold.
+  const written =
+    typeof inquiry.budget_amount === "number" || inquiry.budget_amount === null
+      ? budgetAsWritten(inquiry)
+      : null;
+  if (!rowText || rowText === written) return fromForm;
+
+  const match = rowText.match(BUDGET_IN_ROW);
+  const amount = match ? bahtAmount(match[1]) : null;
+  if (match && amount !== null) {
+    const stated: BudgetAsked = {
+      amount,
+      // The column is budget_thb: a row that names no currency is in baht.
+      currency: match[2]?.toUpperCase() ?? "THB",
+      unit: match[3]?.toLowerCase() ?? "",
+    };
+    const same =
+      stated.amount === fromForm.amount &&
+      stated.currency === (fromForm.currency || "THB") &&
+      (stated.unit === "" || stated.unit === fromForm.unit);
+    return same ? fromForm : stated;
+  }
+  return firstAmount !== null && firstAmount === fromForm.amount ? fromForm : byHand;
 }
 
 /** The renter's budget as a total for the stay in baht, or null with the reason. */
@@ -185,10 +265,12 @@ function stayPrice(
     }
     return { total: null, note: "no rate on the site" };
   }
-  const nightly = Number(house.pool.nightly_from_thb);
-  const monthly = Number(house.pool.monthly_short_let_thb);
-  const hasNightly = house.pool.nightly_from_thb.trim() !== "" && nightly > 0;
-  const hasMonthly = house.pool.monthly_short_let_thb.trim() !== "" && monthly > 0;
+  const nightlyCell = (house.pool.nightly_from_thb ?? "").trim();
+  const monthlyCell = (house.pool.monthly_short_let_thb ?? "").trim();
+  const nightly = bahtAmount(nightlyCell);
+  const monthly = bahtAmount(monthlyCell);
+  const hasNightly = nightly !== null && nightly > 0;
+  const hasMonthly = monthly !== null && monthly > 0;
   if (nights >= MONTHLY_FROM_NIGHTS && hasMonthly) {
     return { total: (monthly * nights) / DAYS_PER_MONTH, note: "monthly rate" };
   }
@@ -202,6 +284,15 @@ function stayPrice(
     };
   }
   if (hasMonthly) return { total: null, note: "monthly rate only, for a stay under a month" };
+  // Something is written but it is not an amount: say what, so the row can be put right,
+  // rather than reporting that no rate was recorded.
+  const unreadable = [nightlyCell, monthlyCell].find((cell) => cell && bahtAmount(cell) === null);
+  if (unreadable) {
+    return {
+      total: null,
+      note: `rate "${unreadable}" is not an amount in baht; correct the pool row`,
+    };
+  }
   return { total: null, note: "no rate recorded" };
 }
 
@@ -365,8 +456,13 @@ export function rankPortfolio(input: {
   earlier: { leadId: string; candidates: Candidate[] }[];
   /** Beds24 calendars by site slug, for the houses that have one. */
   live: Record<string, LiveCalendar>;
+  /** Houses that may not be suggested, by key, with the reason. Graded like the rest, so
+   * the full list can say why, and never given a place in the five, not even as a near
+   * miss. */
+  refused?: ReadonlyMap<string, string>;
 }): Ranking {
   const { requirement, houses, shortlist, earlier, live } = input;
+  const refused = input.refused ?? new Map<string, string>();
   const nights = nightsOf(requirement);
   const budget = budgetOf(input.budget.amount, input.budget.unit, input.budget.currency, nights);
   const datesKnown = Boolean(requirement.checkIn && requirement.checkOut);
@@ -396,9 +492,10 @@ export function rankPortfolio(input: {
         location: locationStep(house, requirement),
       },
       excluded:
-        askedBefore.length > 0
+        refused.get(house.key) ??
+        (askedBefore.length > 0
           ? `already asked for the same renter on ${askedBefore.join(", ")}`
-          : "",
+          : ""),
       onShortlist: candidate,
       nearMiss: false,
       stayTotal: stayPrice(house, nights, calendar).total,
@@ -406,7 +503,7 @@ export function rankPortfolio(input: {
   });
 
   const all = [...graded].sort(compare);
-  const open = all.filter((pick) => pick.onShortlist === null);
+  const open = all.filter((pick) => pick.onShortlist === null && !refused.has(pick.house.key));
   const passing = open.filter((pick) => !isOut(pick));
   const misses = open
     .filter(isOut)

@@ -202,6 +202,19 @@ export type Inquiry = {
 };
 
 /**
+ * A link a guest can open: http or https, to a host with a dot in its name. A placeholder
+ * such as "tbd" or "photos to follow" is not one.
+ */
+export function isWebLink(link: string): boolean {
+  try {
+    const url = new URL(link.trim());
+    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
+/**
  * What "ready to send" needs, as four named checks.
  *
  * The brief says availability, total price, licence status and photos must all be filled
@@ -211,14 +224,19 @@ export type Inquiry = {
  * four values the document store recognises, and whether an unknown licence is good enough
  * to send is a judgement for whoever presses send, not for this function.
  *
+ * Filled in means usable by the guest: a price of 0 is a placeholder, not a price, and every
+ * photo has to be a link the guest can open. Both used to pass.
+ *
  * The list is returned rather than a boolean so the screen can say which one is missing.
  */
 export function missingForReady(candidate: Candidate): string[] {
   const missing: string[] = [];
   if (candidate.available !== "yes") missing.push("available for the exact dates");
   if (candidate.total_price_thb === null) missing.push("total price");
+  else if (!(candidate.total_price_thb > 0)) missing.push("a total price above 0");
   if (!candidate.licence) missing.push("short-stay licence");
   if (candidate.photo_links.length === 0) missing.push("photos");
+  else if (!candidate.photo_links.every(isWebLink)) missing.push("photos as web links");
   return missing;
 }
 
@@ -645,9 +663,19 @@ export function emptyOwnerLead(): OwnerLead {
  * Deliberately crude. It is used to notice that a property is already in the pool, and the
  * cost of missing a match is a duplicate row somebody merges by hand, while the cost of a
  * clever match that is wrong is two different houses sharing a record.
+ *
+ * Letters and digits of every script are kept, with Thai vowel and tone marks, because a Thai
+ * name stripped to the Latin alphabet is empty or just its house number, and two different
+ * buildings then shared one pool row. A name with no letter at all, "99" or "-", says
+ * nothing about which building it is, so it comes back as "" and every caller treats "" as
+ * matching nothing.
  */
 export function normalisedName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const key = name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+  return /\p{L}/u.test(key) ? key : "";
 }
 
 /**
@@ -658,6 +686,10 @@ export function normalisedName(name: string): string {
  * conversation. The candidate's own per-lead facts, price for these dates, availability for
  * these dates, status on this shortlist, are not here at all: they belong to the lead, not
  * to the building.
+ *
+ * `unknown` is left out for the same reason. It is what a candidate's licence says when
+ * nobody on that lead has asked, and the form fills it in by default, so carrying it across
+ * wrote "unknown" over a licence the pool already knew.
  */
 export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProperty> {
   const mapping: Array<[keyof PoolProperty, string]> = [
@@ -675,7 +707,8 @@ export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProper
   ];
   const facts: Partial<PoolProperty> = {};
   for (const [column, value] of mapping) {
-    if (value && value.trim()) facts[column] = value.trim();
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (trimmed && trimmed.toLowerCase() !== "unknown") facts[column] = trimmed;
   }
   return facts;
 }

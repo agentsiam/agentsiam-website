@@ -15,7 +15,9 @@
  */
 
 import { getDictionary } from "@/i18n";
+import { DATE_FLEXIBILITY } from "@/lib/stay-request";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
+import { datesAsWritten } from "@/lib/stay-request-record";
 import { CONTACT_CHANNELS, LICENCES, POOL_KINDS, WALKABLE } from "./types";
 import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 
@@ -64,7 +66,9 @@ const CAP_IN_THAI: Record<string, string> = { "one month's rent": "ค่าเ�
 /**
  * A requirement in one shape whether it came through the form or was typed into the lead
  * row by hand. A hand-entered lead has no inquiry record, so most fields are blank, its
- * dates are whatever the row says, and it has no consent on record.
+ * dates are whatever the row says, and it has no consent on record. A form lead's dates,
+ * nights, guests and area come from its row instead wherever a person has changed the row
+ * since the form wrote it.
  */
 export type Requirement = {
   fromForm: boolean;
@@ -88,19 +92,75 @@ export type Requirement = {
   repeatOf: string;
 };
 
+/*
+ * Stored values, read for what they are. The inquiry record is written by the form, but also
+ * through the agent API and by hand, and one field of the wrong type, a number where the form
+ * writes text, took the lead page down at the first string method called on it.
+ */
+
+/** Text as stored: a string as it is, a finite number written out, anything else blank. */
+function textOf(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
+}
+
+/** A count as stored: a whole number from zero up, as a number or in digits; else null. */
+function countOf(value: unknown): number | null {
+  if (typeof value === "number") return Number.isInteger(value) && value >= 0 ? value : null;
+  if (typeof value === "string" && /^\s*\d+\s*$/.test(value)) return Number(value);
+  return null;
+}
+
+/** The text entries of a stored list, and no entries when it is not a list. */
+function textsOf(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
+}
+
+/**
+ * The stay as the form writes it into the row, "2027-01-05 to 2027-02-28 (month only)", with
+ * the dates changed or the bracket changed or gone; null for anything else. A bracket that is
+ * not one of the form's own flexibility answers is left out rather than read as one, because
+ * a row's brackets are where people write notes, and a note must not reach an owner.
+ */
+function stayFromRow(
+  text: string,
+): { checkIn: string; checkOut: string; nights: number; flexibility: string } | null {
+  const match = text.match(
+    /^(\d{4}-\d{2}-\d{2})\s*(?:to|-)\s*(\d{4}-\d{2}-\d{2})\s*(?:\(([^()]*)\))?$/i,
+  );
+  if (!match) return null;
+  const [, checkIn, checkOut, bracket] = match;
+  const start = Date.parse(`${checkIn}T00:00:00Z`);
+  const end = Date.parse(`${checkOut}T00:00:00Z`);
+  // Some engines read 2027-02-30 as a day in March. A date that does not exist is not read.
+  const real = (time: number, iso: string) =>
+    Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso;
+  if (!real(start, checkIn) || !real(end, checkOut) || end <= start) return null;
+  const said = bracket?.trim().toLowerCase() ?? "";
+  const flexibility = !said
+    ? "exact"
+    : (DATE_FLEXIBILITY as readonly string[]).includes(said)
+      ? said
+      : "";
+  return { checkIn, checkOut, nights: Math.round((end - start) / 86_400_000), flexibility };
+}
+
 export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement {
   if (!inquiry) {
     return {
       fromForm: false,
       checkIn: "",
       checkOut: "",
-      nights: lead.nights,
-      datesAsTyped: lead.dates_requested,
+      nights: textOf(lead.nights),
+      datesAsTyped: textOf(lead.dates_requested),
       flexibility: "",
       adults: null,
       children: 0,
-      guestsAsTyped: lead.guests,
-      area: lead.area_wanted,
+      guestsAsTyped: textOf(lead.guests),
+      area: textOf(lead.area_wanted),
       bedroomsMinimum: "",
       pets: "",
       petsCount: null,
@@ -112,26 +172,65 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
       repeatOf: "",
     };
   }
+  // The lead row can be edited in the admin and the enquiry record cannot, so where the row
+  // no longer says what the request form wrote into it, a person has changed it since, and
+  // the row is what the messages and the ranking go by. Before this, a renter's new dates
+  // were put right on the row and the owners were still asked about the old ones. A blank
+  // row cell changes nothing: it is more often a cell nobody filled than one emptied.
+  const row = {
+    dates: textOf(lead.dates_requested).trim(),
+    nights: textOf(lead.nights).trim(),
+    guests: textOf(lead.guests).trim(),
+    area: textOf(lead.area_wanted).trim(),
+  };
+  const formNights = countOf(inquiry.nights);
+  const formAdults = countOf(inquiry.adults);
+  const formChildren = countOf(inquiry.children) ?? 0;
+
+  let checkIn = textOf(inquiry.check_in);
+  let checkOut = textOf(inquiry.check_out);
+  let flexibility = textOf(inquiry.date_flexibility);
+  let datesAsTyped = "";
+  let nights = row.nights || (formNights === null ? "" : String(formNights));
+  if (row.dates && row.dates !== datesAsWritten(inquiry).trim()) {
+    const stay = stayFromRow(row.dates);
+    if (stay) {
+      ({ checkIn, checkOut, flexibility } = stay);
+      // New dates under the old number of nights: the dates decide. A number of nights the
+      // person changed as well is theirs to keep.
+      if (!row.nights || row.nights === String(formNights)) nights = String(stay.nights);
+    } else {
+      checkIn = "";
+      checkOut = "";
+      flexibility = "";
+      datesAsTyped = row.dates;
+    }
+  }
+
+  // The form writes the row's guests as adults and children added up.
+  const guestsChanged =
+    row.guests !== "" && (formAdults === null || row.guests !== String(formAdults + formChildren));
+
   return {
     fromForm: true,
-    checkIn: inquiry.check_in,
-    checkOut: inquiry.check_out,
-    nights: inquiry.nights == null ? lead.nights : String(inquiry.nights),
-    datesAsTyped: "",
-    flexibility: inquiry.date_flexibility,
-    adults: inquiry.adults,
-    children: inquiry.children,
-    guestsAsTyped: "",
-    area: inquiry.area_wanted,
-    bedroomsMinimum: inquiry.bedrooms_minimum,
-    pets: inquiry.pets,
-    petsCount: inquiry.pets_count,
-    petsSpecies: inquiry.pets_species,
-    smoking: inquiry.smoking,
-    mustHaves: inquiry.must_haves,
-    replyLanguage: inquiry.reply_language,
+    checkIn,
+    checkOut,
+    nights,
+    datesAsTyped,
+    flexibility,
+    adults: guestsChanged ? null : formAdults,
+    children: guestsChanged ? 0 : formChildren,
+    guestsAsTyped: guestsChanged ? row.guests : "",
+    area: row.area || textOf(inquiry.area_wanted),
+    bedroomsMinimum: textOf(inquiry.bedrooms_minimum).trim(),
+    pets: textOf(inquiry.pets),
+    petsCount: countOf(inquiry.pets_count),
+    petsSpecies: textOf(inquiry.pets_species),
+    smoking: textOf(inquiry.smoking),
+    mustHaves: textsOf(inquiry.must_haves),
+    replyLanguage: textOf(inquiry.reply_language),
     consent: inquiry.consent_to_pass_to_owner === "yes" ? "yes" : "no",
-    repeatOf: inquiry.repeat_of ?? "",
+    repeatOf: textOf(inquiry.repeat_of),
   };
 }
 
@@ -289,11 +388,14 @@ function signOff(channel: string): string[] {
 /**
  * The name as an owner should read it. Pool names carry our own notes in brackets, such as
  * "(the post gives no name)" or "(building name from the sign in Nils's screenshot)", which
- * are for us and must never reach the owner. Everything in brackets goes; the rest stays.
+ * are for us and must never reach the owner. Everything in brackets goes; the rest stays. A
+ * bracket that is never closed is a note whose end was lost, so everything from it to the
+ * end of the name goes too, rather than the note reaching the owner.
  */
 export function ownerFacingName(name: string): string {
   return name
     .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s*\([\s\S]*$/, "")
     .replace(/\s+,/g, ",")
     .replace(/\s{2,}/g, " ")
     .trim()
@@ -377,10 +479,11 @@ export function askOwnerMessage(
 
   // Pets, only when they answered.
   if (requirement.pets && requirement.pets !== "none") {
+    // A value the form never offers is written as stored, never as "undefined".
     const kind =
       requirement.pets === "other"
         ? requirement.petsSpecies || labels.pets.other
-        : labels.pets[requirement.pets as keyof typeof labels.pets];
+        : (labels.pets[requirement.pets as keyof typeof labels.pets] ?? requirement.pets);
     const count = requirement.petsCount ?? 1;
     lines.push(th ? `- สัตว์เลี้ยง: ${kind} ${count} ตัว` : `- Pets: ${count} ${inline(kind)}`);
   } else if (requirement.pets === "none") {
@@ -388,7 +491,8 @@ export function askOwnerMessage(
   }
 
   if (requirement.smoking) {
-    const smoking = labels.smoking[requirement.smoking as keyof typeof labels.smoking];
+    const smoking =
+      labels.smoking[requirement.smoking as keyof typeof labels.smoking] ?? requirement.smoking;
     lines.push(th ? `- การสูบบุหรี่: ${smoking}` : `- Smoking: ${smoking}`);
   }
 

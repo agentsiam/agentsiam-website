@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { candidateFacts, findBlocked, refusalReason } from "@/lib/admin/blocked";
+import { NEW_CANDIDATE } from "@/lib/admin/routes";
+import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
 import { candidateFromPool } from "@/lib/admin/owner-delivery";
 import {
   LEAD_ID,
   PROPERTY_ID,
-  linkCandidateToPool,
   readBlocked,
   readLead,
   readProperty,
+  recordOffer,
   updateProperty,
   updateShortlist,
 } from "@/lib/admin/store";
@@ -39,13 +40,23 @@ function failed(error: unknown, fallback: string) {
   return bad(error instanceof Error ? error.message : fallback, 502);
 }
 
+/**
+ * Thrown from inside the shortlist write when the candidate is not on the file as it is at
+ * that moment, so the write stops before anything is written.
+ */
+class NotOnShortlist extends Error {}
+
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return bad("Not signed in.", 401);
 
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as Body;
   } catch {
     return bad("Malformed request.");
   }
@@ -72,11 +83,18 @@ export async function POST(request: Request) {
     } catch (error) {
       return bad(error instanceof Error ? error.message : "The blocked list is not readable.", 503);
     }
-    const match = findBlocked(blocked, candidateFacts(candidate));
+    // The whole pool row, not only what the candidate made from it keeps: the same check a
+    // candidate typed by name gets when its save links it to this row.
+    const match = findBlockedPoolRow(blocked, property);
     if (match) return bad(refusalReason(match), 422);
 
+    // The shortlist first, because it is the decision, then the pool row's note that the
+    // house was put to this lead. The two files cannot be written in one commit, so a failure
+    // between them leaves the house on the shortlist with the pool row not yet saying so,
+    // and pressing Add again finishes the job: it never adds a second candidate, and it
+    // records the offer whether or not the shortlist needed writing. The other order left a
+    // pool row saying a house was offered to a lead whose shortlist never got it.
     try {
-      candidate.property_id = await linkCandidateToPool(candidate, leadId, session.who);
       const now = today();
       await updateShortlist(
         leadId,
@@ -92,10 +110,11 @@ export async function POST(request: Request) {
               ...current.candidates,
               {
                 ...candidate,
-                id: candidateId(
-                  candidate.property_name,
-                  current.candidates.map((entry) => entry.id),
-                ),
+                // "new" is the empty form's address: never a candidate's id.
+                id: candidateId(candidate.property_name, [
+                  ...current.candidates.map((entry) => entry.id),
+                  NEW_CANDIDATE,
+                ]),
                 added_by: session.who,
                 added_on: now,
                 updated_by: session.who,
@@ -106,39 +125,65 @@ export async function POST(request: Request) {
         },
         `Shortlist ${leadId}: add ${property.name} from the pool, ${propertyId} (${session.who} via the admin)`,
       );
-      return NextResponse.json({ ok: true });
     } catch (error) {
       return failed(error, "The property was not added.");
     }
+
+    // Only the offer is recorded on the pool row. The candidate's facts were read from this
+    // row through the candidate's fixed lists, so writing them back put "unknown" over a
+    // licence worded any other way and cut a list of channels down to its first.
+    try {
+      await recordOffer(property.property_id, leadId, session.who);
+    } catch (error) {
+      const why = error instanceof Error ? ` ${error.message.trim().replace(/\.?$/, ".")}` : "";
+      return bad(
+        `${propertyId} is on the shortlist for ${leadId}, but its pool row could not be updated ` +
+          `to say it was offered to this lead.${why} Press Add to shortlist again to record it; ` +
+          `it will not add the house twice.`,
+        502,
+      );
+    }
+    return NextResponse.json({ ok: true });
   }
 
   if (action === "asked") {
     if (!id) return bad("Which candidate?");
     const now = today();
     try {
-      let found = false;
+      // A candidate that is not there stops the write before it happens. The answer used to
+      // come after the write, so a lead with no shortlist file got one, and a shortlist got
+      // a new date in a commit that recorded nothing.
       await updateShortlist(
         leadId,
-        (current) => ({
-          lead_id: leadId,
-          updated_on: now,
-          candidates: current.candidates.map((entry) => {
-            if (entry.id !== id) return entry;
-            found = true;
-            return {
-              ...entry,
-              asked_on: now,
-              status: entry.status === "to contact" ? "contacted" : entry.status,
-              updated_by: session.who,
-              updated_on: now,
-            };
-          }),
-        }),
+        (current) => {
+          if (!current.candidates.some((entry) => entry.id === id)) throw new NotOnShortlist();
+          return {
+            lead_id: leadId,
+            updated_on: now,
+            candidates: current.candidates.map((entry) =>
+              entry.id !== id
+                ? entry
+                : {
+                    ...entry,
+                    asked_on: now,
+                    status: entry.status === "to contact" ? "contacted" : entry.status,
+                    updated_by: session.who,
+                    updated_on: now,
+                  },
+            ),
+          };
+        },
         `Shortlist ${leadId}: owner of ${id} asked (${session.who} via the admin)`,
       );
-      if (!found) return bad(`No candidate ${id} on ${leadId}.`, 404);
       return NextResponse.json({ ok: true, asked_on: now });
     } catch (error) {
+      if (error instanceof NotOnShortlist) {
+        return bad(
+          `No candidate ${id} on ${leadId}, so nothing was recorded. Reload the lead page to see ` +
+            `its shortlist as it is now.`,
+          404,
+        );
+      }
       return failed(error, "The date was not recorded.");
     }
   }

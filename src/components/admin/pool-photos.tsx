@@ -1,5 +1,9 @@
 import { poolPhotoUrl } from "@/lib/admin/routes";
 
+/** HEIC and HEIF, the iPhone's formats. The same test as isHeic in the store, written here so
+ * this component never imports the store. */
+const HEIC = /\.hei[cf]$/i;
+
 /**
  * A pool property's photos as a grid of thumbnails, each opening the large copy in a new tab.
  *
@@ -25,15 +29,30 @@ export function PoolPhotos({ propertyId, names }: { propertyId: string; names: s
             target="_blank"
             rel="noreferrer"
             className="block overflow-hidden rounded-box bg-surface-2"
-            title={name}
+            title={
+              HEIC.test(name)
+                ? `${name}: an iPhone HEIC photo. Safari and Preview show it; other browsers download it.`
+                : name
+            }
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- see the comment above */}
-            <img
-              src={poolPhotoUrl(propertyId, name, 240)}
-              alt={`${propertyId} photo ${name}`}
-              loading="lazy"
-              className="aspect-square w-full object-cover transition-transform duration-150 hover:scale-105"
-            />
+            {HEIC.test(name) ? (
+              // No thumbnail can be made from a HEIC photo, and most browsers cannot show one,
+              // so the tile names it instead of showing a broken picture.
+              <span className="flex aspect-square w-full flex-col items-center justify-center p-2 text-center text-xs text-muted">
+                <span className="font-semibold">HEIC</span>
+                <span className="mt-1 break-all">{name}</span>
+              </span>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- see the comment above */}
+                <img
+                  src={poolPhotoUrl(propertyId, name, 240)}
+                  alt={`${propertyId} photo ${name}`}
+                  loading="lazy"
+                  className="aspect-square w-full object-cover transition-transform duration-150 hover:scale-105"
+                />
+              </>
+            )}
           </a>
         </li>
       ))}

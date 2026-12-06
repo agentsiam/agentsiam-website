@@ -7,9 +7,9 @@ import { OUTLET_KINDS } from "@/lib/admin/blocked";
 const WHAT_IT_MATCHES: Record<string, string> = {
   domain: "A host, and any subdomain of it, in a source link or a map link.",
   link: "A specific link, anywhere in a link, protocol and www ignored.",
-  phone: "A number, compared on its last nine digits.",
+  phone: "A number, with or without the country code, wherever it is written in a contact or a link.",
   handle: "An account name on a channel. @name, name and NAME all match.",
-  name: "A trading name, inside a property name or a contact handle.",
+  name: "A trading name, in any script, inside a property name or a contact handle.",
 };
 
 const INPUT = "mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text";

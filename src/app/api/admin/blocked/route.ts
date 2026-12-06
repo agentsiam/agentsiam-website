@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { OUTLET_KINDS, type BlockedOutlet } from "@/lib/admin/blocked";
+import { OUTLET_KINDS, outletProblem, type BlockedOutlet } from "@/lib/admin/blocked";
 import { updateBlocked } from "@/lib/admin/store";
 import { today } from "@/lib/admin/types";
 
@@ -27,7 +27,11 @@ export async function POST(request: Request) {
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
@@ -49,6 +53,9 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  // An outlet the check could never match would sit on the list looking like protection.
+  const problem = outletProblem(kind, value);
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   const outlet: BlockedOutlet = {
     kind,

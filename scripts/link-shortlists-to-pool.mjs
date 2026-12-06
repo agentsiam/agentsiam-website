@@ -61,7 +61,7 @@ for (const file of files) {
       continue;
     }
     const wanted = normalisedName(candidate.property_name ?? "");
-    const match = rowsOf(pool).find((row) => normalisedName(row.name) === wanted);
+    const match = wanted ? rowsOf(pool).find((row) => normalisedName(row.name) === wanted) : undefined;
     const facts = poolFactsFromCandidate(candidate);
 
     if (match) {

@@ -909,13 +909,33 @@ export async function addRegistration(values: Partial<Registration>, who: string
 }
 
 /**
- * The pool row a shortlist candidate is, creating it if the pool has never seen this
- * building, and recording that it was put to this lead.
+ * The pool row a candidate is, found without writing anything, or null when the pool has
+ * never seen this building.
  *
- * Three ways to find the row, in order. The `property_id` the candidate already carries.
- * Failing that, a row whose name matches once punctuation and case stop mattering, which is
- * what keeps a second save from making a second row and what lets the pool rows that
- * predate the link be adopted rather than duplicated. Failing both, a new row.
+ * Two ways to find it, in order. The `property_id` the candidate already carries. Failing
+ * that, a row whose name matches once punctuation and case stop mattering, which is what
+ * keeps a second save from making a second row and what lets the pool rows that predate the
+ * link be adopted rather than duplicated. A name `normalisedName` cannot tell from another,
+ * one with no letters in it, matches nothing, so two buildings never share a row because
+ * both names were empty to the comparison.
+ */
+export function poolRowFor(
+  candidate: Pick<Candidate, "property_id" | "property_name">,
+  properties: PoolProperty[],
+): PoolProperty | null {
+  if (candidate.property_id) {
+    const byId = properties.find((property) => property.property_id === candidate.property_id);
+    if (byId) return byId;
+  }
+  const wanted = normalisedName(candidate.property_name);
+  if (!wanted) return null;
+  return properties.find((property) => normalisedName(property.name) === wanted) ?? null;
+}
+
+/**
+ * The pool row a shortlist candidate is, creating it if the pool has never seen this
+ * building, and recording that it was put to this lead. `poolRowFor` finds the row; failing
+ * that, a new one is added.
  *
  * `offered_to` is added to and never taken away. It records that a property was put to a
  * lead, which stays true after the lead closes and after the candidate is removed from the
@@ -928,21 +948,21 @@ export async function linkCandidateToPool(
   candidate: Candidate,
   leadId: string,
   who: string,
+  /** The pool as the caller already read it, to look the row up in without reading the
+   * file twice. The write itself always works on the file as it is. */
+  pool?: PoolProperty[],
 ): Promise<string> {
-  const properties = await readProperties();
-  const wanted = normalisedName(candidate.property_name);
-
-  const existing =
-    (candidate.property_id
-      ? properties.find((property) => property.property_id === candidate.property_id)
-      : undefined) ??
-    properties.find((property) => normalisedName(property.name) === wanted);
+  const properties = pool ?? (await readProperties());
+  const existing = poolRowFor(candidate, properties);
 
   const facts = poolFactsFromCandidate(candidate);
 
   if (!existing) {
     return addProperty(
       {
+        // Every pool row says something about its licence, and a candidate that knows
+        // nothing about it has said nothing, so a new row starts where every row does.
+        short_stay_licence: "unknown",
         ...facts,
         offered_to: leadId,
         first_contact_date: today(),
@@ -960,14 +980,88 @@ export async function linkCandidateToPool(
     );
   }
 
-  const offered = addOfferedTo(existing.offered_to, leadId);
-  const changes: Partial<PoolProperty> = { ...facts };
-  if (offered !== existing.offered_to) changes.offered_to = offered;
-
-  // updateCsv writes nothing when the bytes would not change, so a save that tells the pool
-  // only what it already knew leaves no commit behind.
-  await updateProperty(existing.property_id, changes, who);
+  await mergeIntoPoolRow(existing.property_id, facts, leadId, who);
   return existing.property_id;
+}
+
+/**
+ * Record on a pool row that it was put to a lead, and change nothing else on it. What Add
+ * from pool writes: the candidate's facts came from this row, so writing them back could
+ * only lose what the row says in words the candidate's fixed lists do not have.
+ */
+export async function recordOffer(propertyId: string, leadId: string, who: string): Promise<void> {
+  if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
+  await mergeIntoPoolRow(propertyId, {}, leadId, who);
+}
+
+/**
+ * Merge a candidate's facts into an existing pool row and add the lead to `offered_to`.
+ *
+ * The changes are worked out against the row as the file holds it inside the write, not as
+ * it was read before, so a retry after a conflict merges into the newer row rather than
+ * putting back the older one. updateCsv writes nothing when the bytes would not change, so a
+ * save that tells the pool only what it already knew leaves no commit behind.
+ */
+async function mergeIntoPoolRow(
+  id: string,
+  facts: Partial<PoolProperty>,
+  leadId: string,
+  who: string,
+): Promise<void> {
+  const rowIn = (text: string) => parseCsvObjects(text).find((row) => row.property_id === id);
+  await updateCsv(
+    POOL_FILE,
+    (text) => {
+      const row = rowIn(text);
+      if (!row) throw new StoreError(`${id} is no longer in the property pool.`);
+      const changes = poolChanges(row, facts, leadId);
+      return Object.keys(changes).length > 0
+        ? updateCsvRow(text, "property_id", id, changes)
+        : text;
+    },
+    (before) => {
+      const row = rowIn(before);
+      const words = row ? describeRowChange(PROPERTY, row, poolChanges(row, facts, leadId)) : "";
+      const base = `Property ${id} edited in the admin by ${who}`;
+      return words ? `${base}: ${words}` : base;
+    },
+  );
+}
+
+/**
+ * The cells a candidate's facts change in its pool row.
+ *
+ * A value the row already holds is not a change. `offered_to` gains the lead and loses
+ * nothing. The contact channel is added to the row's list rather than written over it: the
+ * row lists every channel the owner uses and a candidate names the one it is worked in, so
+ * writing "phone" over "phone; WhatsApp; email" lost two ways of reaching the owner.
+ */
+function poolChanges(
+  row: Record<string, string>,
+  facts: Partial<PoolProperty>,
+  leadId: string,
+): Record<string, string> {
+  const changes: Record<string, string> = {};
+  for (const [column, value] of Object.entries(facts)) {
+    if (typeof value !== "string") continue;
+    const current = row[column] ?? "";
+    const next = column === "contact_channel" ? withChannel(current, value) : value;
+    if (next !== current) changes[column] = next;
+  }
+  const offered = addOfferedTo(row.offered_to ?? "", leadId);
+  if (offered !== (row.offered_to ?? "")) changes.offered_to = offered;
+  return changes;
+}
+
+/** A channel list with one more channel in it, or the list unchanged when it already names
+ * that channel. The pool separates channels with semicolons. */
+function withChannel(list: string, channel: string): string {
+  const channels = list
+    .split(/[;,]/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (channels.some((entry) => entry.toLowerCase() === channel.trim().toLowerCase())) return list;
+  return [...channels, channel.trim()].join("; ");
 }
 
 /* ---------------------------------------------------------------------------------------
@@ -1028,9 +1122,19 @@ async function listStored(path: string): Promise<string[]> {
 
 const POOL_PHOTOS = `${CRM}/property-pool-photos`;
 
-/** A photo file name this will serve: an image extension, and nothing that could climb out
- * of the folder. Files that are not photos, a README or a note, are simply not listed. */
-const PHOTO_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp)$/i;
+/**
+ * A photo file name this will serve: an image extension, and nothing that could climb out of
+ * the folder or hide in it, so no slash or backslash, no control character and no leading dot.
+ * Files that are not photos, a README or a note, are simply not listed. The rule used to take
+ * only ASCII letters, digits, dots, dashes and underscores, and only JPEG, PNG and WebP, so a
+ * photo named with a space or in Thai, or saved by an iPhone as HEIC, was silently left out.
+ */
+const PHOTO_NAME = /^(?!\.)[^/\\\p{Cc}]{1,200}\.(?:jpe?g|png|webp|gif|avif|heic|heif)$/iu;
+
+/** HEIC and HEIF, the iPhone's own formats, which the resizer here cannot read. */
+export function isHeic(name: string): boolean {
+  return /\.hei[cf]$/i.test(name);
+}
 
 /** The photos kept for one pool property, by file name, in name order. Empty when the
  * property has no folder. The README names them by room, so name order groups the rooms. */
@@ -1047,12 +1151,15 @@ export async function listPoolPhotos(propertyId: string): Promise<string[]> {
  * names fall back to the first.
  */
 export function coverPhoto(names: string[]): string | null {
+  // A HEIC photo cannot be made into a thumbnail, and most browsers cannot show it, so it is
+  // never the one picture a house is chosen by.
+  const shown = names.filter((name) => !isHeic(name));
   const preferred = ["living", "exterior", "view", "pool", "garden", "bedroom"];
   for (const room of preferred) {
-    const hit = names.find((name) => name.toLowerCase().includes(room));
+    const hit = shown.find((name) => name.toLowerCase().includes(room));
     if (hit) return hit;
   }
-  return names[0] ?? null;
+  return shown[0] ?? null;
 }
 
 /** One pool photo's bytes, or null when it is not there. Raw from the contents API: the
@@ -1071,8 +1178,11 @@ export async function readPoolPhoto(propertyId: string, name: string): Promise<B
     }
   }
 
+  // Each part of the path encoded on its own: encodeURI leaves "#" and "?" as they are, and a
+  // photo name may hold either.
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(
-    `https://api.github.com/repos/${REPO}/contents/${encodeURI(path)}?ref=${encodeURIComponent(BRANCH)}`,
+    `https://api.github.com/repos/${REPO}/contents/${encoded}?ref=${encodeURIComponent(BRANCH)}`,
     {
       headers: {
         Authorization: `Bearer ${TOKEN}`,

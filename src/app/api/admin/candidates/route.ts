@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { candidateFacts, findBlocked, refusalReason } from "@/lib/admin/blocked";
+import { NEW_CANDIDATE } from "@/lib/admin/routes";
+import {
+  candidateFacts,
+  findBlocked,
+  findBlockedPoolRow,
+  refusalReason,
+} from "@/lib/admin/blocked";
 import {
   LEAD_ID,
   linkCandidateToPool,
+  poolRowFor,
   readBlocked,
   readLead,
+  readProperties,
+  readShortlist,
   updateShortlist,
 } from "@/lib/admin/store";
 import {
@@ -22,6 +31,7 @@ import {
   today,
   type Candidate,
   type CandidateStatus,
+  type PoolProperty,
 } from "@/lib/admin/types";
 
 // Node runtime: the store reads the filesystem when it is pointed at a local checkout.
@@ -42,21 +52,28 @@ export const runtime = "nodejs";
  * in the same second cannot lose one.
  */
 
+/**
+ * The longest each free-text field may be, with the form's label for it. A longer value is
+ * refused, never cut: a candidate added from the pool carries the pool row's own values,
+ * and the save writes them back to that row, so a value cut at 120 characters shortened the
+ * pool's name and contact for good, once mid-way through a profile link and once inside a
+ * bracketed note, which then reached the owner message. The limits sit well above anything
+ * the pool holds, so a value from the pool always fits.
+ */
 const MAX = {
-  property_name: 120,
-  source_link: 500,
-  contact_handle: 120,
-  area: 120,
-  map_link: 500,
-  bedrooms: 40,
-  bed_set_up: 120,
-  transport_if_not_walkable: 300,
-  asked_on: 10,
-  availability_confirmed_on: 10,
-  rejected_reason: 400,
-  notes: 4000,
-  photo_link: 500,
-};
+  property_name: { max: 300, label: "Property name" },
+  source_link: { max: 2000, label: "Source link" },
+  contact_handle: { max: 500, label: "Handle on that channel" },
+  area: { max: 500, label: "Area" },
+  map_link: { max: 2000, label: "Map link" },
+  bedrooms: { max: 200, label: "Bedrooms" },
+  bed_set_up: { max: 500, label: "Bed set-up" },
+  transport_if_not_walkable: { max: 1000, label: "Transport offered instead" },
+  rejected_reason: { max: 1000, label: "Why it was rejected" },
+  notes: { max: 4000, label: "Notes" },
+} as const;
+
+const MAX_PHOTO_LINK = 2000;
 
 const MAX_PHOTO_LINKS = 20;
 
@@ -65,8 +82,8 @@ const MAX_PRICE_THB = 50_000_000;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function text(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function oneOf(value: unknown, allowed: readonly string[], fallback = ""): string | null {
@@ -82,13 +99,48 @@ function badRequest(error: string, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error, ...extra }, { status: 400 });
 }
 
+/**
+ * Another candidate on the shortlist that is already this pool row, when this save would
+ * make a second one, or null. One pool house is one candidate per lead, the rule Add from
+ * pool keeps: the form could add the same house a second time under its own name, and the
+ * lead then carried two answers, two prices and two "asked" dates for one building. A
+ * candidate that already pointed at the house before this save is not refused, so a pair
+ * written before this rule can still be edited, and one of them removed.
+ */
+function sameHouse(candidates: Candidate[], propertyId: string, id: string): Candidate | null {
+  if (!propertyId) return null;
+  const before = id ? candidates.find((entry) => entry.id === id) : undefined;
+  if (before?.property_id === propertyId) return null;
+  return candidates.find((entry) => entry.property_id === propertyId && entry.id !== id) ?? null;
+}
+
+function alreadyThere(propertyId: string, twin: Candidate): string {
+  return (
+    `${propertyId} is already on this shortlist as ${twin.property_name || twin.id}. Open that ` +
+    `candidate and change it there; nothing was saved.`
+  );
+}
+
+/** Thrown from inside the shortlist write when another save put the same house there first. */
+class SameHouseError extends Error {}
+
+/**
+ * Thrown from inside the shortlist write when the candidate to remove is not on the file as
+ * it is at that moment, so the write stops before anything is written.
+ */
+class NotOnShortlist extends Error {}
+
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
   let body: { leadId?: unknown; candidate?: unknown };
   try {
-    body = (await request.json()) as { leadId?: unknown; candidate?: unknown };
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as { leadId?: unknown; candidate?: unknown };
   } catch {
     return badRequest("Malformed request.");
   }
@@ -103,7 +155,19 @@ export async function POST(request: Request) {
   const lead = await readLead(leadId);
   if (!lead) return NextResponse.json({ error: `No lead ${leadId}.` }, { status: 404 });
 
-  const propertyName = text(incoming.property_name, MAX.property_name);
+  const typed = Object.fromEntries(
+    Object.keys(MAX).map((key) => [key, text(incoming[key])]),
+  ) as Record<keyof typeof MAX, string>;
+  for (const [key, { max, label }] of Object.entries(MAX)) {
+    const length = typed[key as keyof typeof MAX].length;
+    if (length > max) {
+      return badRequest(
+        `${label} is ${length} characters long, and a candidate keeps at most ${max}. Shorten it and save again; nothing was saved.`,
+      );
+    }
+  }
+
+  const propertyName = typed.property_name;
   if (!propertyName) return badRequest("A candidate needs a property name.");
 
   const channel = oneOf(incoming.contact_channel, CONTACT_CHANNELS);
@@ -135,42 +199,48 @@ export async function POST(request: Request) {
     price = Math.round(parsed);
   }
 
-  const confirmedOn = text(incoming.availability_confirmed_on, MAX.availability_confirmed_on);
+  const confirmedOn = text(incoming.availability_confirmed_on);
   if (confirmedOn && !ISO_DATE.test(confirmedOn)) {
     return badRequest("The date the owner confirmed has to be a date.");
   }
 
-  const askedOn = text(incoming.asked_on, MAX.asked_on);
+  const askedOn = text(incoming.asked_on);
   if (askedOn && !ISO_DATE.test(askedOn)) {
     return badRequest("The date the owner was asked has to be a date.");
   }
 
   const photoLinks = Array.isArray(incoming.photo_links)
-    ? incoming.photo_links
-        .map((link) => text(link, MAX.photo_link))
-        .filter(Boolean)
-        .slice(0, MAX_PHOTO_LINKS)
+    ? incoming.photo_links.map((link) => text(link)).filter(Boolean)
     : [];
+  if (photoLinks.length > MAX_PHOTO_LINKS) {
+    return badRequest(
+      `A candidate keeps at most ${MAX_PHOTO_LINKS} photo links, and this has ${photoLinks.length}. Keep the best ${MAX_PHOTO_LINKS} and save again.`,
+    );
+  }
+  const longLink = photoLinks.findIndex((link) => link.length > MAX_PHOTO_LINK);
+  if (longLink >= 0) {
+    return badRequest(
+      `Photo link ${longLink + 1} is longer than ${MAX_PHOTO_LINK} characters. Paste a shorter link to the photo and save again.`,
+    );
+  }
 
   const candidate: Candidate = {
     ...emptyCandidate(),
-    id: text(incoming.id, 64),
+    id: text(incoming.id).slice(0, 64),
     // Carried through from the stored candidate rather than typed. A pool id the caller
     // invented is checked against the pool before it is believed, in linkCandidateToPool.
-    property_id: text(incoming.property_id, 16),
+    property_id: text(incoming.property_id).slice(0, 16),
     property_name: propertyName,
-    source_link: text(incoming.source_link, MAX.source_link),
+    source_link: typed.source_link,
     contact_channel: channel,
-    contact_handle: text(incoming.contact_handle, MAX.contact_handle),
-    area: text(incoming.area, MAX.area),
-    map_link: text(incoming.map_link, MAX.map_link),
-    bedrooms: text(incoming.bedrooms, MAX.bedrooms),
-    bed_set_up: text(incoming.bed_set_up, MAX.bed_set_up),
+    contact_handle: typed.contact_handle,
+    area: typed.area,
+    map_link: typed.map_link,
+    bedrooms: typed.bedrooms,
+    bed_set_up: typed.bed_set_up,
     pool,
     walkable,
-    transport_if_not_walkable: walkable === "no"
-      ? text(incoming.transport_if_not_walkable, MAX.transport_if_not_walkable)
-      : "",
+    transport_if_not_walkable: walkable === "no" ? typed.transport_if_not_walkable : "",
     licence,
     asked_on: askedOn,
     available,
@@ -179,9 +249,8 @@ export async function POST(request: Request) {
     price_includes_everything: includesEverything,
     photo_links: photoLinks,
     status: status as CandidateStatus,
-    rejected_reason:
-      status === "rejected" ? text(incoming.rejected_reason, MAX.rejected_reason) : "",
-    notes: text(incoming.notes, MAX.notes),
+    rejected_reason: status === "rejected" ? typed.rejected_reason : "",
+    notes: typed.notes,
   };
 
   if (candidate.status === "rejected" && !candidate.rejected_reason) {
@@ -216,6 +285,51 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: refusalReason(match), blocked: true }, { status: 422 });
   }
 
+  // The pool row this candidate is, when the pool already has it, is checked as well, with
+  // the same check Add from pool makes. A candidate typed by name with no contact carries
+  // nothing to match, and the save then linked it to a blocked operator's pool row whose
+  // contact would have refused it.
+  let properties: PoolProperty[];
+  try {
+    properties = await readProperties();
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error: `The candidate was not saved, because the property pool could not be read. ${
+          error instanceof Error ? error.message : ""
+        }`.trim(),
+      },
+      { status: 502 },
+    );
+  }
+  const poolRow = poolRowFor(candidate, properties);
+  const rowMatch = poolRow ? findBlockedPoolRow(blockedList, poolRow) : null;
+  if (rowMatch) {
+    return NextResponse.json({ error: refusalReason(rowMatch), blocked: true }, { status: 422 });
+  }
+
+  // Asked before anything is written, so a refused second copy leaves the pool untouched.
+  // Asked again inside the shortlist write, against the file as it is then.
+  if (poolRow) {
+    let current;
+    try {
+      current = await readShortlist(leadId);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: `The candidate was not saved, because the shortlist could not be read. ${
+            error instanceof Error ? error.message : ""
+          }`.trim(),
+        },
+        { status: 502 },
+      );
+    }
+    const twin = sameHouse(current.candidates, poolRow.property_id, candidate.id);
+    if (twin) {
+      return NextResponse.json({ error: alreadyThere(poolRow.property_id, twin) }, { status: 409 });
+    }
+  }
+
   // The pool row first, so the candidate is saved already carrying its `property_id` and
   // one shortlist commit covers the whole save. A pool row written here and then a
   // shortlist save that fails leaves a property in the pool with no candidate pointing at
@@ -223,7 +337,7 @@ export async function POST(request: Request) {
   // on the next attempt, because the match falls back to the name.
   let propertyId = candidate.property_id;
   try {
-    propertyId = await linkCandidateToPool(candidate, leadId, session.who);
+    propertyId = await linkCandidateToPool(candidate, leadId, session.who, properties);
   } catch (error) {
     return NextResponse.json(
       {
@@ -242,6 +356,8 @@ export async function POST(request: Request) {
       leadId,
       (current) => {
         const candidates = [...current.candidates];
+        const twin = sameHouse(candidates, candidate.property_id, candidate.id);
+        if (twin) throw new SameHouseError(alreadyThere(candidate.property_id, twin));
         const existing = candidate.id
           ? candidates.findIndex((entry) => entry.id === candidate.id)
           : -1;
@@ -257,10 +373,12 @@ export async function POST(request: Request) {
         } else {
           candidates.push({
             ...candidate,
-            id: candidateId(
-              candidate.property_name,
-              candidates.map((entry) => entry.id),
-            ),
+            // "new" is the address of the empty form, so a candidate given it as its id
+            // could never be opened. It counts as taken, and such a name gets "new-2".
+            id: candidateId(candidate.property_name, [
+              ...candidates.map((entry) => entry.id),
+              NEW_CANDIDATE,
+            ]),
             added_by: session.who,
             added_on: now,
             updated_by: session.who,
@@ -280,7 +398,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "The save did not land." },
-      { status: 502 },
+      { status: error instanceof SameHouseError ? 409 : 502 },
     );
   }
 }
@@ -291,7 +409,11 @@ export async function DELETE(request: Request) {
 
   let body: { leadId?: unknown; id?: unknown };
   try {
-    body = (await request.json()) as { leadId?: unknown; id?: unknown };
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as { leadId?: unknown; id?: unknown };
   } catch {
     return badRequest("Malformed request.");
   }
@@ -300,18 +422,45 @@ export async function DELETE(request: Request) {
   const id = typeof body.id === "string" ? body.id : "";
   if (!LEAD_ID.test(leadId) || !id) return badRequest("Which candidate, on which lead?");
 
+  // A removal that removes nothing writes nothing. Before this check, removing from a lead
+  // that does not exist answered "ok" and created a shortlist file for it, and removing a
+  // candidate that was already gone re-dated the file in a commit that changed nothing else.
+  let lead;
+  try {
+    lead = await readLead(leadId);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "The leads list is not readable." },
+      { status: 502 },
+    );
+  }
+  if (!lead) return NextResponse.json({ error: `No lead ${leadId}.` }, { status: 404 });
+
   try {
     await updateShortlist(
       leadId,
-      (current) => ({
-        lead_id: leadId,
-        updated_on: today(),
-        candidates: current.candidates.filter((entry) => entry.id !== id),
-      }),
+      (current) => {
+        if (!current.candidates.some((entry) => entry.id === id)) throw new NotOnShortlist();
+        return {
+          lead_id: leadId,
+          updated_on: today(),
+          candidates: current.candidates.filter((entry) => entry.id !== id),
+        };
+      },
       `Shortlist ${leadId}: remove ${id} (${session.who} via the admin)`,
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof NotOnShortlist) {
+      return NextResponse.json(
+        {
+          error:
+            `No candidate ${id} on ${leadId}, so nothing was removed. Reload the lead page to ` +
+            `see its shortlist as it is now.`,
+        },
+        { status: 404 },
+      );
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "The removal did not land." },
       { status: 502 },

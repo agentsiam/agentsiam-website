@@ -13,6 +13,8 @@
  * screen says so instead of implying the check is complete.
  */
 
+import type { PoolProperty } from "./types";
+
 export type BlockedOutlet = {
   kind: string;
   value: string;
@@ -50,16 +52,55 @@ export type BlockedMatch = {
 
 export const OUTLET_KINDS = ["domain", "link", "phone", "handle", "name"] as const;
 
-/** Letters and digits only, lowercased. Everything else is punctuation someone typed one of
- * several ways: @poolvilla-cnx, poolvilla cnx and Poolvilla-CNX are one handle. */
+/** Letters and digits only, of any script, lowercased and in one Unicode form. Everything
+ * else is punctuation someone typed one of several ways: @poolvilla-cnx, poolvilla cnx and
+ * Poolvilla-CNX are one handle. Thai keeps its vowel and tone marks, which are part of the
+ * word: reduced to a to z, a Thai name was empty and an outlet written in Thai could never
+ * match anything. */
 function letters(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 }
 
-/** Digits only. Phone numbers are written with and without a country code, with spaces,
- * dashes and brackets, so the last nine digits are what actually identify one in Thailand. */
+/** How long a `letters` key is, for the four-character floor. Vowel and tone marks do not
+ * count, so a Thai word is measured by its letters, as a Latin one is: บ้าน, "house", is three
+ * and would otherwise pass as four and match half the pool. */
+function keyLength(key: string): number {
+  return key.replace(/\p{M}/gu, "").length;
+}
+
+/** Digits only. */
 function digits(value: string): string {
   return value.replace(/[^0-9]/g, "");
+}
+
+/** The shortest number this will match on, and how much of a blocked number is compared. */
+const PHONE_DIGITS = 8;
+
+/**
+ * The key a blocked phone number is matched on: its last eight digits. Numbers are written
+ * with and without the country code and with and without the leading 0, so the end of the
+ * number is what identifies it: a Bangkok or Chiang Mai landline is eight digits after that
+ * 0 and a mobile nine, and both end in the same eight however they are written. Null when
+ * there are too few digits to identify anything.
+ */
+function phoneKey(value: string): string | null {
+  const all = digits(value);
+  return all.length >= PHONE_DIGITS ? all.slice(-PHONE_DIGITS) : null;
+}
+
+/**
+ * The runs of a text that could be phone numbers, each as its digits: digits with the
+ * spaces, dots, dashes, brackets and plus signs people write between them, split at anything
+ * else. Comparing the whole text's digits missed a blocked number with more digits after
+ * it, "081 234 5678, LINE: villa2024", because the 2024 became part of the number.
+ */
+function digitRuns(value: string): string[] {
+  return (value.match(/[+\d][\d\s().+-]*/g) ?? []).map(digits).filter(Boolean);
+}
+
+/** The web addresses written inside a sentence, such as a pool row's source. */
+function linksIn(text: string): string[] {
+  return text.match(/(?:https?:\/\/|www\.)[^\s,;"'<>()]+/gi) ?? [];
 }
 
 function host(link: string): string | null {
@@ -144,13 +185,15 @@ function matchOutlet(
   }
 
   if (outlet.kind === "phone") {
-    const wanted = digits(target).slice(-9);
-    if (wanted.length < 8) return null;
+    const wanted = phoneKey(target);
+    if (!wanted) return null;
     for (const handle of candidate.handles) {
-      if (digits(handle).endsWith(wanted)) return { field: "the contact", value: handle };
+      if (digitRuns(handle).some((run) => run.includes(wanted))) {
+        return { field: "the contact", value: handle };
+      }
     }
     for (const link of candidate.links) {
-      if (digits(link).endsWith(wanted)) return { field: "a link", value: link };
+      if (digitRuns(link).some((run) => run.includes(wanted))) return { field: "a link", value: link };
     }
     return null;
   }
@@ -158,7 +201,7 @@ function matchOutlet(
   if (outlet.kind === "handle") {
     const wanted = letters(target);
     // A two-letter handle would match half the world. Four is the shortest that identifies.
-    if (wanted.length < 4) return null;
+    if (keyLength(wanted) < 4) return null;
     for (const handle of candidate.handles) {
       if (letters(handle).includes(wanted)) return { field: "the contact", value: handle };
     }
@@ -173,7 +216,7 @@ function matchOutlet(
 
   if (outlet.kind === "name") {
     const wanted = letters(target);
-    if (wanted.length < 4) return null;
+    if (keyLength(wanted) < 4) return null;
     if (letters(candidate.name).includes(wanted)) {
       return { field: "the property name", value: candidate.name };
     }
@@ -228,4 +271,68 @@ export function candidateFacts(candidate: {
     links: [candidate.source_link, candidate.map_link, ...candidate.photo_links],
     handles: [candidate.contact_handle],
   };
+}
+
+type PoolRowFacts = Pick<
+  PoolProperty,
+  "property_id" | "name" | "source" | "map_link" | "contact_handle" | "line_id"
+>;
+
+/**
+ * Everywhere on a pool row a blocked outlet can hide: the name, the source, the links
+ * written inside the source, the map link, the contact and the LINE ID. Wider than the
+ * candidate made from the row, on purpose: a pool row's source is usually a sentence with
+ * the link inside it, which that candidate drops, and its LINE ID has no field on a
+ * candidate at all.
+ */
+export function poolFacts(row: PoolRowFacts): CandidateFacts {
+  const source = row.source ?? "";
+  return {
+    propertyName: row.name ?? "",
+    links: [...linksIn(source), source, row.map_link ?? ""],
+    handles: [row.contact_handle ?? "", row.line_id ?? ""],
+  };
+}
+
+/**
+ * The first outlet a pool row matches, worded as the pool row's, or null.
+ *
+ * One check for every way a pool house reaches a lead: Add from pool, a candidate typed by
+ * name that the save links to the row, and the top five on the lead's page. A candidate
+ * typed with no contact used to pass while Add from pool refused the same house, because
+ * only the candidate's own fields were checked.
+ */
+export function findBlockedPoolRow(list: BlockedList, row: PoolRowFacts): BlockedMatch | null {
+  const match = findBlocked(list, poolFacts(row));
+  return match ? { ...match, field: `${match.field} on pool row ${row.property_id}` } : null;
+}
+
+/**
+ * Why an outlet could never match anything, or null when it can. Asked before an outlet is
+ * added, because one the check can never catch sits on the list looking like protection: a
+ * phone number with too few digits, a name or handle with fewer than four letters once the
+ * punctuation is gone, a domain that is not one.
+ */
+export function outletProblem(kind: string, value: string): string | null {
+  const target = value.trim();
+  if (kind === "domain") {
+    const name = host(target);
+    return name && name.includes(".")
+      ? null
+      : "That is not a domain. Write it as example.com, with no spaces.";
+  }
+  if (kind === "link") {
+    return flatLink(target).length >= 4 ? null : "That link is too short to identify anything.";
+  }
+  if (kind === "phone") {
+    return phoneKey(target)
+      ? null
+      : `A phone number needs at least ${PHONE_DIGITS} digits, or it would match other numbers.`;
+  }
+  if (kind === "handle" || kind === "name") {
+    return keyLength(letters(target)) >= 4
+      ? null
+      : "That needs at least four letters or digits once punctuation is left out, or it would match half the world.";
+  }
+  return null;
 }
