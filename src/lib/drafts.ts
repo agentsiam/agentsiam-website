@@ -231,14 +231,44 @@ export async function createDraft(input: {
   return { ok: true, value: draft };
 }
 
+/**
+ * Hold a draft's lock while `act` runs, or refuse when someone else holds it. Sending and
+ * discarding both take it. A discard that landed while a send was out was written over by the
+ * send's own record a moment later, so the draft went back to pending, or to sent, after the
+ * person had been told it was discarded. With the lock, a discard during a send is refused and
+ * says so, and one that is accepted stays.
+ */
+async function holdingLock<T>(id: string, who: string, act: () => Promise<Result<T>>): Promise<Result<T>> {
+  const locked = await redis<string | null>(["SET", lockKey(id), who, "NX", "EX", LOCK_SECONDS]);
+  if (locked !== "OK") {
+    return {
+      ok: false,
+      status: 409,
+      error: "Someone else is sending or discarding this draft right now. Reload in a moment to see how it ended.",
+    };
+  }
+  try {
+    return await act();
+  } catch (error) {
+    if (error instanceof UnreadableDraft) return { ok: false, status: 409, error: error.message };
+    throw error;
+  } finally {
+    await redis(["DEL", lockKey(id)]).catch(() => undefined);
+  }
+}
+
 /** Withdraw or decline a draft that has not been sent. */
 export async function discardDraft(id: string, who: string): Promise<Result<Draft>> {
-  const draft = await getDraft(id);
-  if (!draft) return { ok: false, status: 404, error: "No draft with that id." };
-  if (draft.status !== "pending") return { ok: false, status: 409, error: `This draft is already ${draft.status}.` };
-  const decided: Draft = { ...draft, status: "discarded", decidedBy: who, decidedTs: now() };
-  await putDraft(decided);
-  return { ok: true, value: decided };
+  if (!id) return { ok: false, status: 400, error: "Which draft? The id is missing." };
+  return holdingLock(id, who, async () => {
+    // Read after the lock, so a draft just sent is seen as sent.
+    const draft = await getDraft(id);
+    if (!draft) return { ok: false, status: 404, error: "No draft with that id." };
+    if (draft.status !== "pending") return { ok: false, status: 409, error: `This draft is already ${draft.status}.` };
+    const decided: Draft = { ...draft, status: "discarded", decidedBy: who, decidedTs: now() };
+    await putDraft(decided);
+    return { ok: true, value: decided };
+  });
 }
 
 /**
@@ -252,10 +282,9 @@ export async function sendDraft(id: string, who: string, approvedText: string): 
   if (!text) return { ok: false, status: 400, error: "There is nothing to send." };
   if (text.length > MAX_TEXT) return { ok: false, status: 400, error: `A message is at most ${MAX_TEXT} characters.` };
 
-  const locked = await redis<string | null>(["SET", lockKey(id), who, "NX", "EX", LOCK_SECONDS]);
-  if (locked !== "OK") return { ok: false, status: 409, error: "Someone else is sending this draft right now." };
-  try {
-    // Read after the lock, so a draft the other person has just sent is seen as sent.
+  if (!id) return { ok: false, status: 400, error: "Which draft? The id is missing." };
+  return holdingLock(id, who, async () => {
+    // Read after the lock, so a draft the other person has just sent or discarded is seen so.
     const draft = await getDraft(id);
     if (!draft) return { ok: false, status: 404, error: "No draft with that id." };
     if (draft.status !== "pending") return { ok: false, status: 409, error: `This draft is already ${draft.status}.` };
@@ -305,9 +334,7 @@ export async function sendDraft(id: string, who: string, approvedText: string): 
     return { ok: true, value: await recorded(done, () =>
       saveWhatsAppMessage({ id: sent.id, waId: draft.to, direction: "out", type: "text", body: text, ts: now(), sentBy: who }),
     ) };
-  } finally {
-    await redis(["DEL", lockKey(id)]).catch(() => undefined);
-  }
+  });
 }
 
 /** Write the sent message into its conversation, and say so on the draft when that fails:
