@@ -514,6 +514,10 @@ export async function checkPin(person: string, device: string, pin: string): Pro
   const record = await readPin(person);
   // Not counted: no PIN set is Paul's to fix and nothing she can get right.
   if (!record) return "unset";
+  // Not counted either: what is not four to eight digits is not a try at her PIN. It can never
+  // be right, and counting it let a post with no usable PIN in it, an empty one from a broken
+  // form or a number sent as JSON, lock her phone out of its codes without guessing anything.
+  if (!PIN_SHAPE.test(pin)) return "wrong";
 
   const count = await incr(pinFailKey(person, device), PIN_LOCK_SECONDS);
   if (count > PIN_MAX_FAILURES) return "locked";

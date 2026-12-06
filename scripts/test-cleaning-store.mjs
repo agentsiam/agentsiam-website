@@ -812,6 +812,16 @@ seed();
 check("with no PIN set, a try is not counted", await checkPin("da", careful, "4821"), "unset");
 check("so no count is left behind", stored(`cleaning:pinfail:da:${careful}`), null);
 
+console.log("\nposts with no PIN in them");
+seed();
+await setPin("da", "4821");
+const blank = (await spendEnrolToken(await createEnrolToken("da"), "4821", "blank")).device;
+const notPins = [];
+for (const sent of ["", "12", "abcd", "123456789", "48 21", "4821\n"]) notPins.push(await checkPin("da", blank, sent));
+check("anything that is not four to eight digits is told wrong", notPins.join(","), "wrong,wrong,wrong,wrong,wrong,wrong");
+check("and is not counted", stored(`cleaning:pinfail:da:${blank}`), null);
+check("so the right PIN after them still opens the codes", await checkPin("da", blank, "4821"), "ok");
+
 console.log("\ntwelve wrong PINs at once against one enrolment link");
 seed();
 await setPin("ting", "5150");
