@@ -140,7 +140,9 @@ export default async function AdminHome({
                       <span className="text-muted">none yet</span>
                     ) : (
                       <>
-                        <div>{candidates.length} candidates</div>
+                        <div>
+                          {candidates.length} {candidates.length === 1 ? "candidate" : "candidates"}
+                        </div>
                         <div className="text-xs text-muted">
                           {ready} ready to send{sent > 0 ? `, ${sent} sent or booked` : ""}
                         </div>
