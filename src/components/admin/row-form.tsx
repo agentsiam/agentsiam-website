@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { INPUT, Label } from "@/components/admin/fields";
+import { Caption, INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { DateChips } from "@/components/admin/reschedule";
@@ -68,16 +68,32 @@ function Field({
 }) {
   const id = `field-${field.key}`;
   const common = { id, className: INPUT, value, required: field.required };
+  const span = field.wide ? "sm:col-span-2" : "";
+
+  // A value shown but not editable has no input for a label to name, and a set of checkboxes
+  // is named as a group by its legend.
+  if (field.readOnly) {
+    return (
+      <div className={span || undefined}>
+        <Caption label={field.label} hint={field.hint} />
+        <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
+      </div>
+    );
+  }
+  if (field.kind === "multiselect") {
+    return (
+      <fieldset className={`min-w-0 ${span}`.trim()}>
+        <Caption as="legend" label={field.label} hint={field.hint} />
+        <MultiSelect field={field} value={value} onChange={onChange} />
+      </fieldset>
+    );
+  }
 
   return (
-    <div className={field.wide ? "sm:col-span-2" : undefined}>
+    <div className={span || undefined}>
       <Label htmlFor={id} label={field.label} hint={field.hint} />
-      {field.readOnly ? (
-        <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
-      ) : field.kind === "textarea" ? (
+      {field.kind === "textarea" ? (
         <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
-      ) : field.kind === "multiselect" ? (
-        <MultiSelect field={field} value={value} onChange={onChange} />
       ) : field.kind === "select" ? (
         <select {...common} onChange={(event) => onChange(event.target.value)}>
           <option value="">not set</option>
@@ -101,7 +117,7 @@ function Field({
           onChange={(event) => onChange(event.target.value)}
         />
       )}
-      {field.key === "next_action_date" && !field.readOnly ? <DateChips onPick={onChange} /> : null}
+      {field.key === "next_action_date" ? <DateChips onPick={onChange} /> : null}
     </div>
   );
 }

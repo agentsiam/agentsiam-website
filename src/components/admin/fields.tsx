@@ -25,3 +25,18 @@ export function Label({
     </label>
   );
 }
+
+/**
+ * A field's name and hint, looking as `Label` does, for what is not one input: the legend of a
+ * group of checkboxes, or the name over a value that is shown and cannot be edited. A label
+ * there pointed at nothing, so a screen reader heard a name with no field, and the boxes of a
+ * group had no name for the group.
+ */
+export function Caption({ label, hint, as: Tag = "div" }: { label: string; hint?: string; as?: "div" | "legend" }) {
+  return (
+    <Tag className="block">
+      <span className="block text-xs font-semibold text-muted">{label}</span>
+      {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
+    </Tag>
+  );
+}
