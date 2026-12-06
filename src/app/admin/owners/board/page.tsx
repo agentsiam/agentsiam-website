@@ -5,7 +5,7 @@ import { DueFlag } from "@/components/admin/readiness";
 import { BoardNotice, StageMove } from "@/components/admin/stage-move";
 import { StagePill } from "@/components/admin/stage-pill";
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { daysBetween } from "@/lib/admin/dates";
+import { agoWords } from "@/lib/admin/dates";
 import { byDue, dueOf, isoDay } from "@/lib/admin/readiness";
 import { ADMIN_OWNER_BOARD, ADMIN_OWNERS, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
@@ -26,10 +26,9 @@ export const dynamic = "force-dynamic";
 
 function lastContact(lead: OwnerLead, today: string): string {
   const day = isoDay(lead.last_contact_date);
-  if (!day) return "No contact recorded";
-  const days = daysBetween(day, today) ?? 0;
-  if (days <= 0) return "Last contact today";
-  return days === 1 ? "Last contact yesterday" : `Last contact ${days} days ago`;
+  // A day after today reads as in the future, not as today.
+  const ago = day ? agoWords(day, today) : "";
+  return ago ? `Last contact ${ago}` : "No contact recorded";
 }
 
 function Card({ lead, today }: { lead: OwnerLead; today: string }) {

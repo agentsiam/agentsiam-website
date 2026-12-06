@@ -9,7 +9,7 @@ import { RowForm } from "@/components/admin/row-form";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
-import { daysBetween, proseDate } from "@/lib/admin/dates";
+import { agoWords, proseDate } from "@/lib/admin/dates";
 import { isoDay, ownerGaps } from "@/lib/admin/readiness";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
@@ -112,7 +112,8 @@ export default async function OwnerPage({
   const history = historyEntries(values.history);
   const today = todayInBangkok();
   const contactDay = isoDay(values.last_contact_date);
-  const contactAgo = contactDay ? daysBetween(contactDay, today) : null;
+  // A day after today has not happened, so it reads as in the future rather than as today.
+  const contactAgo = contactDay ? agoWords(contactDay, today) : "";
   const latest = history[history.length - 1] ?? "";
 
   // The lead's properties, drawn inside the form's Source section: the pool rows that name
@@ -182,9 +183,9 @@ export default async function OwnerPage({
             {
               label: "Last contact",
               value:
-                contactDay && contactAgo !== null ? (
+                contactDay && contactAgo ? (
                   <>
-                    {contactAgo <= 0 ? "today" : contactAgo === 1 ? "yesterday" : `${contactAgo} days ago`}{" "}
+                    {contactAgo}{" "}
                     <span className="text-xs text-muted">{proseDate(contactDay)}</span>
                   </>
                 ) : (
