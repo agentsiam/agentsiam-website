@@ -362,11 +362,17 @@ is not in `partners.csv`; one moved to `accepted` or `signed` before the partner
 signed or while the partner is not `active`; one set to `signed` without the client it became,
 or with a signing date more than ninety days after it was registered, because by then it has
 lapsed and the property earns no commission; and a second registration holding a property
-another holds: one partner per property. Moving a registration to `lapsed` stays a person's
+another holds: one partner per property. An agreement dated after today, or on no real day, does
+not count as signed, and moving an accepted registration to another partner is checked against
+that partner's agreement. A property, owner lead or client the registration names has to exist,
+and a signed one needs real registered and signed days, signed no earlier than registered and
+no later than today. Its status is read trimmed and in any case, and a blank one as pending. Moving a registration to `lapsed` stays a person's
 act, done on its page.
 Whether a registered property was already ours is a person's call, so the registration's page
 shows what in the pool, the owner leads and the other registrations shares distinctive words with
-its owner or address, and decides nothing. The agent API does not reach either file.
+its owner or address, and decides nothing. Thai names and addresses are read as whole words, with
+titles and common words left out, and an address identical to one already registered is always
+shown. The agent API does not reach either file.
 
 **A lead's stage is checked against its own row before it is written.** A lead set to `lost`
 needs its lost reason and one set to `nurture` needs the date to pick it up again, on the admin
@@ -381,6 +387,16 @@ rather than written as `[object Object]`. A line takes up to 2,000 characters an
 them, and a number written with thousands separators is saved without them. A new record needs
 every required field, and a new owner or renter lead starts at `new`. The checks are
 `cleanChanges` in `src/lib/admin/records.ts`, which the admin and the agent API share.
+
+**A save is checked against what the page opened with.** `POST /api/admin/rows` takes an
+optional `expect`: for each field being changed, the value the page opened with, as text, and
+for a client's prose, `body`. If any of them has changed in the file since, nothing is saved: the
+answer is 409, `changed` lists the columns, and the form keeps the edits on screen and says to
+copy what is worth keeping before reloading. Without `expect` a save works as it always did. A
+save that would change nothing answers 400 "Nothing was changed, so nothing was saved.", which
+the screens read as nothing to save rather than as a failure; the agent API says "Nothing would
+change, so nothing was saved." A request body over 256 KB answers 413, and one that is not a
+single JSON object answers 400.
 
 **Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
 date, with closed leads last, and each lead carries what it is still missing: first what it needs
@@ -407,15 +423,37 @@ npm run check:csv
 node scripts/check-frontmatter.mjs
 ```
 
+`check-frontmatter.mjs` also writes values through the frontmatter editor and reads them back,
+line breaks, hashes, backslashes, words YAML reads as something else, a byte order mark and
+Windows line endings among them; given a path, it reads that copy of `agentsiam-consulting`
+instead. A client file keeps its byte order mark and line endings when saved. One whose
+frontmatter block cannot be found is named above the client list rather than left out, and its
+ID is never given to a new client.
+
+**Editing a CSV by hand.** A quotation mark opens a quoted cell only as the first character of a
+cell; anywhere else it is text. A cell that starts with a quote and never closes it on its line
+makes a save to the rows it covers refuse, naming the line. Two rows that carry one ID are named
+on that lead's page, which shows the first of them, and a save to the ID is refused, naming both
+lines. IDs can pass four digits: G-10000 follows G-9999. An enquiry file that does not hold one
+JSON object is named on its lead's page, and the lead is shown from its row. A store file over
+one megabyte is read through GitHub's blobs API, which the contents API stops short of.
+
 **A candidate and a pool property are the same building.** Saving a candidate finds its pool
-row by `property_id`, or by the name with punctuation and case ignored, and adds one only
-when neither matches, so sending a second renter to the same house does not make a second
-row. Only non-empty values cross, so a candidate with a blank area cannot wipe an area
-somebody filled in from a later phone call, and the per-stay facts, the price for these
-dates, whether it is free for them, the status on this shortlist, stay on the candidate where
-they belong. `offered_to` is added to and never emptied. `scripts/link-shortlists-to-pool.mjs`
+row by `property_id`, or by its name with punctuation, spaces and case ignored, in any script,
+so a Thai name finds its own row; a name with no letters in it matches nothing. It adds a row
+only when neither matches, so sending a second renter to the same house does not make a second
+row. A save adds to what the row knows and never takes from it: a blank or `unknown` never
+replaces a value, so a candidate with a blank area cannot wipe an area somebody filled in from
+a later phone call; a channel is added to the row's list rather than written over it; and a
+value too long for a candidate is refused, never cut short. The per-stay facts, the price for
+these dates, whether it is free for them, the status on this shortlist, stay on the candidate
+where they belong. `offered_to` is added to and never emptied. One pool house is one candidate
+on a shortlist: the form refuses a second, as Add from pool does. Add from pool writes the
+shortlist first and then notes the offer on the pool row; if that second write fails, pressing
+Add again finishes it without adding the house twice. `scripts/link-shortlists-to-pool.mjs`
 did this once to the candidates written before the link existed; it reports by default and
-writes only with `--write`.
+writes only with `--write`, and it predates the rule that a save never takes from the pool row,
+so it is not to be run again as it stands.
 
 **What "ready to send" means, and it is a judgement rather than a fact.** A candidate counts
 as ready when its availability reads `yes` rather than merely answered, because a property an
@@ -425,7 +463,9 @@ mine rather than the brief's, and both are on screen rather than buried in a gat
 
 **Four environment variables, all server-side**, documented in `.env.example`:
 `ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE`, and then either
-`CRM_GITHUB_TOKEN` for production or `CRM_LOCAL_PATH` for local development. Unset, the admin
+`CRM_GITHUB_TOKEN` for production or `CRM_LOCAL_PATH` for local development. The sign-in limit
+and sign-out also use the site's Upstash store, the same two variables as the conversations: see
+"Setting it up on Vercel". Unset, the admin
 fails closed: the sign-in page says it is not configured and nothing else answers. The token is
 a fine-grained GitHub token with Contents read and write on `agentsiam-consulting` and nothing
 else.
@@ -433,21 +473,33 @@ else.
 **What keeps it shut.** Three things, and only the first two actually stop anybody.
 `src/proxy.ts` reads the session cookie and turns a signed-out visitor away before any page
 renders. Every admin page and every `/api/admin` route then checks the session again for
-itself, because an edge check that reads a cookie cannot be the only thing between a URL and
+itself, because a proxy check that reads a cookie cannot be the only thing between a URL and
 the document store. On top of that the pages are `noindex, nofollow, nocache` and `robots.ts`
 disallows `/admin` and `/api/admin`, which keeps a well-behaved crawler away and nothing else:
 that line also publishes the fact that the path exists.
 
+**Nothing outside the admin acts through it.** The admin, its sign-in page and `/api/admin` are
+never shown inside another page, and `src/proxy.ts` refuses with 403 a change sent to
+`/api/admin` from any page but the admin's own, a subdomain of agentsiam.com included. curl and
+scripts send no browser headers, so they still reach the route's own sign-in check. The sign-in
+link follows only a path inside `/admin`.
+
 **The blocked-operator check.** AgentSiam goes to owners directly and never sources through
-another management company's channels. Saving a candidate matches its links and its contact
-against the list, and a match refuses the save and names the operator and the outlet. An outlet
+another management company's channels. Saving a candidate matches its links, its contact and
+its name against the list, and, for a pool house, the pool row's own source, map link, handles
+and name too, so a house typed in by name alone is still checked. A phone number matches on its
+last eight digits wherever they appear; names and handles match in any script, Thai included;
+an outlet needs at least four letters, or eight digits for a phone. A match refuses the save and
+names the operator and the outlet. Add from pool goes through the same check, and a pool house
+it refuses is never suggested in a lead's top five; while the list cannot be read, no pool house
+is suggested. An outlet
 can be added from `/admin/blocked`; removing one is a decision about who AgentSiam deals with
 and is made in the document store with a commit message saying why. One case no check can
 catch is on the list and said out loud on screen: a blocked operator co-hosting on an owner's
 own Airbnb account produces a listing that reads as the owner's.
 
-**Ready to send** is computed, never typed: available `yes`, a total price, a licence status,
-and at least one photo link. A status that asserts the candidate can go to a guest, `ready to
+**Ready to send** is computed, never typed: available `yes`, a total price above 0, a licence
+status, and at least one photo link, each a web address a guest can open. A status that asserts the candidate can go to a guest, `ready to
 send`, `sent to guest` or `booked`, is refused while any of the four is missing.
 
 ### Working the pipeline day to day
@@ -468,11 +520,16 @@ by the site, and the page says so.
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
-renter lead opens on its edit page, because a next step is what the queue is for.
+renter lead opens on its edit page, because a next step is what the queue is for. A queue holds
+at most 500. A record needing nothing goes on with Next. One that has gone since the queue
+started shows the admin's not-found page, with the queue strip to go on or stop.
 
 **The tabs carry counts.** Today shows what is overdue or due today, red while anything is
 overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
-page loads from `/api/admin/counts`, so a slow store never holds a page up. The tabs have a row
+page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
+once after a change saved in place: a quick reschedule, a board move, or a draft or review
+decided. While a lead file cannot be read, Today shows no number rather than one that leaves
+that file out. The tabs have a row
 of their own at every width: ten of them did not fit beside the logo even at 1240px.
 
 **A lead's stage is a path above its next step.** New to won in order, then the ways off it:
@@ -484,16 +541,20 @@ so the two cannot drift. Picking lost or nurture says at once what the save will
 one, or an ID finds renter leads, owner leads, pool houses, clients, partners and
 registrations, Thai names included, and the admin's own pages and "add" forms. The index is
 IDs, names and one line each from `/api/admin/search`; no contact detail goes to the browser.
+An ID typed without its hyphen, `L0003`, finds `L-0003`. While Find is open, Tab stays in its
+box and Escape closes it. The shortcuts go by key position, so a Thai layout works.
 
 **Both lead lists have views**: All, Open, Due now, No next step, Nurture and Closed, each with
 its count, each a link, kept while filtering. "All" is the default, so a list opened without a
-view is the list it always was.
+view is the list it always was. On the owner list the counts follow the filters in force.
 
 **The owner board, at `/admin/owners/board`.** A column per stage in the CRM README's order,
 each with its overdue count and the stage's meaning, and each card with its grade, ICP, due
 date, next action and days since the last contact. A card moves to another stage from the
 board: pick the stage, then Move, never on the change of the list alone, and lost asks why
-while nurture asks when, as the stage rule does.
+while nurture asks when, as the stage rule does. A move is checked against what the card
+showed: a stale move is refused and the board redrawn. Each move is announced, and focus follows
+the card.
 
 **A new owner lead is checked for duplicates while it is typed.** The same LINE account, LINE
 ID, phone number in any format, email address in any case, or name, Thai names included, shows
@@ -512,11 +573,18 @@ the owner lead and name filled in, because the README's exit criteria for won is
 changed: `Owner lead L-0003 edited in the admin by <name>: stage engaged to qualified;
 next action`. A stage, a status, a grade or a date is said from the old value to the new; free text
 is named and not repeated, because it is already in the file. The page lists the commits to the
-record's file that name it, from GitHub in production and from `git log` locally.
+record's file that name it, from GitHub in production and from `git log` locally: up to the
+file's latest thousand commits on GitHub, including those from before `renter-leads.csv` was
+renamed from `guest-leads.csv`. The page says when older ones were not searched. A line written
+by hand is shown whole.
 
 **The forms**: Cmd+S or Ctrl+S saves. Leaving a record with changes not saved asks first,
-whether by a link in the admin or by closing the tab. Quick dates sit under every next action
-date. A save says "Saved L-0003." on the page it lands on, for five seconds.
+whether by a link in the admin, Back or Forward, signing out, or closing the tab. The candidate
+form does the same. Quick dates sit under every next action date. A save says "Saved L-0003."
+on the page it lands on, for five seconds. A save is checked against the values the form was
+opened with, so a save over a colleague's change is refused with the edits kept, and a save that
+would change nothing says so. Back after a save shows the record as it now is. A record that is
+not there shows the admin's own not-found page.
 
 **Left for a decision rather than built**: a fixed list of lost reasons, a number of days after
 which a quiet lead counts as going cold, a pipeline value weighted by stage, and a pinned note
@@ -573,7 +641,10 @@ without showing any of it.
 **3. The variables.** Vercel, the project, Settings, Environment Variables. Three of them:
 `ADMIN_COOKIE_SECRET`, `ADMIN_PEOPLE` and `CRM_GITHUB_TOKEN`.
 Tick Preview to test on a branch, and Production when it goes live; the two can hold different
-passphrases and the same token. Mark them Sensitive so they cannot be read back out of the
+passphrases and the same token. The sign-in limit and sign-out also use `KV_REST_API_URL` and
+`KV_REST_API_TOKEN`, the store the conversations already use, on every environment where the
+admin runs. Without them each server instance counts wrong passphrases on its own, and a
+sign-out ends the session only in the browser it was pressed in. Mark them Sensitive so they cannot be read back out of the
 dashboard. Leave `CRM_LOCAL_PATH` unset there: it is a path on a laptop, it means nothing on
 Vercel, and the token takes precedence over it anyway.
 
@@ -613,8 +684,18 @@ A save that worked puts a commit in `agentsiam-consulting` within a second or tw
 `agentsiam <hi@agentsiam.com>`, with a message like `Shortlist G-0003: add Villa 89 (Nils via the
 admin)`. That commit is the proof. The screen saying it saved is not.
 
-Wrong passphrases are rate limited to ten tries in ten minutes per address, so a tester who
-fat-fingers it repeatedly waits rather than concluding it is broken.
+Wrong passphrases are limited to ten in ten minutes per address, counted in the site's Upstash
+store so every server instance shares one count. Only a wrong passphrase counts, and a right one
+clears the count. Once ten are used, even the right one waits out the rest of the ten minutes,
+so a tester who fat-fingers it repeatedly waits rather than concluding it is broken. If the store
+is not configured or does not answer, each instance keeps its own count, and the log says so.
+
+Signing out ends that session everywhere, a copied cookie included. Changing a colleague's
+passphrase in `ADMIN_PEOPLE` and redeploying ends every session they signed in with the old one,
+and no one else's. A session from before 06/12/2026 carries no session ID and is refused, so
+everyone signed in then signs in once more. If the store does not answer, a session counts as
+not ended, the signed cookie still being needed, and the log says so; a sign-out the store did
+not record says so on screen.
 
 **The signed-out check cannot be done with `curl` against a preview.** Every preview sits behind
 the Vercel login, so a redirect out of one is Vercel's wall rather than the admin's and the two
@@ -688,8 +769,8 @@ property with a Beds24 room is `managed property`, one without is `listed with A
 slug at all is an `open requirement`, which is what most leads actually are. Nothing is sent to
 an owner by the site; a person sends from the admin's "Ask pool owners" panel. See "Known gaps".
 
-**Rotating and revoking.** Taking one colleague out of `ADMIN_PEOPLE` and redeploying ends that
-colleague's session. Changing `ADMIN_COOKIE_SECRET` and redeploying signs everyone out. Deleting the token on GitHub stops reads and saves together:
+**Rotating and revoking.** Taking one colleague out of `ADMIN_PEOPLE`, or changing their
+passphrase, and redeploying ends that colleague's sessions. Changing `ADMIN_COOKIE_SECRET` and redeploying signs everyone out. Deleting the token on GitHub stops reads and saves together:
 sign-in still works and every page then shows a store error, which is the quickest way to shut
 the admin without touching a deployment.
 
@@ -708,7 +789,7 @@ from a person's.
 |---|---|---|
 | GET | `kind=renter`, `kind=owner` or `kind=property` | Every row |
 | GET | `kind=...&id=G-0010` | One row, and its inquiry record when there is one |
-| POST | `{kind, changes, inquiry?, notADuplicate?, dryRun?}` | Adds a row; the store assigns the id |
+| POST | `{kind, changes, inquiry?, historyEntry?, notADuplicate?, dryRun?}` | Adds a row; the store assigns the id |
 | PATCH | `{kind, id, changes?, inquiryChanges?, historyEntry?, dryRun?}` | Changes the named columns and nothing else |
 
 The field rules are the admin's, from `src/lib/admin/records.ts`. Three are stricter, because no
@@ -717,7 +798,11 @@ dropped; a new lead whose name, ignoring case and punctuation, is already in the
 with the existing ids until `notADuplicate` says otherwise; and `dryRun` validates a write and
 answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
 lead's structured enquiry and refuse a contact handle exactly as the add form does.
-`historyEntry` is the owner pipeline's dated history line; a renter lead has no history column.
+`historyEntry` is the owner pipeline's dated history line, on a new owner lead its first, and is
+kept to one line; a renter lead has no history column. `id` is text. The enquiry may be an object
+or JSON text; its known fields are checked by type, null meaning not known, and pets and smoking
+take only the form's words. GET answers `inquiry: null` with `inquiryProblem` when the enquiry
+file cannot be read. GET and PATCH answer 409 with `lines` when an ID is on two rows.
 
 A pool property is `kind=property`, a row of `01-crm/property-pool.csv` with its `P-####` in
 `property_id`, written under the pool form's own field rules. The answers keep the lead shape,
@@ -818,7 +903,7 @@ replies to guests do not pass through here. `src/lib/drafts.ts` holds the rules.
 | Route | Does | Called by |
 |---|---|---|
 | `POST /api/drafts` | Stores a draft and emails the team a link to it | The agent's connector, with `WA_BRIDGE_SECRET` |
-| `GET /api/drafts` | Lists drafts, so the agent sees which were sent, changed or discarded | The same |
+| `GET /api/drafts` | Lists drafts, so the agent sees which were sent, changed or discarded, and names any entry it could not read in `unreadable` | The same |
 | `DELETE /api/drafts?id=` | Withdraws a draft nobody has sent | The same |
 | `POST /api/admin/drafts` | Sends or discards a draft | The Follow-ups screen, behind an admin session |
 
@@ -835,6 +920,9 @@ WhatsApp templates, so a lead silent for a day is followed up on another channel
 LINE's retry key, so a send that timed out can be pressed again and LINE refuses the repeat. Meta
 has no such key, so a WhatsApp draft is marked "outcome unknown" before Meta is asked, and stays
 that way unless Meta answers; the site never sends an unknown draft again. Check WhatsApp itself.
+A draft cannot be discarded while it is being sent: the discard is refused with 409, try again in
+a moment, because the message may already have gone. An entry the store holds but cannot read is
+named on the Follow-ups screen, and the rest are still listed.
 
 **Three variables for WhatsApp sending**, server-side, from the WhatsApp app at Meta:
 `WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID` and `WA_GRAPH_VERSION`. The version falls back to `v23.0`,
@@ -1632,7 +1720,10 @@ flow, end to end, with nothing live anywhere near it.
   against their pool row, plus a one-time code to the renter before anything is forwarded. The
   follow is now recorded and its `userId` emailed (see "LINE messages for the sales agent"), once
   that channel is switched on; nothing writes the `userId` to the pool row, and the one-time code
-  does not exist.
+  does not exist. A form lead's messages and top five follow its row where a person has changed
+  the dates, nights, guests, area or budget since the form wrote them; the bedroom minimum, pets,
+  smoking and must-haves still come from the enquiry record as sent, which the admin cannot
+  edit.
 - **A spam submission now reaches the document store, not just a mailbox (14/11/2026).** The
   protection is still what it was for a mailbox: one honeypot field and six submissions per ten
   minutes per address, in module scope on a serverless platform, so one bucket per warm instance.
