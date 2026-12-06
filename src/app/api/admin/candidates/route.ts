@@ -136,7 +136,11 @@ export async function POST(request: Request) {
 
   let body: { leadId?: unknown; candidate?: unknown };
   try {
-    body = (await request.json()) as { leadId?: unknown; candidate?: unknown };
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as { leadId?: unknown; candidate?: unknown };
   } catch {
     return badRequest("Malformed request.");
   }
@@ -405,7 +409,11 @@ export async function DELETE(request: Request) {
 
   let body: { leadId?: unknown; id?: unknown };
   try {
-    body = (await request.json()) as { leadId?: unknown; id?: unknown };
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as { leadId?: unknown; id?: unknown };
   } catch {
     return badRequest("Malformed request.");
   }

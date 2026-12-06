@@ -27,7 +27,11 @@ export async function POST(request: Request) {
 
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const parsed: unknown = await request.json();
+    // JSON that is not an object, such as a body of `null`, parses without an error and
+    // then fails at the first field read, which crashed the route instead of answering.
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new TypeError();
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
