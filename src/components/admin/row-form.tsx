@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
-import { isCommand } from "@/components/admin/keys";
+import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { DateChips } from "@/components/admin/reschedule";
 import { StagePath } from "@/components/admin/stage-path";
 import {
@@ -29,7 +29,7 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  * it says out loud before a save, the stage rule, it says by calling the route's own check.
  *
  * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
- * admin or by closing the tab.
+ * admin, the browser's Back button, signing out or closing the tab.
  *
  * A save is measured against the form's baseline: the values it was opened with, field by
  * field. The page can be drawn again under an open form, as linking a pool property does, and
@@ -291,50 +291,10 @@ export function RowForm({
     if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [error]);
 
-  // Cmd+S or Ctrl+S saves, as in every editor, rather than saving the page as HTML.
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (isCommand(event, "s")) {
-        event.preventDefault();
-        formRef.current?.requestSubmit();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Leaving with changes not saved asks first. Closing or reloading the tab gets the browser's
-  // own question; a link inside the admin gets this one, because moving between pages here
-  // does not unload the document and the browser would let the changes go without a word.
-  useEffect(() => {
-    if (!dirty) return;
-    function onBeforeUnload(event: BeforeUnloadEvent) {
-      if (leaving.current) return;
-      event.preventDefault();
-      event.returnValue = "";
-    }
-    function onClick(event: MouseEvent) {
-      if (leaving.current || event.defaultPrevented || event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest?.("a[href]");
-      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
-      const to = new URL(link.href, window.location.href);
-      if (to.origin !== window.location.origin) return;
-      if (to.pathname === window.location.pathname && to.search === window.location.search) return;
-      if (window.confirm("This record has changes that are not saved. Leave without saving them?")) {
-        leaving.current = true;
-        return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-    }
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [dirty]);
+  useSaveShortcut(formRef);
+  // Leaving with changes not saved asks first: by a link, by Back or Forward, by closing or
+  // reloading the tab, or by signing out. See leave-guard.ts.
+  useLeaveGuard(dirty, leaving);
 
   /** Where to go once the save has landed, carrying the ID so the next page can say so. */
   function landing(id: string): string {
