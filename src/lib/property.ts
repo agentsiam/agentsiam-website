@@ -80,6 +80,12 @@ export type Property = {
    * a total.
    */
   fromPrice: number | null;
+  /**
+   * The whole month's rate, all in, for a house let by the month only. Where it is set, a tile
+   * and the map show this "per month" and never the nightly figure; `fromPrice` stays so the
+   * price sort and the admin still compare like with like.
+   */
+  monthlyPrice?: number;
   /** Filterable amenities, English keys for the same reason as `type`. */
   features: string[];
   /**
@@ -716,6 +722,8 @@ export const GARDEN_PAVILION: Property = {
   // The site price Nils set: the owner's rent plus the renter's fee, over 30.5 nights, rounded
   // up. All in; the fee is never shown separately. The rent is on pool row P-0007.
   fromPrice: 950,
+  // Shown instead: the rent plus the renter's fee, for the whole month.
+  monthlyPrice: 28750,
   features: ["pool", "kitchen", "washer"],
   beds24: null,
   currency: "THB",
@@ -791,6 +799,8 @@ export const ARISE_CHAROEN_MUEANG: Property = {
   // All in, as Garden Pavilion (Paul, 06/12/2026): the owner's month-to-month rent plus the
   // renter's 15%, over 30.5 nights, rounded up to the next 50. The rent is on pool row P-0025.
   fromPrice: 850,
+  // Shown instead: the rent plus the renter's fee, for the whole month.
+  monthlyPrice: 25300,
   features: ["pool", "kitchen", "washer"],
   beds24: null,
   currency: "THB",

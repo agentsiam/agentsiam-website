@@ -253,6 +253,7 @@ export const th: Dictionary = {
   fromPrice: "เริ่มต้น",
   tileNotOpen: "จองผ่านการสอบถามเท่านั้น",
   perNight: "ต่อคืน",
+  perMonth: "ต่อเดือน",
   kmToCentre: "{n} กม. จากใจกลางเมือง",
   oneProperty: "ที่พัก 1 แห่ง",
   nProperties: "ที่พัก {n} แห่ง",

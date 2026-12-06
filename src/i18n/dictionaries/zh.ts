@@ -256,6 +256,7 @@ export const zh: Dictionary = {
   fromPrice: "起价",
   tileNotOpen: "仅限咨询预订",
   perNight: "每晚",
+  perMonth: "每月",
   kmToCentre: "距市中心{n}公里",
   oneProperty: "1处房源",
   nProperties: "{n}处房源",

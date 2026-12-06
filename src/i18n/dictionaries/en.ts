@@ -284,6 +284,7 @@ export const en = {
   // A tile for a house listed for enquiry only, where the price would be.
   tileNotOpen: "By enquiry only",
   perNight: "per night",
+  perMonth: "per month",
   kmToCentre: "{n} km to centre",
   oneProperty: "1 place to stay",
   nProperties: "{n} places to stay",

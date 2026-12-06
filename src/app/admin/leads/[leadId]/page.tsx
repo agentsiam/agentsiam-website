@@ -131,7 +131,11 @@ function SiteHouseCard({ house, pick, rank }: { house: Property; pick: Pick; ran
         {[
           area?.name ?? house.areaSlug,
           `${house.bedrooms} bed`,
-          house.fromPrice !== null ? `from ${house.fromPrice.toLocaleString("en-GB")} THB a night` : "",
+          house.monthlyPrice !== undefined
+            ? `${house.monthlyPrice.toLocaleString("en-GB")} THB a month`
+            : house.fromPrice !== null
+              ? `from ${house.fromPrice.toLocaleString("en-GB")} THB a night`
+              : "",
         ]
           .filter(Boolean)
           .join(", ")}

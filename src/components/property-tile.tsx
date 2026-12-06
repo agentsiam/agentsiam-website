@@ -74,11 +74,12 @@ export function PropertyTile({
   const wide = layout === "wide";
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const price =
-    property.fromPrice === null
+    property.fromPrice === null && property.monthlyPrice === undefined
       ? null
       : new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 0 }).format(
-          property.fromPrice,
+          property.monthlyPrice ?? property.fromPrice!,
         );
+  const monthly = property.monthlyPrice !== undefined;
 
   return (
     <Link
@@ -175,11 +176,11 @@ export function PropertyTile({
 
         {price !== null ? (
           <p className="mt-3 text-[15px]">
-            <span className="text-muted">{t.fromPrice} </span>
+            {monthly ? null : <span className="text-muted">{t.fromPrice} </span>}
             <span className="font-display font-bold">
               {property.currency}&nbsp;{price}
             </span>
-            <span className="text-muted"> {t.perNight}</span>
+            <span className="text-muted"> {monthly ? t.perMonth : t.perNight}</span>
           </p>
         ) : null}
 

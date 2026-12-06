@@ -127,7 +127,8 @@ export default async function PropertiesPage({
       // A public point, never the house. See `lat` on Property in src/lib/property.ts.
       lat: property.lat,
       lng: property.lng,
-      price: property.fromPrice,
+      price: property.monthlyPrice ?? property.fromPrice,
+      monthly: property.monthlyPrice !== undefined,
       currency: property.currency,
       // What the card over the full-screen map shows when a pin is tapped. Composed here,
       // on the server, so the map is handed finished strings rather than the dictionary:
@@ -264,6 +265,7 @@ export default async function PropertiesPage({
             mapCloseLabel={t.psMapClose}
             priceFromLabel={t.fromPrice}
             perNightLabel={t.perNight}
+            perMonthLabel={t.perMonth}
             locale={locale}
           />
         ) : null}
