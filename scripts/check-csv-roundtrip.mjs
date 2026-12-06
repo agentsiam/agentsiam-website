@@ -7,6 +7,12 @@
  * straight back out and compares the bytes, then changes one cell and checks that the diff
  * is exactly that one cell.
  *
+ * Then the same writer on small made-up files, each holding one thing a hand edit leaves
+ * behind: a quotation mark inside a cell, a quote that is never closed, two rows with one id,
+ * Windows line endings, quoted cells, a cell past the header, a file with no newline at the
+ * end. The real files may hold none of these today, and the writer must not lose a row the
+ * day one of them does.
+ *
  * Reads only. Nothing here writes to the document store.
  *
  *   node scripts/check-csv-roundtrip.mjs [path-to-agentsiam-consulting]
@@ -19,6 +25,7 @@ import {
   updateCsvRow,
   appendCsvRow,
   csvColumn,
+  linesOfId,
   nextId,
 } from "../src/lib/admin/csv.ts";
 
@@ -138,8 +145,114 @@ for (const file of FILES) {
   const next = nextId(ids, file.prefix);
   check(
     `nextId gives ${next}, which is not already taken`,
-    !ids.includes(next) && /^[A-Z]+-\d{4}$/.test(next),
+    !ids.includes(next) && /^[A-Z]+-\d{4,}$/.test(next),
   );
+}
+
+/** The message a call refuses with, or null when it does not refuse. */
+const refusal = (run) => {
+  try {
+    run();
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+};
+
+console.log("\nmade-up files, each with one thing a hand edit leaves behind");
+
+{
+  // A quotation mark inside a cell that did not start with one is part of the text, as in a
+  // spreadsheet. Read the other way, it opened a quoted cell that ran to the next quote and
+  // took every row in between with it, and the next save wrote the file without them.
+  const text = 'lead_id,name,notes\nL-0001,A,"x, y"\nL-0002,B,55" TV\nL-0003,C,plain\nL-0004,D,"q, r"\n';
+  const rows = parseCsv(text);
+  check("a quote inside a cell is read as text, and every row stays a row", rows.length === 5);
+  check('the cell reads 55" TV', rows[2]?.[2] === '55" TV');
+  const saved = updateCsvRow(text, "lead_id", "L-0003", { name: "C2" }, { file: "leads.csv" });
+  check("a save after it keeps every row", parseCsv(saved).length === 5);
+  check(
+    "and leaves every other line byte for byte",
+    saved === text.replace("L-0003,C,plain", "L-0003,C2,plain"),
+  );
+}
+
+{
+  // A cell that opens with a quote and never closes it on its line runs on into the rows
+  // below. Saving would fold them into it for good, so the save is refused, naming the file,
+  // the line the quote opens on, and the rows it swallows.
+  const text = 'lead_id,name,notes\nL-0001,A,ok\nL-0002,B,"55 TV\nL-0003,C,plain\nL-0004,D,"q, r"\nL-0005,E,end\n';
+  const own = refusal(() => updateCsvRow(text, "lead_id", "L-0002", { name: "B2" }, { file: "leads.csv" }));
+  check(
+    "saving the row whose quote runs on is refused, naming the file, the line and the rows inside",
+    own !== null && own.includes("leads.csv") && own.includes("line 3") && own.includes("L-0003"),
+    own ?? "it was written",
+  );
+  const hidden = refusal(() => updateCsvRow(text, "lead_id", "L-0003", { name: "C2" }, { file: "leads.csv" }));
+  check(
+    "saving a row the open quote swallowed is refused, naming where the quote opens",
+    hidden !== null && hidden.includes("L-0003") && hidden.includes("line 4") && hidden.includes("line 3"),
+    hidden ?? "it was written",
+  );
+  const other = updateCsvRow(text, "lead_id", "L-0005", { name: "E2" }, { file: "leads.csv" });
+  check(
+    "a row clear of it still saves, and the run-on text is left exactly as it was",
+    other === text.replace("L-0005,E,end", "L-0005,E2,end"),
+  );
+}
+
+{
+  // Two rows with one id: nothing can tell which the save means, so neither is written, and
+  // the lines are named for whoever puts the file right.
+  const text = "lead_id,name\nL-0001,A\nL-0002,B\nL-0001,C\n";
+  const message = refusal(() => updateCsvRow(text, "lead_id", "L-0001", { name: "Z" }, { file: "leads.csv" }));
+  check(
+    "an id on two rows is refused, naming both lines",
+    message !== null && message.includes("lines 2 and 4") && message.includes("leads.csv"),
+    message ?? "it was written",
+  );
+  const lines = linesOfId(text, "lead_id", "L-0001");
+  check("linesOfId finds both lines", lines.length === 2 && lines[0] === 2 && lines[1] === 4, JSON.stringify(lines));
+}
+
+{
+  // Windows line endings, cells quoted that need not be, and a cell past the header: all are
+  // the file's own, and a save to one row keeps them everywhere else and in that row.
+  const text = 'lead_id,name,notes\r\n"L-0001","A","x"\r\nL-0002,B,c,extra\r\nL-0003,C,d\r\n';
+  const saved = updateCsvRow(text, "lead_id", "L-0002", { name: "B2" });
+  check(
+    "a save keeps CRLF, the quoted row and the cell past the header",
+    saved === text.replace("L-0002,B,c,extra", "L-0002,B2,c,extra"),
+    JSON.stringify(saved),
+  );
+  const quoted = updateCsvRow(text, "lead_id", "L-0001", { notes: "y" });
+  check("a cell that was quoted stays quoted", quoted.includes('"L-0001","A","y"\r\n'), JSON.stringify(quoted));
+  const multiline = updateCsvRow(text, "lead_id", "L-0003", { notes: "one\r\ntwo" });
+  check(
+    "a line break inside a value is written as LF, inside quotes",
+    multiline.includes('L-0003,C,"one\ntwo"\r\n'),
+    JSON.stringify(multiline),
+  );
+  const appended = appendCsvRow(text, { lead_id: "L-0004", name: "D" }, { idColumn: "lead_id" });
+  check("a row appended to a CRLF file ends in CRLF", appended === `${text}L-0004,D,\r\n`, JSON.stringify(appended));
+}
+
+{
+  const text = "a,b\n1,2";
+  check("a file with no newline at the end gains one before the new row", appendCsvRow(text, { a: "3", b: "4" }) === "a,b\n1,2\n3,4");
+  check(
+    "NUL is dropped from a value, so git never takes the file for binary",
+    !updateCsvRow("a,b\n1,2\n", "a", "1", { b: "x\u0000y" }).includes("\u0000"),
+  );
+  check("a short row is padded to the column written", updateCsvRow("a,b,c\n1,2\n", "a", "1", { c: "x" }) === "a,b,c\n1,2,x\n");
+  const open = 'lead_id,name,notes\nL-0001,A,"never closed';
+  const message = refusal(() => appendCsvRow(open, { lead_id: "L-0002", name: "B" }, { idColumn: "lead_id", file: "leads.csv" }));
+  check(
+    "a row added after a quote that never closes is refused, naming its line",
+    message !== null && message.includes("leads.csv") && message.includes("line 2"),
+    message ?? "it was written",
+  );
+  check("nextId goes past 9999", nextId(["G-9999"], "G") === "G-10000");
 }
 
 console.log(

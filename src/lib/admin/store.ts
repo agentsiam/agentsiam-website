@@ -492,7 +492,7 @@ async function appendWithId(
       throw new StoreError(`${path} is not in the document store, so nothing can be added to it.`);
     }
     const id = nextId(csvColumn(stored.text, idColumn), prefix);
-    const text = appendCsvRow(stored.text, { ...values, [idColumn]: id });
+    const text = appendCsvRow(stored.text, { ...values, [idColumn]: id }, { file: path, idColumn });
     try {
       await writeStored(path, text, message(id), stored.sha);
       return id;
@@ -523,7 +523,7 @@ export async function updateLead(
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
   await updateCsv(
     LEADS_FILE,
-    (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>),
+    (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>, { file: LEADS_FILE }),
     editMessage(`Renter lead ${leadId} edited in the admin by ${who}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
   );
 }
@@ -700,7 +700,7 @@ export async function updateOwnerLead(
         const row = parseCsvObjects(text).find((candidate) => candidate.lead_id === leadId);
         next.history = appendHistory(row?.history ?? "", `${historyEntry.trim()} (${who})`);
       }
-      return updateCsvRow(text, "lead_id", leadId, next);
+      return updateCsvRow(text, "lead_id", leadId, next, { file: OWNERS_FILE });
     },
     editMessage(
       `Owner lead ${leadId} edited in the admin by ${who}`,
@@ -813,7 +813,7 @@ export async function updateProperty(
   if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
   await updateCsv(
     POOL_FILE,
-    (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>),
+    (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>, { file: POOL_FILE }),
     editMessage(`Property ${propertyId} edited in the admin by ${who}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
   );
 }
@@ -841,7 +841,7 @@ export async function updatePartner(partnerId: string, changes: Partial<Partner>
   if (!PARTNER_ID.test(partnerId)) throw new StoreError(`Not a partner ID: ${partnerId}`);
   await updateCsv(
     PARTNERS_FILE,
-    (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>),
+    (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>, { file: PARTNERS_FILE }),
     editMessage(`Partner ${partnerId} edited in the admin by ${who}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
   );
 }
@@ -873,7 +873,7 @@ export async function updateRegistration(
   if (!REGISTRATION_ID.test(registrationId)) throw new StoreError(`Not a registration ID: ${registrationId}`);
   await updateCsv(
     REGISTRATIONS_FILE,
-    (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>),
+    (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>, { file: REGISTRATIONS_FILE }),
     editMessage(
       `Registration ${registrationId} edited in the admin by ${who}`,
       REGISTRATION,
