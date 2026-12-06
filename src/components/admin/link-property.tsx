@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { INPUT } from "@/components/admin/fields";
+import { nothingChanged } from "@/lib/admin/saved";
 
 export type PoolChoice = { id: string; name: string; linkedTo: string };
 
@@ -17,13 +18,13 @@ export function LinkProperty({ leadId, choices }: { leadId: string; choices: Poo
   const router = useRouter();
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({ text: "", failed: false });
   const choice = choices.find((one) => one.id === picked);
 
   async function link() {
     if (!picked || busy) return;
     setBusy(true);
-    setMessage("");
+    setMessage({ text: "", failed: false });
     try {
       const response = await fetch("/api/admin/rows", {
         method: "POST",
@@ -31,14 +32,18 @@ export function LinkProperty({ leadId, choices }: { leadId: string; choices: Poo
         body: JSON.stringify({ kind: "property", id: picked, changes: { owner_lead_id: leadId } }),
       });
       const answer = (await response.json().catch(() => ({}))) as { error?: string };
-      if (!response.ok) {
-        setMessage(answer.error ?? "The link was not saved.");
-      } else {
+      if (response.ok) {
         setPicked("");
         router.refresh();
+      } else if (nothingChanged(response.status, answer)) {
+        setMessage({ text: `${picked} was already linked to this lead.`, failed: false });
+        setPicked("");
+        router.refresh();
+      } else {
+        setMessage({ text: answer.error ?? "The link was not saved.", failed: true });
       }
     } catch {
-      setMessage("The link could not be sent. Check the connection and try again.");
+      setMessage({ text: "The link could not be sent. Check the connection and try again.", failed: true });
     }
     setBusy(false);
   }
@@ -78,7 +83,9 @@ export function LinkProperty({ leadId, choices }: { leadId: string; choices: Poo
           Linking moves it from {choice.linkedTo} to this lead.
         </p>
       ) : null}
-      {message ? <p className="mt-1 text-xs text-deep-red">{message}</p> : null}
+      <p role="status" className={`mt-1 text-xs ${message.failed ? "text-deep-red" : "text-text"}`}>
+        {message.text}
+      </p>
     </div>
   );
 }

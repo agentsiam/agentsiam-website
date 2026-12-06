@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { recount } from "@/components/admin/admin-nav";
 import { DateChips } from "@/components/admin/reschedule";
 import { proseDate } from "@/lib/admin/dates";
+import { nothingChanged } from "@/lib/admin/saved";
 
 /** The cells a move can change, as the board read them when it was drawn. */
 export type BoardCells = { stage: string; next_action_date: string; lost_reason: string };
@@ -146,7 +147,16 @@ export function StageMove({
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "The move did not save.");
+        if (nothingChanged(response.status, body)) {
+          // The file already held this move, made since the board was drawn: not a failure.
+          setTarget("");
+          setReason("");
+          refocus = { id, from: key, at: Date.now() };
+          announce(`Nothing to save: ${id} was already at ${target}. The board now shows it as it is.`);
+          router.refresh();
+        } else {
+          setError(body.error ?? "The move did not save.");
+        }
       }
     } catch {
       setError("The move could not be sent. Check the connection and try again.");

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { recount } from "@/components/admin/admin-nav";
 import { bangkokToday, proseDate, RESCHEDULE_CHOICES } from "@/lib/admin/dates";
+import { nothingChanged } from "@/lib/admin/saved";
 
 /**
  * Moving a next action date, the commonest edit in the CRM, without opening the record.
@@ -68,7 +69,7 @@ export function QuickReschedule({
         }),
       });
       if (response.ok) {
-        setMoved(proseDate(iso));
+        setMoved(`Moved to ${proseDate(iso)}`);
         recount();
         router.refresh();
       } else if (response.status === 409) {
@@ -76,7 +77,13 @@ export function QuickReschedule({
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(body.error ?? "The date did not save.");
+        if (nothingChanged(response.status, body)) {
+          // The date was already the one picked, set since the page was drawn.
+          setMoved(`Already on ${proseDate(iso)}`);
+          router.refresh();
+        } else {
+          setError(body.error ?? "The date did not save.");
+        }
       }
     } catch {
       setError("The date could not be sent. Check the connection and try again.");
@@ -101,7 +108,7 @@ export function QuickReschedule({
       ))}
       {moved && !error ? (
         <span role="status" className="text-xs text-deep-green">
-          Moved to {moved}
+          {moved}
         </span>
       ) : null}
       {error ? (

@@ -13,7 +13,7 @@ import {
   type FieldSpec,
   type RecordSpec,
 } from "@/lib/admin/records";
-import { SAVED_PARAM, ADDED_PARAM } from "@/lib/admin/saved";
+import { SAVED_PARAM, ADDED_PARAM, nothingChanged } from "@/lib/admin/saved";
 import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
 /**
@@ -247,6 +247,8 @@ export function RowForm({
   const [inquiry, setInquiry] = useState("");
   const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
+  // Said in place of a refusal when the file already held what was sent.
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -347,6 +349,7 @@ export function RowForm({
     }
     setBusy(true);
     setError("");
+    setNote("");
     const changes = changed();
     try {
       const response = await fetch("/api/admin/rows", {
@@ -373,9 +376,23 @@ export function RowForm({
         window.location.assign(landing(id));
         return;
       }
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      // The file already holds what this save would write: a colleague made the same change,
+      // or the save went twice. Nothing is lost, so a queue goes on to the next record, and a
+      // form on its own says so and reads as having no changes.
+      if (!isNew && nothingChanged(response.status, body)) {
+        if (afterSave) {
+          leaving.current = true;
+          window.location.assign(afterSave);
+          return;
+        }
+        setBase({ ...form });
+        setNote("Nothing to save: the file already holds these values.");
+        setBusy(false);
+        return;
+      }
       // A refusal leaves every edit on screen, a stale save included: the route answers 409
       // and names the fields someone else changed, and the person decides what to keep.
-      const body = (await response.json().catch(() => ({}))) as { error?: string };
       setError(body.error ?? "The save did not land.");
     } catch {
       setError("The save could not be sent. Check the connection and try again.");
@@ -506,6 +523,10 @@ export function RowForm({
         <a href={backTo} className="text-sm text-primary hover:underline">
           Cancel
         </a>
+        {/* In the bar, where the save was pressed, rather than at the top of a long form. */}
+        <span role="status" className="text-xs text-text">
+          {dirty ? "" : note}
+        </span>
         <span className="ml-auto hidden text-xs text-muted sm:inline">
           {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
         </span>
