@@ -38,11 +38,14 @@ export function rateLimit(
   return recent.length > max;
 }
 
-/** Best guess at the caller, behind whatever proxy is in front of us. */
+/**
+ * The caller's address, as the platform reports it: the last X-Forwarded-For value, the same
+ * rule as signInAddress in src/lib/admin/session-store.ts. On Vercel the platform writes that
+ * header itself, so first and last are one value; behind a proxy that appends, the last is the
+ * hop the platform added and the first is whatever the client sent, which a limit keyed on it
+ * could be dodged with. In `next dev` the header is the client's own.
+ */
 export function callerIp(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown"
-  );
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
+  return forwarded || request.headers.get("x-real-ip")?.trim() || "unknown";
 }
