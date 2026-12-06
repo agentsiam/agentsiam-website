@@ -36,9 +36,10 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  */
 
 type Counts = {
-  overdue: number;
-  today: number;
-  noStep: number;
+  /** Null when a lead file could not be read, so no number is shown rather than a wrong one. */
+  overdue: number | null;
+  today: number | null;
+  noStep: number | null;
   reviews: number | null;
   registrations: number | null;
   drafts: number | null;
@@ -66,6 +67,7 @@ const GROUPS: Section[][] = [
       label: "Today",
       match: startsWith(ADMIN_TODAY),
       badge: (counts) => {
+        if (counts.overdue === null || counts.today === null) return null;
         const value = counts.overdue + counts.today;
         if (!value) return null;
         return {
