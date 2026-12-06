@@ -5,6 +5,7 @@ import { cleanChanges, leadRowProblem, recordSpec, touchesStageRule } from "@/li
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import { readRegistrationContext, registrationProblem } from "@/lib/admin/registrations";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
+import { NOTHING_CHANGED } from "@/lib/admin/saved";
 import { appendHistory, type Registration } from "@/lib/admin/types";
 import {
   addClient,
@@ -183,7 +184,7 @@ export async function POST(request: Request) {
   // what the file holds are answered the same way below, once the store has compared them.
   if (id && Object.keys(cleaned.changes).length === 0 && prose === null && historyEntry.trim() === "") {
     return NextResponse.json(
-      { error: "Nothing was changed, so nothing was saved." },
+      { error: NOTHING_CHANGED },
       { status: 400 },
     );
   }
@@ -260,7 +261,7 @@ export async function POST(request: Request) {
                   : await updateClient(id, cleaned.changes, prose, session.who, { expect });
       if (!wrote) {
         return NextResponse.json(
-          { error: "Nothing was changed, so nothing was saved." },
+          { error: NOTHING_CHANGED },
           { status: 400 },
         );
       }
