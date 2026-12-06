@@ -126,7 +126,9 @@ export default async function PartnerPage({
         afterSave={queue ? nextInQueue(queue) : undefined}
       />
 
-      {activity ? <ActivityPanel id={partnerId} entries={activity.entries} problem={activity.problem} /> : null}
+      {activity ? (
+        <ActivityPanel id={partnerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      ) : null}
     </>
   );
 }
