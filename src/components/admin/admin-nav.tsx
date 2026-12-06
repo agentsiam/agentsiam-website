@@ -8,6 +8,7 @@ import {
   ADMIN_CLIENTS,
   ADMIN_DRAFTS,
   ADMIN_OWNERS,
+  ADMIN_CONTACTS,
   ADMIN_PARTNERS,
   ADMIN_REGISTRATIONS,
   ADMIN_PROPERTIES,
@@ -83,6 +84,7 @@ const GROUPS: Section[][] = [
       match: (path) => path === ADMIN_ROOT || path.startsWith(`${ADMIN_ROOT}/leads`),
     },
     { href: ADMIN_OWNERS, label: "Owner leads", match: startsWith(ADMIN_OWNERS) },
+    { href: ADMIN_CONTACTS, label: "Contacts", match: startsWith(ADMIN_CONTACTS) },
     { href: ADMIN_PROPERTIES, label: "Property pool", match: startsWith(ADMIN_PROPERTIES) },
     { href: ADMIN_CLIENTS, label: "Clients", match: startsWith(ADMIN_CLIENTS) },
     {

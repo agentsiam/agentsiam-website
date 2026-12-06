@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
-import { handleKeys, leadHandleKeys, lineIdAsWritten, lineIdKey } from "@/lib/admin/contact-keys";
+import { contactHandleKeys, contactsSharingHandle, handleKeys, leadHandleKeys, lineIdAsWritten, lineIdKey } from "@/lib/admin/contact-keys";
 import {
   addOwnerLeadFromForm,
+  contactOfLead,
   findOwnerByContact,
+  readContactsIfAny,
   readOwnerLeads,
+  updateContact,
   updateOwnerLead,
   writeOwnerInquiry,
 } from "@/lib/admin/store";
-import type { Attribution, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
-import { isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/readiness";
+import type { Attribution, Contact, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
+import { isClosed, isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/readiness";
 import { today } from "@/lib/admin/types";
 import { ATTRIBUTION_MAX } from "@/lib/attribution";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
@@ -182,7 +185,27 @@ export async function POST(request: Request) {
   let recordProblem: string | null = null;
 
   try {
-    repeatOf = findOwnerByContact(await readOwnerLeads(), emailOk ? email : "", phone, line);
+    const leads = await readOwnerLeads();
+    // A known person is found on the Contacts first (CRM migration phase 3a), which hold the
+    // details as they are now; then on the leads' own cells, as before. Contacts that cannot be
+    // read cost only that first look: the lead is still written.
+    const contacts = await readContactsIfAny().catch(() => [] as Contact[]);
+    const known = contactsSharingHandle(contacts, {
+      email: emailOk ? email : "",
+      phone,
+      line_id: line,
+      line_user_id: "",
+    })[0];
+    if (known) {
+      // Their open lead, the latest; failing that their latest lead, closed or not, which is
+      // where a repeat enquiry has always gone.
+      const theirs = leads
+        .filter((lead) => (lead.contact_id ?? "").trim() === known.contact_id)
+        .sort((a, b) => (b.received_date ?? "").localeCompare(a.received_date ?? "") || b.lead_id.localeCompare(a.lead_id));
+      repeatOf = theirs.find((lead) => !isClosed(lead.stage)) ?? theirs[0] ?? null;
+    }
+    repeatOf ??= findOwnerByContact(leads, emailOk ? email : "", phone, line);
+    const contact = repeatOf ? contactOfLead(repeatOf, contacts) : null;
     if (repeatOf) {
       leadId = repeatOf.lead_id;
       // The site promises a reply within two working days to every enquiry, a repeat one
@@ -207,11 +230,14 @@ export async function POST(request: Request) {
       // row's is not written over it. Either way the history line names what was given that
       // the row does not hold, and the name if it is not the row's, so a match that was wrong
       // leaves this person's details on the record rather than nowhere.
+      // With a Contact, the details are filled in on the Contact, and the lead's own cells,
+      // frozen since the migration, are left alone.
+      const holder = contact ?? repeatOf;
       const fill = {
-        ...(emailOk && !(repeatOf.email ?? "").trim() ? { email } : {}),
-        ...(lineId && !(repeatOf.line_id ?? "").trim() ? { line_id: lineId } : {}),
+        ...(emailOk && !(holder.email ?? "").trim() ? { email } : {}),
+        ...(lineId && !(holder.line_id ?? "").trim() ? { line_id: lineId } : {}),
       };
-      const held = new Set(leadHandleKeys(repeatOf));
+      const held = new Set([...leadHandleKeys(repeatOf), ...(contact ? contactHandleKeys(contact) : [])]);
       const isNew = (value: string) => {
         const keys = handleKeys(value);
         return keys.length === 0 ? !(repeatOf?.contact_info ?? "").includes(value) : keys.some((key) => !held.has(key));
@@ -224,9 +250,20 @@ export async function POST(request: Request) {
           : "",
       ].filter(Boolean);
       const asName = name.trim().toLowerCase() === (repeatOf.name ?? "").trim().toLowerCase() ? "" : ` as ${name}`;
+      if (contact && Object.keys(fill).length > 0) {
+        // Another contact may hold what was given, and then it is refused there. The history
+        // line names it instead, so it is on the record either way.
+        const wrote = await updateContact(contact.contact_id, fill, "the owner form")
+          .then(() => true)
+          .catch(() => false);
+        if (!wrote) {
+          if (fill.email) given.push(`email ${fill.email}`);
+          if (fill.line_id) given.push(`LINE ID ${fill.line_id}`);
+        }
+      }
       await updateOwnerLead(
         leadId,
-        { last_contact_date: receivedOn, ...reply, ...fill },
+        { last_contact_date: receivedOn, ...reply, ...(contact ? {} : fill) },
         "the owner form",
         `Website form again from ${page}${asName}, ${listed === "Yes" ? "listed" : "not listed"}, ` +
           `${bedrooms} bed ${propertyType}, ${area}.` +

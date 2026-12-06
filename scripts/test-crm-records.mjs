@@ -18,13 +18,35 @@ const { check, failures } = checker();
 
 const clean = (spec, input, options) => records.cleanChanges(spec, input, options);
 
-console.log("not served before phase 3");
-for (const kind of ["contact", "opportunity", "deal"]) {
+console.log("served from phase 3a");
+check('recordSpec("contact") answers, so the admin rows route and the agent API take it', records.recordSpec("contact")?.kind === "contact");
+for (const kind of ["opportunity", "deal"]) {
   check(`recordSpec("${kind}") is null, so neither the admin rows route nor the agent API takes it`, records.recordSpec(kind) === null);
 }
 for (const kind of ["renter", "owner", "property", "client", "partner", "registration"]) {
   check(`recordSpec("${kind}") still answers`, records.recordSpec(kind)?.kind === kind);
 }
+
+console.log("\nan owner lead with a contact");
+const contactKeys = new Set(records.CONTACT.fields.map((field) => field.key));
+check(
+  "every moved owner column lands on a contact column",
+  Object.values(records.OWNER_CONTACT_COLUMNS).every((key) => contactKeys.has(key)),
+);
+check("the Contact cell becomes contact_notes", records.OWNER_CONTACT_COLUMNS.contact_info === "contact_notes");
+check("contact_channel stays on the lead", !("contact_channel" in records.OWNER_CONTACT_COLUMNS));
+const linked = records.ownerSpecWithContact();
+const linkedKeys = new Set(linked.fields.map((field) => field.key));
+check("the linked owner form leaves out the moved columns", Object.keys(records.OWNER_CONTACT_COLUMNS).every((key) => !linkedKeys.has(key)));
+check(
+  "and keeps every other owner column",
+  records.OWNER.fields.every((field) => field.key in records.OWNER_CONTACT_COLUMNS || linkedKeys.has(field.key)),
+);
+check(
+  "no section names a column the form no longer has",
+  (linked.sections ?? []).every((section) => section.keys.every((key) => linkedKeys.has(key))),
+);
+check("the owner spec itself is unchanged", records.OWNER.fields.some((field) => field.key === "contact_info"));
 
 console.log("\ncontact spec");
 const contact = clean(records.CONTACT, { name: "K. Somchai", roles: "owner", status: "active", assigned_to: "" }, { adding: true });

@@ -9,7 +9,7 @@ import { housesOfOwner } from "@/lib/admin/house-links";
 import { byDue, ownerGaps } from "@/lib/admin/readiness";
 import { ADMIN_OWNER_BOARD, adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
-import { readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
+import { contactOfLead, readContactsIfAny, readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
 import type { OwnerLead } from "@/lib/admin/types";
 import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 
@@ -52,6 +52,8 @@ export default async function OwnersPage({
   // The pool says which leads already have a property, which is half of one gap. A failed
   // read costs only that: the list is still the record.
   const pool = await readProperties().catch(() => []);
+  // The same for the contacts: without them a linked lead is read from its own cells.
+  const contacts = await readContactsIfAny().catch(() => []);
   const byId = new Map(leads.map((lead) => [lead.lead_id, lead]));
   const today = todayInBangkok();
   const ordered = byDue(leads).filter((lead) => inView(lead, view, today));
@@ -69,7 +71,8 @@ export default async function OwnersPage({
           label: "Missing",
           render: (row) => {
             const houses = housesOfOwner(row.lead_id, pool);
-            return <GapsCell gaps={ownerGaps(byId.get(row.lead_id)!, houses.pool.length + houses.site.length)} />;
+            const lead = byId.get(row.lead_id)!;
+            return <GapsCell gaps={ownerGaps(lead, houses.pool.length + houses.site.length, contactOfLead(lead, contacts))} />;
           },
         },
       ]}

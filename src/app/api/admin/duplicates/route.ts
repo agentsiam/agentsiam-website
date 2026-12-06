@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { ownerDuplicates } from "@/lib/admin/contact-keys";
-import { readOwnerLeads, storeProblem } from "@/lib/admin/store";
+import { contactsSharingHandle, ownerDuplicates, type DuplicateMatch } from "@/lib/admin/contact-keys";
+import { readContactsIfAny, readOwnerLeads, storeProblem } from "@/lib/admin/store";
 
 // Node runtime: the store reads the filesystem in local development.
 export const runtime = "nodejs";
 
 /**
- * The owner leads a lead being added may already be, for the hint on the new-lead form.
+ * The owner leads a lead being added may already be, for the hint on the new-lead form, and
+ * the contacts that already hold what was typed (CRM migration phase 3a), contacts first.
  *
  * A POST, so the phone number or email being typed travels in the body and never in an
  * address a log keeps. Answers with the matching leads' IDs, names and stages and why each
@@ -34,9 +35,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    const matches = ownerDuplicates(await readOwnerLeads(), typed).slice(0, 5);
+    const contacts: DuplicateMatch[] = contactsSharingHandle(await readContactsIfAny(), {
+      email: typed.email,
+      phone: typed.contact,
+      line_id: typed.lineId,
+      line_user_id: typed.line,
+    }).map((match) => ({ id: match.contact_id, name: match.name, stage: "contact", why: `the same ${match.shared.join(" and ")}` }));
+    const matches = [...contacts, ...ownerDuplicates(await readOwnerLeads(), typed)].slice(0, 5);
     return NextResponse.json({ matches }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "The owner leads could not be read." }, { status: 502 });
+    return NextResponse.json({ error: "The owner leads or contacts could not be read." }, { status: 502 });
   }
 }

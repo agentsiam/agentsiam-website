@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
+import { ContactPanel } from "@/components/admin/contact-panel";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
   listPoolPhotos,
   OWNER_ID,
   PROPERTY_ID,
+  contactOfProperty,
+  readContactsIfAny,
   readOwnerLead,
   readProperty,
   storeProblem,
@@ -52,6 +55,11 @@ export default async function PropertyPage({
   const ownerId = (values.owner_lead_id ?? "").trim();
   const owner =
     !isNew && OWNER_ID.test(ownerId) ? await readOwnerLead(ownerId).catch(() => null) : null;
+  // The owner as a Contact, through the owner lead or the row's own link. Soft, like the
+  // photos: the pool row's own contact cells, in the form below, are still there.
+  const ownerContact = isNew
+    ? null
+    : contactOfProperty(values, owner ? [owner] : [], await readContactsIfAny().catch(() => []));
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
@@ -97,6 +105,8 @@ export default async function PropertyPage({
           ) : null}
         </div>
       ) : null}
+
+      {ownerContact ? <ContactPanel contact={ownerContact} title="Owner" /> : null}
 
       {offered.length > 0 ? (
         <p className="mt-2 text-sm text-muted">

@@ -7,6 +7,7 @@ import { Problem } from "@/components/admin/problem";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { ActivityPanel } from "@/components/admin/activity-panel";
+import { ContactPanel } from "@/components/admin/contact-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
 import { agoWords, proseDate } from "@/lib/admin/dates";
@@ -22,12 +23,14 @@ import {
   adminPropertyPath,
   NEW_RECORD,
 } from "@/lib/admin/routes";
-import { OWNER } from "@/lib/admin/records";
+import { OWNER, ownerSpecWithContact } from "@/lib/admin/records";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import {
+  contactOfLead,
   OWNER_ID,
   OWNERS_FILE,
   readActivity,
+  readContactsIfAny,
   readClients,
   linesWithId,
   readOwnerInquiry,
@@ -38,7 +41,7 @@ import {
   type ClientRecord,
 } from "@/lib/admin/store";
 import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
-import { emptyOwnerLead, historyEntries, type OwnerInquiry } from "@/lib/admin/types";
+import { emptyOwnerLead, historyEntries, type Contact, type OwnerInquiry } from "@/lib/admin/types";
 
 /** One owner lead, with its history shown beside the form that appends to it. */
 
@@ -67,6 +70,8 @@ export default async function OwnerPage({
   let sharedLines: number[] = [];
   let houses: OwnerHouses = { pool: [], site: [] };
   let choices: PoolChoice[] = [];
+  let contact: Contact | null = null;
+  let contactProblem = "";
   if (!isNew) {
     const lead = await readOwnerLead(ownerId);
     if (!lead) notFound();
@@ -75,6 +80,16 @@ export default async function OwnerPage({
     // Rows written before the newer columns existed come back without them, and an absent
     // key would leave a form input uncontrolled. The stored value always wins.
     values = { ...emptyOwnerLead(), ...lead };
+    // The lead's Contact, once it has one, holds its contact details. A failed read shows the
+    // lead's own frozen cells rather than losing the page, and says so.
+    if ((lead.contact_id ?? "").trim()) {
+      try {
+        contact = contactOfLead(lead, await readContactsIfAny());
+        if (!contact) contactProblem = `This lead points at contact ${lead.contact_id}, which contacts.csv does not hold.`;
+      } catch (error) {
+        contactProblem = error instanceof Error ? error.message : "The contacts could not be read.";
+      }
+    }
     // Only leads that came through the owner form have one. A failed read is not worth
     // losing the page over: the row above is the record. It is named, not passed over.
     inquiry = await readOwnerInquiry(ownerId).catch((error) => {
@@ -246,11 +261,17 @@ export default async function OwnerPage({
           </div>
         )
       ) : null}
-      {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount)} row={values} /> : null}
+      {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount, contact)} row={values} /> : null}
+      {contact ? <ContactPanel contact={contact} /> : null}
+      {contactProblem ? (
+        <p className="mt-5 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+          {contactProblem} The details below are the lead&apos;s own, as they were before the contact.
+        </p>
+      ) : null}
 
       <RowForm
         slots={propertiesPanel ? { properties: propertiesPanel } : {}}
-        spec={OWNER}
+        spec={contact ? ownerSpecWithContact() : OWNER}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
         backTo={queue ? ADMIN_TODAY : ADMIN_OWNERS}

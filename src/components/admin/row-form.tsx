@@ -251,6 +251,9 @@ export function RowForm({
   const [inquiry, setInquiry] = useState("");
   const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
+  // A contact refused because another holds one of its handles: the save may be sent again
+  // saying they are different people, as the agent API's notADuplicate does.
+  const [duplicate, setDuplicate] = useState(false);
   // Said in place of a refusal when the file already held what was sent.
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -341,7 +344,7 @@ export function RowForm({
     return `${url.pathname}${url.search}${url.hash}`;
   }
 
-  async function save(event: React.FormEvent) {
+  async function save(event: React.FormEvent, notADuplicate = false) {
     event.preventDefault();
     if (busy) return;
     // In a queue, a record looked at and left as it was goes on to the next one. The route
@@ -353,6 +356,7 @@ export function RowForm({
     }
     setBusy(true);
     setError("");
+    setDuplicate(false);
     setNote("");
     const changes = changed();
     try {
@@ -370,6 +374,7 @@ export function RowForm({
           // prose someone else has changed in the file since this page was opened.
           body: proseEdited ? prose : undefined,
           inquiry: takesInquiry && inquiry.trim() ? inquiry : undefined,
+          notADuplicate: notADuplicate || undefined,
         }),
       });
       if (response.ok) {
@@ -380,7 +385,7 @@ export function RowForm({
         window.location.assign(landing(id));
         return;
       }
-      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      const body = (await response.json().catch(() => ({}))) as { error?: string; duplicate?: boolean };
       // The file already holds what this save would write: a colleague made the same change,
       // or the save went twice. Nothing is lost, so a queue goes on to the next record, and a
       // form on its own says so and reads as having no changes.
@@ -398,6 +403,7 @@ export function RowForm({
       // A refusal leaves every edit on screen, a stale save included: the route answers 409
       // and names the fields someone else changed, and the person decides what to keep.
       setError(body.error ?? "The save did not land.");
+      setDuplicate(body.duplicate === true);
     } catch {
       setError("The save could not be sent. Check the connection and try again.");
     }
@@ -409,6 +415,16 @@ export function RowForm({
       {error ? (
         <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {error}
+          {duplicate ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={(event) => save(event, true)}
+              className="mt-3 block rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+            >
+              They are different people: save anyway
+            </button>
+          ) : null}
         </p>
       ) : null}
 

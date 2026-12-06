@@ -81,7 +81,7 @@ export type FieldSpec = {
 };
 
 /** The records the admin and the agent API serve today. */
-export type LiveRecordKind = "renter" | "owner" | "property" | "client" | "partner" | "registration";
+export type LiveRecordKind = "renter" | "owner" | "property" | "client" | "partner" | "registration" | "contact";
 
 /** Every record described here. Contact, Opportunity and Deal are the CRM migration's: phase 1
  * describes them, and no route serves them until phase 3, which is why `RECORDS` below, the
@@ -831,6 +831,15 @@ export const CONTACT: RecordSpec = {
   idPrefix: "CT",
   nameColumn: "name",
   file: `${CRM}/contacts.csv`,
+  sections: [
+    { title: "Person", keys: ["contact_id", "name", "roles", "status", "assigned_to", "language"] },
+    {
+      title: "How to reach them",
+      hint: "One of each. Anything else about reaching them goes in the notes below.",
+      keys: ["email", "phone", "line_id", "line_user_id", "contact_notes"],
+    },
+    { title: "Record", keys: ["first_lead_id", "partner_id", "merged_into", "created_on", "notes"] },
+  ],
   listColumns: [
     { key: "name", label: "Name" },
     { key: "roles", label: "Roles" },
@@ -1035,7 +1044,32 @@ export const RECORDS: Record<LiveRecordKind, RecordSpec> = {
   client: CLIENT,
   partner: PARTNER,
   registration: REGISTRATION,
+  contact: CONTACT,
 };
+
+/**
+ * An owner lead's contact columns, and where each lives once the lead has a Contact (target
+ * architecture 4.2). From then on the Contact is the source: the lead's own cells are kept as
+ * they were, frozen, until the cut-over. `contact_channel` stays on the lead: the Contact's
+ * channel column, `preferred_channel`, is deferred until after the migration.
+ */
+export const OWNER_CONTACT_COLUMNS: Record<string, string> = {
+  email: "email",
+  line_id: "line_id",
+  line_user_id: "line_user_id",
+  contact_info: "contact_notes",
+};
+
+/** The owner lead's form for a lead that has a Contact: the contact columns left out, because
+ * they are edited on the Contact. */
+export function ownerSpecWithContact(): RecordSpec {
+  const moved = (key: string) => key in OWNER_CONTACT_COLUMNS;
+  return {
+    ...OWNER,
+    fields: OWNER.fields.filter((field) => !moved(field.key)),
+    sections: OWNER.sections?.map((section) => ({ ...section, keys: section.keys.filter((key) => !moved(key)) })),
+  };
+}
 
 /** Own keys only: "constructor" or "toString" is a key of every object, and was taken for a
  * record until 06/12/2026, which answered with a server error. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { DuplicateMatch } from "@/lib/admin/contact-keys";
-import { adminOwnerPath } from "@/lib/admin/routes";
+import { adminContactPath, adminOwnerPath } from "@/lib/admin/routes";
 
 /**
  * "This may already be L-0005", under a new owner lead's form while it is being filled in.
@@ -67,7 +67,12 @@ export function DuplicateCheck({
       <ul className="mt-1 space-y-0.5">
         {matches.map((match) => (
           <li key={match.id}>
-            <a href={adminOwnerPath(match.id)} target="_blank" rel="noreferrer" className="font-semibold underline">
+            <a
+              href={match.id.startsWith("CT-") ? adminContactPath(match.id) : adminOwnerPath(match.id)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold underline"
+            >
               {match.id} {match.name}
             </a>{" "}
             ({match.stage || "no stage"}), {match.why}.

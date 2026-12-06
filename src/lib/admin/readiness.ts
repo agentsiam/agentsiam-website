@@ -1,7 +1,7 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, isRealDay } from "./dates";
 import { OWNER, RENTER, type RecordSpec } from "./records";
-import type { Lead, OwnerLead } from "./types";
+import type { Contact, Lead, OwnerLead } from "./types";
 
 /**
  * What a lead still needs before it can be worked, and whether its next action is due.
@@ -142,10 +142,14 @@ function gaps(
   return { step: null, missing: [] };
 }
 
-/** An owner lead. `properties` is how many pool rows or site houses it is linked to. */
-export function ownerGaps(lead: OwnerLead, properties: number): Gaps {
+/** An owner lead. `properties` is how many pool rows or site houses it is linked to. With its
+ * Contact, the way to reach them is read from the Contact, which holds it once there is one. */
+export function ownerGaps(lead: OwnerLead, properties: number, contact: Contact | null = null): Gaps {
   const row = lead as unknown as Record<string, string | undefined>;
-  const reach = blank(row, "contact_info") && blank(row, "line_user_id") ? ["a way to reach them"] : [];
+  const reachable = contact
+    ? ["email", "phone", "line_id", "line_user_id", "contact_notes"].some((key) => !blank(contact as unknown as Record<string, string>, key))
+    : !blank(row, "contact_info") || !blank(row, "line_user_id");
+  const reach = reachable ? [] : ["a way to reach them"];
   const property =
     properties === 0 && (blank(row, "property_type") || blank(row, "area")) ? ["a property"] : [];
   return gaps(OWNER, row, [

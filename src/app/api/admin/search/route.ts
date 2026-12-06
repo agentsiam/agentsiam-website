@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import {
   adminClientPath,
+  adminContactPath,
   adminLeadPath,
   adminOwnerPath,
   adminPartnerPath,
@@ -11,6 +12,7 @@ import {
 import type { SearchEntry } from "@/lib/admin/search";
 import {
   readClients,
+  readContactsIfAny,
   readLeads,
   readOwnerLeads,
   readPartners,
@@ -46,9 +48,10 @@ export async function GET() {
     }
   };
 
-  const [renters, owners, pool, clients, partners, registrations] = await Promise.all([
+  const [renters, owners, contacts, pool, clients, partners, registrations] = await Promise.all([
     soft("renter leads", readLeads),
     soft("owner leads", readOwnerLeads),
+    soft("contacts", readContactsIfAny),
     soft("property pool", readProperties),
     soft("clients", readClients),
     soft("partners", readPartners),
@@ -62,6 +65,13 @@ export async function GET() {
       label: row.name,
       sub: line(row.stage, row.area),
       href: adminOwnerPath(row.lead_id),
+    })),
+    ...contacts.map((row) => ({
+      kind: "contact" as const,
+      id: row.contact_id,
+      label: row.name,
+      sub: line(row.roles, row.status === "active" ? "" : row.status),
+      href: adminContactPath(row.contact_id),
     })),
     ...renters.map((row) => ({
       kind: "renter" as const,

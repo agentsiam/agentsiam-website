@@ -7,7 +7,7 @@
  * nothing a list page hides. Pure, so the ranking can be checked without a server.
  */
 
-export type SearchKind = "renter" | "owner" | "property" | "client" | "partner" | "registration" | "action";
+export type SearchKind = "renter" | "owner" | "contact" | "property" | "client" | "partner" | "registration" | "action";
 
 export type SearchEntry = {
   kind: SearchKind;
@@ -22,6 +22,7 @@ export type SearchEntry = {
 export const KIND_WORD: Record<SearchKind, string> = {
   renter: "Renter lead",
   owner: "Owner lead",
+  contact: "Contact",
   property: "Pool property",
   client: "Client",
   partner: "Partner",

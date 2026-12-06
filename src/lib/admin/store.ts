@@ -159,6 +159,17 @@ export class RefusedError extends StoreError {}
  * names those fields by column, so the page can keep the person's edits on screen and say
  * which fields moved under them.
  */
+/** A contact refused because an active contact already holds one of its handles. The caller
+ * may save again saying the two are different people. */
+export class DuplicateContactError extends RefusedError {
+  constructor(
+    message: string,
+    readonly matches: string[],
+  ) {
+    super(message);
+  }
+}
+
 export class StaleError extends StoreError {
   changed: string[];
   constructor(message: string, changed: string[]) {
@@ -1668,6 +1679,34 @@ export async function readContact(contactId: string): Promise<Contact | null> {
   return (await readContacts()).find((row) => row.contact_id === contactId) ?? null;
 }
 
+/** Every contact, or none when contacts.csv is not in the store. For the pages and routes
+ * that read a lead's own columns when it has no Contact (migration phase 3a): a store without
+ * the file is a store from before the migration, not a fault. Any other failure still throws. */
+export async function readContactsIfAny(): Promise<Contact[]> {
+  const stored = await readStored(CONTACTS_FILE);
+  if (!stored) return [];
+  return parseCsvObjects(stored.text).filter((row) => CONTACT_ID.test(row.contact_id ?? "")) as Contact[];
+}
+
+/** The Contact an owner lead points at, or null: no `contact_id`, or one not in the file. */
+export function contactOfLead(lead: Pick<OwnerLead, "contact_id">, contacts: Contact[]): Contact | null {
+  const id = (lead.contact_id ?? "").trim();
+  return id ? (contacts.find((contact) => contact.contact_id === id) ?? null) : null;
+}
+
+/**
+ * A pool row's owner as a Contact: through its owner lead's Contact when it has one, so a row
+ * linked to a lead after the migration needs no second link, else its own `owner_contact_id`.
+ */
+export function contactOfProperty(
+  property: Pick<PoolProperty, "owner_lead_id" | "owner_contact_id">,
+  leads: Pick<OwnerLead, "lead_id" | "contact_id">[],
+  contacts: Contact[],
+): Contact | null {
+  const lead = leads.find((row) => row.lead_id === (property.owner_lead_id ?? "").trim());
+  return (lead ? contactOfLead(lead, contacts) : null) ?? contactOfLead({ contact_id: property.owner_contact_id }, contacts);
+}
+
 /** A save to a contact may say the person is not a duplicate of the contact sharing a handle,
  * as the agent API's `notADuplicate` does for owner leads: two people can share a phone. */
 export type ContactSaveOptions = RowSaveOptions & { notADuplicate?: boolean };
@@ -1695,9 +1734,10 @@ function contactDuplicateRefusal(
   );
   if (matches.length === 0) return null;
   const named = matches.map((match) => `${match.contact_id} (${match.shared.join(" and ")})`).join(", ");
-  return (
+  throw new DuplicateContactError(
     `Contact ${named} already holds the same details. Nothing was saved. ` +
-    `If they are different people, save again saying this is not a duplicate.`
+      `If they are different people, save again saying this is not a duplicate.`,
+    matches.map((match) => match.contact_id),
   );
 }
 

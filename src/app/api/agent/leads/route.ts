@@ -2,17 +2,25 @@ import { NextResponse } from "next/server";
 import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
 import { CsvError } from "@/lib/admin/csv";
 import { cleanInquiryChanges, inquiryChangesProblem, parseManualInquiry } from "@/lib/admin/manual-inquiry";
+import { contactsSharingHandle } from "@/lib/admin/contact-keys";
 import {
   cleanChanges,
   leadRowProblem,
+  OWNER_CONTACT_COLUMNS,
   recordSpec,
   writableFields,
   type RecordSpec,
 } from "@/lib/admin/records";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
 import {
+  addContact,
   addLead,
+  DuplicateContactError,
   addOwnerLead,
+  CONTACT_ID,
+  readContacts,
+  readContactsIfAny,
+  updateContact,
   addProperty,
   historyLine,
   LEAD_ID,
@@ -35,7 +43,7 @@ import {
   updateProperty,
   writeManualInquiry,
 } from "@/lib/admin/store";
-import { appendHistory, type OwnerLead } from "@/lib/admin/types";
+import { appendHistory, type Contact, type OwnerLead } from "@/lib/admin/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -77,9 +85,17 @@ export const dynamic = "force-dynamic";
  * as well, because building names arrive as "The Base" and "TheBase". None of `inquiry`,
  * `inquiryChanges` or `historyEntry` applies to it, and each is refused rather than ignored.
  * Its photos are not here: they are added in the admin.
+ *
+ * A contact (CRM migration phase 3a) is a row in contacts.csv, `CT-####`, answered in the same
+ * shape. Adding one, or a change that adds an email, phone, LINE ID or LINE account, is refused
+ * with 409 and `matches` when an active contact already holds it, until the request says
+ * `notADuplicate: true`. Once an owner lead has a contact (`contact_id`), its email, line_id,
+ * line_user_id and contact_info are the contact's: a PATCH on the lead that changes them is
+ * written to the contact, contact_info as its contact_notes, and the answer names it as
+ * `contact` with `contactChanged`. The lead's own cells stay as they were.
  */
 
-type Kind = "renter" | "owner" | "property";
+type Kind = "renter" | "owner" | "property" | "contact";
 
 function refuse(error: string, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error, ...extra }, { status });
@@ -118,27 +134,28 @@ function gate(request: Request): { who: string } | NextResponse {
   return { who: `${agent} through the agent API` };
 }
 
-const KIND_REFUSAL = "kind must be renter, owner or property.";
+const KIND_REFUSAL = "kind must be renter, owner, property or contact.";
 
 function kindOf(value: unknown): { kind: Kind; spec: RecordSpec } | null {
-  if (value !== "renter" && value !== "owner" && value !== "property") return null;
+  if (value !== "renter" && value !== "owner" && value !== "property" && value !== "contact") return null;
   const spec = recordSpec(value);
   return spec ? { kind: value, spec } : null;
 }
 
 function idPattern(kind: Kind): RegExp {
-  return kind === "renter" ? LEAD_ID : kind === "owner" ? OWNER_ID : PROPERTY_ID;
+  return kind === "renter" ? LEAD_ID : kind === "owner" ? OWNER_ID : kind === "contact" ? CONTACT_ID : PROPERTY_ID;
 }
 
 /**
- * Columns phase 1 of the CRM migration adds to the files, blank, before anything fills them.
- * Left out of every answer until phase 3 wires them in, so the agents see the rows exactly
- * as they did and a blank column is never read as "no contact" or "unassigned".
+ * Columns phase 1 of the CRM migration added to the files, blank, before anything fills them.
+ * Left out of every answer until the phase that fills them, so a blank column is never read as
+ * "unassigned". contact_id and owner_contact_id are answered from phase 3a.
  */
 const NOT_YET_LIVE: Record<Kind, readonly string[]> = {
   renter: [],
-  owner: ["contact_id", "opportunity_id", "converted_on", "assigned_to"],
-  property: ["owner_contact_id", "partner_id"],
+  owner: ["opportunity_id", "converted_on", "assigned_to"],
+  property: ["partner_id"],
+  contact: [],
 };
 
 function withoutNotYetLive(kind: Kind, row: Record<string, string>): Record<string, string> {
@@ -153,7 +170,9 @@ async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
       ? await readLeads()
       : kind === "owner"
         ? await readOwnerLeads()
-        : await readProperties();
+        : kind === "contact"
+          ? await readContacts()
+          : await readProperties();
   return (rows as unknown as Record<string, string>[]).map((row) => withoutNotYetLive(kind, row));
 }
 
@@ -169,6 +188,14 @@ function propertyRefusal(body: Record<string, unknown>): string | null {
   if (carries(body.inquiry)) return "A property has no structured enquiry; inquiry is only for a renter lead.";
   if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
   if (carries(body.historyEntry)) return "A property has no history column; put it in notes instead.";
+  return null;
+}
+
+/** Why a contact request carries something only a lead takes, or null. */
+function contactRefusal(body: Record<string, unknown>): string | null {
+  if (carries(body.inquiry)) return "A contact has no structured enquiry; inquiry is only for a renter lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
+  if (carries(body.historyEntry)) return "A contact has no history column; put it on their owner lead instead.";
   return null;
 }
 
@@ -196,6 +223,7 @@ function unknownKeys(spec: RecordSpec, changes: Record<string, unknown>): string
 function storeFailure(error: unknown) {
   // A rule refused inside the write attempt, or the file cannot take the change: the
   // request's to change, so 400. Any other StoreError is the store's, 409, as before.
+  if (error instanceof DuplicateContactError) return refuse(error.message, 409, { matches: error.matches });
   if (error instanceof RefusedError || error instanceof CsvError) return refuse(error.message, 400);
   if (error instanceof StaleError) return refuse(error.message, 409, { changed: error.changed });
   if (error instanceof StoreError) return refuse(error.message, 409);
@@ -261,11 +289,16 @@ export async function POST(request: Request) {
   const which = kindOf(body.kind);
   if (!which) return refuse(KIND_REFUSAL, 400);
   const isProperty = which.kind === "property";
+  const isLead = which.kind === "owner" || which.kind === "renter";
   if (typeof body.changes !== "object" || body.changes === null || Array.isArray(body.changes)) {
-    return refuse(`changes must be an object of the ${isProperty ? "property" : "lead"}'s columns.`, 400);
+    return refuse(`changes must be an object of the ${isLead ? "lead" : which.spec.one}'s columns.`, 400);
   }
   if (isProperty) {
     const refusal = propertyRefusal(body);
+    if (refusal) return refuse(refusal, 400);
+  }
+  if (which.kind === "contact") {
+    const refusal = contactRefusal(body);
     if (refusal) return refuse(refusal, 400);
   }
   const input = body.changes as Record<string, unknown>;
@@ -276,11 +309,11 @@ export async function POST(request: Request) {
   const cleaned = cleanChanges(which.spec, input, { adding: true });
   if ("error" in cleaned) return refuse(cleaned.error, 400);
   const name = cleaned.changes.name ?? "";
-  if (!name) return refuse(isProperty ? "A new property needs a name." : "A new lead needs a name.", 400);
+  if (!name) return refuse(isLead ? "A new lead needs a name." : `A new ${which.spec.one} needs a name.`, 400);
   // A new lead starts at `new` unless the agent says otherwise, as one added in the admin
   // does, so no row reaches the work queue without a stage.
-  if (!isProperty && !cleaned.changes.stage) cleaned.changes.stage = "new";
-  const stageRule = isProperty ? null : leadRowProblem(cleaned.changes, cleaned.changes);
+  if (isLead && !cleaned.changes.stage) cleaned.changes.stage = "new";
+  const stageRule = isLead ? leadRowProblem(cleaned.changes, cleaned.changes) : null;
   if (stageRule) return refuse(stageRule, 400);
 
   // An owner lead added with a history line starts its history with it. It used to be
@@ -309,26 +342,49 @@ export async function POST(request: Request) {
     // An owner is the same person under another spelling of their name as often as not, so
     // the email addresses, phone numbers and LINE ID in the new row are checked too, the way
     // the owner form checks a repeat enquiry.
+    // A contact is checked on its handles against the active contacts, and a new owner lead
+    // against the contacts as well as the other leads (CRM migration phase 3a).
     const byContact =
       which.kind === "owner"
-        ? ownersSharingContact(rows as unknown as OwnerLead[], cleaned.changes)
-            .map((lead) => lead.lead_id)
-            .filter((id) => !byName.includes(id))
-        : [];
+        ? [
+            ...ownersSharingContact(rows as unknown as OwnerLead[], cleaned.changes).map((lead) => lead.lead_id),
+            ...contactsSharingHandle(await readContactsIfAny(), {
+              email: cleaned.changes.email ?? "",
+              phone: cleaned.changes.contact_info ?? "",
+              line_id: cleaned.changes.line_id ?? "",
+              line_user_id: cleaned.changes.line_user_id ?? "",
+            }).map((match) => match.contact_id),
+          ].filter((id) => !byName.includes(id))
+        : which.kind === "contact"
+          ? contactsSharingHandle(rows as unknown as Contact[], {
+              email: cleaned.changes.email ?? "",
+              phone: cleaned.changes.phone ?? "",
+              line_id: cleaned.changes.line_id ?? "",
+              line_user_id: cleaned.changes.line_user_id ?? "",
+            })
+              .map((match) => match.contact_id)
+              .filter((id) => !byName.includes(id))
+          : [];
     const matches = [...byName, ...byContact];
     if (matches.length > 0 && body.notADuplicate !== true) {
       const found = [
         byName.length ? `${name} is already in ${which.spec.file} as ${byName.join(", ")}.` : "",
-        byContact.length
-          ? `${byContact.join(", ")} in ${which.spec.file} ${byContact.length === 1 ? "has" : "have"} the same email, phone or LINE ID.`
-          : "",
+        // A new owner lead can match other leads and contacts both; each is named with its file.
+        ...[
+          byContact.filter((id) => !CONTACT_ID.test(id)),
+          byContact.filter((id) => CONTACT_ID.test(id)),
+        ].map((ids, index) =>
+          ids.length
+            ? `${ids.join(", ")} in ${index === 0 ? which.spec.file : recordSpec("contact")!.file} ${ids.length === 1 ? "has" : "have"} the same email, phone or LINE ID.`
+            : "",
+        ),
       ]
         .filter(Boolean)
         .join(" ");
       return refuse(
         isProperty
           ? `${found} Update that row, or send notADuplicate: true if this is a different property.`
-          : `${found} Update that lead, or send notADuplicate: true if this is a different person.`,
+          : `${found} Update that ${isLead && !matches.some((id) => CONTACT_ID.test(id)) ? "lead" : isLead ? "record" : "contact"}, or send notADuplicate: true if this is a different person.`,
         409,
         { matches },
       );
@@ -344,7 +400,9 @@ export async function POST(request: Request) {
     }
 
     const id =
-      which.kind === "renter"
+      which.kind === "contact"
+        ? await addContact(cleaned.changes, gated.who, { notADuplicate: body.notADuplicate === true })
+        : which.kind === "renter"
         ? await addLead(cleaned.changes, gated.who)
         : which.kind === "owner"
           ? await addOwnerLead(cleaned.changes, gated.who)
@@ -377,6 +435,7 @@ export async function PATCH(request: Request) {
   const which = kindOf(body.kind);
   if (!which) return refuse(KIND_REFUSAL, 400);
   const isProperty = which.kind === "property";
+  const isLead = which.kind === "owner" || which.kind === "renter";
   if (typeof body.id !== "string" || !body.id.trim()) {
     return refuse(`id must be the ${which.spec.one}'s ID as text, such as ${which.spec.idPrefix}-0003.`, 400);
   }
@@ -386,11 +445,15 @@ export async function PATCH(request: Request) {
     const refusal = propertyRefusal(body);
     if (refusal) return refuse(refusal, 400);
   }
+  if (which.kind === "contact") {
+    const refusal = contactRefusal(body);
+    if (refusal) return refuse(refusal, 400);
+  }
 
   const input =
     body.changes === undefined ? {} : (body.changes as Record<string, unknown> | null);
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return refuse(`changes must be an object of the ${isProperty ? "property" : "lead"}'s columns.`, 400);
+    return refuse(`changes must be an object of the ${isLead ? "lead" : which.spec.one}'s columns.`, 400);
   }
   const unknown = unknownKeys(which.spec, input);
   if (unknown.length > 0) {
@@ -420,6 +483,36 @@ export async function PATCH(request: Request) {
     if (shared) return shared;
     const current = matching[0];
 
+    // An owner lead with a Contact: its contact columns are the Contact's, so a change to them
+    // is written there, compared with what the Contact holds (CRM migration phase 3a).
+    const contactId = which.kind === "owner" ? (current.contact_id ?? "").trim() : "";
+    const toContact: Record<string, string> = {};
+    if (contactId) {
+      for (const [key, value] of Object.entries(cleaned.changes)) {
+        if (key in OWNER_CONTACT_COLUMNS) {
+          toContact[OWNER_CONTACT_COLUMNS[key]] = value;
+          delete cleaned.changes[key];
+        }
+      }
+    }
+    const contactChanged: Record<string, string> = {};
+    const contactBefore: Record<string, string> = {};
+    if (Object.keys(toContact).length > 0) {
+      const contact = (await readContacts()).find((row) => row.contact_id === contactId) as
+        | Record<string, string>
+        | undefined;
+      if (!contact) return refuse(`${id} points at contact ${contactId}, which contacts.csv does not hold.`, 409);
+      const checked = cleanChanges(recordSpec("contact")!, toContact);
+      if ("error" in checked) return refuse(checked.error, 400);
+      for (const [key, value] of Object.entries(checked.changes)) {
+        if ((contact[key] ?? "") !== value) {
+          contactChanged[key] = value;
+          contactBefore[key] = contact[key] ?? "";
+        }
+      }
+    }
+    const touchesContact = Object.keys(contactChanged).length > 0;
+
     const changed: Record<string, string> = {};
     const before: Record<string, string> = {};
     for (const [key, value] of Object.entries(cleaned.changes)) {
@@ -428,14 +521,14 @@ export async function PATCH(request: Request) {
         before[key] = current[key] ?? "";
       }
     }
-    if (!isProperty) {
+    if (isLead) {
       const stageRule = leadRowProblem({ ...current, ...changed }, changed);
       if (stageRule) return refuse(stageRule, 400);
     }
     const inquiryPatch =
       inquiryChanges === undefined ? null : cleanInquiryChanges(inquiryChanges as Record<string, unknown>);
     const hasInquiry = inquiryPatch !== null && Object.keys(inquiryPatch).length > 0;
-    if (Object.keys(changed).length === 0 && !historyEntry && !hasInquiry) {
+    if (Object.keys(changed).length === 0 && !historyEntry && !hasInquiry && !touchesContact) {
       return refuse("Nothing would change, so nothing was saved.", 400);
     }
 
@@ -447,20 +540,27 @@ export async function PATCH(request: Request) {
         after: changed,
         historyEntry: historyEntry || null,
         inquiryChanges: hasInquiry ? inquiryPatch : null,
+        ...(touchesContact ? { contact: contactId, contactBefore, contactAfter: contactChanged } : {}),
       });
     }
 
     // The stage rule again inside the write attempt, against the row that attempt read, so
     // a save that lands after someone else's is held to the row as they left it.
     const check =
-      !isProperty && Object.keys(changed).length > 0
+      isLead && Object.keys(changed).length > 0
         ? (rows: Record<string, string>[]) =>
             leadRowProblem({ ...rows.find((row) => row[which.spec.idColumn] === id), ...changed }, changed)
         : undefined;
+    // The Contact first: refused for a handle another contact holds, it leaves the lead as it was.
+    const wroteContact = touchesContact
+      ? await updateContact(contactId, contactChanged, gated.who, { notADuplicate: body.notADuplicate === true })
+      : false;
     let wroteRow = false;
     if (Object.keys(changed).length > 0 || historyEntry) {
       wroteRow =
-        which.kind === "renter"
+        which.kind === "contact"
+          ? await updateContact(id, changed, gated.who, { notADuplicate: body.notADuplicate === true })
+          : which.kind === "renter"
           ? await updateLead(id, changed, gated.who, { check })
           : which.kind === "owner"
             ? await updateOwnerLead(id, changed, gated.who, historyEntry, { check })
@@ -469,12 +569,13 @@ export async function PATCH(request: Request) {
     const wroteInquiry = hasInquiry ? await updateInquiryFields(id, inquiryPatch, gated.who) : false;
     // Answered from what was written, not from what was asked: changes that only repeat what
     // the files already hold write nothing, and saying "ok" to them hid that.
-    if (!wroteRow && !wroteInquiry) return refuse("Nothing would change, so nothing was saved.", 400);
+    if (!wroteRow && !wroteInquiry && !wroteContact) return refuse("Nothing would change, so nothing was saved.", 400);
     return NextResponse.json({
       id,
       changed: wroteRow ? Object.keys(changed) : [],
       history: wroteRow && Boolean(historyEntry),
       inquiry: wroteInquiry,
+      ...(touchesContact ? { contact: contactId, contactChanged: wroteContact ? Object.keys(contactChanged) : [] } : {}),
     });
   } catch (error) {
     return storeFailure(error);

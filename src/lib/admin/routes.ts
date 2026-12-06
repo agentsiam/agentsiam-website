@@ -14,6 +14,7 @@ export const ADMIN_OWNERS = "/admin/owners";
 export const ADMIN_PROPERTIES = "/admin/properties";
 export const ADMIN_CLIENTS = "/admin/clients";
 export const ADMIN_PARTNERS = "/admin/partners";
+export const ADMIN_CONTACTS = "/admin/contacts";
 export const ADMIN_REGISTRATIONS = "/admin/registrations";
 export const ADMIN_REVIEWS = "/admin/reviews";
 export const ADMIN_DRAFTS = "/admin/drafts";
@@ -49,6 +50,10 @@ export function adminPropertyPath(propertyId: string): string {
 export function poolPhotoUrl(propertyId: string, name: string, width: 240 | 640 | 1600): string {
   const query = new URLSearchParams({ property: propertyId, name, w: String(width) });
   return `/api/admin/pool-photo?${query.toString()}`;
+}
+
+export function adminContactPath(contactId: string): string {
+  return `${ADMIN_CONTACTS}/${contactId}`;
 }
 
 export function adminPartnerPath(partnerId: string): string {

@@ -130,8 +130,9 @@ function reset() {
  * The checks.
  * -------------------------------------------------------------------------- */
 
-const built = compile("crm-store", ["src/lib/admin/store.ts"]);
+const built = compile("crm-store", ["src/lib/admin/store.ts", "src/lib/admin/readiness.ts"]);
 const store = built.load("lib/admin/store.js");
+const readiness = built.load("lib/admin/readiness.js");
 const types = built.load("lib/admin/types.js");
 const { check, failures } = checker();
 const today = types.today();
@@ -162,6 +163,11 @@ check("one commit, naming the ID and who", commits.length === 1 && /Contact CT-0
 
 const duplicate = await rejection(store.addContact({ name: "Somchai", roles: "owner", phone: "+66 81 234 5678" }, "Admin"));
 check("the same phone written another way is refused", duplicate instanceof store.RefusedError, String(duplicate));
+check(
+  "as a duplicate, naming the match for the save-anyway answer",
+  duplicate instanceof store.DuplicateContactError && duplicate.matches.join() === "CT-0001",
+  JSON.stringify(duplicate?.matches),
+);
 check("the refusal names the contact", String(duplicate?.message).includes("CT-0001"));
 check("and nothing was written", commits.length === 1 && rowsOf(`${CRM}/contacts.csv`).length === 1);
 
@@ -276,6 +282,32 @@ beforePut.set(logPath, () => {
 await store.appendActivityEntry("L-0001", entry("mine"));
 const merged = (await store.readActivityLog("L-0001")).entries.map((each) => each.text).join();
 check("an entry someone else added in the middle is kept, and this one follows it", merged === "first,second,theirs,mine", merged);
+
+console.log("\ncontacts of leads and pool rows");
+reset();
+check("a store with no contacts.csv reads no contacts", (await store.readContactsIfAny()).length === 0);
+const people = [
+  { contact_id: "CT-0001", name: "A", email: "a@example.com", phone: "", line_id: "", line_user_id: "", contact_notes: "" },
+  { contact_id: "CT-0002", name: "B", email: "", phone: "", line_id: "", line_user_id: "", contact_notes: "" },
+];
+check("a lead finds its contact", store.contactOfLead({ contact_id: "CT-0002" }, people)?.name === "B");
+check("a lead with no contact_id has none", store.contactOfLead({ contact_id: "" }, people) === null);
+check("a contact_id not in the file is none, not a crash", store.contactOfLead({ contact_id: "CT-0009" }, people) === null);
+const ownerLeads = [{ lead_id: "L-0001", contact_id: "CT-0001" }];
+check(
+  "a pool row goes through its owner lead's contact first",
+  store.contactOfProperty({ owner_lead_id: "L-0001", owner_contact_id: "CT-0002" }, ownerLeads, people)?.contact_id === "CT-0001",
+);
+check(
+  "and falls back to its own owner_contact_id",
+  store.contactOfProperty({ owner_lead_id: "", owner_contact_id: "CT-0002" }, ownerLeads, people)?.contact_id === "CT-0002",
+);
+const ownerLead = { lead_id: "L-0001", stage: "contacted", contact_info: "", email: "", line_id: "", line_user_id: "", next_action: "x", next_action_date: "2026-12-10" };
+const gapsWithout = readiness.ownerGaps(ownerLead, 0, null).missing.join("; ");
+const gapsWith = readiness.ownerGaps(ownerLead, 0, people[0]).missing.join("; ");
+check("a lead with no handle and no contact is unreachable", /reach/i.test(gapsWithout), gapsWithout);
+check("the same lead with a contact that holds an email is reachable", !/reach/i.test(gapsWith), gapsWith);
+check("a contact with nothing on it leaves the lead unreachable", /reach/i.test(readiness.ownerGaps(ownerLead, 0, people[1]).missing.join("; ")));
 
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);

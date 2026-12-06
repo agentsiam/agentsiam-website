@@ -11,20 +11,30 @@
  * Writes nothing to the store. The report prints IDs, counts and reasons, never a name or a
  * handle, so it can be passed around. `--plan` saves the full proposal, handles included, with
  * the checksum of every file it read, for phase 3 to apply only if none has changed; keep that
- * file out of every repository. `--write` is phase 3a and is refused here.
+ * file out of every repository.
+ *
+ * Phase 3a: `--write --approved <phase-2-report.md>` writes the contacts, each owner lead's
+ * contact_id and each pool row's owner_contact_id into the checkout, one commit per file, and
+ * pushes nothing. It first proves the fresh proposal is the one approved: the same lead to
+ * contact table, the same pool links and the same review items (history aside, which is phase
+ * 3d). Any difference, a contacts.csv that is not empty, or a link already set, and nothing is
+ * written.
  *
  * Design: agentsiam-consulting as-work/2026-12-06-crm-target-architecture/, migration-plan.md
  * "Phase 2".
  */
 
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compile } from "./crm-test-compile.mjs";
 
 const args = process.argv.slice(2);
-if (args.includes("--write")) {
-  console.error("--write is phase 3a of the CRM migration and needs its own approval. Nothing was written.");
+const writing = args.includes("--write");
+const approvedAt = args.includes("--approved") ? args[args.indexOf("--approved") + 1] : null;
+if (writing && !approvedAt) {
+  console.error("--write needs --approved <the phase 2 report Paul approved>. Nothing was written.");
   process.exit(2);
 }
 const planAt = args.includes("--plan") ? args[args.indexOf("--plan") + 1] : null;
@@ -379,4 +389,112 @@ if (planAt) {
   );
   console.error(`The full proposal, handles included, is in ${planAt}. Keep it out of every repository.`);
 }
-process.exit(checks.every(([, ok]) => ok) ? 0 : 1);
+if (!checks.every(([, ok]) => ok)) process.exit(1);
+if (writing) write();
+process.exit(0);
+
+/* -------------------------------------------------------------------------- *
+ * Phase 3a: the write.
+ * -------------------------------------------------------------------------- */
+
+function tableUnder(markdown, heading) {
+  const start = markdown.indexOf(`\n## ${heading}\n`);
+  if (start === -1) return null;
+  const rest = markdown.slice(start + heading.length + 5);
+  const end = rest.search(/\n## /);
+  return (end === -1 ? rest : rest.slice(0, end))
+    .split("\n")
+    .filter((line) => line.startsWith("| ") && !/^\|[- |]+\|$/.test(line))
+    .slice(1)
+    .map((line) => line.slice(2, -2).split(" | ").map((cell) => cell.trim()));
+}
+
+function refuseWrite(reason) {
+  console.error(`Not written: ${reason}`);
+  process.exit(3);
+}
+
+function write() {
+  const approved = readFileSync(approvedAt, "utf8");
+  if (rows.contacts.length > 0) refuseWrite(`${FILES.contacts} already holds rows.`);
+  for (const lead of leads) if ((lead.contact_id ?? "").trim()) refuseWrite(`${lead.lead_id} already has a contact_id.`);
+  for (const row of rows.pool) if ((row.owner_contact_id ?? "").trim()) refuseWrite(`${row.property_id} already has an owner_contact_id.`);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  const leadTable = tableUnder(approved, "Lead to contact");
+  const freshLeads = contacts.map((contact) => [contact.contact_id, contact.leads.join(", ")]);
+  if (!leadTable || !same(leadTable, freshLeads)) refuseWrite("the lead to contact table is not the approved one.");
+
+  const poolTable = tableUnder(approved, "Pool to contact");
+  const freshPool = [
+    ...Object.entries(poolLinks).map(([property, contact]) => [property, contact, "owner_lead_id"]),
+    ...poolSuggestions.map((each) => [each.property_id, each.contact_id, "handle match, suggestion"]),
+  ];
+  if (!poolTable || !same(poolTable, freshPool)) refuseWrite("the pool to contact table is not the approved one.");
+
+  const reviewTable = tableUnder(approved, "For review");
+  const notHistory = (items) => items.filter(([section]) => section !== "History");
+  const approvedReview = notHistory((reviewTable ?? []).map((row) => row.slice(1, 4)));
+  const freshReview = notHistory(review.map((item) => [item.section, item.id, item.reason]));
+  if (!reviewTable || !same(approvedReview, freshReview)) refuseWrite("the review items are not the approved ones.");
+  if ((reviewTable ?? []).some((row) => row[4] && row[4] !== "keep")) refuseWrite("a review item is not marked keep; this script applies keep only.");
+
+
+  const git = (...gitArgs) => execFileSync("git", ["-C", root, ...gitArgs], { encoding: "utf8" }).trim();
+  const dirty = git("status", "--porcelain", "--", FILES.contacts, FILES.leads, FILES.pool);
+  if (dirty) refuseWrite("the three files have uncommitted changes in the checkout.");
+  const identity = git("log", "-1", "--format=%an%n%ae").split("\n");
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: identity[0],
+    GIT_AUTHOR_EMAIL: identity[1],
+    GIT_COMMITTER_NAME: identity[0],
+    GIT_COMMITTER_EMAIL: identity[1],
+  };
+  const commit = (path, message) => {
+    execFileSync("git", ["-C", root, "add", "--", path]);
+    execFileSync("git", ["-C", root, "commit", "-q", "-m", message, "--", path], { env });
+    return git("rev-parse", "--short", "HEAD");
+  };
+  const why = "CRM migration phase 3a, from the phase 2 report Paul approved on 06/12/2026 with all 15 review items kept.";
+
+  let body = text.contacts;
+  for (const contact of contacts) {
+    const values = Object.fromEntries(Object.entries(contact).filter(([key]) => key !== "leads"));
+    body = csv.appendCsvRow(body, values, { file: FILES.contacts, idColumn: "contact_id" });
+  }
+  writeFileSync(join(root, FILES.contacts), body);
+  const one = commit(FILES.contacts, `Add ${contacts.length} contacts from the owner leads\n\n${why}`);
+
+  body = text.leads;
+  for (const lead of leads) body = csv.updateCsvRow(body, "lead_id", lead.lead_id, { contact_id: leadContact[lead.lead_id] }, { file: FILES.leads });
+  writeFileSync(join(root, FILES.leads), body);
+  const two = commit(FILES.leads, `Link ${leads.length} owner leads to their contacts\n\n${why}`);
+
+  body = text.pool;
+  for (const [property, contact] of Object.entries(poolLinks)) {
+    body = csv.updateCsvRow(body, "property_id", property, { owner_contact_id: contact }, { file: FILES.pool });
+  }
+  writeFileSync(join(root, FILES.pool), body);
+  const three = commit(FILES.pool, `Link ${Object.keys(poolLinks).length} pool rows to their owners' contacts\n\n${why}`);
+
+  // Read back: only the new cells differ, and they hold what was proposed.
+  const after = (name) => csv.parseCsvObjects(readFileSync(join(root, FILES[name]), "utf8"));
+  const unchangedBut = (before, now, idColumn, column, expected) =>
+    before.length === now.length &&
+    before.every((row, index) => {
+      const back = now[index];
+      if (back[idColumn] !== row[idColumn]) return false;
+      for (const key of Object.keys(row)) if (key !== column && back[key] !== row[key]) return false;
+      return (back[column] ?? "") === (expected[row[idColumn]] ?? "");
+    });
+  const writtenContacts = after("contacts");
+  const results = [
+    ["contacts.csv holds the proposed contacts", writtenContacts.length === contacts.length && contacts.every((contact, index) => writtenContacts[index].contact_id === contact.contact_id && writtenContacts[index].name === contact.name && writtenContacts[index].email === contact.email)],
+    ["leads.csv changed only in contact_id", unchangedBut(rows.leads, after("leads"), "lead_id", "contact_id", leadContact)],
+    ["property-pool.csv changed only in owner_contact_id", unchangedBut(rows.pool, after("pool"), "property_id", "owner_contact_id", poolLinks)],
+  ];
+  for (const [name, ok] of results) console.log(`- ${ok ? "ok" : "FAIL"}: ${name}`);
+  console.log(`\nCommitted ${one}, ${two}, ${three} in the checkout. Nothing was pushed.`);
+  if (!results.every(([, ok]) => ok)) process.exit(1);
+}

@@ -434,26 +434,42 @@ instead. A client file keeps its byte order mark and line endings when saved. On
 frontmatter block cannot be found is named above the client list rather than left out, and its
 ID is never given to a new client.
 
-**Contacts, opportunities, deals and activity logs are in the store code, not yet in the
-admin.** The CRM migration designed in agentsiam-consulting's
+**Contacts are in the admin; opportunities, deals and activity logs are in the store code
+only.** The CRM migration designed in agentsiam-consulting's
 `as-work/2026-12-06-crm-target-architecture/` adds `contacts.csv`, `opportunities.csv`,
-`deals/` and `activity/`. Phase 1 added their specs to `records.ts` and their read and write
-functions to `store.ts`, with the rules they are held to: a handle an active contact holds
-refuses another contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal
-needs what its kind needs, and an activity log is append only. None of the three kinds is in
-`RECORDS`, so neither the admin rows route nor the agent API serves them, and the agent API
-leaves out the blank columns phase 1 adds to the owner and pool files until phase 3 fills
-them. Two tests hold this, the second over the GitHub backend with a fake contents API:
+`deals/` and `activity/`. Their specs are in `records.ts` and their read and write functions in
+`store.ts`, with the rules they are held to: a handle an active contact holds refuses another
+contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal needs what its kind
+needs, and an activity log is append only. Opportunities and deals are not in `RECORDS`, so
+neither the admin rows route nor the agent API serves them, and the agent API leaves out
+`opportunity_id`, `converted_on`, `assigned_to` and `partner_id` until a later phase fills them.
+
+A contact (`/admin/contacts`) holds a person's email, phone, LINE ID, LINE account and the old
+Contact cell as `contact_notes`. An owner lead with a `contact_id` shows its contact's details
+read only, with a link to edit them on the contact; an admin save of those columns to the lead
+is refused, naming the contact. The agent API takes `kind=contact`, and a PATCH of those
+columns to a linked owner lead is written to its contact instead (`contact_info` to
+`contact_notes`), shown under `contact` in the answer. `contact_channel` stays on the lead. A
+new contact, or a new owner lead, that shares a handle with an active contact is refused with
+409 and the matching IDs; the admin then offers "They are different people: save anyway", and
+the agent API takes `notADuplicate: true`. The owner form finds a returning owner through the
+contacts first, fills a missing email or LINE ID on the contact rather than the lead, and still
+routes a repeat enquiry to the latest lead, open or not. Readiness counts a linked lead as
+reachable from its contact. Two tests hold this, the second over the GitHub backend with a fake
+contents API:
 
 ```bash
 npm run test:crm-records
 npm run test:crm-store
 ```
 
-Phase 2's reconciliation report, `scripts/crm-migrate.mjs`, reads a local checkout through
-`CRM_LOCAL_PATH` and proposes the contacts, pool links and activity entries phase 3 would write,
-listing what it could not decide. It writes nothing; its report carries IDs and counts only, and
-`--plan <path>` saves the full proposal, handles included, outside every repository.
+`scripts/crm-migrate.mjs` reads a local checkout through `CRM_LOCAL_PATH` and proposes the
+contacts, pool links and activity entries, listing what it could not decide; its report carries
+IDs and counts only, and `--plan <path>` saves the full proposal, handles included, outside
+every repository. `--write --approved <phase-2-report.md>` writes the contacts, each owner
+lead's `contact_id` and each pool row's `owner_contact_id` into that checkout, one commit per
+file, and pushes nothing. It refuses unless the fresh proposal matches the approved report's
+lead, pool and review tables, `contacts.csv` is empty and no link is set yet.
 
 **Editing a CSV by hand.** A quotation mark opens a quoted cell only as the first character of a
 cell; anywhere else it is text. A cell that starts with a quote and never closes it on its line
