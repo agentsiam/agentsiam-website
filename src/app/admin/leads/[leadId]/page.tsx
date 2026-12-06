@@ -499,7 +499,8 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         ))}
         {ranking.top.length === 0 ? (
           <p className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-            Nothing left to suggest: every house in the portfolio is on the shortlist already.
+            Nothing left to suggest: every house in the portfolio is on the shortlist already
+            {refused.size > 0 ? ", or kept out by the blocked check above" : ""}.
           </p>
         ) : (
           <ol className="mt-4 space-y-3">
