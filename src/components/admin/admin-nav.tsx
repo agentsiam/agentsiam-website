@@ -30,8 +30,9 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  * from /api/admin/counts after the page has loaded, so a slow store never holds the page up,
  * and read again on moving between sections at most once every thirty seconds.
  *
- * On a phone the same tabs scroll sideways under the logo rather than folding into a menu:
- * ten short labels, and one swipe shows them all, where a menu would hide them behind a tap.
+ * The tabs sit in a row of their own under the logo at every width. On a phone that row
+ * scrolls sideways rather than folding into a menu: ten short labels, and one swipe shows them
+ * all, where a menu would hide them behind a tap.
  */
 
 type Counts = {

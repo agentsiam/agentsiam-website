@@ -83,7 +83,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
             {session ? (
               <>
-                <AdminNav className="hidden min-w-0 xl:block" />
                 <div className="ml-auto flex shrink-0 items-center gap-3">
                   <span className="flex items-center gap-2 text-sm text-text">
                     <span
@@ -99,9 +98,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </>
             ) : null}
           </div>
+          {/* The tabs have a row of their own at every width. Ten labels and their counts are
+              wider than the space between the logo and the person signed in, even at 1240px,
+              and squeezed in beside them they ran under the sign-out button. The row is
+              `relative` so a count's hidden words for a screen reader scroll with it: without
+              that they escape the row and widen the whole page on a phone. */}
           {session ? (
-            <div className="border-t border-hairline xl:hidden">
-              <AdminNav className="mx-auto max-w-[1240px] overflow-x-auto overscroll-x-contain px-4 py-2 sm:px-6" />
+            <div className="border-t border-hairline">
+              <AdminNav className="relative mx-auto max-w-[1240px] overflow-x-auto overscroll-x-contain px-4 py-2 sm:px-6" />
             </div>
           ) : null}
         </header>
