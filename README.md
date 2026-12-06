@@ -348,8 +348,9 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 
 | Screen | Is | Where it lives in `agentsiam-consulting` |
 |---|---|---|
+| Today | Every next step that is due, across renter leads, owner leads and partners, and what is waiting on a person | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
 | Renter leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
-| Owner leads | The acquisition pipeline, with dated history | `01-crm/leads.csv` |
+| Owner leads | The acquisition pipeline, with dated history, as a list or as a board with a column per stage | `01-crm/leads.csv` |
 | Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
 | Clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
 | Partners | Agents and agencies in the Partner Referral Programme, and each property they registered, with its pre-check | `01-crm/partners.csv`, `01-crm/partner-registrations.csv` |
@@ -440,6 +441,77 @@ own Airbnb account produces a listing that reads as the owner's.
 **Ready to send** is computed, never typed: available `yes`, a total price, a licence status,
 and at least one photo link. A status that asserts the candidate can go to a guest, `ready to
 send`, `sent to guest` or `booked`, is refused while any of the four is missing.
+
+### Working the pipeline day to day
+
+Added 06/12/2026, after a look at what HubSpot and Salesforce give a salesperson that this
+admin did not. Every one of these is a reading of the files above or a save through the same
+route and the same rules as the forms; none of them keeps anything of its own.
+
+**Today, at `/admin/today`, is where a day starts.** Every next step across renter leads, owner
+leads and partners in one list: overdue first, oldest first, then due today, then the open leads
+with no next action or no date for it, which the CRM README calls dropped, then the next seven
+days. A row's date moves to tomorrow, in three days or in a week without opening the record,
+one commit per click. Under that, what is waiting on a person: guest reviews to decide,
+follow-ups the sales agent drafted, partner registrations to pre-check, and open leads whose
+newest LINE message is theirs. A reply typed in the LINE Official Account app is not recorded
+by the site, and the page says so.
+
+**"Work through" opens what is due one record after another.** Save, and the next one opens;
+Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
+come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
+renter lead opens on its edit page, because a next step is what the queue is for.
+
+**The tabs carry counts.** Today shows what is overdue or due today, red while anything is
+overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
+page loads from `/api/admin/counts`, so a slow store never holds a page up. The tabs have a row
+of their own at every width: ten of them did not fit beside the logo even at 1240px.
+
+**A lead's stage is a path above its next step.** New to won in order, then the ways off it:
+lost, nurture and, for a renter, booked. Picking one shows what the stage means and its exit
+criteria, read from the stage table in the CRM README at request time rather than copied here,
+so the two cannot drift. Picking lost or nurture says at once what the save will need.
+
+**Find anything with Cmd+K, Ctrl+K or `/`**, or the Find button in the header. A name, part of
+one, or an ID finds renter leads, owner leads, pool houses, clients, partners and
+registrations, Thai names included, and the admin's own pages and "add" forms. The index is
+IDs, names and one line each from `/api/admin/search`; no contact detail goes to the browser.
+
+**Both lead lists have views**: All, Open, Due now, No next step, Nurture and Closed, each with
+its count, each a link, kept while filtering. "All" is the default, so a list opened without a
+view is the list it always was.
+
+**The owner board, at `/admin/owners/board`.** A column per stage in the CRM README's order,
+each with its overdue count and the stage's meaning, and each card with its grade, ICP, due
+date, next action and days since the last contact. A card moves to another stage from the
+board: pick the stage, then Move, never on the change of the list alone, and lost asks why
+while nurture asks when, as the stage rule does.
+
+**A new owner lead is checked for duplicates while it is typed.** The same LINE account, phone
+number in any format, email address in any case, LINE ID, or name, Thai names included, shows
+the lead it may be a copy of. The check runs on the server through `/api/admin/duplicates`, so
+no other owner's contact details reach the browser, and it is a hint: two owners can share a
+first name. The matching is `src/lib/admin/contact-keys.ts`, the same rules the enquiry route
+uses to find a returning owner.
+
+**An owner lead's page opens with its highlights**: grade, ICP, days since the last contact,
+how many properties are linked, and the latest line of its history, which the form puts at the
+foot of the page. A won lead says which client record it became, or offers to create it with
+the owner lead and name filled in, because the README's exit criteria for won is that record.
+
+**Every lead and partner page lists its changes.** Since 06/12/2026 a save's commit says what it
+changed: `Owner lead L-0003 edited in the admin by <name>: stage engaged to qualified;
+next action`. A stage, a status, a grade or a date is said from the old value to the new; free text
+is named and not repeated, because it is already in the file. The page lists the commits to the
+record's file that name it, from GitHub in production and from `git log` locally.
+
+**The forms**: Cmd+S or Ctrl+S saves. Leaving a record with changes not saved asks first,
+whether by a link in the admin or by closing the tab. Quick dates sit under every next action
+date. A save says "Saved L-0003." on the page it lands on, for five seconds.
+
+**Left for a decision rather than built**: a fixed list of lost reasons, a number of days after
+which a quiet lead counts as going cold, a pipeline value weighted by stage, and a pinned note
+on a record. Each needs a rule nobody has set yet.
 
 **Running it locally.** Set `CRM_LOCAL_PATH` to the checkout of `agentsiam-consulting` on this
 machine and the admin reads and writes the working tree directly, which is also how it is
