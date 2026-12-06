@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
-import { RecordList } from "@/components/admin/record-list";
+import { matchesFilters, RecordList } from "@/components/admin/record-list";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
 import { ViewTabs } from "@/components/admin/view-tabs";
 import { todayInBangkok } from "@/lib/cleaning/document";
@@ -76,7 +76,17 @@ export default async function OwnersPage({
       pathFor={adminOwnerPath}
       active={active}
       total={leads.length}
-      tabs={<ViewTabs current={view} counts={viewCounts(leads, today)} params={active} />}
+      // Counted over the leads the filters let through, so a tab's number is what it opens.
+      tabs={
+        <ViewTabs
+          current={view}
+          counts={viewCounts(
+            leads.filter((lead) => matchesFilters(OWNER, lead as unknown as Record<string, string>, active)),
+            today,
+          )}
+          params={active}
+        />
+      }
       keep={view === "all" ? {} : { [VIEW_PARAM]: view }}
       headerLinks={
         <Link href={ADMIN_OWNER_BOARD} className="text-sm text-primary hover:underline">

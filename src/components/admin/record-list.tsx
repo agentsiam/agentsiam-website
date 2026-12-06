@@ -4,6 +4,19 @@ import { NEW_RECORD } from "@/lib/admin/routes";
 import type { RecordSpec } from "@/lib/admin/records";
 import { StagePill } from "./stage-pill";
 
+/** A row's value in a filtered column as the list shows it. Filtering on `icp` matches the
+ * suggestion too while nobody has confirmed one, because that is what the column shows. */
+function shownValue(spec: RecordSpec, row: Record<string, string>, key: string): string {
+  const column = spec.listColumns.find((item) => item.key === key);
+  return row[key] || (column?.fallback ? row[column.fallback] ?? "" : "");
+}
+
+/** Whether a row passes the filters in the URL. Exported so a page counting its view tabs
+ * counts the rows the list will show, not every row in the file. */
+export function matchesFilters(spec: RecordSpec, row: Record<string, string>, active: Record<string, string>): boolean {
+  return (spec.filters ?? []).every(({ key }) => !active[key] || shownValue(spec, row, key) === active[key]);
+}
+
 /**
  * A list of CRM rows, driven by the record's `listColumns`.
  *
@@ -44,15 +57,7 @@ export function RecordList({
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   const filters = spec.filters ?? [];
 
-  // Filtering on `icp` matches the suggestion too while nobody has confirmed one, because
-  // that is what the list shows in the column.
-  const shown = (row: Record<string, string>, key: string): string => {
-    const column = spec.listColumns.find((item) => item.key === key);
-    return row[key] || (column?.fallback ? row[column.fallback] ?? "" : "");
-  };
-  const rows = allRows.filter((row) =>
-    filters.every(({ key }) => !active[key] || shown(row, key) === active[key]),
-  );
+  const rows = allRows.filter((row) => matchesFilters(spec, row, active));
   const filtering = filters.some(({ key }) => active[key]);
 
   return (
@@ -86,8 +91,10 @@ export function RecordList({
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           {filters.map(({ key, label }) => {
+            // The value in force is always offered. Taken only from the rows in this view, it
+            // could be missing, and the select then read "Any" while the list was filtered.
             const values = Array.from(
-              new Set(allRows.map((row) => shown(row, key)).filter((value) => value !== "")),
+              new Set([...allRows.map((row) => shownValue(spec, row, key)), active[key] ?? ""].filter((value) => value !== "")),
             ).sort();
             return (
               <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-muted">
