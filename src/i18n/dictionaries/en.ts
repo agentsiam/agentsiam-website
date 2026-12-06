@@ -495,8 +495,8 @@ export const en = {
   gq6: "When do I get the address?",
   ga6: "When your booking is confirmed. The listing shows the neighbourhood only, and the confirmation carries the exact address, the Grab address, and how to find the door.",
   gq7: "What happens if I need to cancel?",
-  // There is no published cancellation policy anywhere on the site, including the terms. Boilerplate would be inventing legal text, so this says what is true and gives a route. Replace it the day a policy is agreed.
-  ga7: "Direct bookings are fully refundable 30 days or more before check-in, 50% refundable from 7 to 29 days before, and not refundable within 7 days. The full terms are on our Terms & Conditions page and are shown before you pay. If you book through our team, we'll confirm the cancellation terms for your stay in writing before you book.",
+  // A summary of the cancellation policy, whose binding words are the cx* keys below. Its day boundaries must match cxRule1 to cxRule3.
+  ga7: "Direct bookings are fully refundable 30 days or more before check-in, 50% refundable from 7 to 29 days before, and not refundable fewer than 7 days before. The full terms are on our Terms & Conditions page and are shown before you pay. If you book through our team, we'll confirm the cancellation terms for your stay in writing before you book.",
   // -- Direct-booking cancellation policy and guest confirmation email. Wording changes bump CANCELLATION_POLICY_VERSION in src/lib/cancellation-policy.ts.
   cxTitle: "Cancellation",
   cxIntro: "The following cancellation terms apply to direct bookings.",

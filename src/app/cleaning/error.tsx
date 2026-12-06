@@ -14,10 +14,9 @@ import { DEFAULT_TEAM_LANG, asTeamLang, teamStrings, written } from "@/lib/clean
  * and the answer is an error. public/cleaning-sw.js answers an error with the copy of that
  * page it saved last time, so on a phone that has opened the page before, this is never seen.
  *
- * **What it says is the app's sentence for a schedule it cannot show**, which is the nearest
- * thing the reviewed Thai has to "not now". A sentence of its own, saying the store did not
- * answer and to try again, needs Paul's Thai first; strings.ts says why nothing is shipped
- * in one language only.
+ * **What it says is that the schedule could not be loaded and is being tried again**, which
+ * is all that is true: not that there is no schedule, not that her phone is refused, and not
+ * that she should ask anybody. `storeDown` in strings.ts.
  *
  * It tries again on its own every ten seconds while it is on screen, because the app is
  * installed to a home screen where there is no reload button, and a store that did not
@@ -55,7 +54,7 @@ export default function CleaningError({
     return () => clearTimeout(timer);
   }, [unstable_retry]);
 
-  const said = written(t.noSchedule);
+  const said = written(t.storeDown);
   return (
     <main>
       {said ? (

@@ -181,9 +181,21 @@ export const TEAM_STRINGS_TH = {
    * error she can act on, so it says to ask Paul. */
   noSchedule: "ยังไม่มีตารางงานให้ดู สอบถามพอลทางไลน์",
 
+  /** The whole screen when the server did not answer for a moment, on a page this phone has
+   * never saved. It tries again by itself every ten seconds, so there is nothing for her to
+   * do, and it says nothing about her phone, her code or Paul, because none of them is the
+   * matter. Codex's Thai, 06/12/2026, not yet read by a Thai speaker. */
+  storeDown: "ตอนนี้โหลดตารางงานไม่ได้ กำลังลองอีกครั้ง",
+
   /** Shown when the phone has no connection and she is reading a saved copy. The age of
    * that copy is the builtAt line above it. */
   offline: "ขณะนี้ออฟไลน์ กำลังแสดงข้อมูลที่บันทึกไว้ล่าสุด",
+
+  /** The two tabs above her schedule, the list of jobs and the month calendar. Each tab is an
+   * icon alone, so these are what a screen reader says rather than words on the screen.
+   * Codex's Thai, 06/12/2026, not yet read by a Thai speaker. */
+  viewList: "รายการงาน",
+  viewCalendar: "ปฏิทิน",
 
   /** Above the address on a job, which is a line of text with a pin beside it and nothing
    * saying that tapping it opens a map. */
@@ -192,8 +204,8 @@ export const TEAM_STRINGS_TH = {
   /** Under the address when it opens a map. Paul, 24/11/2026: the cleaner needs telling that
    * the address can be tapped to open Google Maps, because nothing about it looks like a
    * button. Google Maps is spelt in Thai because no Thai string here carries a Latin letter.
-   * A draft of mine, not yet read by a Thai speaker. */
-  jobMapHint: "แตะที่อยู่เพื่อเปิดในกูเกิลแมพ",
+   * Codex's spelling, 06/12/2026, not yet read by a Thai speaker. */
+  jobMapHint: "แตะที่อยู่เพื่อเปิดในกูเกิลแมปส์",
 
   /** Above the people on a job. Their names and numbers are on the screen with a phone
    * beside them and nothing saying who they are to her. */
@@ -249,6 +261,13 @@ export const TEAM_STRINGS_TH = {
   commentSend: "ส่ง",
   commentFailed: "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง",
 
+  /** The camera button beside the message box, and the cross on a photo she has picked but
+   * not sent. Both are icons, so a screen reader says these. Taking a photo off a message
+   * deletes nothing from her phone, and the words do not say it does. Codex's Thai,
+   * 06/12/2026, not yet read by a Thai speaker. */
+  commentAddPhoto: "แนบรูป",
+  commentRemovePhoto: "เอารูปนี้ออก",
+
   /**
    * Taking a clean on, which is the first thing in this app she answers rather than reads.
    *
@@ -272,11 +291,11 @@ export const TEAM_STRINGS_TH = {
    * has rejected is not her schedule. It is gone from every screen of hers and it waits on
    * `/admin/cleaning` instead, in English, on his screen.
    *
-   * These are drafts of mine and have not been read by a Thai speaker, unlike the twenty-two
-   * read on 18/11/2026.
+   * These are drafts of mine, unlike the twenty-two a Thai speaker read on 18/11/2026. Codex
+   * read them on 06/12/2026 and reworded the heading and the intro; no Thai speaker has.
    */
-  acceptHeading: "งานใหม่ที่ต้องยืนยัน",
-  acceptIntro: "กรุณายืนยันรับงาน หรือกดไม่รับงาน ก่อนเข้าดูตารางงาน",
+  acceptHeading: "งานใหม่รอคำตอบ",
+  acceptIntro: "เลือกรับหรือไม่รับแต่ละงานก่อนเปิดตารางงาน",
   /**
    * Da, 24/11/2026: the screen did not say that her list and calendar stay shut until every
    * new clean is answered, so it read as a screen with no way out. Wording approved by Paul
@@ -341,7 +360,10 @@ export const TEAM_STRINGS_EN: Record<TeamStringKey, string> = {
   askPaul: "This phone cannot open the schedule yet. Ask Paul for a new link on LINE",
   enrolOpen: "Open my schedule",
   noSchedule: "There is no schedule to show yet. Ask Paul on LINE",
+  storeDown: "Your schedule could not be loaded just now. Trying again",
   offline: "You are offline. Showing the last saved copy",
+  viewList: "List",
+  viewCalendar: "Calendar",
   jobAddressHeading: "Address",
   jobMapHint: "Tap the address to open Google Maps",
   jobPeopleHeading: "Working with",
@@ -355,6 +377,8 @@ export const TEAM_STRINGS_EN: Record<TeamStringKey, string> = {
   commentPlaceholder: "Write a message",
   commentSend: "Send",
   commentFailed: "Not sent. Try again",
+  commentAddPhoto: "Add a photo",
+  commentRemovePhoto: "Remove this photo",
   acceptHeading: "New jobs to confirm",
   acceptIntro: "Accept or decline each one before your schedule opens",
   acceptRule: "Answer every new job first. Your list and calendar open once all of them are answered.",

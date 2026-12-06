@@ -72,7 +72,7 @@
     {"slug": "bbq", "family": "food", "en": "BBQ", "th": "บาร์บีคิว", "zh": "烧烤"},
     {"slug": "western", "family": "food", "en": "Western", "th": "อาหารฝรั่ง", "zh": "西餐"},
     {"slug": "fusion", "family": "food", "en": "Fusion", "th": "ฟิวชัน", "zh": "融合菜"},
-    {"slug": "bakery", "family": "food", "en": "Bakery", "th": "เบเกอรี่", "zh": "烘焙店"},
+    {"slug": "bakery", "family": "food", "en": "Bakery", "th": "เบเกอรี", "zh": "烘焙店"},
     {"slug": "dessert", "family": "food", "en": "Dessert", "th": "ของหวาน", "zh": "甜点"},
     {"slug": "healthy", "family": "food", "en": "Healthy", "th": "อาหารเพื่อสุขภาพ", "zh": "健康餐"},
     {"slug": "wine", "family": "food", "en": "Wine", "th": "ไวน์", "zh": "葡萄酒"},

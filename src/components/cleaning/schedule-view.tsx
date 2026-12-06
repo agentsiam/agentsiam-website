@@ -49,9 +49,12 @@ function subscribe(onChange: () => void): () => void {
 export function ScheduleView({
   list,
   calendar,
+  names,
 }: {
   list: React.ReactNode;
   calendar: React.ReactNode;
+  /** What a screen reader calls each tab, since each is an icon alone. */
+  names: { list: string; calendar: string };
 }) {
   // The server has no localStorage and renders the list, so the server snapshot is the
   // list and React swaps in what the phone remembers after hydration. Read as a store
@@ -84,6 +87,7 @@ export function ScheduleView({
           type="button"
           role="tab"
           aria-selected={!showCalendar}
+          aria-label={names.list || undefined}
           onClick={() => choose(false)}
           className={`${tab} ${showCalendar ? off : on}`}
         >
@@ -93,6 +97,7 @@ export function ScheduleView({
           type="button"
           role="tab"
           aria-selected={showCalendar}
+          aria-label={names.calendar || undefined}
           onClick={() => choose(true)}
           className={`${tab} ${showCalendar ? on : off}`}
         >

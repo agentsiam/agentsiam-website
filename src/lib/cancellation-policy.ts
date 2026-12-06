@@ -13,7 +13,7 @@ import type { Dictionary } from "@/i18n";
  * Decided 02/11/2026. Source and reasoning:
  * agentsiam-consulting/as-work/2026-09-06-website-ui-ux-audit/cancellation-policy.md.
  */
-export const CANCELLATION_POLICY_VERSION = "2026-11-02";
+export const CANCELLATION_POLICY_VERSION = "2026-12-06";
 
 /** The policy as ordered blocks, so the page, the panel and the emails cannot drift. */
 export function cancellationPolicy(t: Dictionary) {

@@ -227,6 +227,7 @@ export function Comments({
                 <button
                   type="button"
                   onClick={() => drop(at)}
+                  aria-label={written(t.commentRemovePhoto) || undefined}
                   className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-ink/80 text-[18px] leading-none text-gold-on-ink"
                 >
                   &#215;
@@ -237,8 +238,8 @@ export function Comments({
         ) : null}
 
         <div className="mt-2 flex items-center gap-2">
-          {/* A camera and no word. The one control here that needs no sentence from Paul,
-              because a camera on a message box means exactly one thing. `capture` is left
+          {/* A camera and no word on screen, because a camera on a message box means exactly
+              one thing; its name is for a screen reader. `capture` is left
               off on purpose: she may be sending a room she has just finished or a picture
               she took ten minutes ago, and the phone's own sheet offers both. */}
           <input
@@ -252,7 +253,7 @@ export function Comments({
           <button
             type="button"
             onClick={() => picker.current?.click()}
-            aria-label={t.commentPlaceholder}
+            aria-label={written(t.commentAddPhoto) || undefined}
             className={`${iconButton} h-[54px] w-[54px]`}
           >
             <Camera size={22} />

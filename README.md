@@ -60,7 +60,11 @@ unfinished page out of the sitemap and set it to noindex.
 - **Unreviewed translations:** there is no marker convention any more. Every key was reviewed in
   all three languages on 23/08/2026 and the `// NEW` markers were removed on 24/08/2026. Keys
   added since then are unreviewed and nothing in the files distinguishes them, so a review pass
-  has to scope itself by date rather than by marker.
+  has to scope itself by date rather than by marker. On 06/12/2026 Codex (OpenAI's model) read,
+  at Paul's direction, the Thai of every string no native reader had read, and its corrections
+  are in. That is a read but not a native one, and the Chinese of those strings is unread. What
+  it was given and what it answered are in `as-work/2026-12-06-thai-review-for-codex/` in the
+  consulting repo.
 
 ## Metadata and SEO
 
@@ -1351,7 +1355,7 @@ that reads one back, because a private store cannot be read without it either.
 back as an empty record, so a blip read as a revoked phone, a schedule with nothing in it or a
 wrong PIN, and the next write went over the real record with the empty one. A failed read is now
 an error and nothing writes after one. Her screens render `src/app/cleaning/error.tsx`, which
-shows the app's sentence for a schedule it cannot show and tries again every ten seconds; a
+says the schedule could not be loaded and tries again every ten seconds; a
 phone that has opened the app before is answered from its saved copy instead. Her routes answer
 503, Paul's actions say "The store did not answer, so nothing was changed. Try again.", and the
 board names any read that failed. `npm run test:cleaning-store` drives a store that fails,
@@ -1621,9 +1625,12 @@ flow, end to end, with nothing live anywhere near it.
   it. **A cleaner who has no published document of her own cannot receive one**, because a moved
   clean is merged into a document and there is nothing to merge it into; the admin refuses that
   move rather than losing the clean.
-- **Three controls on the cleaning screens have no name a screen reader can say (06/12/2026).**
-  The list and calendar tabs are icons alone, and the camera button is named with the message
-  box's placeholder. Naming them needs Thai words Paul has reviewed.
+- ~~**Three controls on the cleaning screens have no name a screen reader can say (06/12/2026).**~~
+  Resolved 06/12/2026: the two tabs, the camera button and the cross on a picked photo are named
+  from `src/lib/cleaning/strings.ts`, in Thai Codex wrote at Paul's direction and no Thai speaker
+  has read. What follows is what the gap was. The list and calendar tabs are icons alone, and the
+  camera button is named with the message box's placeholder. Naming them needs Thai words Paul
+  has reviewed.
 - **A moved clean can land without a door code (18/11/2026).** Codes are per person and per
   house: they live in the access block of each person's own document, so a clean moved to
   somebody who has none for that house arrives with no code behind it. The admin warns before

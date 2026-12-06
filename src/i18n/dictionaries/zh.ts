@@ -431,7 +431,7 @@ export const zh: Dictionary = {
   gq6: "什么时候会收到地址？",
   ga6: "预订确认后。房源页只显示所在区域，确认信里会有完整地址、叫 Grab 用的地址，以及怎么找到门口。",
   gq7: "需要取消怎么办？",
-  ga7: "直接预订在入住前30天或更早取消可全额退款，入住前7至29天取消退还50%，入住前7天内取消不予退款。完整条款见条款与条件页面，并会在付款前展示。如果您通过我们的团队预订，我们会在您预订前以书面形式确认本次入住的取消条款。",
+  ga7: "直接预订在入住前30天或更早取消可全额退款，入住前7至29天取消退还50%，入住前不足7天取消不予退款。完整条款见条款与条件页面，并会在付款前展示。如果您通过我们的团队预订，我们会在您预订前以书面形式确认本次入住的取消条款。",
   // -- Direct-booking cancellation policy and guest confirmation email. Wording changes bump CANCELLATION_POLICY_VERSION in src/lib/cancellation-policy.ts.
   cxTitle: "取消政策",
   cxIntro: "以下取消条款适用于直接预订。",

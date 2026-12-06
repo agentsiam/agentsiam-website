@@ -214,6 +214,7 @@ export default async function SchedulePage() {
       {codesToday ? <HouseCodes slug={codesToday} lang={lang} /> : null}
 
       <ScheduleView
+        names={{ list: written(t.viewList), calendar: written(t.viewCalendar) }}
         list={
           /* The clean in the card above is not in the list below it. Paul, 19/11/2026: today
              is in the black card and in the list, and it is duplicated. A day holding a
