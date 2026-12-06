@@ -6,7 +6,7 @@ import { LinkProperty, type PoolChoice } from "@/components/admin/link-property"
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { GapsPanel } from "@/components/admin/readiness";
-import { dueOf, ownerGaps } from "@/lib/admin/readiness";
+import { ownerGaps } from "@/lib/admin/readiness";
 import { ADMIN_OWNERS, ADMIN_PROPERTIES, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import {
@@ -130,7 +130,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
         {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
       </h1>
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
-      {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount)} due={dueOf(values)} /> : null}
+      {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount)} row={values} /> : null}
 
       <RowForm
         slots={propertiesPanel ? { properties: propertiesPanel } : {}}

@@ -3,7 +3,7 @@ import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
 import { housesOfOwner } from "@/lib/admin/house-links";
-import { byDue, dueOf, ownerGaps } from "@/lib/admin/readiness";
+import { byDue, ownerGaps } from "@/lib/admin/readiness";
 import { adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
@@ -57,7 +57,7 @@ export default async function OwnersPage({
       extraColumns={[
         {
           label: "Due",
-          render: (row) => <DueFlag due={dueOf(byId.get(row.lead_id)!)} date={row.next_action_date} />,
+          render: (row) => <DueFlag row={byId.get(row.lead_id)!} />,
         },
         {
           label: "Missing",

@@ -1,4 +1,5 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
+import { daysBetween } from "./dates";
 import { OWNER, RENTER, type RecordSpec } from "./records";
 import type { Lead, OwnerLead } from "./types";
 
@@ -14,7 +15,32 @@ import type { Lead, OwnerLead } from "./types";
 
 const CLOSED = new Set(["won", "lost", "booked"]);
 
+/** Won, lost or booked: a lead that needs nothing more. */
+export function isClosed(stage: string): boolean {
+  return CLOSED.has(stage.trim());
+}
+
 export type Due = "overdue" | "today" | "upcoming" | "none";
+
+/**
+ * An open lead with no next action, or none dated. The CRM README's cadence calls that "a lead
+ * you have dropped", so it is flagged wherever the lead is listed rather than shown as a blank.
+ */
+export function lacksNextStep(row: { stage: string; next_action?: string; next_action_date: string }): boolean {
+  if (isClosed(row.stage)) return false;
+  return !(row.next_action ?? "").trim() || !isoDay(row.next_action_date);
+}
+
+/** How far off a due date is, in words: "3 days overdue", "due today", "in 4 days". */
+export function dueWords(due: Due, date: string, today = todayInBangkok()): string {
+  const day = isoDay(date);
+  if (!day) return "";
+  const days = daysBetween(today, day) ?? 0;
+  if (due === "overdue") return days === -1 ? "1 day overdue" : `${-days} days overdue`;
+  if (due === "today") return "due today";
+  if (days === 1) return "tomorrow";
+  return days > 0 ? `in ${days} days` : "";
+}
 
 /** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. */
 export function isoDay(value: string | undefined): string | null {

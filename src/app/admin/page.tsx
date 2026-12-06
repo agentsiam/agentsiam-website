@@ -5,7 +5,7 @@ import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
-import { byDue, dueOf, renterGaps } from "@/lib/admin/readiness";
+import { byDue, renterGaps } from "@/lib/admin/readiness";
 
 /**
  * Every renter lead, with how far its shortlist has got.
@@ -113,7 +113,7 @@ export default async function AdminHome() {
                     <StagePill stage={lead.stage} />
                   </td>
                   <td className="px-3 py-3 align-top">
-                    <DueFlag due={dueOf(lead)} date={lead.next_action_date} />
+                    <DueFlag row={lead} />
                   </td>
                   <td className="px-3 py-3 align-top">{lead.owner}</td>
                   <td className="px-3 py-3 align-top">

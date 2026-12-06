@@ -1,32 +1,54 @@
-import type { Due, Gaps } from "@/lib/admin/readiness";
+import { todayInBangkok } from "@/lib/cleaning/document";
+import { dueOf, dueWords, lacksNextStep, type Due, type Gaps } from "@/lib/admin/readiness";
 
 /**
  * Whether a lead's next action is due, and what it is still missing, in the design
- * system's verdict washes: red for overdue, gold for due today or for missing data.
+ * system's verdict washes: red for overdue, gold for due today, for a lead with no next step
+ * and for missing data.
  */
 
-const DUE_TEXT: Record<Due, string> = {
-  overdue: "Overdue",
-  today: "Due today",
-  upcoming: "",
-  none: "",
-};
+type NextStepRow = { stage: string; next_action?: string; next_action_date: string };
 
-const DUE_TONE: Record<Due, string> = {
-  overdue: "bg-wash-red text-deep-red",
-  today: "bg-wash-gold text-deep-gold",
-  upcoming: "",
-  none: "",
-};
+const PILL = "inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold";
 
-export function DueFlag({ due, date }: { due: Due; date: string }) {
-  if (!DUE_TEXT[due]) return date ? <span className="text-xs">{date}</span> : <span className="text-muted">no date</span>;
-  return (
-    <span className="flex flex-col items-start gap-1">
-      <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${DUE_TONE[due]}`}>
-        {DUE_TEXT[due]}
+/**
+ * One cell for a list: how far off the next action is, in words, with the date under it.
+ *
+ * An open lead with no next action or no date for it says so in gold rather than showing a
+ * blank: the CRM README calls it a dropped lead, and a blank cell is exactly how one hides.
+ */
+export function DueFlag({ row, today = todayInBangkok() }: { row: NextStepRow; today?: string }) {
+  const due = dueOf(row, today);
+  const words = dueWords(due, row.next_action_date, today);
+  const date = row.next_action_date;
+  const noAction = !(row.next_action ?? "").trim();
+
+  if (due === "overdue" || due === "today") {
+    return (
+      <span className="flex flex-col items-start gap-1">
+        <span className={`${PILL} ${due === "overdue" ? "bg-wash-red text-deep-red" : "bg-wash-gold text-deep-gold"}`}>
+          {due === "overdue" ? words.charAt(0).toUpperCase() + words.slice(1) : "Due today"}
+        </span>
+        <span className="text-xs">{date}</span>
+        {noAction ? <span className="text-xs text-deep-gold">no action written</span> : null}
       </span>
-      <span className="text-xs">{date}</span>
+    );
+  }
+
+  if (lacksNextStep(row)) {
+    return (
+      <span className="flex flex-col items-start gap-1">
+        <span className={`${PILL} bg-wash-gold text-deep-gold`}>No next step</span>
+        {date ? <span className="text-xs">{date}</span> : null}
+      </span>
+    );
+  }
+
+  if (!date) return null;
+  return (
+    <span className="flex flex-col items-start gap-0.5">
+      <span className="whitespace-nowrap text-xs">{date}</span>
+      {words ? <span className="whitespace-nowrap text-xs text-muted">{words}</span> : null}
     </span>
   );
 }
@@ -42,14 +64,24 @@ export function GapsCell({ gaps }: { gaps: Gaps }) {
 }
 
 /** The panel at the head of a lead's page. Nothing is drawn when nothing is missing. */
-export function GapsPanel({ gaps, due }: { gaps: Gaps; due: Due }) {
-  if (!gaps.step && due !== "overdue" && due !== "today") return null;
+export function GapsPanel({ gaps, row }: { gaps: Gaps; row: NextStepRow }) {
+  const due: Due = dueOf(row);
+  const dropped = lacksNextStep(row) && due !== "overdue" && due !== "today";
+  if (!gaps.step && due !== "overdue" && due !== "today" && !dropped) return null;
+  const lines = [
+    due === "overdue" ? `The next action is ${dueWords(due, row.next_action_date)}.` : "",
+    due === "today" ? "The next action is due today." : "",
+    dropped ? "There is no next step. A lead with no next action and no date is a lead you have dropped." : "",
+  ].filter(Boolean);
   return (
     <div className="mt-4 rounded-panel border border-hairline bg-wash-gold p-4 text-sm text-deep-gold">
-      {due === "overdue" ? <p className="font-semibold">The next action is overdue.</p> : null}
-      {due === "today" ? <p className="font-semibold">The next action is due today.</p> : null}
+      {lines.map((line) => (
+        <p key={line} className="font-semibold">
+          {line}
+        </p>
+      ))}
       {gaps.step ? (
-        <p className={due === "overdue" || due === "today" ? "mt-1" : ""}>
+        <p className={lines.length ? "mt-1" : ""}>
           Missing {gaps.step}: {gaps.missing.join(", ")}.
         </p>
       ) : null}
