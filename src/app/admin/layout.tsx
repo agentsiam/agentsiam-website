@@ -5,6 +5,7 @@ import "../globals.css";
 import "./admin.css";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { CommandPalette, FindButton } from "@/components/admin/command-palette";
 import { SavedNotice } from "@/components/admin/saved-notice";
 import { SignOut } from "@/components/admin/sign-out";
 import { Logo } from "@/components/logo";
@@ -76,7 +77,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         style={{ fontFamily: "var(--font-plex-sans), system-ui, sans-serif" }}
       >
         <header className="sticky top-0 z-30 border-b border-hairline bg-bg/90 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-4 sm:px-6">
+          <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
             <Link href={ADMIN_ROOT} className="flex shrink-0 items-center gap-2.5 text-ink">
               <Logo className="h-[15px] w-auto" />
               <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold tracking-wide text-deep-gold">
@@ -85,8 +86,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
             {session ? (
               <>
-                <div className="ml-auto flex shrink-0 items-center gap-3">
-                  <span className="flex items-center gap-2 text-sm text-text">
+                <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+                  <FindButton />
+                  {/* The initial is the first thing to go on a phone, where Find and Sign out
+                      need the width more than a reminder of who is signed in. */}
+                  <span className="hidden items-center gap-2 text-sm text-text sm:flex">
                     <span
                       aria-hidden
                       className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold uppercase text-text"
@@ -116,9 +120,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
         {/* Reads the address, so it waits in its own boundary rather than holding up the page. */}
         {session ? (
-          <Suspense fallback={null}>
-            <SavedNotice />
-          </Suspense>
+          <>
+            <Suspense fallback={null}>
+              <SavedNotice />
+            </Suspense>
+            <CommandPalette />
+          </>
         ) : null}
 
         {session ? (
