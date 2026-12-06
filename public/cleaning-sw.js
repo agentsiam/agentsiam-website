@@ -31,11 +31,12 @@
  *   codes  /api/cleaning/codes, the one path under /api/ that is kept at all: served
  *          always, and kept only when that answer carries a deadline from the app, until
  *          that deadline and no longer. One that arrives without a deadline was not
- *          answered to a live PIN session, so nothing is written down. On an offline read a
- *          copy past its deadline is deleted and the read fails, rather than reading out a
- *          code from yesterday. Matched exactly: the query string is which job.
+ *          answered to a live PIN session, so nothing is written down. On an offline read,
+ *          or a server error, a copy past its deadline is deleted and the read fails, rather
+ *          than reading out a code from yesterday. Matched exactly: the query string is which
+ *          job.
  *   page   /cleaning and anything under it: network first, and the saved copy when the
- *          network does not answer. Network first rather than cache first because a
+ *          network does not answer or the server answers with an error. Network first rather than cache first because a
  *          schedule that changed this morning matters more than a few hundred milliseconds.
  *          Two exceptions, and neither is about freshness. A page carrying the gate header is
  *          served and never saved, because /cleaning answers with the PIN form to a phone
@@ -172,37 +173,64 @@ function isAsset(url) {
   );
 }
 
+/**
+ * The saved copy of a request, or null: none was saved, or the one saved is past its
+ * deadline, in which case it is deleted rather than served, so a door code a month old is
+ * never read out at a gate. Deleted with the same options the match used, or a copy saved
+ * under a query string would keep being found and never cleared.
+ */
+async function savedCopy(cache, request, options) {
+  const saved = await cache.match(request, options);
+  if (!saved) return null;
+  const until = keptUntil(saved);
+  if (until && until <= Date.now()) {
+    await cache.delete(request, options);
+    return null;
+  }
+  return saved;
+}
+
+/**
+ * Whether an answer is the server failing rather than the server answering.
+ *
+ * **To her this is the same as no signal**, and is answered the same way, from the saved copy.
+ * Since 06/12/2026 the app answers with an error when its store does not answer, instead of
+ * pretending she has no schedule or that her phone was revoked; this is the other half of
+ * that, so a blip on the server shows her the schedule she had a minute ago. An error is
+ * never saved, by `mayKeep`, and never wipes anything: only the redirect to the "ask Paul"
+ * page does that.
+ */
+function serverFailed(response) {
+  return response.status >= 500;
+}
+
 async function page(request) {
   const cache = await caches.open(CACHE);
   const url = new URL(request.url);
+  let response;
   try {
-    const response = await fetch(request);
-    if (response.redirected && new URL(response.url).pathname === NO_ACCESS) {
-      await caches.delete(CACHE);
-      return response;
-    }
-    // Never a redirected answer, whatever it redirected to. The request this would be saved
-    // under is the URL she asked for and the answer is a different page, so her schedule's
-    // own entry would come to hold the new-work screen or the PIN gate; and a navigation
-    // cannot be answered from a redirected response, so the entry would not even load. The
-    // gate header covers the two pages this app redirects to today, and this covers the rule.
-    if (!response.redirected && mayKeep(url, response)) {
-      await cache.put(request, response.clone());
-    }
-    return response;
+    response = await fetch(request);
   } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true });
+    const saved = await savedCopy(cache, request, { ignoreSearch: true });
     if (!saved) throw error;
-    // A copy past its deadline is deleted rather than served, so a door code a month old is
-    // never read out at a gate. Deleted with the same ignoreSearch the match used, or a
-    // copy saved under a query string would keep being found and never cleared.
-    const until = keptUntil(saved);
-    if (until && until <= Date.now()) {
-      await cache.delete(request, { ignoreSearch: true });
-      throw error;
-    }
     return saved;
   }
+  if (response.redirected && new URL(response.url).pathname === NO_ACCESS) {
+    await caches.delete(CACHE);
+    return response;
+  }
+  if (serverFailed(response)) {
+    return (await savedCopy(cache, request, { ignoreSearch: true })) ?? response;
+  }
+  // Never a redirected answer, whatever it redirected to. The request this would be saved
+  // under is the URL she asked for and the answer is a different page, so her schedule's
+  // own entry would come to hold the new-work screen or the PIN gate; and a navigation
+  // cannot be answered from a redirected response, so the entry would not even load. The
+  // gate header covers the two pages this app redirects to today, and this covers the rule.
+  if (!response.redirected && mayKeep(url, response)) {
+    await cache.put(request, response.clone());
+  }
+  return response;
 }
 
 /**
@@ -213,20 +241,19 @@ async function page(request) {
  */
 async function codes(request) {
   const cache = await caches.open(CACHE);
+  let response;
   try {
-    const response = await fetch(request);
-    if (mayKeep(new URL(request.url), response)) await cache.put(request, response.clone());
-    return response;
+    response = await fetch(request);
   } catch (error) {
-    const saved = await cache.match(request);
+    const saved = await savedCopy(cache, request, undefined);
     if (!saved) throw error;
-    const until = keptUntil(saved);
-    if (until && until <= Date.now()) {
-      await cache.delete(request);
-      throw error;
-    }
     return saved;
   }
+  // The server failing is answered from the copy saved today, as no signal is. Only while
+  // the deadline lasts, which `savedCopy` enforces, and the failure itself is never saved.
+  if (serverFailed(response)) return (await savedCopy(cache, request, undefined)) ?? response;
+  if (mayKeep(new URL(request.url), response)) await cache.put(request, response.clone());
+  return response;
 }
 
 async function asset(request) {

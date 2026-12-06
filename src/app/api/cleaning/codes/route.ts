@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { accessFor, findVisit, todayInBangkok } from "@/lib/cleaning/document";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 import { CLEANING_KEEP_HEADER } from "@/lib/cleaning/routes";
 import { codesKeepUntil, readPinCookie, CLEANING_PIN_COOKIE } from "@/lib/cleaning/session";
 import { cookies } from "next/headers";
@@ -35,7 +35,8 @@ export const dynamic = "force-dynamic";
  * is what makes it the thing worth checking a slug against.
  */
 export async function GET(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
   if (!(await pinGiven(holder))) return NextResponse.json({ ok: false }, { status: 403 });
 
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
     }
     block = accessFor(document, visit.property);
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
   if (!block) return NextResponse.json({ ok: false }, { status: 404 });
 

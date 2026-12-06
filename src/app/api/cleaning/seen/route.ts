@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { acceptState, hidingDeclined } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { propertyOf, todayInBangkok } from "@/lib/cleaning/document";
-import { currentHolder } from "@/lib/cleaning/guard";
+import { holderForRoute, storeUnavailable } from "@/lib/cleaning/guard";
 import { recordHistory } from "@/lib/cleaning/history";
 import { recordSeen, visitsDigest } from "@/lib/cleaning/seen";
 
@@ -36,7 +36,8 @@ export const runtime = "nodejs";
  * latest lines has nothing to do with which cleans existed.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
 
   let stamp = "";
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     }
     await recordSeen(holder.person, visits);
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
 
   return NextResponse.json({ ok: true });

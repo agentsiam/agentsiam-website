@@ -45,6 +45,14 @@ export function PinForm({ name, lang }: { name: string | null; lang: TeamLang })
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { state?: string };
+      // **The store not answering is not a wrong PIN.** Nothing was checked, so the field
+      // keeps what she typed and the line says to send it again, in the words her phone
+      // already uses for a send that did not land.
+      if (body.state === "unavailable") {
+        setMessage(written(t.commentFailed));
+        setBusy(false);
+        return;
+      }
       // Unwritten, these say nothing rather than saying it in English. A wrong PIN then
       // clears the field and reports nothing at all, which is the sharpest edge of taking
       // the placeholders off the screens.

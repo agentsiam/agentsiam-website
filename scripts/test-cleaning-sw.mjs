@@ -577,6 +577,62 @@ async function cachedKeys(sw) {
   );
 }
 
+{
+  // A server error is the store not answering, since 06/12/2026, and to her it is the same
+  // as no signal. It used to come back as a redirect to "ask Paul", which wiped all of this.
+  const failing = (body) => response(body, { ok: false, status: 503 });
+  const sw = load();
+  sw.setNetwork(async () => response("her schedule, 6 Dec"));
+  await sw.request(request("/cleaning", { mode: "navigate" }));
+  sw.setNetwork(async () => codesResponse(Date.now() + 60_000));
+  await sw.request(request(codesOf("job-one")));
+
+  sw.setNetwork(async () => failing("the store did not answer"));
+  const blip = await sw.request(request("/cleaning", { mode: "navigate" }));
+  check(
+    "a server error is answered with the saved schedule",
+    blip.responded && blip.value?.body === "her schedule, 6 Dec",
+    blip.error ? `threw: ${blip.error}` : `served: ${blip.value?.body}`,
+  );
+  const codesBlip = await sw.request(request(codesOf("job-one")));
+  check(
+    "and with the door code saved today",
+    codesBlip.responded && codesBlip.value?.body === "THE DOOR CODES",
+    codesBlip.error ? `threw: ${codesBlip.error}` : `served: ${codesBlip.value?.body}`,
+  );
+  const keys = await cachedKeys(sw);
+  check(
+    "a server error wipes nothing and is saved as nothing",
+    keys.includes("/cleaning") && keys.includes(codesOf("job-one")) && keys.length === 2,
+    `cached: ${keys.join(", ") || "nothing"}`,
+  );
+
+  const never = await sw.request(request("/cleaning/day/2026-12-09", { mode: "navigate" }));
+  check(
+    "a page never saved shows the error itself",
+    never.responded && never.value?.body === "the store did not answer",
+    never.error ? `threw: ${never.error}` : `served: ${never.value?.body}`,
+  );
+}
+
+{
+  // The deadline still holds on a server error: yesterday's code is not read out because
+  // the server happened to fail this morning.
+  const sw = load();
+  sw.setNetwork(async () => codesResponse(Date.now() + 60_000));
+  await sw.request(request(codesOf("job-one")));
+  sw.advance(120_000);
+  sw.setNetwork(async () => response("the store did not answer", { ok: false, status: 503 }));
+  const late = await sw.request(request(codesOf("job-one")));
+  check(
+    "a door code past its deadline is not served on a server error either",
+    late.responded && late.value?.body === "the store did not answer",
+    late.error ? `threw: ${late.error}` : `served: ${late.value?.body}`,
+  );
+  const left = await cachedKeys(sw);
+  check("and it is deleted", !left.includes(codesOf("job-one")), `cached: ${left.join(", ") || "nothing"}`);
+}
+
 /* --------------------------------------------------------------- report -- */
 
 const failed = results.filter((r) => !r.pass);

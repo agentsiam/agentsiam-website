@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { answerVisit, type AcceptAnswer } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { VISIT_SLUG } from "@/lib/cleaning/comment-shape";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 
 export const runtime = "nodejs";
 
@@ -29,7 +29,8 @@ export const runtime = "nodejs";
  * store already holds.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
   if (!(await pinGiven(holder))) return NextResponse.json({ ok: false }, { status: 403 });
 
@@ -52,13 +53,13 @@ export async function POST(request: Request) {
   } catch {
     document = null;
   }
-  if (!document) return NextResponse.json({ ok: false }, { status: 503 });
+  if (!document) return storeUnavailable();
 
   try {
     const answered = await answerVisit(holder.person, document.visits, slug, answer);
     if (!answered) return NextResponse.json({ ok: false }, { status: 404 });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
 
   return NextResponse.json({ ok: true });

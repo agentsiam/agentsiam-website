@@ -233,7 +233,9 @@ const { clearMove, moveVisit, readAssignments, scheduleFor } = require(join(out,
 const { agreedShape, answerVisit, clearAnswer } = require(join(out, "accept.js"));
 const { clearWhen, moveWhen, readWhenMoves } = require(join(out, "when.js"));
 const { pastVisits, recordHistory } = require(join(out, "history.js"));
-const { createEnrolToken, listDevices, setPin, spendEnrolToken } = require(join(out, "devices.js"));
+const { createEnrolToken, listDevices, resolveDevice, setPin, spendEnrolToken } = require(
+  join(out, "devices.js"),
+);
 const { sinceLastSeen } = require(join(out, "seen.js"));
 const { CleaningStoreError, get } = require(join(out, "store.js"));
 
@@ -432,6 +434,28 @@ check("the giver's document failing is an error", await outcome(scheduleFor("da"
 fail("GET", "cleaning:seen:da");
 check("so is the read of what she last saw", await outcome(sinceLastSeen("da", DA)), "store error");
 check("and a plain read reports the store, not a bug", await outcome((fail("GET", "x", "throw"), get("x"))), "store error");
+
+/* -------------------------------------------------------------------------- *
+ * A store that did not answer is not a revoked phone.
+ * -------------------------------------------------------------------------- */
+
+console.log("\nher phone, when the store does not answer");
+seed();
+await setPin("da", "4821");
+const phone = (await spendEnrolToken(await createEnrolToken("da"), "4821", "phone")).device;
+check("her phone resolves", (await resolveDevice("da", phone))?.person, "da");
+fail("GET", `cleaning:device:${phone}`);
+// The page that asked used to read null here as "revoked", send her to "ask Paul for a new
+// link", and the service worker then wiped her saved schedule and door codes.
+check("a failed read is a store error, never a revoked phone", await outcome(resolveDevice("da", phone)), "store error");
+const record = JSON.parse(stored(`cleaning:device:${phone}`));
+put(`cleaning:device:${phone}`, { ...record, lastSeenAt: "2026-12-01T00:00:00.000Z" });
+fail("SET", `cleaning:device:${phone}`);
+check(
+  "a last-seen time that cannot be written does not refuse her",
+  (await resolveDevice("da", phone))?.person,
+  "da",
+);
 
 rmSync(out, { recursive: true, force: true });
 

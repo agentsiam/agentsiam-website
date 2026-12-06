@@ -56,22 +56,14 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   // exist.
   if (!isIsoDate(date)) redirect(CLEANING_SCHEDULE);
 
-  let document = null;
-  try {
-    document = await scheduleFor(holder.person);
-  } catch {
-    document = null;
-  }
+  // A store that did not answer throws past this page to src/app/cleaning/error.tsx, the
+  // same as on the schedule screen and for the same reason: a page answered 200 is a page the
+  // service worker saves, and a day drawn empty because of a blip is not one to keep.
+  const document = await scheduleFor(holder.person);
 
   // Read before the day is drawn, because it decides both whether this screen renders at all
   // and which of the day's cleans are still hers.
-  const state = document
-    ? await acceptState(holder.person, document.visits).catch(() => ({
-        waiting: new Set<string>(),
-        takenAt: new Map<string, string>(),
-        declinedAt: new Map<string, string>(),
-      }))
-    : null;
+  const state = document ? await acceptState(holder.person, document.visits) : null;
   const today = todayInBangkok();
   const published =
     document && state ? visitsOn(hidingDeclined(document.visits, state), date) : [];
@@ -82,9 +74,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   const remembered =
     published.length > 0 || date >= today
       ? []
-      : before(await pastVisits(holder.person).catch(() => []), today).filter(
-          (one) => one.date === date,
-        );
+      : before(await pastVisits(holder.person), today).filter((one) => one.date === date);
   const visits = [...published, ...remembered.map(asVisit)];
   const houses = new Map(
     remembered.filter((one) => one.house).map((one) => [one.slug, one.house]),

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
 import { findVisit } from "@/lib/cleaning/document";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { incr } from "@/lib/cleaning/store";
 
@@ -32,7 +32,8 @@ const RATE_WINDOW_SECONDS = 60;
  * comment cannot arrive signed by somebody else.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
   if (!(await pinGiven(holder))) return NextResponse.json({ ok: false }, { status: 403 });
 
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
     const result = await addComment(slug, { by: "team", name: document.name, body, images });
     if (result !== "ok") return NextResponse.json({ ok: false, result }, { status: 409 });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
 
   return NextResponse.json({ ok: true });

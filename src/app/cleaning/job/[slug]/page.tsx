@@ -68,22 +68,14 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // through it is sent from anywhere else under /cleaning.
   if (!(await pinGiven(holder))) redirect(CLEANING_SCHEDULE);
 
-  let document = null;
-  try {
-    document = await scheduleFor(holder.person);
-  } catch {
-    document = null;
-  }
+  // A store that did not answer throws past this page to src/app/cleaning/error.tsx rather
+  // than drawing "no schedule", which the service worker would have saved over the copy of
+  // this job, thread included, that it keeps for a house with no signal.
+  const document = await scheduleFor(holder.person);
 
   // Her answers, read before the job is drawn: one of them decides whether this clean is hers
   // to look at at all.
-  const state = document
-    ? await acceptState(holder.person, document.visits).catch(() => ({
-        waiting: new Set<string>(),
-        takenAt: new Map<string, string>(),
-        declinedAt: new Map<string, string>(),
-      }))
-    : null;
+  const state = document ? await acceptState(holder.person, document.visits) : null;
   // **A clean she turned down is gone from here too.** Paul, 18/11/2026. The link she came
   // in by is gone with it, so this is for one she kept, and the honest answer is her
   // schedule rather than a screen about work that is no longer hers.
@@ -100,7 +92,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // which is what she came for. src/lib/cleaning/history.ts says why the app holds it.
   const kept = live
     ? null
-    : (await pastVisits(holder.person).catch(() => [])).find((one) => one.slug === slug) ?? null;
+    : (await pastVisits(holder.person)).find((one) => one.slug === slug) ?? null;
   const visit = live ?? (kept ? asVisit(kept) : null);
   if (!document || !state || !visit) {
     return (
@@ -121,7 +113,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // The thread is read here rather than in the client, so it is on the page the service
   // worker saves and a phone with no signal still shows what was said. Writing needs the
   // network; reading what is already there does not.
-  const comments = await listComments(slug, holder.person).catch(() => []);
+  const comments = await listComments(slug, holder.person);
   // Whether this one is still waiting for an answer. Same record the new-work screen reads,
   // so that screen and this one cannot disagree about one clean. A declined clean never gets
   // here, and an accepted one shows no buttons: changing her mind about work she agreed to is

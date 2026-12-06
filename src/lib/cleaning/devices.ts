@@ -272,11 +272,18 @@ export async function resolveDevice(person: string, device: string): Promise<Dev
 
   const last = Date.parse(record.lastSeenAt);
   if (!Number.isFinite(last) || Date.now() - last > LAST_SEEN_REFRESH_MS) {
-    await set(
-      deviceKey(device),
-      JSON.stringify({ ...record, lastSeenAt: new Date().toISOString() }),
-      DEVICE_TTL,
-    );
+    // **Best effort.** The question this function answers is whether the phone is still
+    // enrolled, and the read above has answered it. A last-seen time that could not be
+    // written is an hour's bookkeeping for Paul's screen, not a reason to refuse her.
+    try {
+      await set(
+        deviceKey(device),
+        JSON.stringify({ ...record, lastSeenAt: new Date().toISOString() }),
+        DEVICE_TTL,
+      );
+    } catch {
+      // Written on the next visit instead.
+    }
   }
   return record;
 }

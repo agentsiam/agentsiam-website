@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { PHOTO_PREFIX } from "@/lib/cleaning/comment-shape";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 import { privatePhotoOwner } from "@/lib/cleaning/comments";
 import { readPhoto } from "@/lib/cleaning/photos";
 
@@ -39,10 +39,13 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ path: string[] }> },
 ) {
-  const holder = await currentHolder();
+  const found = await holderForRoute();
+  const holder = found === "unavailable" ? null : found;
   const asTeam = holder ? await pinGiven(holder) : false;
   const admin = Boolean(await currentSession());
   if (!asTeam && !admin) {
+    // A store that did not answer is not "signed out": the thread asks again later.
+    if (found === "unavailable") return storeUnavailable();
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
@@ -57,7 +60,7 @@ export async function GET(
     try {
       owner = await privatePhotoOwner(pathname);
     } catch {
-      return NextResponse.json({ ok: false }, { status: 503 });
+      return storeUnavailable();
     }
     if (owner && owner !== holder?.person) {
       return NextResponse.json({ ok: false }, { status: 404 });
