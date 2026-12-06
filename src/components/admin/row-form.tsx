@@ -237,6 +237,8 @@ export function RowForm({
   // Set when the page is about to be left on purpose: after a save, or after the person said
   // to leave without saving. The unsaved-changes guard stands down for that one navigation.
   const leaving = useRef(false);
+  // Set once a save has landed and the page is on its way to the next one.
+  const saved = useRef(false);
 
   const hasHistory = spec.kind === "owner";
   const groups = groupFields(spec);
@@ -296,6 +298,20 @@ export function RowForm({
   // reloading the tab, or by signing out. See leave-guard.ts.
   useLeaveGuard(dirty, leaving);
 
+  // A saved form must not come back as it was left. Back after a save reloads this page, and
+  // the browser would fill the boxes with what was typed, a history line already saved among
+  // it, while the form's own state is empty: what shows would not be what a save sends. The
+  // form is marked autocomplete off, which is what tells the browser not to restore. A browser
+  // that keeps the whole page in its back-forward cache restores the state as well, so a page
+  // shown from there after a save is read again.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted && saved.current) window.location.reload();
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   /** Where to go once the save has landed, carrying the ID so the next page can say so. */
   function landing(id: string): string {
     const url = new URL(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo), window.location.origin);
@@ -330,6 +346,7 @@ export function RowForm({
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
         leaving.current = true;
+        saved.current = true;
         window.location.assign(landing(id));
         return;
       }
@@ -344,7 +361,7 @@ export function RowForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={save} className="mt-6 space-y-6">
+    <form ref={formRef} onSubmit={save} autoComplete="off" className="mt-6 space-y-6">
       {error ? (
         <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {error}
