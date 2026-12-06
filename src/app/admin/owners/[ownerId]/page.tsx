@@ -6,8 +6,11 @@ import { LinkProperty, type PoolChoice } from "@/components/admin/link-property"
 import { Problem } from "@/components/admin/problem";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
+import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
-import { ownerGaps } from "@/lib/admin/readiness";
+import { daysBetween, proseDate } from "@/lib/admin/dates";
+import { isoDay, ownerGaps } from "@/lib/admin/readiness";
+import { todayInBangkok } from "@/lib/cleaning/document";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
 import { ADMIN_OWNERS, ADMIN_PROPERTIES, ADMIN_TODAY, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
@@ -86,6 +89,10 @@ export default async function OwnerPage({
     : [];
 
   const history = historyEntries(values.history);
+  const today = todayInBangkok();
+  const contactDay = isoDay(values.last_contact_date);
+  const contactAgo = contactDay ? daysBetween(contactDay, today) : null;
+  const latest = history[history.length - 1] ?? "";
 
   // The lead's properties, drawn inside the form's Source section: the pool rows that name
   // this lead, the listed houses beside them, and a way to link one more.
@@ -143,6 +150,41 @@ export default async function OwnerPage({
         {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
       </h1>
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
+      {!isNew ? (
+        <Highlights
+          items={[
+            { label: "Grade", value: values.qualification || <span className="text-muted">not graded</span> },
+            {
+              label: "ICP",
+              value: values.icp || (values.icp_suggested ? `${values.icp_suggested} (suggested)` : <span className="text-muted">not set</span>),
+            },
+            {
+              label: "Last contact",
+              value:
+                contactDay && contactAgo !== null ? (
+                  <>
+                    {contactAgo <= 0 ? "today" : contactAgo === 1 ? "yesterday" : `${contactAgo} days ago`}{" "}
+                    <span className="text-xs text-muted">{proseDate(contactDay)}</span>
+                  </>
+                ) : (
+                  <span className="text-muted">none recorded</span>
+                ),
+            },
+            { label: "Properties", value: houseCount === 0 ? <span className="text-muted">none linked</span> : houseCount },
+            {
+              label: "Latest in the history",
+              wide: true,
+              value: latest ? (
+                <span className="line-clamp-2" title={latest}>
+                  {latest}
+                </span>
+              ) : (
+                <span className="text-muted">nothing yet</span>
+              ),
+            },
+          ]}
+        />
+      ) : null}
       {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount)} row={values} /> : null}
 
       <RowForm
