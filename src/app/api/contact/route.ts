@@ -8,7 +8,7 @@ import {
   writeOwnerInquiry,
 } from "@/lib/admin/store";
 import type { Attribution, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
-import { isoDay } from "@/lib/admin/readiness";
+import { isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/readiness";
 import { today } from "@/lib/admin/types";
 import { ATTRIBUTION_MAX } from "@/lib/attribution";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
@@ -189,18 +189,20 @@ export async function POST(request: Request) {
       // too. A next step already due sooner stands; a later or missing one gives way to the
       // reply, and is kept after it so the plan for this owner is not lost. The stage is
       // left to a person: a lost or won lead keeps it, and the email is what reaches them.
+      // On a won or lost lead an old step is not work, so however soon it was dated it gives
+      // way too, unless it is already this reply: otherwise the reply would never come due.
       const replyBy = twoWorkingDaysFrom(receivedOn);
       const planned = isoDay(repeatOf.next_action_date);
       const previous = (repeatOf.next_action ?? "").trim();
-      const reply =
-        !planned || planned > replyBy
-          ? {
-              next_action: `Reply to their repeat website enquiry, in the language they wrote in${
-                previous ? `. Then: ${previous}` : ""
-              }`,
-              next_action_date: replyBy,
-            }
-          : {};
+      const stands = planned !== null && planned <= replyBy && isWorked(repeatOf);
+      const reply = stands
+        ? {}
+        : {
+            next_action: `${REPEAT_ENQUIRY_STEP}, in the language they wrote in${
+              previous ? `. Then: ${previous}` : ""
+            }`,
+            next_action_date: replyBy,
+          };
       // An email or LINE ID the row has no value for is filled in; one that differs from the
       // row's is not written over it. Either way the history line names what was given that
       // the row does not hold, and the name if it is not the row's, so a match that was wrong
