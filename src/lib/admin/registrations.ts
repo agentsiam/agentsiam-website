@@ -38,6 +38,25 @@ export function agreementState(partner: Pick<Partner, "agreement_signed_date">, 
   return day > today ? "future" : "signed";
 }
 
+/** Why none of this partner's registrations can be accepted today, as a sentence for a page,
+ * or null when they can. It reads the agreement and the status as the save's check does, so a
+ * page never warns about a partner the save accepts, or stays quiet about one it refuses. */
+export function acceptanceShortfall(
+  partner: Pick<Partner, "agreement_signed_date" | "status">,
+  today = bangkokToday(),
+): string | null {
+  const day = text(partner.agreement_signed_date);
+  switch (agreementState(partner, today)) {
+    case "missing":
+      return "The partner agreement is not signed yet";
+    case "invalid":
+      return `The agreement date, ${day}, is not a real date, so the agreement does not count as signed`;
+    case "future":
+      return `The agreement date, ${day}, is after today, so the agreement does not count as signed yet`;
+  }
+  return stageOf(partner.status) === "active" ? null : `The partner is ${text(partner.status) || "not active"}`;
+}
+
 /**
  * The records a registration names, for the save to check they exist, and the day to judge
  * dates against. Each list is optional: a caller that has not read one skips that check rather
@@ -175,9 +194,17 @@ export function signBy(row: Registration): string | null {
   return isRealDay(day) ? addDaysIso(day, 90) : null;
 }
 
+/** Whether the owner has signed: the registration is signed, or its commission has ended. */
+export function ownerSigned(row: Pick<Registration, "status">): boolean {
+  return ["signed", "ended"].includes(registrationStatus(row));
+}
+
 /** The day commission stops: twelve months from signature, on its anniversary, held to the
- * month's last day, so a signature on 29 February ends on 28 February. */
+ * month's last day, so a signature on 29 February ends on 28 February. Only a registration the
+ * owner has signed has one: a signing day typed on one still pending or accepted is a plan, and
+ * one rejected or lapsed earns nothing. */
 export function commissionEnds(row: Registration): string | null {
+  if (!ownerSigned(row)) return null;
   const day = text(row.signed_date);
   return isRealDay(day) ? addMonthsIso(day, 12) : null;
 }

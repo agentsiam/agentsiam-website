@@ -3,7 +3,7 @@ import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { adminRegistrationPath } from "@/lib/admin/routes";
 import { REGISTRATION } from "@/lib/admin/records";
-import { commissionEnds, signBy, unusableDate } from "@/lib/admin/registrations";
+import { commissionEnds, ownerSigned, registrationStatus, signBy, unusableDate } from "@/lib/admin/registrations";
 import { readRegistrations, storeProblem } from "@/lib/admin/store";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import type { Registration } from "@/lib/admin/types";
@@ -55,7 +55,7 @@ export default async function RegistrationsPage({
             const registration = byId.get(row.registration_id)!;
             const date = signBy(registration);
             if (!date) return <span className="text-muted">{unusableDate(registration.registered_date)}</span>;
-            const open = registration.status === "pending" || registration.status === "accepted";
+            const open = ["pending", "accepted"].includes(registrationStatus(registration));
             return open && date < today ? (
               <span className="font-semibold text-deep-red">{date}, passed: mark it lapsed</span>
             ) : (
@@ -65,7 +65,16 @@ export default async function RegistrationsPage({
         },
         {
           label: "Commission ends",
-          render: (row) => commissionEnds(byId.get(row.registration_id)!) ?? <span className="text-muted">not signed</span>,
+          render: (row) => {
+            const registration = byId.get(row.registration_id)!;
+            return (
+              commissionEnds(registration) ?? (
+                <span className="text-muted">
+                  {ownerSigned(registration) ? unusableDate(registration.signed_date) : "not signed"}
+                </span>
+              )
+            );
+          },
         },
       ]}
     />
