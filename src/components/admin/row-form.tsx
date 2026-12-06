@@ -3,7 +3,15 @@
 import { useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
 import { DateChips } from "@/components/admin/reschedule";
-import { MULTI_SEPARATOR, splitMulti, type FieldSpec, type RecordSpec } from "@/lib/admin/records";
+import { StagePath } from "@/components/admin/stage-path";
+import {
+  leadRowProblem,
+  MULTI_SEPARATOR,
+  splitMulti,
+  type FieldSpec,
+  type RecordSpec,
+} from "@/lib/admin/records";
+import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
 /**
  * One form for every CRM row the admin edits: a renter lead, an owner lead, a pool
@@ -14,7 +22,8 @@ import { MULTI_SEPARATOR, splitMulti, type FieldSpec, type RecordSpec } from "@/
  * plain data and crosses from the server component as such.
  *
  * Every rule is enforced in /api/admin/rows. This form shows what the row holds and what
- * the choices are; it does not decide what is allowed, so the two cannot drift.
+ * the choices are; it does not decide what is allowed, so the two cannot drift. The one rule
+ * it says out loud before a save, the stage rule, it says by calling the route's own check.
  */
 
 type Values = Record<string, string>;
@@ -145,6 +154,7 @@ export function RowForm({
   inquiryBox = false,
   slots = {},
   afterSave,
+  stageGuide = [],
 }: {
   spec: RecordSpec;
   values: Values;
@@ -166,6 +176,8 @@ export function RowForm({
   /** Where a saved existing row goes instead of `backTo`: the next record when this one was
    * opened from Today's "Work through". The button then says so. */
   afterSave?: string;
+  /** The CRM README's words for each stage, for the stage path. Empty shows the stages alone. */
+  stageGuide?: StageGuideRow[];
 }) {
   const [form, setForm] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
@@ -178,6 +190,8 @@ export function RowForm({
   const hasHistory = spec.kind === "owner";
   const groups = groupFields(spec);
   const hasBody = spec.kind === "client" && body !== undefined;
+  const stageField = spec.fields.find((field) => field.key === "stage" && field.kind === "select");
+  const isLead = spec.kind === "owner" || spec.kind === "renter";
 
   /**
    * What this save actually changes, rather than everything the form was shown.
@@ -197,6 +211,10 @@ export function RowForm({
     }
     return diff;
   }
+
+  // The route refuses a lost lead without a reason and a nurtured one without a date. Saying so
+  // as the stage is picked saves a round trip to be told.
+  const stageProblem = isLead && !isNew ? leadRowProblem(form, changed()) : null;
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -256,6 +274,20 @@ export function RowForm({
               </h2>
               {group.hint ? <p className="mt-1 text-xs text-muted">{group.hint}</p> : null}
             </div>
+          ) : null}
+          {group.next && stageField && group.fields.some((field) => field.key === "stage") ? (
+            <StagePath
+              stages={stageField.options ?? []}
+              value={form.stage ?? ""}
+              saved={values.stage ?? ""}
+              guide={stageGuide}
+              onPick={(stage) => setForm((current) => ({ ...current, stage }))}
+            />
+          ) : null}
+          {group.next && stageProblem ? (
+            <p role="alert" className="mb-4 rounded-box bg-wash-gold px-3 py-2 text-xs font-semibold text-deep-gold">
+              {stageProblem}
+            </p>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             {group.fields.map((field) => (

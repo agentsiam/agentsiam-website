@@ -59,6 +59,7 @@ import type {
   Registration,
   Shortlist,
 } from "./types";
+import { parseStageTable, type StageGuideRow } from "./stage-guide";
 
 const REPO = process.env.CRM_REPO ?? "agentsiam/agentsiam-consulting";
 const BRANCH = process.env.CRM_BRANCH ?? "main";
@@ -591,6 +592,16 @@ export async function readInquiry(leadId: string): Promise<Inquiry | null> {
   const stored = await readStored(inquiryFile(leadId));
   if (!stored) return null;
   return JSON.parse(stored.text) as Inquiry;
+}
+
+/** The CRM README, read for its stage table: see stage-guide.ts. */
+export const CRM_README = `${CRM}/README.md`;
+
+/** What each stage means and what moves a lead on from it, from the CRM README. Empty when the
+ * README cannot be read: the stage path is a help beside the form, not worth failing a page. */
+export async function readStageGuide(): Promise<StageGuideRow[]> {
+  const stored = await readStored(CRM_README).catch(() => null);
+  return stored ? parseStageTable(stored.text) : [];
 }
 
 /** The price book, read whole, so the owner message can take the introduction fee from the

@@ -8,7 +8,7 @@ import { RowForm } from "@/components/admin/row-form";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
 import { ADMIN_TODAY, adminLeadPath } from "@/lib/admin/routes";
 import { RENTER } from "@/lib/admin/records";
-import { LEAD_ID, readLead, storeProblem } from "@/lib/admin/store";
+import { LEAD_ID, readLead, readStageGuide, storeProblem } from "@/lib/admin/store";
 
 /**
  * The renter lead's own row.
@@ -36,6 +36,7 @@ export default async function EditLeadPage({
 
   const lead = await readLead(leadId);
   if (!lead) notFound();
+  const stageGuide = await readStageGuide();
 
   return (
     <>
@@ -62,6 +63,7 @@ export default async function EditLeadPage({
         backTo={queue ? ADMIN_TODAY : adminLeadPath(leadId)}
         newRowBase="/admin/leads"
         afterSave={queue ? nextInQueue(queue) : undefined}
+        stageGuide={stageGuide}
       />
     </>
   );

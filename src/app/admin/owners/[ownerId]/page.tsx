@@ -16,6 +16,7 @@ import {
   readOwnerInquiry,
   readOwnerLead,
   readProperties,
+  readStageGuide,
   storeProblem,
 } from "@/lib/admin/store";
 import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
@@ -65,6 +66,8 @@ export default async function OwnerPage({
       .sort((a, b) => Number(Boolean(a.linkedTo)) - Number(Boolean(b.linkedTo)) || a.id.localeCompare(b.id));
   }
   const houseCount = houses.pool.length + houses.site.length;
+  const stageGuide = await readStageGuide();
+
 
   const attribution = inquiry
     ? ([
@@ -150,6 +153,7 @@ export default async function OwnerPage({
         backTo={queue ? ADMIN_TODAY : ADMIN_OWNERS}
         newRowBase={ADMIN_OWNERS}
         afterSave={queue ? nextInQueue(queue) : undefined}
+        stageGuide={stageGuide}
       />
 
       {inquiry ? (
