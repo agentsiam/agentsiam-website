@@ -18,6 +18,9 @@ export function RecordList({
   blurb,
   active = {},
   extraColumns = [],
+  total,
+  tabs,
+  keep = {},
 }: {
   spec: RecordSpec;
   rows: Record<string, string>[];
@@ -28,6 +31,12 @@ export function RecordList({
   active?: Record<string, string>;
   /** Columns computed from the row rather than read from it, drawn after the spec's own. */
   extraColumns?: { label: string; render: (row: Record<string, string>) => ReactNode }[];
+  /** How many rows the file holds, when `rows` is already a view of them. */
+  total?: number;
+  /** Drawn under the count line, above the filters: the list's view tabs. */
+  tabs?: ReactNode;
+  /** Query parameters the filter form must carry, so filtering keeps the view. */
+  keep?: Record<string, string>;
 }) {
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   const filters = spec.filters ?? [];
@@ -60,11 +69,16 @@ export function RecordList({
         </Link>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {filtering ? `${rows.length} of ${allRows.length}` : rows.length} in {spec.file}. {blurb}
+        {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length} in{" "}
+        {spec.file}. {blurb}
       </p>
+      {tabs}
 
       {filters.length > 0 ? (
         <form method="get" className="mt-4 flex flex-wrap items-end gap-3 text-sm">
+          {Object.entries(keep).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
           {filters.map(({ key, label }) => {
             const values = Array.from(
               new Set(allRows.map((row) => shown(row, key)).filter((value) => value !== "")),
@@ -94,7 +108,10 @@ export function RecordList({
             Filter
           </button>
           {filtering ? (
-            <Link href="?" className="py-1.5 text-primary hover:underline">
+            <Link
+              href={`?${new URLSearchParams(keep).toString()}`}
+              className="py-1.5 text-primary hover:underline"
+            >
               Clear
             </Link>
           ) : null}
@@ -103,7 +120,9 @@ export function RecordList({
 
       {rows.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-          {filtering ? "Nothing matches those filters." : "Nothing in that file yet."}
+          {filtering || rows.length !== (total ?? allRows.length)
+            ? "Nothing matches this view."
+            : "Nothing in that file yet."}
         </p>
       ) : (
         <div className="mt-6 overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg">

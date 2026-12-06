@@ -2,12 +2,15 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
+import { ViewTabs } from "@/components/admin/view-tabs";
+import { todayInBangkok } from "@/lib/cleaning/document";
 import { housesOfOwner } from "@/lib/admin/house-links";
 import { byDue, ownerGaps } from "@/lib/admin/readiness";
 import { adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
 import type { OwnerLead } from "@/lib/admin/types";
+import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 
 /**
  * The owner pipeline: every row of leads.csv.
@@ -31,6 +34,7 @@ export default async function OwnersPage({
     const value = params[key];
     if (typeof value === "string" && value) active[key] = value;
   }
+  const view = readView(params[VIEW_PARAM]);
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
@@ -48,7 +52,8 @@ export default async function OwnersPage({
   // read costs only that: the list is still the record.
   const pool = await readProperties().catch(() => []);
   const byId = new Map(leads.map((lead) => [lead.lead_id, lead]));
-  const ordered = byDue(leads);
+  const today = todayInBangkok();
+  const ordered = byDue(leads).filter((lead) => inView(lead, view, today));
 
   return (
     <RecordList
@@ -69,6 +74,9 @@ export default async function OwnersPage({
       ]}
       pathFor={adminOwnerPath}
       active={active}
+      total={leads.length}
+      tabs={<ViewTabs current={view} counts={viewCounts(leads, today)} params={active} />}
+      keep={view === "all" ? {} : { [VIEW_PARAM]: view }}
       blurb="In the order to work them: overdue first, then due today, then by date. Missing is what a lead lacks before it can be worked, then before a proposal."
     />
   );

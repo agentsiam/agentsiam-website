@@ -4,6 +4,9 @@ import { adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
 import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/store";
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
+import { ViewTabs } from "@/components/admin/view-tabs";
+import { todayInBangkok } from "@/lib/cleaning/document";
+import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
 import { byDue, renterGaps } from "@/lib/admin/readiness";
 
@@ -28,16 +31,24 @@ function Problem({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default async function AdminHome() {
+export default async function AdminHome({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
+  const view = readView((await searchParams)[VIEW_PARAM]);
+  const today = todayInBangkok();
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
 
+  let all: Lead[];
   let leads: Lead[];
   let shortlists: Shortlist[];
   try {
-    leads = byDue(await readLeads());
+    all = byDue(await readLeads());
+    leads = all.filter((lead) => inView(lead, view, today));
     shortlists = await Promise.all(leads.map((lead) => readShortlist(lead.lead_id)));
   } catch (error) {
     return (
@@ -66,11 +77,19 @@ export default async function AdminHome() {
         </Link>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {leads.length} in {LEADS_FILE}, overdue first, then by date. Open one to build its shortlist or edit its row. Add one
-        here when the enquiry came by email, phone or a forward rather than the form on the site.
+        {leads.length === all.length ? leads.length : `${leads.length} of ${all.length}`} in {LEADS_FILE}, overdue
+        first, then by date. Open one to build its shortlist or edit its row. Add one here when the enquiry came by
+        email, phone or a forward rather than the form on the site.
       </p>
+      <ViewTabs current={view} counts={viewCounts(all, today)} params={{}} />
 
-      <div className="mt-6 overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg">
+      {leads.length === 0 ? (
+        <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
+          {all.length === 0 ? "Nothing in that file yet." : "Nothing in this view."}
+        </p>
+      ) : null}
+
+      <div className={`mt-6 overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg ${leads.length === 0 ? "hidden" : ""}`}>
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
