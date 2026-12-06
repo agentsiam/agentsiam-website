@@ -50,21 +50,28 @@ export const runtime = "nodejs";
  * in the same second cannot lose one.
  */
 
+/**
+ * The longest each free-text field may be, with the form's label for it. A longer value is
+ * refused, never cut: a candidate added from the pool carries the pool row's own values,
+ * and the save writes them back to that row, so a value cut at 120 characters shortened the
+ * pool's name and contact for good, once mid-way through a profile link and once inside a
+ * bracketed note, which then reached the owner message. The limits sit well above anything
+ * the pool holds, so a value from the pool always fits.
+ */
 const MAX = {
-  property_name: 120,
-  source_link: 500,
-  contact_handle: 120,
-  area: 120,
-  map_link: 500,
-  bedrooms: 40,
-  bed_set_up: 120,
-  transport_if_not_walkable: 300,
-  asked_on: 10,
-  availability_confirmed_on: 10,
-  rejected_reason: 400,
-  notes: 4000,
-  photo_link: 500,
-};
+  property_name: { max: 300, label: "Property name" },
+  source_link: { max: 2000, label: "Source link" },
+  contact_handle: { max: 500, label: "Handle on that channel" },
+  area: { max: 500, label: "Area" },
+  map_link: { max: 2000, label: "Map link" },
+  bedrooms: { max: 200, label: "Bedrooms" },
+  bed_set_up: { max: 500, label: "Bed set-up" },
+  transport_if_not_walkable: { max: 1000, label: "Transport offered instead" },
+  rejected_reason: { max: 1000, label: "Why it was rejected" },
+  notes: { max: 4000, label: "Notes" },
+} as const;
+
+const MAX_PHOTO_LINK = 2000;
 
 const MAX_PHOTO_LINKS = 20;
 
@@ -73,8 +80,8 @@ const MAX_PRICE_THB = 50_000_000;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-function text(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
 }
 
 function oneOf(value: unknown, allowed: readonly string[], fallback = ""): string | null {
@@ -111,7 +118,19 @@ export async function POST(request: Request) {
   const lead = await readLead(leadId);
   if (!lead) return NextResponse.json({ error: `No lead ${leadId}.` }, { status: 404 });
 
-  const propertyName = text(incoming.property_name, MAX.property_name);
+  const typed = Object.fromEntries(
+    Object.keys(MAX).map((key) => [key, text(incoming[key])]),
+  ) as Record<keyof typeof MAX, string>;
+  for (const [key, { max, label }] of Object.entries(MAX)) {
+    const length = typed[key as keyof typeof MAX].length;
+    if (length > max) {
+      return badRequest(
+        `${label} is ${length} characters long, and a candidate keeps at most ${max}. Shorten it and save again; nothing was saved.`,
+      );
+    }
+  }
+
+  const propertyName = typed.property_name;
   if (!propertyName) return badRequest("A candidate needs a property name.");
 
   const channel = oneOf(incoming.contact_channel, CONTACT_CHANNELS);
@@ -143,42 +162,48 @@ export async function POST(request: Request) {
     price = Math.round(parsed);
   }
 
-  const confirmedOn = text(incoming.availability_confirmed_on, MAX.availability_confirmed_on);
+  const confirmedOn = text(incoming.availability_confirmed_on);
   if (confirmedOn && !ISO_DATE.test(confirmedOn)) {
     return badRequest("The date the owner confirmed has to be a date.");
   }
 
-  const askedOn = text(incoming.asked_on, MAX.asked_on);
+  const askedOn = text(incoming.asked_on);
   if (askedOn && !ISO_DATE.test(askedOn)) {
     return badRequest("The date the owner was asked has to be a date.");
   }
 
   const photoLinks = Array.isArray(incoming.photo_links)
-    ? incoming.photo_links
-        .map((link) => text(link, MAX.photo_link))
-        .filter(Boolean)
-        .slice(0, MAX_PHOTO_LINKS)
+    ? incoming.photo_links.map((link) => text(link)).filter(Boolean)
     : [];
+  if (photoLinks.length > MAX_PHOTO_LINKS) {
+    return badRequest(
+      `A candidate keeps at most ${MAX_PHOTO_LINKS} photo links, and this has ${photoLinks.length}. Keep the best ${MAX_PHOTO_LINKS} and save again.`,
+    );
+  }
+  const longLink = photoLinks.findIndex((link) => link.length > MAX_PHOTO_LINK);
+  if (longLink >= 0) {
+    return badRequest(
+      `Photo link ${longLink + 1} is longer than ${MAX_PHOTO_LINK} characters. Paste a shorter link to the photo and save again.`,
+    );
+  }
 
   const candidate: Candidate = {
     ...emptyCandidate(),
-    id: text(incoming.id, 64),
+    id: text(incoming.id).slice(0, 64),
     // Carried through from the stored candidate rather than typed. A pool id the caller
     // invented is checked against the pool before it is believed, in linkCandidateToPool.
-    property_id: text(incoming.property_id, 16),
+    property_id: text(incoming.property_id).slice(0, 16),
     property_name: propertyName,
-    source_link: text(incoming.source_link, MAX.source_link),
+    source_link: typed.source_link,
     contact_channel: channel,
-    contact_handle: text(incoming.contact_handle, MAX.contact_handle),
-    area: text(incoming.area, MAX.area),
-    map_link: text(incoming.map_link, MAX.map_link),
-    bedrooms: text(incoming.bedrooms, MAX.bedrooms),
-    bed_set_up: text(incoming.bed_set_up, MAX.bed_set_up),
+    contact_handle: typed.contact_handle,
+    area: typed.area,
+    map_link: typed.map_link,
+    bedrooms: typed.bedrooms,
+    bed_set_up: typed.bed_set_up,
     pool,
     walkable,
-    transport_if_not_walkable: walkable === "no"
-      ? text(incoming.transport_if_not_walkable, MAX.transport_if_not_walkable)
-      : "",
+    transport_if_not_walkable: walkable === "no" ? typed.transport_if_not_walkable : "",
     licence,
     asked_on: askedOn,
     available,
@@ -187,9 +212,8 @@ export async function POST(request: Request) {
     price_includes_everything: includesEverything,
     photo_links: photoLinks,
     status: status as CandidateStatus,
-    rejected_reason:
-      status === "rejected" ? text(incoming.rejected_reason, MAX.rejected_reason) : "",
-    notes: text(incoming.notes, MAX.notes),
+    rejected_reason: status === "rejected" ? typed.rejected_reason : "",
+    notes: typed.notes,
   };
 
   if (candidate.status === "rejected" && !candidate.rejected_reason) {

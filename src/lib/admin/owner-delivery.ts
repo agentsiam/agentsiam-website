@@ -289,11 +289,14 @@ function signOff(channel: string): string[] {
 /**
  * The name as an owner should read it. Pool names carry our own notes in brackets, such as
  * "(the post gives no name)" or "(building name from the sign in Nils's screenshot)", which
- * are for us and must never reach the owner. Everything in brackets goes; the rest stays.
+ * are for us and must never reach the owner. Everything in brackets goes; the rest stays. A
+ * bracket that is never closed is a note whose end was lost, so everything from it to the
+ * end of the name goes too, rather than the note reaching the owner.
  */
 export function ownerFacingName(name: string): string {
   return name
     .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s*\([\s\S]*$/, "")
     .replace(/\s+,/g, ",")
     .replace(/\s{2,}/g, " ")
     .trim()
