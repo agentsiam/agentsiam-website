@@ -4,6 +4,7 @@ import {
   visitSlug,
   type TeamDocument,
   type Visit,
+  type VisitPerson,
 } from "./document";
 import { sameClean } from "./accept";
 import { plainLine } from "./english";
@@ -255,6 +256,9 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
     (visit) => !moveHolds(moves.get(moveKey(visitSlug(visit), person)), visit),
   );
 
+  // Every document read on the way, her own first, so a giver's or a colleague's is read once
+  // and a colleague's name is looked for in her own document before anybody else's.
+  const documents = new Map<string, TeamDocument | null>([[person, published]]);
   const donors = new Set([...moves.values()].filter((move) => move.to === person).map((m) => m.from));
   const extra: Visit[] = [];
   const properties = [...own.properties];
@@ -263,6 +267,7 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
     // skipped until 06/12/2026, which took the clean off this screen as if it had not been
     // given to her, and a route reading her schedule then refused her answer about it.
     const document = parseDocument(await readNote(donor));
+    documents.set(donor, document);
     if (!document) continue;
     for (const visit of applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined)) {
       const move = moves.get(moveKey(visitSlug(visit), donor));
@@ -281,5 +286,85 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
     }
   }
 
-  return { ...own, visits: sortVisits([...mine, ...extra]), properties };
+  const visits = await withColleaguesNow(person, sortVisits([...mine, ...extra]), moves, whens, documents);
+  return { ...own, visits, properties };
+}
+
+/**
+ * Her visits, with each colleague whose part of the job Paul gave away replaced by the person
+ * who has it now.
+ *
+ * The people on a visit are published with it, so until 06/12/2026 the laundry run beside a
+ * clean that had been given from Aun to Da still read "cleaning: Aun", with Aun's number, and
+ * would have rung the wrong woman about the right house. A colleague is replaced only where
+ * the move of her part still stands against her own copy of the clean, which takes reading
+ * her document; the person who has it now is named from the people on this person's own
+ * visits first, then from anybody else's, and from her own document's name with no number
+ * when nobody's visits carry her.
+ */
+async function withColleaguesNow(
+  person: string,
+  visits: Visit[],
+  moves: Map<string, Assignment>,
+  whens: Map<string, WhenMove>,
+  documents: Map<string, TeamDocument | null>,
+): Promise<Visit[]> {
+  const slugs = new Set(visits.map((visit) => visitSlug(visit)));
+  const elsewhere = [...moves.values()].filter((move) => move.from !== person && slugs.has(move.slug));
+  if (elsewhere.length === 0) return visits;
+
+  const documentOf = async (who: string): Promise<TeamDocument | null> => {
+    if (!documents.has(who)) documents.set(who, parseDocument(await readNote(who)));
+    return documents.get(who) ?? null;
+  };
+
+  // Who holds each part now, by `moveKey`, for the moves that still stand.
+  const holder = new Map<string, string>();
+  for (const move of elsewhere) {
+    const document = await documentOf(move.from);
+    if (!document) continue;
+    const theirs = applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined).find(
+      (visit) => visitSlug(visit) === move.slug,
+    );
+    if (theirs && moveHolds(move, theirs)) holder.set(moveKey(move.slug, move.from), move.to);
+  }
+  if (holder.size === 0) return visits;
+
+  const named = new Map<string, Omit<VisitPerson, "roleLabel">>();
+  const personNamed = async (who: string): Promise<Omit<VisitPerson, "roleLabel">> => {
+    const known = named.get(who);
+    if (known) return known;
+    let found: Omit<VisitPerson, "roleLabel"> | null = null;
+    for (const document of documents.values()) {
+      for (const visit of document?.visits ?? []) {
+        const entry = visit.with.find((one) => one.key === who);
+        if (entry) {
+          found = { key: who, name: entry.name, phone: entry.phone };
+          break;
+        }
+      }
+      if (found) break;
+    }
+    found ??= { key: who, name: (await documentOf(who))?.name ?? who, phone: null };
+    named.set(who, found);
+    return found;
+  };
+
+  const changed: Visit[] = [];
+  for (const visit of visits) {
+    const slug = visitSlug(visit);
+    if (!visit.with.some((one) => one.key && holder.has(moveKey(slug, one.key)))) {
+      changed.push(visit);
+      continue;
+    }
+    const people: VisitPerson[] = [];
+    for (const one of visit.with) {
+      const now = one.key ? holder.get(moveKey(slug, one.key)) : undefined;
+      if (!now) people.push(one);
+      // Her part of the job is the one she is doing, not a colleague's.
+      else if (now !== person) people.push({ ...(await personNamed(now)), roleLabel: one.roleLabel });
+    }
+    changed.push({ ...visit, with: people });
+  }
+  return changed;
 }

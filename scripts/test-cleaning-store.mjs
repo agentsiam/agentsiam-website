@@ -556,6 +556,14 @@ check("giving Ting's back gives her the run", (await holdsJob("ting")).length, 1
 check("and leaves the clean with Da", (await holdsJob("da")).length, 1);
 check("so Aun has none of it", (await holdsJob("aun")).length, 0);
 
+console.log("\nwho is named beside her on a job whose other part was given away");
+const laundryRun = (await holdsJob("ting"))[0];
+// It used to name Aun, with Aun's number, on a clean Da was doing.
+check("Ting's run names Da, who cleans it now", laundryRun.with.map((one) => one.name).join(), "ดา");
+check("with Da's number, from the job the two of them share", laundryRun.with[0].phone, "000 000 0002");
+check("and the part is still the cleaning", laundryRun.with[0].roleLabel, "ทำความสะอาด:");
+check("Da's copy names Ting beside her", (await holdsJob("da"))[0].with.map((one) => one.name).join(), "ติ่ง");
+
 console.log("\none person never holds two parts of one job");
 let arrived = 0;
 const arriving = async () => {

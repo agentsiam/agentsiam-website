@@ -77,6 +77,9 @@ export type AccessBlock = DocumentBlock & { property: string | null; ownCode: bo
  * placeholder: a number on a screen is a number somebody dials.
  */
 export type VisitPerson = {
+  /** Her roster key, where the document carries one. What lets a screen say who holds a part
+   * of the job now that Paul has given it to somebody else; never shown. */
+  key?: string;
   name: string;
   roleLabel: string | null;
   phone: string | null;
@@ -242,7 +245,13 @@ function asVisitPeople(value: unknown): VisitPerson[] {
       const e = entry as Record<string, unknown>;
       const name = asString(e.name);
       if (!name) return null;
-      return { name, roleLabel: asString(e.role_label), phone: asString(e.phone) };
+      const key = asString(e.key);
+      return {
+        ...(key ? { key } : {}),
+        name,
+        roleLabel: asString(e.role_label),
+        phone: asString(e.phone),
+      };
     })
     .filter((person): person is VisitPerson => person !== null);
 }
