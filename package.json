@@ -15,6 +15,7 @@
     "keys": "node scripts/add-dictionary-keys.mjs",
     "typecheck": "tsc --noEmit",
     "check:csv": "node scripts/check-csv-roundtrip.mjs",
+    "test:contact-keys": "node scripts/test-contact-keys.mjs",
     "guide:import": "node scripts/import-guide-sheet.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "cleaning:icons": "node scripts/build-cleaning-icons.mjs",
