@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { candidateFacts, findBlocked, refusalReason } from "@/lib/admin/blocked";
+import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
 import { candidateFromPool } from "@/lib/admin/owner-delivery";
 import {
   LEAD_ID,
@@ -72,7 +72,9 @@ export async function POST(request: Request) {
     } catch (error) {
       return bad(error instanceof Error ? error.message : "The blocked list is not readable.", 503);
     }
-    const match = findBlocked(blocked, candidateFacts(candidate));
+    // The whole pool row, not only what the candidate made from it keeps: the same check a
+    // candidate typed by name gets when its save links it to this row.
+    const match = findBlockedPoolRow(blocked, property);
     if (match) return bad(refusalReason(match), 422);
 
     // The shortlist first, because it is the decision, then the pool row's note that the

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { OUTLET_KINDS, type BlockedOutlet } from "@/lib/admin/blocked";
+import { OUTLET_KINDS, outletProblem, type BlockedOutlet } from "@/lib/admin/blocked";
 import { updateBlocked } from "@/lib/admin/store";
 import { today } from "@/lib/admin/types";
 
@@ -49,6 +49,9 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  // An outlet the check could never match would sit on the list looking like protection.
+  const problem = outletProblem(kind, value);
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
   const outlet: BlockedOutlet = {
     kind,

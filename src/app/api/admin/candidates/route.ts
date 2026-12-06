@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { candidateFacts, findBlocked, refusalReason } from "@/lib/admin/blocked";
+import {
+  candidateFacts,
+  findBlocked,
+  findBlockedPoolRow,
+  refusalReason,
+} from "@/lib/admin/blocked";
 import {
   LEAD_ID,
   linkCandidateToPool,
+  poolRowFor,
   readBlocked,
   readLead,
+  readProperties,
   updateShortlist,
 } from "@/lib/admin/store";
 import {
@@ -22,6 +29,7 @@ import {
   today,
   type Candidate,
   type CandidateStatus,
+  type PoolProperty,
 } from "@/lib/admin/types";
 
 // Node runtime: the store reads the filesystem when it is pointed at a local checkout.
@@ -216,6 +224,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: refusalReason(match), blocked: true }, { status: 422 });
   }
 
+  // The pool row this candidate is, when the pool already has it, is checked as well, with
+  // the same check Add from pool makes. A candidate typed by name with no contact carries
+  // nothing to match, and the save then linked it to a blocked operator's pool row whose
+  // contact would have refused it.
+  let properties: PoolProperty[];
+  try {
+    properties = await readProperties();
+  } catch (error) {
+    return NextResponse.json(
+      {
+        error: `The candidate was not saved, because the property pool could not be read. ${
+          error instanceof Error ? error.message : ""
+        }`.trim(),
+      },
+      { status: 502 },
+    );
+  }
+  const poolRow = poolRowFor(candidate, properties);
+  const rowMatch = poolRow ? findBlockedPoolRow(blockedList, poolRow) : null;
+  if (rowMatch) {
+    return NextResponse.json({ error: refusalReason(rowMatch), blocked: true }, { status: 422 });
+  }
+
   // The pool row first, so the candidate is saved already carrying its `property_id` and
   // one shortlist commit covers the whole save. A pool row written here and then a
   // shortlist save that fails leaves a property in the pool with no candidate pointing at
@@ -223,7 +254,7 @@ export async function POST(request: Request) {
   // on the next attempt, because the match falls back to the name.
   let propertyId = candidate.property_id;
   try {
-    propertyId = await linkCandidateToPool(candidate, leadId, session.who);
+    propertyId = await linkCandidateToPool(candidate, leadId, session.who, properties);
   } catch (error) {
     return NextResponse.json(
       {

@@ -934,8 +934,11 @@ export async function linkCandidateToPool(
   candidate: Candidate,
   leadId: string,
   who: string,
+  /** The pool as the caller already read it, to look the row up in without reading the
+   * file twice. The write itself always works on the file as it is. */
+  pool?: PoolProperty[],
 ): Promise<string> {
-  const properties = await readProperties();
+  const properties = pool ?? (await readProperties());
   const existing = poolRowFor(candidate, properties);
 
   const facts = poolFactsFromCandidate(candidate);
