@@ -42,6 +42,7 @@ import {
   type StepChip,
 } from "@/components/admin/owner-delivery";
 import {
+  bahtAmount,
   missReasons,
   portfolio,
   rankPortfolio,
@@ -226,7 +227,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     requirement,
     budget: inquiry
       ? {
-          amount: inquiry.budget_amount,
+          amount: bahtAmount(inquiry.budget_amount),
           unit: inquiry.budget_unit,
           currency: inquiry.budget_currency,
         }

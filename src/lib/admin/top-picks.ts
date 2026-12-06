@@ -104,6 +104,26 @@ function firstNumber(value: string): number | null {
   return match ? Number(match[0]) : null;
 }
 
+/**
+ * An amount of baht as people type it into a cell: "16000", "16,000", "16 000", "16,000.50",
+ * "฿16,000", "THB 16,000", "16,000 THB", "16000 baht", "16000 บาท", "16k" or "16.5k". Null
+ * for anything else, a range, a rate per night or month, or a sentence, because a price
+ * guessed from those ranks a house as firmly as a real one would. Before this, "16,000" read
+ * as no rate at all, and a house that fitted dropped out of the five.
+ */
+export function bahtAmount(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  const match = value
+    .trim()
+    .match(
+      /^(?:฿|thb)?\s*(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(\.\d{1,2})?\s*(k)?\s*(?:฿|thb|baht|บาท)?$/i,
+    );
+  if (!match) return null;
+  const amount = Number(`${match[1].replace(/[,\s]/g, "")}${match[2] ?? ""}`) * (match[3] ? 1000 : 1);
+  return Number.isFinite(amount) ? amount : null;
+}
+
 function nightsOf(requirement: Requirement): number | null {
   const nights = firstNumber(requirement.nights);
   return nights !== null && nights > 0 ? nights : null;
@@ -187,10 +207,12 @@ function stayPrice(
     }
     return { total: null, note: "no rate on the site" };
   }
-  const nightly = Number(house.pool.nightly_from_thb);
-  const monthly = Number(house.pool.monthly_short_let_thb);
-  const hasNightly = house.pool.nightly_from_thb.trim() !== "" && nightly > 0;
-  const hasMonthly = house.pool.monthly_short_let_thb.trim() !== "" && monthly > 0;
+  const nightlyCell = (house.pool.nightly_from_thb ?? "").trim();
+  const monthlyCell = (house.pool.monthly_short_let_thb ?? "").trim();
+  const nightly = bahtAmount(nightlyCell);
+  const monthly = bahtAmount(monthlyCell);
+  const hasNightly = nightly !== null && nightly > 0;
+  const hasMonthly = monthly !== null && monthly > 0;
   if (nights >= MONTHLY_FROM_NIGHTS && hasMonthly) {
     return { total: (monthly * nights) / DAYS_PER_MONTH, note: "monthly rate" };
   }
@@ -204,6 +226,15 @@ function stayPrice(
     };
   }
   if (hasMonthly) return { total: null, note: "monthly rate only, for a stay under a month" };
+  // Something is written but it is not an amount: say what, so the row can be put right,
+  // rather than reporting that no rate was recorded.
+  const unreadable = [nightlyCell, monthlyCell].find((cell) => cell && bahtAmount(cell) === null);
+  if (unreadable) {
+    return {
+      total: null,
+      note: `rate "${unreadable}" is not an amount in baht; correct the pool row`,
+    };
+  }
   return { total: null, note: "no rate recorded" };
 }
 
