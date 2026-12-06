@@ -14,6 +14,7 @@ import {
   addLead,
   addOwnerLead,
   addProperty,
+  historyLine,
   LEAD_ID,
   OWNER_ID,
   ownersSharingContact,
@@ -33,7 +34,7 @@ import {
   updateProperty,
   writeManualInquiry,
 } from "@/lib/admin/store";
-import type { OwnerLead } from "@/lib/admin/types";
+import { appendHistory, type OwnerLead } from "@/lib/admin/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,13 +57,13 @@ export const dynamic = "force-dynamic";
  *
  * GET    ?kind=renter|owner|property            every row
  * GET    ?kind=renter|owner|property&id=G-0010  one row, and its inquiry record when there is one
- * POST   { kind, changes, inquiry?, notADuplicate?, dryRun? }               add a row
+ * POST   { kind, changes, inquiry?, historyEntry?, notADuplicate?, dryRun? } add a row
  * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
  *
  * `inquiry` (a new renter lead, the enquiry as one object or as that object in JSON text) and
  * `inquiryChanges` (an existing renter lead, an object of top-level fields) carry the
  * structured enquiry; both refuse contact handles and values of the wrong type.
- * `historyEntry` is the owner pipeline's dated history line.
+ * `historyEntry` is the owner pipeline's dated history line, the first one when adding.
  *
  * An enquiry file that cannot be read does not hold back its lead: the lead comes with
  * `inquiry: null` and `inquiryProblem` saying which file to mend.
@@ -202,6 +203,14 @@ export async function GET(request: Request) {
   }
 }
 
+/** The history entry sent, or a refusal when it is not text. */
+function historyEntryOf(body: Record<string, unknown>): string | NextResponse {
+  const sent = body.historyEntry;
+  if (sent === undefined || sent === null) return "";
+  if (typeof sent !== "string") return refuse("historyEntry must be text.", 400);
+  return sent.trim();
+}
+
 export async function POST(request: Request) {
   const gated = gate(request);
   if (gated instanceof NextResponse) return gated;
@@ -233,6 +242,17 @@ export async function POST(request: Request) {
   if (!isProperty && !cleaned.changes.stage) cleaned.changes.stage = "new";
   const stageRule = isProperty ? null : leadRowProblem(cleaned.changes, cleaned.changes);
   if (stageRule) return refuse(stageRule, 400);
+
+  // An owner lead added with a history line starts its history with it. It used to be
+  // dropped without a word, and the add answered as if it had been kept.
+  const historyEntry = historyEntryOf(body);
+  if (historyEntry instanceof NextResponse) return historyEntry;
+  if (historyEntry && which.kind === "renter") {
+    return refuse("A renter lead has no history column; put it in next_action instead.", 400);
+  }
+  if (historyEntry && which.kind === "owner") {
+    cleaned.changes.history = appendHistory(cleaned.changes.history ?? "", historyLine(historyEntry, gated.who));
+  }
 
   if (carries(body.inquiry) && which.kind !== "renter") {
     return refuse("A structured enquiry is only taken for a renter lead.", 400);
@@ -339,7 +359,8 @@ export async function PATCH(request: Request) {
   const cleaned = cleanChanges(which.spec, input);
   if ("error" in cleaned) return refuse(cleaned.error, 400);
 
-  const historyEntry = typeof body.historyEntry === "string" ? body.historyEntry.trim() : "";
+  const historyEntry = historyEntryOf(body);
+  if (historyEntry instanceof NextResponse) return historyEntry;
   if (historyEntry && which.kind !== "owner") {
     return refuse("A renter lead has no history column; put it in next_action instead.", 400);
   }

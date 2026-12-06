@@ -5,7 +5,7 @@ import { cleanChanges, leadRowProblem, recordSpec, touchesStageRule } from "@/li
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import { registrationProblem } from "@/lib/admin/registrations";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
-import type { Registration } from "@/lib/admin/types";
+import { appendHistory, type Registration } from "@/lib/admin/types";
 import {
   addClient,
   addLead,
@@ -13,6 +13,7 @@ import {
   addPartner,
   addProperty,
   addRegistration,
+  historyLine,
   readPartners,
   RefusedError,
   StaleError,
@@ -122,7 +123,22 @@ export async function POST(request: Request) {
     );
   }
   const id = typeof body.id === "string" ? body.id.trim() : "";
+  for (const key of ["historyEntry", "body"] as const) {
+    if (body[key] !== undefined && body[key] !== null && typeof body[key] !== "string") {
+      return NextResponse.json({ error: `${key} must be text.` }, { status: 400 });
+    }
+  }
   const historyEntry = typeof body.historyEntry === "string" ? body.historyEntry : "";
+  // Only an owner lead's history takes a dated line. Anywhere else it was accepted and
+  // written nowhere, and the save answered as if it had kept it.
+  if (historyEntry.trim() && spec.kind !== "owner") {
+    return NextResponse.json(
+      {
+        error: `A history line is only added to an owner lead, so nothing was saved. Put it in this ${spec.one}'s own fields instead.`,
+      },
+      { status: 400 },
+    );
+  }
   // Null rather than "" when it was not sent: a client saved from a form that did not show
   // the prose must keep the prose, while one that sent an empty box meant to empty it.
   const prose = typeof body.body === "string" ? body.body : null;
@@ -177,6 +193,12 @@ export async function POST(request: Request) {
   // so the file never holds a registration that the rules read one way and the board another.
   if (spec.kind === "registration" && (!id || "status" in cleaned.changes) && !(cleaned.changes.status ?? "").trim()) {
     cleaned.changes.status = "pending";
+  }
+
+  // An owner lead added with a history line starts its history with it, dated like any other.
+  // It used to be dropped without a word while the save answered as if it had kept it.
+  if (!id && spec.kind === "owner" && historyEntry.trim()) {
+    cleaned.changes.history = appendHistory(cleaned.changes.history ?? "", historyLine(historyEntry, session.who));
   }
 
   try {

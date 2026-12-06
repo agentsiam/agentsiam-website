@@ -885,7 +885,7 @@ export async function updateOwnerLead(
       if (historyEntry.trim()) {
         // Over the history this attempt read, or over the one this save sets when it sets
         // one too, so neither a retry nor the save itself loses a line.
-        next.history = appendHistory(next.history ?? row?.history ?? "", `${historyEntry.trim()} (${who})`);
+        next.history = appendHistory(next.history ?? row?.history ?? "", historyLine(historyEntry, who));
       }
       return next;
     }),
@@ -898,6 +898,11 @@ export async function updateOwnerLead(
       historyEntry,
     ),
   );
+}
+
+/** A history entry as it is written, with who added it after it. */
+export function historyLine(entry: string, who: string): string {
+  return `${entry.trim()} (${who})`;
 }
 
 export async function addOwnerLead(values: Partial<OwnerLead>, who: string): Promise<string> {
