@@ -27,7 +27,10 @@
  * src/proxy.ts included, may import this file.
  */
 
+import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { promisify } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { appendCsvRow, csvColumn, nextId, parseCsvObjects, updateCsvRow } from "./csv";
@@ -61,6 +64,8 @@ import type {
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
 import { handleKeys, handleWords, lineHandle } from "./contact-keys";
+import { describeRowChange } from "./change-words";
+import { OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
 
 const REPO = process.env.CRM_REPO ?? "agentsiam/agentsiam-consulting";
 const BRANCH = process.env.CRM_BRANCH ?? "main";
@@ -423,7 +428,9 @@ export async function updateBlocked(
 async function updateCsv(
   path: string,
   change: (text: string) => string,
-  message: string,
+  /** The commit message, or a function of the file as it was read, so the message can say
+   * what this save changed from. Worked out inside the retry, against the text it changes. */
+  message: string | ((before: string) => string),
 ): Promise<void> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -434,7 +441,7 @@ async function updateCsv(
     const text = change(stored.text);
     if (text === stored.text) return;
     try {
-      await writeStored(path, text, message, stored.sha);
+      await writeStored(path, text, typeof message === "function" ? message(stored.text) : message, stored.sha);
       return;
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
@@ -444,6 +451,26 @@ async function updateCsv(
   throw lastError instanceof Error
     ? lastError
     : new StoreError(`Could not write ${path} after three attempts.`);
+}
+
+/**
+ * The commit message for a row saved from the admin: who saved it, then what changed, read
+ * against the row as the file held it. "Owner lead L-0003 edited in the admin by <name>:
+ * stage engaged to qualified; next action". The opening words are what they always were.
+ */
+function editMessage(
+  base: string,
+  spec: RecordSpec,
+  idColumn: string,
+  id: string,
+  changes: Record<string, string>,
+  historyEntry = "",
+): (before: string) => string {
+  return (before) => {
+    const row = parseCsvObjects(before).find((candidate) => candidate[idColumn] === id);
+    const words = describeRowChange(spec, row, changes, historyEntry);
+    return words ? `${base}: ${words}` : base;
+  };
 }
 
 /**
@@ -497,7 +524,7 @@ export async function updateLead(
   await updateCsv(
     LEADS_FILE,
     (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>),
-    `Renter lead ${leadId} edited in the admin by ${who}`,
+    editMessage(`Renter lead ${leadId} edited in the admin by ${who}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
   );
 }
 
@@ -675,7 +702,14 @@ export async function updateOwnerLead(
       }
       return updateCsvRow(text, "lead_id", leadId, next);
     },
-    `Owner lead ${leadId} edited in the admin by ${who}`,
+    editMessage(
+      `Owner lead ${leadId} edited in the admin by ${who}`,
+      OWNER,
+      "lead_id",
+      leadId,
+      changes as Record<string, string>,
+      historyEntry,
+    ),
   );
 }
 
@@ -780,7 +814,7 @@ export async function updateProperty(
   await updateCsv(
     POOL_FILE,
     (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>),
-    `Property ${propertyId} edited in the admin by ${who}`,
+    editMessage(`Property ${propertyId} edited in the admin by ${who}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
   );
 }
 
@@ -808,7 +842,7 @@ export async function updatePartner(partnerId: string, changes: Partial<Partner>
   await updateCsv(
     PARTNERS_FILE,
     (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>),
-    `Partner ${partnerId} edited in the admin by ${who}`,
+    editMessage(`Partner ${partnerId} edited in the admin by ${who}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
   );
 }
 
@@ -840,7 +874,13 @@ export async function updateRegistration(
   await updateCsv(
     REGISTRATIONS_FILE,
     (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>),
-    `Registration ${registrationId} edited in the admin by ${who}`,
+    editMessage(
+      `Registration ${registrationId} edited in the admin by ${who}`,
+      REGISTRATION,
+      "registration_id",
+      registrationId,
+      changes as Record<string, string>,
+    ),
   );
 }
 
@@ -1178,6 +1218,92 @@ export async function addClient(
 }
 
 /** Where a change made here lands, for the screen to say out loud. */
+export type Activity = {
+  sha: string;
+  /** When the commit was made, as ISO 8601. */
+  when: string;
+  /** The commit's first line. */
+  subject: string;
+  /** The commit on GitHub, or null for a local checkout. */
+  url: string | null;
+};
+
+const run = promisify(execFile);
+
+/**
+ * The commits that changed one record's file and name the record, newest first: every save
+ * from the admin, which names the ID in its message, and any commit by hand that does.
+ *
+ * From GitHub's commit list for the file, the last hundred, or from `git log` in a local
+ * checkout. A commit that changed the row without naming it is not found, which is why the
+ * page says these are the commits that name it. Fails soft: the panel says it could not read
+ * the history and the page carries on.
+ */
+export async function readActivity(
+  path: string,
+  id: string,
+): Promise<{ entries: Activity[]; problem: string | null }> {
+  const names = new RegExp(`(^|[^A-Za-z0-9-])${id.replace(/-/g, "\\-")}(?![0-9])`);
+  const mode = storeMode();
+  try {
+    if (mode === "github") {
+      const query = new URLSearchParams({ path, sha: BRANCH, per_page: "100" });
+      const response = await fetch(`https://api.github.com/repos/${REPO}/commits?${query.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        return { entries: [], problem: `GitHub answered ${response.status} listing the commits to ${path}.` };
+      }
+      const commits = (await response.json()) as {
+        sha: string;
+        html_url?: string;
+        commit: { message: string; author?: { date?: string }; committer?: { date?: string } };
+      }[];
+      return {
+        entries: commits
+          .map((item) => ({
+            sha: item.sha,
+            when: item.commit.author?.date ?? item.commit.committer?.date ?? "",
+            subject: item.commit.message.split("\n")[0],
+            url: item.html_url ?? `https://github.com/${REPO}/commit/${item.sha}`,
+          }))
+          .filter((entry) => names.test(entry.subject)),
+        problem: null,
+      };
+    }
+    if (mode === "local") {
+      const root = resolve(LOCAL);
+      if (!existsSync(join(root, ".git"))) {
+        return { entries: [], problem: "This copy of the document store is not a git checkout, so it has no history to read." };
+      }
+      const { stdout } = await run(
+        "git",
+        ["-C", root, "log", "-n", "200", "--format=%H%x09%aI%x09%s", "--", path],
+        { maxBuffer: 4 * 1024 * 1024 },
+      );
+      return {
+        entries: stdout
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => {
+            const [sha, when, ...rest] = line.split("\t");
+            return { sha, when, subject: rest.join("\t"), url: null };
+          })
+          .filter((entry) => names.test(entry.subject)),
+        problem: null,
+      };
+    }
+    return { entries: [], problem: storeProblem() };
+  } catch (error) {
+    return { entries: [], problem: `The history could not be read: ${error instanceof Error ? error.message : "unknown error"}` };
+  }
+}
+
 export function storeDescription(): string {
   const mode = storeMode();
   if (mode === "github") return `${REPO} on ${BRANCH}, through GitHub`;

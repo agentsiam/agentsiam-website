@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
+import { ActivityPanel } from "@/components/admin/activity-panel";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { StagePill } from "@/components/admin/stage-pill";
@@ -17,7 +18,14 @@ import {
 } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
 import { signBy } from "@/lib/admin/registrations";
-import { PARTNER_ID, readPartner, readRegistrations, storeProblem } from "@/lib/admin/store";
+import {
+  PARTNER_ID,
+  PARTNERS_FILE,
+  readActivity,
+  readPartner,
+  readRegistrations,
+  storeProblem,
+} from "@/lib/admin/store";
 import type { Registration } from "@/lib/admin/types";
 
 /** One partner: the row as a form, and every property they registered. */
@@ -49,6 +57,7 @@ export default async function PartnerPage({
     registrations = (await readRegistrations().catch(() => [])).filter((row) => row.partner_id === partnerId);
   }
   const signed = values.status === "active" && values.agreement_signed_date.trim() !== "";
+  const activity = isNew ? null : await readActivity(PARTNERS_FILE, partnerId);
 
   return (
     <>
@@ -115,6 +124,8 @@ export default async function PartnerPage({
         newRowBase={ADMIN_PARTNERS}
         afterSave={queue ? nextInQueue(queue) : undefined}
       />
+
+      {activity ? <ActivityPanel id={partnerId} entries={activity.entries} problem={activity.problem} /> : null}
     </>
   );
 }

@@ -6,6 +6,7 @@ import { LinkProperty, type PoolChoice } from "@/components/admin/link-property"
 import { Problem } from "@/components/admin/problem";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
+import { ActivityPanel } from "@/components/admin/activity-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
@@ -24,6 +25,8 @@ import {
 import { OWNER } from "@/lib/admin/records";
 import {
   OWNER_ID,
+  OWNERS_FILE,
+  readActivity,
   readClients,
   readOwnerInquiry,
   readOwnerLead,
@@ -88,6 +91,7 @@ export default async function OwnerPage({
     ? (await readClients().catch(() => [])).filter((client) => (client.values.source_lead_id ?? "").trim() === ownerId)
     : [];
   const wonExit = stageGuide.find((row) => row.stage === "won")?.exit;
+  const activity = isNew ? null : await readActivity(OWNERS_FILE, ownerId);
 
   const attribution = inquiry
     ? ([
@@ -277,6 +281,8 @@ export default async function OwnerPage({
           </p>
         </section>
       ) : null}
+
+      {activity ? <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} /> : null}
     </>
   );
 }

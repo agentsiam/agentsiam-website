@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { GapsPanel } from "@/components/admin/readiness";
 import { renterGaps } from "@/lib/admin/readiness";
@@ -14,7 +15,9 @@ import {
 import {
   coverPhoto,
   LEAD_ID,
+  LEADS_FILE,
   listPoolPhotos,
+  readActivity,
   readBlocked,
   readInquiry,
   readLead,
@@ -169,6 +172,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
   if (!lead) notFound();
 
   const shortlist = await readShortlist(leadId);
+  const activity = await readActivity(LEADS_FILE, leadId);
   const blocked = await readBlocked().catch(() => null);
   const unmatchable = blocked ? unmatchableOutlets(blocked) : [];
 
@@ -525,6 +529,8 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           </ul>
         </div>
       ) : null}
+
+      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} />
 
       <p className="mt-8 text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
