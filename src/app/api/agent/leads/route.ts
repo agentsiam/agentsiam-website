@@ -357,17 +357,24 @@ export async function PATCH(request: Request) {
       });
     }
 
+    let wroteRow = false;
     if (Object.keys(changed).length > 0 || historyEntry) {
-      if (which.kind === "renter") await updateLead(id, changed, gated.who);
-      else if (which.kind === "owner") await updateOwnerLead(id, changed, gated.who, historyEntry);
-      else await updateProperty(id, changed, gated.who);
+      wroteRow =
+        which.kind === "renter"
+          ? await updateLead(id, changed, gated.who)
+          : which.kind === "owner"
+            ? await updateOwnerLead(id, changed, gated.who, historyEntry)
+            : await updateProperty(id, changed, gated.who);
     }
-    if (hasInquiry) await updateInquiryFields(id, inquiryPatch, gated.who);
+    const wroteInquiry = hasInquiry ? await updateInquiryFields(id, inquiryPatch, gated.who) : false;
+    // Answered from what was written, not from what was asked: changes that only repeat what
+    // the files already hold write nothing, and saying "ok" to them hid that.
+    if (!wroteRow && !wroteInquiry) return refuse("Nothing would change, so nothing was saved.", 400);
     return NextResponse.json({
       id,
-      changed: Object.keys(changed),
-      history: Boolean(historyEntry),
-      inquiry: hasInquiry,
+      changed: wroteRow ? Object.keys(changed) : [],
+      history: wroteRow && Boolean(historyEntry),
+      inquiry: wroteInquiry,
     });
   } catch (error) {
     return storeFailure(error);

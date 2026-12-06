@@ -99,7 +99,8 @@ export async function POST(request: Request) {
   // pair of outcomes not to be unable to tell apart while the GitHub write path is still
   // unverified: a save that writes nothing leaves no commit, and no commit is also what a
   // token without Contents write leaves. The prose and a history line are changes in their
-  // own right, so a client or owner save carrying one is not empty.
+  // own right, so a client or owner save carrying one is not empty. Changes that only repeat
+  // what the file holds are answered the same way below, once the store has compared them.
   if (id && Object.keys(cleaned.changes).length === 0 && prose === null && historyEntry.trim() === "") {
     return NextResponse.json(
       { error: "Nothing was changed, so nothing was saved." },
@@ -152,14 +153,24 @@ export async function POST(request: Request) {
     }
 
     if (id) {
-      if (spec.kind === "partner") await updatePartner(id, cleaned.changes, session.who);
-      if (spec.kind === "registration") await updateRegistration(id, cleaned.changes, session.who);
-      if (spec.kind === "renter") await updateLead(id, cleaned.changes, session.who);
-      if (spec.kind === "owner") {
-        await updateOwnerLead(id, cleaned.changes, session.who, historyEntry);
+      const wrote =
+        spec.kind === "partner"
+          ? await updatePartner(id, cleaned.changes, session.who)
+          : spec.kind === "registration"
+            ? await updateRegistration(id, cleaned.changes, session.who)
+            : spec.kind === "renter"
+              ? await updateLead(id, cleaned.changes, session.who)
+              : spec.kind === "owner"
+                ? await updateOwnerLead(id, cleaned.changes, session.who, historyEntry)
+                : spec.kind === "property"
+                  ? await updateProperty(id, cleaned.changes, session.who)
+                  : await updateClient(id, cleaned.changes, prose, session.who);
+      if (!wrote) {
+        return NextResponse.json(
+          { error: "Nothing was changed, so nothing was saved." },
+          { status: 400 },
+        );
       }
-      if (spec.kind === "property") await updateProperty(id, cleaned.changes, session.who);
-      if (spec.kind === "client") await updateClient(id, cleaned.changes, prose, session.who);
       return NextResponse.json({ id });
     }
 

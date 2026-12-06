@@ -367,16 +367,26 @@ async function updateJson<T>(
   change: (current: T) => T,
   message: string,
 ): Promise<T> {
+  return (await changeJson(path, fallback, change, message)).next;
+}
+
+/** `updateJson`, saying as well whether anything was written. */
+async function changeJson<T>(
+  path: string,
+  fallback: () => T,
+  change: (current: T) => T,
+  message: string,
+): Promise<{ next: T; wrote: boolean }> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const stored = await readStored(path);
     const current = stored ? (JSON.parse(stored.text) as T) : fallback();
     const next = change(current);
     const text = `${JSON.stringify(next, null, 2)}\n`;
-    if (stored && stored.text === text) return next;
+    if (stored && stored.text === text) return { next, wrote: false };
     try {
       await writeStored(path, text, message, stored?.sha ?? null);
-      return next;
+      return { next, wrote: true };
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
       lastError = error;
@@ -480,7 +490,7 @@ async function updateCsv(
   /** The commit message, or a function of the file as it was read, so the message can say
    * what this save changed from. Worked out inside the retry, against the text it changes. */
   message: string | ((before: string) => string),
-): Promise<void> {
+): Promise<boolean> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const stored = await readStored(path);
@@ -488,10 +498,12 @@ async function updateCsv(
       throw new StoreError(`${path} is not in the document store, so there is nothing to change.`);
     }
     const text = change(stored.text);
-    if (text === stored.text) return;
+    // Nothing to write, which the caller is told: a save that changes nothing must not
+    // answer as if it had saved.
+    if (text === stored.text) return false;
     try {
       await writeStored(path, text, typeof message === "function" ? message(stored.text) : message, stored.sha);
-      return;
+      return true;
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
       lastError = error;
@@ -563,14 +575,15 @@ async function readRows(path: string, what: string): Promise<Record<string, stri
   return parseCsvObjects(stored.text);
 }
 
-/** Change cells in a renter lead's row in renter-leads.csv. */
+/** Change cells in a renter lead's row in renter-leads.csv. False when the row already held
+ * every value, so nothing was written. */
 export async function updateLead(
   leadId: string,
   changes: Partial<Lead>,
   who: string,
-): Promise<void> {
+): Promise<boolean> {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
-  await updateCsv(
+  return updateCsv(
     LEADS_FILE,
     (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>, { file: LEADS_FILE }),
     editMessage(`Renter lead ${leadId} edited in the admin by ${inMessage(who)}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
@@ -649,19 +662,21 @@ export async function writeManualInquiry(
 /**
  * Fields changed in a renter lead's enquiry, merged over what is there, or over a bare
  * record when the lead was entered without one. Top-level fields only: a list or an object
- * sent here replaces the one in the file rather than merging into it.
+ * sent here replaces the one in the file rather than merging into it. False when the file
+ * already held every value, so nothing was written.
  */
 export async function updateInquiryFields(
   leadId: string,
   changes: Record<string, unknown>,
   who: string,
-): Promise<void> {
-  await updateJson<Record<string, unknown>>(
+): Promise<boolean> {
+  const { wrote } = await changeJson<Record<string, unknown>>(
     inquiryFile(leadId),
     () => ({ lead_id: leadId }),
     (current) => ({ ...current, ...changes, lead_id: leadId }),
     `Renter inquiry ${leadId} edited by ${inMessage(who)}`,
   );
+  return wrote;
 }
 
 /** Null when the lead was entered by hand without a structured enquiry. */
@@ -739,9 +754,9 @@ export async function updateOwnerLead(
   changes: Partial<OwnerLead>,
   who: string,
   historyEntry = "",
-): Promise<void> {
+): Promise<boolean> {
   if (!OWNER_ID.test(leadId)) throw new StoreError(`Not an owner lead ID: ${leadId}`);
-  await updateCsv(
+  return updateCsv(
     OWNERS_FILE,
     (text) => {
       const next = { ...changes } as Record<string, string>;
@@ -858,9 +873,9 @@ export async function updateProperty(
   propertyId: string,
   changes: Partial<PoolProperty>,
   who: string,
-): Promise<void> {
+): Promise<boolean> {
   if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
-  await updateCsv(
+  return updateCsv(
     POOL_FILE,
     (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>, { file: POOL_FILE }),
     editMessage(`Property ${propertyId} edited in the admin by ${inMessage(who)}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
@@ -886,9 +901,9 @@ export async function readPartner(partnerId: string): Promise<Partner | null> {
   return (await readPartners()).find((row) => row.partner_id === partnerId) ?? null;
 }
 
-export async function updatePartner(partnerId: string, changes: Partial<Partner>, who: string): Promise<void> {
+export async function updatePartner(partnerId: string, changes: Partial<Partner>, who: string): Promise<boolean> {
   if (!PARTNER_ID.test(partnerId)) throw new StoreError(`Not a partner ID: ${partnerId}`);
-  await updateCsv(
+  return updateCsv(
     PARTNERS_FILE,
     (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>, { file: PARTNERS_FILE }),
     editMessage(`Partner ${partnerId} edited in the admin by ${inMessage(who)}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
@@ -918,9 +933,9 @@ export async function updateRegistration(
   registrationId: string,
   changes: Partial<Registration>,
   who: string,
-): Promise<void> {
+): Promise<boolean> {
   if (!REGISTRATION_ID.test(registrationId)) throw new StoreError(`Not a registration ID: ${registrationId}`);
-  await updateCsv(
+  return updateCsv(
     REGISTRATIONS_FILE,
     (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>, { file: REGISTRATIONS_FILE }),
     editMessage(
@@ -1204,7 +1219,7 @@ export async function updateClient(
   changes: Record<string, string>,
   body: string | null,
   who: string,
-): Promise<void> {
+): Promise<boolean> {
   const client = await readClient(clientId);
   if (!client) throw new StoreError(`No client ${clientId}.`);
   const path = `${CLIENTS_DIR}/${client.file}`;
@@ -1218,8 +1233,9 @@ export async function updateClient(
     frontmatter = setValue(frontmatter, key, value);
   }
   const text = joinDocument({ frontmatter, body: body === null ? document.body : body });
-  if (text === stored.text) return;
+  if (text === stored.text) return false;
   await writeStored(path, text, `Client ${clientId} edited in the admin by ${inMessage(who)}`, stored.sha);
+  return true;
 }
 
 /** A file name from a client's name: `C-0003-somchai.md`. */
