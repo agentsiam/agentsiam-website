@@ -22,7 +22,14 @@ export function SignOut() {
           return;
         }
         releaseLeaveGuards();
-        await fetch("/api/admin/session", { method: "DELETE" });
+        // A sign-out the store did not record still ends the session in this browser, but a
+        // copy of the cookie elsewhere stays signed in until it expires. The route says so,
+        // and the person is told before the page changes, not left to assume it all ended.
+        const response = await fetch("/api/admin/session", { method: "DELETE" }).catch(() => null);
+        if (response?.status === 503) {
+          const answer = (await response.json().catch(() => null)) as { error?: string } | null;
+          if (answer?.error) window.alert(answer.error);
+        }
         window.location.assign(ADMIN_SIGN_IN);
       }}
     >
