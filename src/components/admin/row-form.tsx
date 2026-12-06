@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
+import { DateChips } from "@/components/admin/reschedule";
 import { MULTI_SEPARATOR, splitMulti, type FieldSpec, type RecordSpec } from "@/lib/admin/records";
 
 /**
@@ -62,6 +63,7 @@ function Field({
           onChange={(event) => onChange(event.target.value)}
         />
       )}
+      {field.key === "next_action_date" && !field.readOnly ? <DateChips onPick={onChange} /> : null}
     </div>
   );
 }
