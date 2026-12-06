@@ -13,6 +13,7 @@ import {
   readBlocked,
   readLead,
   readProperties,
+  readShortlist,
   updateShortlist,
 } from "@/lib/admin/store";
 import {
@@ -96,6 +97,31 @@ type Incoming = Record<string, unknown>;
 function badRequest(error: string, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error, ...extra }, { status: 400 });
 }
+
+/**
+ * Another candidate on the shortlist that is already this pool row, when this save would
+ * make a second one, or null. One pool house is one candidate per lead, the rule Add from
+ * pool keeps: the form could add the same house a second time under its own name, and the
+ * lead then carried two answers, two prices and two "asked" dates for one building. A
+ * candidate that already pointed at the house before this save is not refused, so a pair
+ * written before this rule can still be edited, and one of them removed.
+ */
+function sameHouse(candidates: Candidate[], propertyId: string, id: string): Candidate | null {
+  if (!propertyId) return null;
+  const before = id ? candidates.find((entry) => entry.id === id) : undefined;
+  if (before?.property_id === propertyId) return null;
+  return candidates.find((entry) => entry.property_id === propertyId && entry.id !== id) ?? null;
+}
+
+function alreadyThere(propertyId: string, twin: Candidate): string {
+  return (
+    `${propertyId} is already on this shortlist as ${twin.property_name || twin.id}. Open that ` +
+    `candidate and change it there; nothing was saved.`
+  );
+}
+
+/** Thrown from inside the shortlist write when another save put the same house there first. */
+class SameHouseError extends Error {}
 
 export async function POST(request: Request) {
   const session = await currentSession();
@@ -271,6 +297,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: refusalReason(rowMatch), blocked: true }, { status: 422 });
   }
 
+  // Asked before anything is written, so a refused second copy leaves the pool untouched.
+  // Asked again inside the shortlist write, against the file as it is then.
+  if (poolRow) {
+    let current;
+    try {
+      current = await readShortlist(leadId);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: `The candidate was not saved, because the shortlist could not be read. ${
+            error instanceof Error ? error.message : ""
+          }`.trim(),
+        },
+        { status: 502 },
+      );
+    }
+    const twin = sameHouse(current.candidates, poolRow.property_id, candidate.id);
+    if (twin) {
+      return NextResponse.json({ error: alreadyThere(poolRow.property_id, twin) }, { status: 409 });
+    }
+  }
+
   // The pool row first, so the candidate is saved already carrying its `property_id` and
   // one shortlist commit covers the whole save. A pool row written here and then a
   // shortlist save that fails leaves a property in the pool with no candidate pointing at
@@ -297,6 +345,8 @@ export async function POST(request: Request) {
       leadId,
       (current) => {
         const candidates = [...current.candidates];
+        const twin = sameHouse(candidates, candidate.property_id, candidate.id);
+        if (twin) throw new SameHouseError(alreadyThere(candidate.property_id, twin));
         const existing = candidate.id
           ? candidates.findIndex((entry) => entry.id === candidate.id)
           : -1;
@@ -335,7 +385,7 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "The save did not land." },
-      { status: 502 },
+      { status: error instanceof SameHouseError ? 409 : 502 },
     );
   }
 }
