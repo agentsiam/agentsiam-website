@@ -1,5 +1,5 @@
 import { visitSlug, type Visit } from "./document";
-import { acceptKey, get, set } from "./store";
+import { acceptKey, getJson, set } from "./store";
 
 /**
  * Which cleans she has taken on, and which are still waiting for her.
@@ -124,17 +124,20 @@ function entries(value: unknown): AcceptEntry[] {
   );
 }
 
+/**
+ * Her answers as stored, or none when she has given none.
+ *
+ * **A store that does not answer is an error, not a record with no answers in it.** It was
+ * the second until 06/12/2026, on the argument that she is then asked again rather than a
+ * clean quietly counting as answered. That held for a screen. Answering a clean reads this,
+ * adds one row and writes it all back, so one failed read replaced every earlier answer with
+ * the one she had just given: her refusals came back as new work and left Paul's list. The
+ * read throws, and the request that needed it fails without writing.
+ */
 async function read(person: string): Promise<AcceptRecord> {
-  try {
-    const raw = await get(acceptKey(person));
-    const record = raw ? (JSON.parse(raw) as Partial<AcceptRecord>) : null;
-    if (!record) return { taken: [], declined: [] };
-    return { taken: entries(record.taken), declined: entries(record.declined) };
-  } catch {
-    // Unreachable or unreadable. Everything then reads as waiting, which is the safe way for
-    // this to fail: she is asked again rather than a clean quietly counting as answered.
-    return { taken: [], declined: [] };
-  }
+  const record = (await getJson(acceptKey(person))) as Partial<AcceptRecord> | null;
+  if (!record) return { taken: [], declined: [] };
+  return { taken: entries(record.taken), declined: entries(record.declined) };
 }
 
 /**

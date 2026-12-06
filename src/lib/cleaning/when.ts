@@ -46,7 +46,7 @@
 
 import { sameClean } from "./accept";
 import { visitSlug, type Visit } from "./document";
-import { WHEN_KEY, get, set } from "./store";
+import { WHEN_KEY, getJson, set } from "./store";
 
 /** One move of a clean's own date and hour. `shape` is what the clean read when it was
  * moved, so a clean that has changed since drops the move instead of holding it. */
@@ -127,23 +127,23 @@ export function cleanDayLabel(raw: unknown): string {
 /** A day in words is short. `อังคาร 15 ธค` is twelve characters. */
 export const MAX_DAY_LABEL = 40;
 
-/** Every move of an hour that stands, by the slug of the clean it moves. */
+/**
+ * Every move of an hour that stands, by the slug of the clean it moves.
+ *
+ * **A store that does not answer is an error here**, for the reason src/lib/cleaning/assign.ts
+ * gives for its own record: moving one clean reads this, changes a row and writes it all back,
+ * so "nothing is moved" after a failed read was every other clean put back at its published
+ * hour, and every assignment made against a moved hour lapsing with it.
+ */
 export async function readWhenMoves(): Promise<Map<string, WhenMove>> {
-  try {
-    const raw = await get(WHEN_KEY);
-    const stored = raw ? entries((JSON.parse(raw) as { moved?: unknown }).moved) : [];
-    return new Map(
-      stored.map(([slug, date, time, shape, at, label]) => [
-        slug,
-        { slug, date, time, shape, at, label: label ?? "" },
-      ]),
-    );
-  } catch {
-    // Unreadable or unreachable. Nothing is moved, which is the safe way for this to fail:
-    // every clean reads at the hour the skill published it at, which is the hour the LINE
-    // Note in her hand prints too.
-    return new Map();
-  }
+  const record = (await getJson(WHEN_KEY)) as { moved?: unknown } | null;
+  const stored = entries(record?.moved);
+  return new Map(
+    stored.map(([slug, date, time, shape, at, label]) => [
+      slug,
+      { slug, date, time, shape, at, label: label ?? "" },
+    ]),
+  );
 }
 
 /**

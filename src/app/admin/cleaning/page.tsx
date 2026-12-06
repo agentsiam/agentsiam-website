@@ -8,7 +8,7 @@ import {
 import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
-import { movedAway, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
+import { movedAway, readAssignments, scheduleFor, type Assignment } from "@/lib/cleaning/assign";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -146,17 +146,33 @@ export default async function AdminCleaningBoardPage() {
   const today = todayInBangkok();
   const last = addDays(today, BOARD_DAYS - 1);
 
+  // **A read that failed is named on the screen, not drawn as nothing.** This page writes
+  // nothing, so showing what it could read is safe; what is not safe is a board that looks
+  // complete. A failed read of the moves drew every clean Paul had given away back under the
+  // person who turned it down, which invites giving it away a second time.
+  const unread: string[] = [];
+  const nothing =
+    <T,>(what: string, fallback: T) =>
+    (): T => {
+      unread.push(what);
+      return fallback;
+    };
+
   // Both views of every person: what the skill published, and what is in force now.
   const published = new Map<string, TeamDocument>();
   const schedules = new Map<string, TeamDocument>();
   for (const person of people) {
-    const document = parseDocument(await readNote(person).catch(() => null));
+    const document = parseDocument(
+      await readNote(person).catch(nothing(`${person}'s published schedule`, null)),
+    );
     if (document) published.set(person, document);
-    const schedule = await scheduleFor(person).catch(() => null);
+    const schedule = await scheduleFor(person).catch(nothing(`${person}'s schedule`, null));
     if (schedule) schedules.set(person, schedule);
   }
 
-  const moves = await readAssignments().catch(() => new Map());
+  const moves = await readAssignments().catch(
+    nothing("the cleans given to somebody else", new Map<string, Assignment>()),
+  );
 
   /** Who could take this clean: everyone with a schedule to merge it into, her own name first,
    * which asks her again rather than moving anything. Codes never travel with a clean, so
@@ -183,11 +199,13 @@ export default async function AdminCleaningBoardPage() {
   }> = [];
   let waitingCount = 0;
   for (const [person, schedule] of schedules) {
-    const state = await acceptState(person, schedule.visits).catch(() => ({
-      waiting: new Set<string>(),
-      takenAt: new Map<string, string>(),
-      declinedAt: new Map<string, string>(),
-    }));
+    const state = await acceptState(person, schedule.visits).catch(
+      nothing(`${person}'s answers`, {
+        waiting: new Set<string>(),
+        takenAt: new Map<string, string>(),
+        declinedAt: new Map<string, string>(),
+      }),
+    );
     for (const visit of schedule.visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
@@ -288,9 +306,9 @@ export default async function AdminCleaningBoardPage() {
     at: string;
   }> = [];
   for (const [person, document] of published) {
-    const { declinedAt } = await acceptState(person, document.visits).catch(() => ({
-      declinedAt: new Map<string, string>(),
-    }));
+    const { declinedAt } = await acceptState(person, document.visits).catch(
+      nothing(`${person}'s answers`, { declinedAt: new Map<string, string>() }),
+    );
     for (const visit of document.visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
@@ -324,6 +342,15 @@ export default async function AdminCleaningBoardPage() {
       {failure ? (
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {failure}
+        </p>
+      ) : null}
+      {unread.length > 0 ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red"
+        >
+          The store did not answer for {[...new Set(unread)].join(", ")}, so this board is
+          missing them. Nothing was changed. Reload the page before moving anything.
         </p>
       ) : null}
       {!failure && schedules.size === 0 ? (

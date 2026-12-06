@@ -159,19 +159,45 @@ export class CleaningStoreError extends Error {}
 
 type Command = (string | number)[];
 
-async function redis<T = unknown>(command: Command): Promise<T> {
-  const response = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  const json = (await response.json()) as { result?: T; error?: string };
-  if (!response.ok || json.error) {
+/**
+ * Send one request to the REST API and read its answer, or throw a `CleaningStoreError`.
+ *
+ * **Every way the store can fail to answer is the same error**, a refused connection and an
+ * answer that is not JSON as much as a command the store rejected. Until 06/12/2026 the
+ * first two escaped as whatever `fetch` threw, and a caller that caught only "the store
+ * failed" could not tell them from a bug. Callers decide on this one type, so it has to be
+ * the only type a store failure arrives as.
+ */
+async function request(path: string, payload: unknown, name: string): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(`${REDIS_URL}${path}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    });
+  } catch {
     // The command name only. An argument here can be a door code or a PIN hash.
-    throw new CleaningStoreError(`redis ${command[0]}: ${json.error ?? response.status}`);
+    throw new CleaningStoreError(`redis ${name}: the store did not answer.`);
   }
-  return json.result as T;
+  let json: unknown;
+  try {
+    json = await response.json();
+  } catch {
+    throw new CleaningStoreError(`redis ${name}: ${response.status}, and the answer was not JSON.`);
+  }
+  if (!response.ok) {
+    const error = (json as { error?: unknown } | null)?.error;
+    throw new CleaningStoreError(`redis ${name}: ${typeof error === "string" ? error : response.status}`);
+  }
+  return json;
+}
+
+async function redis<T = unknown>(command: Command): Promise<T> {
+  const json = (await request("", command, String(command[0]))) as { result?: T; error?: string };
+  if (json?.error) throw new CleaningStoreError(`redis ${command[0]}: ${json.error}`);
+  return json?.result as T;
 }
 
 /* -------------------------------------------------------------------------- *
@@ -187,22 +213,40 @@ function localStatePath(): string {
   return join(dirname(LOCAL), `${basename(LOCAL, ".json")}.state.json`);
 }
 
+/**
+ * The state file, with anything expired left out.
+ *
+ * **Only a file that is not there yet is empty.** Every write here reads the whole file and
+ * writes the whole file back, so a read that failed and answered "empty" would be followed by
+ * a write that wipes everything else in it. That is the shape of the bug the real store had
+ * on 06/12/2026, and the fixture is held to the same rule: a file that cannot be read or
+ * parsed is an error, and nothing is written over it.
+ */
 async function readLocalState(): Promise<LocalState> {
+  let raw: string;
   try {
-    const raw = await readFile(localStatePath(), "utf8");
-    const parsed = JSON.parse(raw) as unknown;
-    if (typeof parsed !== "object" || parsed === null) return {};
-    const now = Date.now();
-    const live: LocalState = {};
-    for (const [key, entry] of Object.entries(parsed as LocalState)) {
-      if (!entry || typeof entry.value !== "string") continue;
-      if (entry.expires && entry.expires <= now) continue;
-      live[key] = entry;
-    }
-    return live;
-  } catch {
-    return {};
+    raw = await readFile(localStatePath(), "utf8");
+  } catch (error) {
+    if ((error as { code?: unknown }).code === "ENOENT") return {};
+    throw new CleaningStoreError(`${localStatePath()} cannot be read.`);
   }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new CleaningStoreError(
+      `${localStatePath()} is not readable JSON. Fix or delete it; nothing is written over it.`,
+    );
+  }
+  if (typeof parsed !== "object" || parsed === null) return {};
+  const now = Date.now();
+  const live: LocalState = {};
+  for (const [key, entry] of Object.entries(parsed as LocalState)) {
+    if (!entry || typeof entry.value !== "string") continue;
+    if (entry.expires && entry.expires <= now) continue;
+    live[key] = entry;
+  }
+  return live;
 }
 
 async function writeLocalState(state: LocalState): Promise<void> {
@@ -230,8 +274,13 @@ async function localDocument(person: string): Promise<unknown | null> {
         `build_note.py --publish wrote.`,
     );
   }
-  const parsed = JSON.parse(raw) as { built_at?: unknown; people?: Record<string, unknown> };
-  const document = parsed.people?.[person];
+  let parsed: { built_at?: unknown; people?: Record<string, unknown> };
+  try {
+    parsed = JSON.parse(raw) as typeof parsed;
+  } catch {
+    throw new CleaningStoreError(`CLEANING_LOCAL_PATH points at ${LOCAL}, which is not readable JSON.`);
+  }
+  const document = parsed?.people?.[person];
   if (!document || typeof document !== "object") return null;
   const record = document as Record<string, unknown>;
   if (typeof parsed.built_at === "string" && typeof record.built_at !== "string") {
@@ -251,7 +300,7 @@ async function localPeople(): Promise<string[]> {
 }
 
 /* -------------------------------------------------------------------------- *
- * The six operations every caller in this app is written against.
+ * The operations every caller in this app is written against.
  * -------------------------------------------------------------------------- */
 
 function requireStore(): StoreMode {
@@ -274,6 +323,24 @@ export async function set(key: string, value: string, ttlSeconds?: number): Prom
   const state = await readLocalState();
   state[key] = ttlSeconds ? { value, expires: Date.now() + ttlSeconds * 1000 } : { value };
   await writeLocalState(state);
+}
+
+/**
+ * A record this app wrote, parsed, or null when there is none.
+ *
+ * **A record that is there and cannot be parsed is an error, not an empty record.** Every
+ * record read through here is one this app writes back whole, so answering "nothing" would
+ * be followed by writing nothing over it. A store that did not answer throws from `get`
+ * already, for the same reason.
+ */
+export async function getJson(key: string): Promise<unknown> {
+  const raw = await get(key);
+  if (raw === null || raw === "") return null;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    throw new CleaningStoreError(`${key} is not readable JSON, so nothing was written over it.`);
+  }
 }
 
 export async function del(key: string): Promise<void> {

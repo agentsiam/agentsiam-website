@@ -55,10 +55,21 @@ export default async function AdminCleaningPersonPage({
   if (!PERSON_KEY.test(person)) notFound();
 
   const problem = storeProblem();
+  // **A read that failed is named on the screen**, the same rule as the board's: this page
+  // writes nothing itself, so it may show what it could read, but never as if it were all.
+  const unread: string[] = [];
+  const nothing =
+    <T,>(what: string, fallback: T) =>
+    (): T => {
+      unread.push(what);
+      return fallback;
+    };
   // Her schedule as she sees it, moves included, so a clean somebody gave her is a clean he
   // can write to her about. The screen above this one reads the published documents instead,
   // because that is the one place that has to show what the skill said.
-  const document = problem ? null : await scheduleFor(person).catch(() => null);
+  const document = problem
+    ? null
+    : await scheduleFor(person).catch(nothing("her schedule", null));
   // Whether her document carries the skill's own weekday and month words, which is what
   // decides if a day Paul moves a clean to can be said in Thai without him writing it.
   const composes = Boolean(document && dayWordsOf(document));
@@ -71,7 +82,9 @@ export default async function AdminCleaningPersonPage({
   // document still carries wins, because it is the published row.
   const live = new Set((document?.visits ?? []).map((visit) => visitSlug(visit)));
   const remembered = document
-    ? before(await pastVisits(person).catch(() => []), today).filter((one) => !live.has(one.slug))
+    ? before(await pastVisits(person).catch(nothing("her past cleans", [])), today).filter(
+        (one) => !live.has(one.slug),
+      )
     : [];
   const visits = document
     ? [...sortVisits([...remembered.map(asVisit), ...document.visits])].reverse()
@@ -89,7 +102,8 @@ export default async function AdminCleaningPersonPage({
   // her again rather than moving anything.
   const schedules = new Map<string, TeamDocument>();
   for (const one of document ? await knownPeople().catch(() => [person]) : []) {
-    const theirs = one === person ? document : await scheduleFor(one).catch(() => null);
+    const theirs =
+      one === person ? document : await scheduleFor(one).catch(nothing(`${one}'s schedule`, null));
     if (theirs) schedules.set(one, theirs);
   }
   /** Worked out per clean, because whether she has the codes depends on which house it is at,
@@ -107,11 +121,13 @@ export default async function AdminCleaningPersonPage({
   // Her side of the agreement, which is the half of this screen that was missing: it has
   // always said what was scheduled and never whether she had answered.
   const { waiting, takenAt, declinedAt } = document
-    ? await acceptState(person, document.visits).catch(() => ({
-        waiting: new Set<string>(),
-        takenAt: new Map<string, string>(),
-        declinedAt: new Map<string, string>(),
-      }))
+    ? await acceptState(person, document.visits).catch(
+        nothing("her answers", {
+          waiting: new Set<string>(),
+          takenAt: new Map<string, string>(),
+          declinedAt: new Map<string, string>(),
+        }),
+      )
     : {
         waiting: new Set<string>(),
         takenAt: new Map<string, string>(),
@@ -121,7 +137,9 @@ export default async function AdminCleaningPersonPage({
     visits.map(async (visit) => ({
       visit,
       slug: visitSlug(visit),
-      comments: await listComments(visitSlug(visit), person).catch(() => []),
+      comments: await listComments(visitSlug(visit), person).catch(
+        nothing("some of the messages", [] as Awaited<ReturnType<typeof listComments>>),
+      ),
     })),
   );
 
@@ -148,7 +166,17 @@ export default async function AdminCleaningPersonPage({
         </p>
       ) : null}
 
-      {!problem && !document ? (
+      {unread.length > 0 ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red"
+        >
+          The store did not answer for {[...new Set(unread)].join(", ")}, so this page is
+          missing them. Nothing was changed. Reload the page before moving anything.
+        </p>
+      ) : null}
+
+      {!problem && !document && unread.length === 0 ? (
         <p className="mt-4 rounded-box border border-hairline bg-surface p-4 text-sm text-muted">
           Nothing is published for {person}, so there are no jobs to talk about. The
           cleaning-schedule skill publishes a document per person on every run.

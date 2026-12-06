@@ -44,6 +44,7 @@ import {
   enrolFailKey,
   enrolKey,
   get,
+  getJson,
   incr,
   keysUnder,
   pinFailKey,
@@ -217,14 +218,26 @@ export async function spendEnrolToken(
     lastSeenAt: now,
     agent: agent ? agent.slice(0, 120) : undefined,
   };
-  await set(deviceKey(device), JSON.stringify(stored), DEVICE_TTL);
+  // **Into the index first, then the record.** The index is how Paul's screen lists a phone,
+  // and the record is what makes it open the app. Written the other way round, a store that
+  // failed between the two left a phone that worked and that no screen could list or revoke.
+  // This way round the worst case is an id with no record, which the list drops on sight.
   await addToIndex(record.person, device);
+  await set(deviceKey(device), JSON.stringify(stored), DEVICE_TTL);
   await del(enrolFailKey(token));
   return { state: "ok", person: record.person, device };
 }
 
+/**
+ * The phones enrolled to one person, as ids.
+ *
+ * **An index that cannot be read is an error, not an empty one.** Enrolling a phone reads
+ * this, adds one id and writes it back, so "empty" would be written back as an index holding
+ * only the new phone: every other phone would still open the app and would be gone from
+ * Paul's screen, which is the one place he can revoke it.
+ */
 async function readIndex(person: string): Promise<string[]> {
-  const parsed = parse<unknown>(await get(deviceIndexKey(person)));
+  const parsed = await getJson(deviceIndexKey(person));
   if (!Array.isArray(parsed)) return [];
   return parsed.filter((id): id is string => typeof id === "string" && DEVICE_ID.test(id));
 }

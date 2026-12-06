@@ -27,7 +27,8 @@
   "test:cleaning-history": "node scripts/test-cleaning-history.mjs",
   "test:cleaning-sw": "node scripts/test-cleaning-sw.mjs",
     "test:cleaning-photos": "node scripts/test-cleaning-photos.mjs",
-  "test:cleaning-strings": "node scripts/test-cleaning-strings.mjs"
+  "test:cleaning-strings": "node scripts/test-cleaning-strings.mjs",
+  "test:cleaning-store": "node scripts/test-cleaning-store.mjs"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.8.1",

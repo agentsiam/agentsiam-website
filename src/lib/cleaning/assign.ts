@@ -7,7 +7,7 @@ import {
 } from "./document";
 import { sameClean } from "./accept";
 import { plainLine } from "./english";
-import { ASSIGN_KEY, get, readNote, set } from "./store";
+import { ASSIGN_KEY, getJson, readNote, set } from "./store";
 import { dayWordsOf } from "./thai-date";
 import { applyWhen, readWhenMoves } from "./when";
 
@@ -77,20 +77,23 @@ function entries(value: unknown): Stored[] {
   );
 }
 
-/** Every move that stands, by the slug of the clean it moves. */
+/**
+ * Every move that stands, by the slug of the clean it moves.
+ *
+ * **A store that does not answer is an error here, never "nothing is moved".** It was the
+ * second until 06/12/2026, on the argument that a clean then reads as belonging to the
+ * person it was published to, which is what the LINE Note says too. That held for a screen
+ * and was a disaster for a write: giving a clean away reads this record, changes one row and
+ * writes the whole record back, so one failed read put every clean Paul had given away back
+ * with the person who turned it down, and answered "ok". The read and the write share this
+ * function, so it throws, and the request fails and says so.
+ */
 export async function readAssignments(): Promise<Map<string, Assignment>> {
-  try {
-    const raw = await get(ASSIGN_KEY);
-    const stored = raw ? entries((JSON.parse(raw) as { moved?: unknown }).moved) : [];
-    return new Map(
-      stored.map(([slug, from, to, line, at]) => [slug, { slug, from, to, line, at }]),
-    );
-  } catch {
-    // Unreadable or unreachable. Nothing is moved, which is the safe way for this to fail:
-    // every clean reads as belonging to the person it was published to, which is what the
-    // LINE Note in her hand says too.
-    return new Map();
-  }
+  const record = (await getJson(ASSIGN_KEY)) as { moved?: unknown } | null;
+  const stored = entries(record?.moved);
+  return new Map(
+    stored.map(([slug, from, to, line, at]) => [slug, { slug, from, to, line, at }]),
+  );
 }
 
 async function write(moves: Map<string, Assignment>, today: string): Promise<void> {
@@ -185,7 +188,10 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
   const extra: Visit[] = [];
   const properties = [...own.properties];
   for (const donor of donors) {
-    const document = parseDocument(await readNote(donor).catch(() => null));
+    // Read as strictly as her own document. A donor's document that could not be read was
+    // skipped until 06/12/2026, which took the clean off this screen as if it had not been
+    // given to her, and a route reading her schedule then refused her answer about it.
+    const document = parseDocument(await readNote(donor));
     if (!document) continue;
     for (const visit of applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined)) {
       const move = moves.get(visitSlug(visit));

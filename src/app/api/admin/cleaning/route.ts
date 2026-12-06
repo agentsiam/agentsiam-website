@@ -22,7 +22,7 @@ import {
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { cleaningEnrolPath } from "@/lib/cleaning/routes";
 import { PERSON_KEY } from "@/lib/cleaning/session";
-import { readNote, storeProblem } from "@/lib/cleaning/store";
+import { CleaningStoreError, readNote, storeProblem } from "@/lib/cleaning/store";
 
 export const runtime = "nodejs";
 
@@ -127,8 +127,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true });
       }
       // She has to have a schedule of her own to receive it: a moved clean is merged into a
-      // published document, and there is nothing to merge it into otherwise.
-      if (!(await readNote(to).catch(() => null))) {
+      // published document, and there is nothing to merge it into otherwise. A read that
+      // failed is not "nothing published": it throws, and the answer says the store did not
+      // answer rather than telling Paul something untrue about her schedule.
+      if (!(await readNote(to))) {
         return NextResponse.json(
           { error: `Nothing is published for ${to}, so there is no schedule to add it to.` },
           { status: 409 },
@@ -262,6 +264,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
   } catch (error) {
+    // **A store that did not answer changed nothing**, and says so. Every action above reads
+    // before it writes and a failed read throws before the write, so this is a promise the
+    // code keeps rather than a hope. Told apart from any other failure because the remedy is
+    // different: this one is "try again", anything else is a bug.
+    if (error instanceof CleaningStoreError) {
+      return NextResponse.json(
+        { error: `The store did not answer, so nothing was changed. Try again. (${error.message})` },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "That did not work." },
       { status: 500 },

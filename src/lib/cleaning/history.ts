@@ -1,6 +1,6 @@
 import { plainLine } from "./english";
 import { addDays, propertyFromSlug, visitSlug, type Visit } from "./document";
-import { get, historyKey, set } from "./store";
+import { getJson, historyKey, set } from "./store";
 
 /**
  * The cleans she has already done, kept by this app because the document stops at today.
@@ -57,19 +57,20 @@ function entries(value: unknown): Stored[] {
   );
 }
 
-/** Everything she has done that is still worth keeping, oldest first. */
+/**
+ * Everything she has done that is still worth keeping, oldest first.
+ *
+ * **A store that does not answer is an error, not an empty ledger.** `recordHistory` below
+ * rebuilds the ledger from this and writes it back, and the cleans it has already dropped
+ * from her document exist nowhere else: one failed read was a payslip thread she could never
+ * reach again. A screen that only shows the past can catch this and show less; nothing that
+ * writes may.
+ */
 export async function pastVisits(person: string): Promise<PastVisit[]> {
-  try {
-    const raw = await get(historyKey(person));
-    const stored = raw ? entries((JSON.parse(raw) as { done?: unknown }).done) : [];
-    return stored
-      .map(([slug, date, label, time, house]) => ({ slug, date, label, time, house }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  } catch {
-    // Unreadable or unreachable. She sees the past her document still carries and nothing
-    // more, which is where she was before this existed.
-    return [];
-  }
+  const record = (await getJson(historyKey(person))) as { done?: unknown } | null;
+  return entries(record?.done)
+    .map(([slug, date, label, time, house]) => ({ slug, date, label, time, house }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**
