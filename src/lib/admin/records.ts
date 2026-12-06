@@ -15,6 +15,12 @@
 import {
   CLIENT_STATUSES,
   CONTACT_CHANNELS,
+  CONTACT_ROLES,
+  CONTACT_STATUSES,
+  DEAL_KINDS,
+  DEAL_STATUSES,
+  OPPORTUNITY_MOVES,
+  OPPORTUNITY_STAGES,
   ENTRY_ASKS,
   ICPS,
   LEAD_ORIGINS,
@@ -74,7 +80,13 @@ export type FieldSpec = {
   pattern?: { source: string; says: string };
 };
 
-export type RecordKind = "renter" | "owner" | "property" | "client" | "partner" | "registration";
+/** The records the admin and the agent API serve today. */
+export type LiveRecordKind = "renter" | "owner" | "property" | "client" | "partner" | "registration";
+
+/** Every record described here. Contact, Opportunity and Deal are the CRM migration's: phase 1
+ * describes them, and no route serves them until phase 3, which is why `RECORDS` below, the
+ * table `recordSpec` answers from, holds only the live ones. */
+export type RecordKind = LiveRecordKind | "contact" | "opportunity" | "deal";
 
 export type RecordSpec = {
   kind: RecordKind;
@@ -779,7 +791,244 @@ export const REGISTRATION: RecordSpec = {
   ],
 };
 
-export const RECORDS: Record<RecordKind, RecordSpec> = {
+/* ---------------------------------------------------------------------------------------
+ * The CRM migration's records. Not in RECORDS until phase 3: described and tested now, so the
+ * store can read and write them, and served by no route yet.
+ * ------------------------------------------------------------------------------------- */
+
+const CONTACT_ID_PATTERN = { source: "CT-\\d{4,}", says: "a contact ID, such as CT-0001" };
+const OPPORTUNITY_ID_PATTERN = { source: "O-\\d{4,}", says: "an opportunity ID, such as O-0001" };
+const DEAL_ID_PATTERN = { source: "D-\\d{4,}", says: "a deal ID, such as D-0001" };
+const OWNER_LEAD_ID_PATTERN = { source: "L-\\d{4,}", says: "an owner lead ID, such as L-0004" };
+const RENTER_LEAD_ID_PATTERN = { source: "G-\\d{4,}", says: "a renter lead ID, such as G-0003" };
+const PARTNER_ID_PATTERN = { source: "PT-\\d{4,}", says: "a partner ID, such as PT-0001" };
+
+/** One or more properties: pool rows by P-number, managed houses by Beds24 property ID. */
+const PROPERTIES_PATTERN = {
+  source: "(?:P-\\d{4,}|\\d{3,})(?:; (?:P-\\d{4,}|\\d{3,}))*",
+  says: "pool property IDs such as P-0007, or Beds24 property IDs such as 275645, separated by semicolons",
+};
+
+/** A phone number as it can be dialled: digits, with spaces, dashes, brackets and a leading +
+ * allowed. Matched against other contacts by its last nine digits, as contact-keys.ts does. */
+const PHONE: FieldSpec = {
+  key: "phone",
+  label: "Phone",
+  kind: "text",
+  hint: "One number, with the country code, such as +66 81 234 5678",
+  pattern: {
+    source: "\\+?[0-9][0-9 ()-]{6,24}",
+    says: "A phone number is digits, with spaces, dashes or brackets, and a + in front for the country code.",
+  },
+};
+
+/** One person, contacts.csv. */
+export const CONTACT: RecordSpec = {
+  kind: "contact",
+  one: "contact",
+  many: "contacts",
+  idColumn: "contact_id",
+  idPrefix: "CT",
+  nameColumn: "name",
+  file: `${CRM}/contacts.csv`,
+  listColumns: [
+    { key: "name", label: "Name" },
+    { key: "roles", label: "Roles" },
+    { key: "assigned_to", label: "Assigned to" },
+    { key: "status", label: "Status" },
+  ],
+  filters: [
+    { key: "roles", label: "Role" },
+    { key: "status", label: "Status" },
+    { key: "assigned_to", label: "Assigned to" },
+  ],
+  fields: [
+    { key: "contact_id", label: "Contact ID", kind: "text", readOnly: true },
+    { key: "name", label: "Name", kind: "text", required: true },
+    { key: "roles", label: "Roles", kind: "multiselect", options: CONTACT_ROLES, required: true },
+    { key: "status", label: "Status", kind: "select", options: CONTACT_STATUSES },
+    {
+      key: "merged_into",
+      label: "Merged into",
+      kind: "text",
+      hint: "The contact this one was merged into",
+      pattern: CONTACT_ID_PATTERN,
+    },
+    { key: "partner_id", label: "Partner", kind: "text", pattern: PARTNER_ID_PATTERN },
+    { key: "assigned_to", label: "Assigned to", kind: "select", options: PEOPLE },
+    EMAIL,
+    PHONE,
+    LINE_ID,
+    LINE_USER_ID,
+    {
+      key: "contact_notes",
+      label: "Contact notes",
+      kind: "textarea",
+      wide: true,
+      hint: "Anything about reaching them that does not fit a field above",
+    },
+    { key: "language", label: "Language", kind: "text" },
+    { key: "first_lead_id", label: "First lead", kind: "text", pattern: OWNER_LEAD_ID_PATTERN },
+    { key: "created_on", label: "Created", kind: "date", readOnly: true },
+    { key: "notes", label: "Notes", kind: "textarea", wide: true },
+  ],
+};
+
+/** One sale being pursued, opportunities.csv. */
+export const OPPORTUNITY: RecordSpec = {
+  kind: "opportunity",
+  one: "opportunity",
+  many: "opportunities",
+  idColumn: "opportunity_id",
+  idPrefix: "O",
+  nameColumn: "opportunity_id",
+  file: `${CRM}/opportunities.csv`,
+  listColumns: [
+    { key: "contact_id", label: "Contact" },
+    { key: "stage", label: "Stage" },
+    { key: "services", label: "Services" },
+    { key: "properties", label: "Properties" },
+    { key: "assigned_to", label: "Assigned to" },
+    { key: "next_action", label: "Next action" },
+  ],
+  filters: [
+    { key: "stage", label: "Stage" },
+    { key: "assigned_to", label: "Assigned to" },
+  ],
+  fields: [
+    { key: "opportunity_id", label: "Opportunity ID", kind: "text", readOnly: true },
+    { key: "contact_id", label: "Contact", kind: "text", required: true, pattern: CONTACT_ID_PATTERN },
+    { key: "lead_id", label: "Lead", kind: "text", pattern: OWNER_LEAD_ID_PATTERN },
+    { key: "properties", label: "Properties", kind: "text", required: true, wide: true, pattern: PROPERTIES_PATTERN },
+    { key: "services", label: "Services", kind: "multiselect", options: SERVICES, required: true },
+    { key: "stage", label: "Stage", kind: "select", options: OPPORTUNITY_STAGES, required: true },
+    { key: "est_monthly_revenue_thb", label: "Est. monthly revenue, THB", kind: "number" },
+    {
+      key: "proposal_file",
+      label: "Proposal",
+      kind: "text",
+      wide: true,
+      hint: "The proposal's path in as-salesmarketing/03-proposals-contracts/proposals/",
+    },
+    { key: "assigned_to", label: "Assigned to", kind: "select", options: PEOPLE, required: true },
+    { key: "next_action", label: "Next action", kind: "text", wide: true },
+    { key: "next_action_date", label: "Next action date", kind: "date" },
+    { key: "opened_on", label: "Opened", kind: "date" },
+    { key: "closed_on", label: "Closed", kind: "date" },
+    { key: "lost_reason", label: "Lost reason", kind: "text" },
+    { key: "deal_id", label: "Deal", kind: "text", pattern: DEAL_ID_PATTERN },
+    { key: "notes", label: "Notes", kind: "textarea", wide: true },
+  ],
+};
+
+/** What was agreed, deals/D-####-slug.md: a management agreement, or an agreed renter let. */
+export const DEAL: RecordSpec = {
+  kind: "deal",
+  one: "deal",
+  many: "deals",
+  idColumn: "deal_id",
+  idPrefix: "D",
+  nameColumn: "name",
+  file: `${CRM}/deals`,
+  listColumns: [
+    { key: "name", label: "Name" },
+    { key: "kind", label: "Kind" },
+    { key: "status", label: "Status" },
+    { key: "contact_id", label: "Contact" },
+    { key: "contract_renewal_date", label: "Renewal" },
+  ],
+  filters: [
+    { key: "kind", label: "Kind" },
+    { key: "status", label: "Status" },
+  ],
+  fields: [
+    { key: "deal_id", label: "Deal ID", kind: "text", readOnly: true },
+    { key: "name", label: "Name", kind: "text", required: true },
+    { key: "kind", label: "Kind", kind: "select", options: DEAL_KINDS, required: true },
+    { key: "status", label: "Status", kind: "select", options: DEAL_STATUSES, required: true },
+    { key: "contact_id", label: "Contact", kind: "text", required: true, pattern: CONTACT_ID_PATTERN },
+    { key: "opportunity_id", label: "Opportunity", kind: "text", pattern: OPPORTUNITY_ID_PATTERN },
+    { key: "registration_id", label: "Partner registration", kind: "text", pattern: { source: "RG-\\d{4,}", says: "a registration ID, such as RG-0001" } },
+    { key: "renter_lead_id", label: "Renter lead", kind: "text", pattern: RENTER_LEAD_ID_PATTERN },
+    { key: "services", label: "Services", kind: "multiselect", options: SERVICES },
+    { key: "properties", label: "Properties", kind: "text", required: true, wide: true, pattern: PROPERTIES_PATTERN },
+    { key: "fee_pct", label: "Fee %", kind: "number" },
+    { key: "onboarding_fee_thb", label: "Onboarding fee, THB", kind: "number" },
+    { key: "notice_period_days", label: "Notice period, days", kind: "number" },
+    { key: "owner_blocked_nights_cap", label: "Owner blocked nights cap", kind: "number" },
+    { key: "contract_signed_date", label: "Signed", kind: "date" },
+    { key: "contract_start_date", label: "Starts", kind: "date" },
+    { key: "contract_renewal_date", label: "Renews", kind: "date" },
+    { key: "let_start", label: "Let starts", kind: "date" },
+    { key: "let_end", label: "Let ends", kind: "date" },
+    { key: "monthly_rent_thb", label: "Monthly rent, THB", kind: "number" },
+    { key: "fee_paid_by", label: "Fee paid by", kind: "select", options: ["owner", "renter"] },
+    { key: "assigned_to", label: "Assigned to", kind: "select", options: PEOPLE, required: true },
+    { key: "next_action", label: "Next action", kind: "text", wide: true },
+    { key: "next_action_date", label: "Next action date", kind: "date" },
+    { key: "created_on", label: "Created", kind: "date", readOnly: true },
+  ],
+};
+
+/**
+ * Whether an Opportunity may move from one stage to the other, by OPPORTUNITY_MOVES. The
+ * reason it may not, or null. A row with no stage yet is a new one and may start anywhere but
+ * `won`, which only winning reaches.
+ */
+export function opportunityMoveProblem(from: string, to: string): string | null {
+  const before = from.trim();
+  const after = to.trim();
+  if (before === after) return null;
+  if (!before) return after === "won" ? "An opportunity cannot start at won: it is won with its deal." : null;
+  const allowed = (OPPORTUNITY_MOVES as Record<string, readonly string[]>)[before];
+  if (!allowed) return null;
+  if (allowed.includes(after)) return null;
+  if (allowed.length === 0) return `A ${before} opportunity is final and cannot move to ${after}.`;
+  return `An opportunity at ${before} can move to ${allowed.join(", ")}, not to ${after}.`;
+}
+
+/**
+ * What a whole Opportunity row needs at its stage, once a save is merged into it: the
+ * migration design's stage table. Only a save touching the stage or one of the fields it
+ * reads is held to it, so an older row can still take a note.
+ */
+export function opportunityRowProblem(
+  row: Record<string, string | undefined>,
+  changes: Record<string, string>,
+): string | null {
+  const read = ["stage", "lost_reason", "next_action_date", "proposal_file", "est_monthly_revenue_thb", "deal_id"];
+  if (!read.some((key) => key in changes)) return null;
+  const value = (key: string) => (row[key] ?? "").trim();
+  switch (value("stage")) {
+    case "lost":
+      return value("lost_reason") ? null : "A lost opportunity needs its lost reason.";
+    case "nurture":
+      return value("next_action_date") ? null : "A nurtured opportunity needs a next action date, the day to pick it up again.";
+    case "proposal":
+      if (!value("proposal_file")) return "An opportunity at proposal needs the proposal it sent.";
+      return value("est_monthly_revenue_thb") ? null : "An opportunity at proposal needs its estimated monthly revenue.";
+    case "won":
+      return value("deal_id") ? null : "A won opportunity needs its deal.";
+    default:
+      return null;
+  }
+}
+
+/** What a Deal needs by its kind: a management deal comes from an Opportunity, a renter let
+ * from a renter lead with its dates and rent. */
+export function dealProblem(values: Record<string, string | undefined>): string | null {
+  const value = (key: string) => (values[key] ?? "").trim();
+  if (value("kind") === "management" && !value("opportunity_id")) {
+    return "A management deal needs the opportunity it was won from.";
+  }
+  if (value("kind") === "renter-let") {
+    const missing = ["renter_lead_id", "let_start", "monthly_rent_thb"].filter((key) => !value(key));
+    if (missing.length > 0) return `A renter let needs ${missing.join(", ")}.`;
+  }
+  return null;
+}
+
+export const RECORDS: Record<LiveRecordKind, RecordSpec> = {
   renter: RENTER,
   owner: OWNER,
   property: PROPERTY,
@@ -791,7 +1040,7 @@ export const RECORDS: Record<RecordKind, RecordSpec> = {
 /** Own keys only: "constructor" or "toString" is a key of every object, and was taken for a
  * record until 06/12/2026, which answered with a server error. */
 export function recordSpec(kind: string): RecordSpec | null {
-  return Object.hasOwn(RECORDS, kind) ? RECORDS[kind as RecordKind] : null;
+  return Object.hasOwn(RECORDS, kind) ? RECORDS[kind as LiveRecordKind] : null;
 }
 
 /** The columns a form may write: everything in the spec that is not the id. */

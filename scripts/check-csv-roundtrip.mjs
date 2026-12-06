@@ -1,8 +1,9 @@
 /**
  * Holds the CSV writer to the real CRM files.
  *
- * The admin edits rows in renter-leads.csv, leads.csv, property-pool.csv, partners.csv and
- * partner-registrations.csv, files that are also worked by hand and by Claude. The rule it has to keep is narrow and absolute: a cell
+ * The admin edits rows in renter-leads.csv, leads.csv, property-pool.csv, partners.csv,
+ * partner-registrations.csv, and from phase 1 of the CRM migration contacts.csv and
+ * opportunities.csv, files that are also worked by hand and by Claude. The rule it has to keep is narrow and absolute: a cell
  * nobody edited comes back out byte for byte. So this reads each real file, writes it
  * straight back out and compares the bytes, then changes one cell and checks that the diff
  * is exactly that one cell.
@@ -45,6 +46,10 @@ const FILES = [
     idColumn: "registration_id",
     prefix: "RG",
   },
+  // Added by phase 1 of the CRM migration, 06/12/2026. Code ships before the files, so a
+  // store without them yet is said out loud and skipped, not failed.
+  { path: "as-salesmarketing/01-crm/contacts.csv", idColumn: "contact_id", prefix: "CT", addedLater: true },
+  { path: "as-salesmarketing/01-crm/opportunities.csv", idColumn: "opportunity_id", prefix: "O", addedLater: true },
 ];
 
 let failures = 0;
@@ -63,7 +68,10 @@ for (const file of FILES) {
   try {
     text = await readFile(full, "utf8");
   } catch {
-    console.log(`\n${file.path}\n  skipped, not at ${full}`);
+    console.log(
+      `\n${file.path}\n  skipped, not at ${full}` +
+        (file.addedLater ? " (not added to the store yet: phase 1 of the CRM migration adds it)" : ""),
+    );
     continue;
   }
   console.log(`\n${file.path}`);

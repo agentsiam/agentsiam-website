@@ -130,6 +130,23 @@ function idPattern(kind: Kind): RegExp {
   return kind === "renter" ? LEAD_ID : kind === "owner" ? OWNER_ID : PROPERTY_ID;
 }
 
+/**
+ * Columns phase 1 of the CRM migration adds to the files, blank, before anything fills them.
+ * Left out of every answer until phase 3 wires them in, so the agents see the rows exactly
+ * as they did and a blank column is never read as "no contact" or "unassigned".
+ */
+const NOT_YET_LIVE: Record<Kind, readonly string[]> = {
+  renter: [],
+  owner: ["contact_id", "opportunity_id", "converted_on", "assigned_to"],
+  property: ["owner_contact_id", "partner_id"],
+};
+
+function withoutNotYetLive(kind: Kind, row: Record<string, string>): Record<string, string> {
+  const hidden = NOT_YET_LIVE[kind];
+  if (hidden.length === 0) return row;
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !hidden.includes(key)));
+}
+
 async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
   const rows =
     kind === "renter"
@@ -137,7 +154,7 @@ async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
       : kind === "owner"
         ? await readOwnerLeads()
         : await readProperties();
-  return rows as unknown as Record<string, string>[];
+  return (rows as unknown as Record<string, string>[]).map((row) => withoutNotYetLive(kind, row));
 }
 
 /** Whether a body field carries anything. A tool that always sends the key, as null or an

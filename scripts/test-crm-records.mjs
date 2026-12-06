@@ -1,0 +1,124 @@
+/*
+ * The rules phase 1 of the CRM migration adds, without a store: the Contact, Opportunity and
+ * Deal specs as cleanChanges reads them, the opportunity stage moves and what each stage
+ * needs, what a deal needs by its kind, the contact duplicate check, and that none of the new
+ * kinds is served yet.
+ *
+ *   npm run test:crm-records
+ *
+ * Design: agentsiam-consulting as-work/2026-12-06-crm-target-architecture/.
+ */
+
+import { checker, compile } from "./crm-test-compile.mjs";
+
+const built = compile("crm-records", ["src/lib/admin/records.ts", "src/lib/admin/contact-keys.ts"]);
+const records = built.load("lib/admin/records.js");
+const keys = built.load("lib/admin/contact-keys.js");
+const { check, failures } = checker();
+
+const clean = (spec, input, options) => records.cleanChanges(spec, input, options);
+
+console.log("not served before phase 3");
+for (const kind of ["contact", "opportunity", "deal"]) {
+  check(`recordSpec("${kind}") is null, so neither the admin rows route nor the agent API takes it`, records.recordSpec(kind) === null);
+}
+for (const kind of ["renter", "owner", "property", "client", "partner", "registration"]) {
+  check(`recordSpec("${kind}") still answers`, records.recordSpec(kind)?.kind === kind);
+}
+
+console.log("\ncontact spec");
+const contact = clean(records.CONTACT, { name: "K. Somchai", roles: "owner", status: "active", assigned_to: "" }, { adding: true });
+check("a contact with a name and a role is added", "changes" in contact, contact.error);
+check("a new contact needs its roles", "error" in clean(records.CONTACT, { name: "K. Somchai" }, { adding: true }));
+const roles = clean(records.CONTACT, { name: "x", roles: "partner; owner" });
+check("roles are written in list order", roles.changes?.roles === "owner; partner", JSON.stringify(roles));
+check("an unknown role is refused", "error" in clean(records.CONTACT, { roles: "landlord" }));
+check("an unknown status is refused", "error" in clean(records.CONTACT, { status: "deleted" }));
+check("a phone number is taken", "changes" in clean(records.CONTACT, { phone: "+66 81 234 5678" }));
+check("words in the phone field are refused", "error" in clean(records.CONTACT, { phone: "call me" }));
+check("merged_into takes a contact ID only", "error" in clean(records.CONTACT, { merged_into: "L-0001" }));
+check("created_on is not written by a save", !("created_on" in (clean(records.CONTACT, { created_on: "2026-01-01" }).changes ?? {})));
+
+console.log("\nopportunity spec");
+const opportunity = {
+  contact_id: "CT-0001",
+  properties: "P-0003; 275645",
+  services: "S1",
+  stage: "qualified",
+  assigned_to: records.CONTACT.fields.find((field) => field.key === "assigned_to").options[0],
+};
+const added = clean(records.OPPORTUNITY, opportunity, { adding: true });
+check("an opportunity with every required field is added", "changes" in added, added.error);
+check("a new opportunity needs its contact", "error" in clean(records.OPPORTUNITY, { ...opportunity, contact_id: "" }, { adding: true }));
+check("properties take pool IDs and Beds24 IDs", "changes" in clean(records.OPPORTUNITY, { properties: "P-0001; 275645" }));
+check("properties refuse anything else", "error" in clean(records.OPPORTUNITY, { properties: "the villa" }));
+check("an unknown stage is refused", "error" in clean(records.OPPORTUNITY, { stage: "negotiation" }));
+check("an owner lead's stage is not an opportunity's", "error" in clean(records.OPPORTUNITY, { stage: "engaged" }));
+
+console.log("\nopportunity moves");
+const moves = [
+  ["", "qualified", true],
+  ["", "won", false],
+  ["qualified", "proposal", true],
+  ["qualified", "won", false],
+  ["proposal", "won", true],
+  ["proposal", "qualified", true],
+  ["nurture", "proposal", true],
+  ["nurture", "won", false],
+  ["won", "lost", false],
+  ["won", "qualified", false],
+  ["lost", "qualified", true],
+  ["lost", "won", false],
+  ["proposal", "proposal", true],
+];
+for (const [from, to, allowed] of moves) {
+  const problem = records.opportunityMoveProblem(from, to);
+  check(`${from || "(new)"} to ${to} is ${allowed ? "allowed" : "refused"}`, (problem === null) === allowed, problem ?? "");
+}
+
+console.log("\nwhat each stage needs");
+const row = (values, changes) => records.opportunityRowProblem(values, changes);
+check("lost needs its reason", row({ stage: "lost" }, { stage: "lost" }) !== null);
+check("lost with a reason passes", row({ stage: "lost", lost_reason: "price" }, { stage: "lost" }) === null);
+check("nurture needs a date", row({ stage: "nurture" }, { stage: "nurture" }) !== null);
+check("proposal needs the proposal file", row({ stage: "proposal", est_monthly_revenue_thb: "30000" }, { stage: "proposal" }) !== null);
+check("proposal needs the estimate", row({ stage: "proposal", proposal_file: "x.html" }, { stage: "proposal" }) !== null);
+check("proposal with both passes", row({ stage: "proposal", proposal_file: "x.html", est_monthly_revenue_thb: "30000" }, { stage: "proposal" }) === null);
+check("won needs its deal", row({ stage: "won" }, { stage: "won" }) !== null);
+check("a note on an older row that breaks the rule still saves", row({ stage: "lost" }, { notes: "x" }) === null);
+
+console.log("\ndeal spec and kinds");
+check("a management deal needs its opportunity", records.dealProblem({ kind: "management" }) !== null);
+check("a management deal with its opportunity passes", records.dealProblem({ kind: "management", opportunity_id: "O-0001" }) === null);
+check(
+  "a renter let names what it is missing",
+  /renter_lead_id.*let_start.*monthly_rent_thb/.test(records.dealProblem({ kind: "renter-let" }) ?? ""),
+);
+check(
+  "a renter let with its lead, start and rent passes",
+  records.dealProblem({ kind: "renter-let", renter_lead_id: "G-0001", let_start: "2027-01-01", monthly_rent_thb: "25000" }) === null,
+);
+check("a deal's contract date must be ISO", "error" in clean(records.DEAL, { contract_signed_date: "05/12/2026" }));
+check("an unknown kind is refused", "error" in clean(records.DEAL, { kind: "sale" }));
+check("fee_paid_by is owner or renter", "error" in clean(records.DEAL, { fee_paid_by: "agent" }));
+check("a deal has no tier field", !records.DEAL.fields.some((field) => field.key === "tier"));
+
+console.log("\ncontact duplicates");
+const people = [
+  { contact_id: "CT-0001", name: "A", status: "active", email: "a@example.com", phone: "081 234 5678", line_id: "", line_user_id: "" },
+  { contact_id: "CT-0002", name: "B", status: "archived", email: "b@example.com", phone: "", line_id: "", line_user_id: "" },
+  { contact_id: "CT-0003", name: "C", status: "active", email: "", phone: "", line_id: "@baansuan", line_user_id: "U123" },
+];
+const sharing = (candidate, except) => keys.contactsSharingHandle(people, { email: "", phone: "", line_id: "", line_user_id: "", ...candidate }, except);
+check("the same phone written another way is found", sharing({ phone: "+66812345678" })[0]?.contact_id === "CT-0001");
+check("and says it is the phone", sharing({ phone: "+66812345678" })[0]?.shared.join() === "phone number");
+check("the same email in another case is found", sharing({ email: "A@Example.com" }).length === 1);
+check("an archived contact does not block", sharing({ email: "b@example.com" }).length === 0);
+check("a LINE ID with or without the @ is found", sharing({ line_id: "BaanSuan" })[0]?.contact_id === "CT-0003");
+check("a LINE account is found", sharing({ line_user_id: "U123" })[0]?.contact_id === "CT-0003");
+check("a contact never matches itself", sharing({ email: "a@example.com" }, "CT-0001").length === 0);
+check("no handles, no matches", sharing({}).length === 0);
+
+built.done();
+console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
+process.exit(failures() === 0 ? 0 : 1);

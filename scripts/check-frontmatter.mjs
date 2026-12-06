@@ -137,6 +137,48 @@ const edited = joinDocument({ ...windows, frontmatter: setValue(setValue(windows
 check("and an edited or added line keeps the Windows ending", !/[^\r]\n/.test(edited), JSON.stringify(edited.match(/.{0,20}[^\r]\n/)?.[0] ?? ""));
 check("and both read back", readValue(splitDocument(edited).frontmatter, "name") === "K. Somchai" && readValue(splitDocument(edited).frontmatter, "a_new_key") === "x");
 
+// The deal template, added by phase 1 of the CRM migration, 06/12/2026. The keys the admin
+// reads out of a deal file are the DEAL spec's fields, so they are taken from records.ts.
+console.log("\ndeals/_template.md");
+const dealPath = join(store, "as-salesmarketing/01-crm/deals/_template.md");
+let dealText = null;
+try {
+  dealText = await readFile(dealPath, "utf8");
+} catch {
+  console.log(`  skipped, not at ${dealPath} (not added to the store yet: phase 1 of the CRM migration adds it)`);
+}
+if (dealText !== null) {
+  const recordsSource = await readFile(new URL("../src/lib/admin/records.ts", import.meta.url), "utf8");
+  const dealSpec = /export const DEAL: RecordSpec = \{([\s\S]*?)\n\};/.exec(recordsSource);
+  const dealKeys = dealSpec ? [...new Set([...dealSpec[1].matchAll(/\bkey: "([A-Za-z0-9_-]+)"/g)].map((match) => match[1]))] : [];
+  check("the DEAL spec's keys were found in src/lib/admin/records.ts", dealKeys.length > 0);
+  let deal = null;
+  try {
+    deal = splitDocument(dealText);
+  } catch (error) {
+    check("the deal template has a frontmatter block", false, String(error.message ?? error));
+  }
+  if (deal) {
+    check("read and written back is byte for byte the same file", joinDocument(deal) === dealText);
+    const dealFound = keys(deal.frontmatter);
+    const dealLines = deal.frontmatter
+      .split("\n")
+      .map((line) => line.replace(/\r$/, ""))
+      .filter((line) => line.trim() !== "" && !line.trimStart().startsWith("#"));
+    check("every line of its frontmatter is a key the reader finds", dealFound.length === dealLines.length);
+    const dealMissing = ["deal_id", ...dealKeys].filter((key) => !dealFound.includes(key));
+    check("every key the admin reads is in the template", dealMissing.length === 0, dealMissing.join(", "));
+    check("it has no tier: services took its place", !dealFound.includes("tier"));
+    check("it has the heading a new deal's name goes into", deal.body.includes("# <Name>"));
+    const datesIso = ["contract_signed_date", "contract_start_date", "contract_renewal_date", "let_start", "let_end", "created_on"]
+      .map((key) => readValue(deal.frontmatter, key))
+      .every((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value));
+    check("its dates are blank or ISO", datesIso);
+    const named = setValue(deal.frontmatter, "name", "K. Somchai, villa");
+    check("setting one key changes one line", diffLines(deal.frontmatter, named) === 1);
+  }
+}
+
 function diffLines(a, b) {
   const left = a.split("\n");
   const right = b.split("\n");

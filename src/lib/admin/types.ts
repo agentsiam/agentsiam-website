@@ -439,6 +439,13 @@ export type OwnerLead = {
   utm_medium: string;
   utm_campaign: string;
   referrer: string;
+  /** The CRM migration's columns, added to leads.csv in phase 1 and blank until phase 3.
+   * Optional, so a file whose header predates them reads the same. See
+   * as-work/2026-12-06-crm-target-architecture/ in the document store. */
+  contact_id?: string;
+  opportunity_id?: string;
+  converted_on?: string;
+  assigned_to?: string;
 };
 
 /**
@@ -577,6 +584,10 @@ export type PoolProperty = {
   offered_to: string;
   status: string;
   notes: string;
+  /** The owner's Contact and the agency running the house, from the CRM migration. Optional
+   * for the same reason as the owner lead's new columns. */
+  owner_contact_id?: string;
+  partner_id?: string;
 };
 
 /** `offered_to` lists the `G-####` leads a property was put to, comma separated. */
@@ -758,6 +769,8 @@ export type Partner = {
   next_action_date: string;
   notes: string;
   history: string;
+  /** The partner's person as a Contact, from the CRM migration. */
+  contact_id?: string;
 };
 
 export type Registration = {
@@ -773,4 +786,141 @@ export type Registration = {
   client_id: string;
   signed_date: string;
   notes: string;
+  /** The Deal the registration signed into, from the CRM migration. */
+  deal_id?: string;
 };
+
+/* ---------------------------------------------------------------------------------------
+ * The CRM migration's records: Contact, Opportunity, Deal and Activity.
+ *
+ * Designed in as-work/2026-12-06-crm-target-architecture/ in the document store. Phase 1
+ * defines them and the store can read and write them; no screen, admin route or agent route
+ * offers them until phase 3.
+ * ------------------------------------------------------------------------------------- */
+
+/** What a person is to AgentSiam. A partner agent is a Contact with the `partner` role; there
+ * is no Company record (deferred until an agency signs). */
+export const CONTACT_ROLES = ["owner", "partner", "supplier", "other"] as const;
+
+/** Nothing is deleted. `merged` names the survivor in `merged_into`. */
+export const CONTACT_STATUSES = ["active", "archived", "merged"] as const;
+
+/** An Opportunity's stages, after qualification. `nurture` is a sale stalled on timing, kept
+ * with its properties, services and proposal. */
+export const OPPORTUNITY_STAGES = ["qualified", "proposal", "nurture", "won", "lost"] as const;
+
+/** Which stage an Opportunity may move to from each. `won` is final, and is reached only with
+ * its Deal. A move to the same stage is not a move and is always allowed. */
+export const OPPORTUNITY_MOVES: Record<(typeof OPPORTUNITY_STAGES)[number], readonly string[]> = {
+  qualified: ["proposal", "nurture", "lost"],
+  proposal: ["won", "nurture", "lost", "qualified"],
+  nurture: ["qualified", "proposal", "lost"],
+  won: [],
+  lost: ["qualified"],
+};
+
+export const DEAL_KINDS = ["management", "renter-let"] as const;
+export const DEAL_STATUSES = ["active", "paused", "ended"] as const;
+
+export const ACTIVITY_TYPES = ["note", "call", "message", "meeting", "stage-change", "form", "system"] as const;
+export const ACTIVITY_SOURCES = ["admin", "agent-api", "form", "by-hand", "migrated"] as const;
+
+/** One person, contacts.csv. Exactly its columns. */
+export type Contact = {
+  contact_id: string;
+  name: string;
+  roles: string;
+  status: string;
+  merged_into: string;
+  partner_id: string;
+  assigned_to: string;
+  email: string;
+  phone: string;
+  line_id: string;
+  line_user_id: string;
+  contact_notes: string;
+  language: string;
+  first_lead_id: string;
+  created_on: string;
+  notes: string;
+};
+
+/** One sale being pursued, opportunities.csv. Exactly its columns. */
+export type Opportunity = {
+  opportunity_id: string;
+  contact_id: string;
+  lead_id: string;
+  properties: string;
+  services: string;
+  stage: string;
+  est_monthly_revenue_thb: string;
+  proposal_file: string;
+  assigned_to: string;
+  next_action: string;
+  next_action_date: string;
+  opened_on: string;
+  closed_on: string;
+  lost_reason: string;
+  deal_id: string;
+  notes: string;
+};
+
+/** One entry in a record's activity log. Appended, never edited. */
+export type ActivityEntry = {
+  /** ISO date, or a full ISO timestamp when the source has one. */
+  on: string;
+  type: (typeof ACTIVITY_TYPES)[number];
+  /** For a message or a call: one of CONTACT_CHANNELS. Blank otherwise. */
+  channel: string;
+  who: string;
+  text: string;
+  source: (typeof ACTIVITY_SOURCES)[number];
+};
+
+/** A record's activity log, `activity/<ID>.json`. */
+export type ActivityLog = {
+  record_id: string;
+  entries: ActivityEntry[];
+};
+
+export function emptyContact(): Contact {
+  return {
+    contact_id: "",
+    name: "",
+    roles: "",
+    status: "active",
+    merged_into: "",
+    partner_id: "",
+    assigned_to: "",
+    email: "",
+    phone: "",
+    line_id: "",
+    line_user_id: "",
+    contact_notes: "",
+    language: "",
+    first_lead_id: "",
+    created_on: "",
+    notes: "",
+  };
+}
+
+export function emptyOpportunity(): Opportunity {
+  return {
+    opportunity_id: "",
+    contact_id: "",
+    lead_id: "",
+    properties: "",
+    services: "",
+    stage: "qualified",
+    est_monthly_revenue_thb: "",
+    proposal_file: "",
+    assigned_to: "",
+    next_action: "",
+    next_action_date: "",
+    opened_on: "",
+    closed_on: "",
+    lost_reason: "",
+    deal_id: "",
+    notes: "",
+  };
+}

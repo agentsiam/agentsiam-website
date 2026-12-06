@@ -434,6 +434,22 @@ instead. A client file keeps its byte order mark and line endings when saved. On
 frontmatter block cannot be found is named above the client list rather than left out, and its
 ID is never given to a new client.
 
+**Contacts, opportunities, deals and activity logs are in the store code, not yet in the
+admin.** The CRM migration designed in agentsiam-consulting's
+`as-work/2026-12-06-crm-target-architecture/` adds `contacts.csv`, `opportunities.csv`,
+`deals/` and `activity/`. Phase 1 added their specs to `records.ts` and their read and write
+functions to `store.ts`, with the rules they are held to: a handle an active contact holds
+refuses another contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal
+needs what its kind needs, and an activity log is append only. None of the three kinds is in
+`RECORDS`, so neither the admin rows route nor the agent API serves them, and the agent API
+leaves out the blank columns phase 1 adds to the owner and pool files until phase 3 fills
+them. Two tests hold this, the second over the GitHub backend with a fake contents API:
+
+```bash
+npm run test:crm-records
+npm run test:crm-store
+```
+
 **Editing a CSV by hand.** A quotation mark opens a quoted cell only as the first character of a
 cell; anywhere else it is text. A cell that starts with a quote and never closes it on its line
 makes a save to the rows it covers refuse, naming the line. Two rows that carry one ID are named

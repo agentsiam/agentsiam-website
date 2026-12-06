@@ -11,7 +11,7 @@
  * name and email were stored nowhere.
  */
 
-import type { OwnerLead } from "./types";
+import type { Contact, OwnerLead } from "./types";
 
 /**
  * An email address inside free text. Every part has a length limit, which is what keeps the
@@ -205,4 +205,50 @@ export function ownerDuplicates(
     }
   }
   return found.sort((a, b) => b.strength - a.strength).map((item) => item.match);
+}
+
+/**
+ * A contact's handles as keys: its email and phone as handleKeys writes them, its LINE ID as
+ * lineIdKey does, and its LINE account as it is. The Contact is where a duplicate is caught
+ * (target architecture 6.2), so these are what two contacts are compared on.
+ */
+export function contactHandleKeys(
+  contact: Pick<Contact, "email" | "phone" | "line_id" | "line_user_id">,
+): string[] {
+  const keys = new Set(handleKeys(`${contact.email ?? ""} ${contact.phone ?? ""}`));
+  const lineId = lineIdKey(contact.line_id ?? "");
+  if (lineId) keys.add(`line:${lineId}`);
+  const account = (contact.line_user_id ?? "").trim();
+  if (account) keys.add(`line-account:${account}`);
+  return [...keys];
+}
+
+const HANDLE_WORDS: Record<string, string> = {
+  email: "email address",
+  phone: "phone number",
+  line: "LINE ID",
+  "line-account": "LINE account",
+};
+
+/**
+ * The active contacts that hold one of these handles, each with what is shared. `except` is
+ * the contact being saved, which never matches itself. Archived and merged contacts are left
+ * out: a merged one's handles live on in the contact it was merged into.
+ */
+export function contactsSharingHandle(
+  contacts: Contact[],
+  candidate: Pick<Contact, "email" | "phone" | "line_id" | "line_user_id">,
+  except = "",
+): { contact_id: string; name: string; shared: string[] }[] {
+  const keys = new Set(contactHandleKeys(candidate));
+  if (keys.size === 0) return [];
+  const found: { contact_id: string; name: string; shared: string[] }[] = [];
+  for (const contact of contacts) {
+    if (contact.contact_id === except || (contact.status ?? "").trim() !== "active") continue;
+    const shared = contactHandleKeys(contact).filter((key) => keys.has(key));
+    if (shared.length === 0) continue;
+    const words = [...new Set(shared.map((key) => HANDLE_WORDS[key.slice(0, key.indexOf(":"))] ?? key))];
+    found.push({ contact_id: contact.contact_id, name: contact.name, shared: words });
+  }
+  return found;
 }

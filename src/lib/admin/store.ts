@@ -44,6 +44,8 @@ import {
   type Document,
 } from "./frontmatter";
 import {
+  ACTIVITY_SOURCES,
+  ACTIVITY_TYPES,
   addOfferedTo,
   appendHistory,
   emptyCandidate,
@@ -52,10 +54,14 @@ import {
   today,
 } from "./types";
 import type {
+  ActivityEntry,
+  ActivityLog,
   Candidate,
+  Contact,
   Inquiry,
   Lead,
   OwnerInquiry,
+  Opportunity,
   OwnerLead,
   Partner,
   PoolProperty,
@@ -63,9 +69,23 @@ import type {
   Shortlist,
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
-import { handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
+import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
-import { CLIENT, OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
+import {
+  CLIENT,
+  CONTACT,
+  DEAL,
+  dealProblem,
+  OPPORTUNITY,
+  opportunityMoveProblem,
+  opportunityRowProblem,
+  OWNER,
+  PARTNER,
+  PROPERTY,
+  REGISTRATION,
+  RENTER,
+  type RecordSpec,
+} from "./records";
 
 const REPO = process.env.CRM_REPO ?? "agentsiam/agentsiam-consulting";
 const BRANCH = process.env.CRM_BRANCH ?? "main";
@@ -83,6 +103,13 @@ export const PARTNERS_FILE = `${CRM}/partners.csv`;
 export const REGISTRATIONS_FILE = `${CRM}/partner-registrations.csv`;
 export const CLIENTS_DIR = `${CRM}/clients`;
 export const CLIENT_TEMPLATE = `${CRM}/clients/_template.md`;
+/** Added by phase 1 of the CRM migration (06/12/2026). Written by nothing in the admin or the
+ * agent API until phase 3: the functions below exist so they can be tested first. */
+export const CONTACTS_FILE = `${CRM}/contacts.csv`;
+export const OPPORTUNITIES_FILE = `${CRM}/opportunities.csv`;
+export const DEALS_DIR = `${CRM}/deals`;
+export const DEAL_TEMPLATE = `${CRM}/deals/_template.md`;
+export const ACTIVITY_DIR = `${CRM}/activity`;
 
 /** Lead IDs are `G-####` and nothing else. This is the only thing standing between a
  * crafted URL and an arbitrary path in the document store, so it is strict rather than
@@ -97,6 +124,12 @@ export const PROPERTY_ID = /^P-\d{4,}$/;
 export const CLIENT_ID = /^C-\d{4,}$/;
 export const PARTNER_ID = /^PT-\d{4,}$/;
 export const REGISTRATION_ID = /^RG-\d{4,}$/;
+export const CONTACT_ID = /^CT-\d{4,}$/;
+export const OPPORTUNITY_ID = /^O-\d{4,}$/;
+export const DEAL_ID = /^D-\d{4,}$/;
+/** The records an activity log can belong to. Like LEAD_ID, the only thing between a crafted
+ * ID and an arbitrary path, so strict. */
+export const ACTIVITY_RECORD_ID = /^(?:L|G|P|PT|RG|CT|O|D)-\d{4,}$/;
 
 export function shortlistFile(leadId: string): string {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
@@ -1617,6 +1650,350 @@ export async function addClient(
     null,
   );
   return clientId;
+}
+
+// ---------------------------------------------------------------------------------------
+// Contacts, opportunities, deals and activity logs: phase 1 of the CRM migration
+// (as-work/2026-12-06-crm-target-architecture/ in agentsiam-consulting). Nothing calls these
+// from a route yet; phase 3 wires them in. They follow the functions above them: one commit
+// per save, the sha check and three tries, `expect` held inside each try.
+// ---------------------------------------------------------------------------------------
+
+export async function readContacts(): Promise<Contact[]> {
+  const rows = await readRows(CONTACTS_FILE, "contacts");
+  return rows.filter((row) => CONTACT_ID.test(row.contact_id ?? "")) as Contact[];
+}
+
+export async function readContact(contactId: string): Promise<Contact | null> {
+  return (await readContacts()).find((row) => row.contact_id === contactId) ?? null;
+}
+
+/** A save to a contact may say the person is not a duplicate of the contact sharing a handle,
+ * as the agent API's `notADuplicate` does for owner leads: two people can share a phone. */
+export type ContactSaveOptions = RowSaveOptions & { notADuplicate?: boolean };
+
+const CONTACT_HANDLE_COLUMNS = ["email", "phone", "line_id", "line_user_id", "status"];
+
+/** Why a contact with these handles is refused against the contacts this attempt read, or
+ * null. Target architecture 6.2: a handle an active contact holds is a refusal, not a hint. */
+function contactDuplicateRefusal(
+  rows: Record<string, string>[],
+  candidate: Partial<Contact>,
+  except: string,
+): string | null {
+  if ((candidate.status ?? "active").trim() !== "active") return null;
+  const contacts = rows.filter((row) => CONTACT_ID.test(row.contact_id ?? "")) as Contact[];
+  const matches = contactsSharingHandle(
+    contacts,
+    {
+      email: candidate.email ?? "",
+      phone: candidate.phone ?? "",
+      line_id: candidate.line_id ?? "",
+      line_user_id: candidate.line_user_id ?? "",
+    },
+    except,
+  );
+  if (matches.length === 0) return null;
+  const named = matches.map((match) => `${match.contact_id} (${match.shared.join(" and ")})`).join(", ");
+  return (
+    `Contact ${named} already holds the same details. Nothing was saved. ` +
+    `If they are different people, save again saying this is not a duplicate.`
+  );
+}
+
+export async function addContact(
+  values: Partial<Contact>,
+  who: string,
+  options: { notADuplicate?: boolean } = {},
+): Promise<string> {
+  const row = { ...values, status: (values.status ?? "").trim() || "active", created_on: today() };
+  return appendWithId(
+    CONTACTS_FILE,
+    "contact_id",
+    "CT",
+    row as Record<string, string>,
+    (id) => `Contact ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
+    options.notADuplicate ? undefined : (rows) => contactDuplicateRefusal(rows, row, ""),
+  );
+}
+
+export async function updateContact(
+  contactId: string,
+  changes: Partial<Contact>,
+  who: string,
+  options: ContactSaveOptions = {},
+): Promise<boolean> {
+  if (!CONTACT_ID.test(contactId)) throw new StoreError(`Not a contact ID: ${contactId}`);
+  const touchesHandles = CONTACT_HANDLE_COLUMNS.some((key) => key in changes);
+  const check = (rows: Record<string, string>[]): string | null => {
+    if (touchesHandles && !options.notADuplicate) {
+      const row = rows.find((candidate) => candidate.contact_id === contactId);
+      const refused = contactDuplicateRefusal(rows, { ...row, ...changes } as Partial<Contact>, contactId);
+      if (refused) return refused;
+    }
+    return options.check?.(rows) ?? null;
+  };
+  return updateCsv(
+    CONTACTS_FILE,
+    changeRow(CONTACTS_FILE, CONTACT, contactId, { expect: options.expect, check }, () => changes as Record<string, string>),
+    editMessage(`Contact ${contactId} edited in the admin by ${inMessage(who)}`, CONTACT, "contact_id", contactId, changes as Record<string, string>),
+  );
+}
+
+export async function readOpportunities(): Promise<Opportunity[]> {
+  const rows = await readRows(OPPORTUNITIES_FILE, "opportunities");
+  return rows.filter((row) => OPPORTUNITY_ID.test(row.opportunity_id ?? "")) as Opportunity[];
+}
+
+export async function readOpportunity(opportunityId: string): Promise<Opportunity | null> {
+  return (await readOpportunities()).find((row) => row.opportunity_id === opportunityId) ?? null;
+}
+
+/** A new opportunity opens at `qualified` unless told otherwise, and never at `won`: a win
+ * is a move, made with its deal. Held to the stage rules as any save is. */
+export async function addOpportunity(values: Partial<Opportunity>, who: string): Promise<string> {
+  const row = {
+    ...values,
+    stage: (values.stage ?? "").trim() || "qualified",
+    opened_on: (values.opened_on ?? "").trim() || today(),
+  } as Record<string, string>;
+  const refused = opportunityMoveProblem("", row.stage) ?? opportunityRowProblem(row, row);
+  if (refused) throw new RefusedError(refused);
+  return appendWithId(
+    OPPORTUNITIES_FILE,
+    "opportunity_id",
+    "O",
+    row,
+    (id) => `Opportunity ${id} for ${inMessage(values.contact_id ?? "") || "no contact"} added in the admin by ${inMessage(who)}`,
+  );
+}
+
+/** Change an opportunity. The stage move is checked against the stage this attempt read, so
+ * a move someone else made first is the one this move is judged from. */
+export async function updateOpportunity(
+  opportunityId: string,
+  changes: Partial<Opportunity>,
+  who: string,
+  options: RowSaveOptions = {},
+): Promise<boolean> {
+  if (!OPPORTUNITY_ID.test(opportunityId)) throw new StoreError(`Not an opportunity ID: ${opportunityId}`);
+  const changed = changes as Record<string, string>;
+  const check = (rows: Record<string, string>[]): string | null => {
+    const row = rows.find((candidate) => candidate.opportunity_id === opportunityId) ?? {};
+    if ("stage" in changed) {
+      const move = opportunityMoveProblem(row.stage ?? "", changed.stage);
+      if (move) return move;
+    }
+    return opportunityRowProblem({ ...row, ...changed }, changed) ?? options.check?.(rows) ?? null;
+  };
+  return updateCsv(
+    OPPORTUNITIES_FILE,
+    changeRow(OPPORTUNITIES_FILE, OPPORTUNITY, opportunityId, { expect: options.expect, check }, () => changed),
+    editMessage(`Opportunity ${opportunityId} edited in the admin by ${inMessage(who)}`, OPPORTUNITY, "opportunity_id", opportunityId, changed),
+  );
+}
+
+export type DealRecord = {
+  deal_id: string;
+  /** The file this came from, which carries the slug. */
+  file: string;
+  values: Record<string, string>;
+  body: string;
+};
+
+/** README.md and _template.md are not deals. */
+function isDealFile(name: string): boolean {
+  return name.endsWith(".md") && name !== "README.md" && !name.startsWith("_");
+}
+
+function dealIdFromFileName(name: string): string {
+  return /^D-\d{4,}(?=-|\.md$)/.exec(name)?.[0] ?? "";
+}
+
+/** The frontmatter keys read out of a deal file: the spec's fields and the id. Every other
+ * key is left in the file as it is, as with client files. */
+const DEAL_KEYS = ["deal_id", ...DEAL.fields.map((field) => field.key).filter((key) => key !== "deal_id")];
+
+async function readDealFile(name: string): Promise<DealRecord | null> {
+  const stored = await readStored(`${DEALS_DIR}/${name}`);
+  if (!stored) return null;
+  let document: Document;
+  try {
+    document = splitDocument(stored.text);
+  } catch {
+    return null;
+  }
+  const values: Record<string, string> = {};
+  for (const key of DEAL_KEYS) values[key] = readValue(document.frontmatter, key);
+  return { deal_id: values.deal_id || dealIdFromFileName(name) || name.slice(0, 6), file: name, values, body: document.body };
+}
+
+/** Every deal file, read, and the names of those that could not be. A folder that is not
+ * there yet reads as no deals. */
+export async function readDealFiles(): Promise<{ deals: DealRecord[]; unreadable: string[] }> {
+  const names = (await listStored(DEALS_DIR)).filter(isDealFile).sort();
+  const records = await Promise.all(names.map((name) => readDealFile(name)));
+  return {
+    deals: records.filter((record): record is DealRecord => record !== null),
+    unreadable: names.filter((_, index) => records[index] === null),
+  };
+}
+
+export async function readDeals(): Promise<DealRecord[]> {
+  return (await readDealFiles()).deals;
+}
+
+export async function readDeal(dealId: string): Promise<DealRecord | null> {
+  return (await readDeals()).find((deal) => deal.deal_id === dealId) ?? null;
+}
+
+/** Change frontmatter keys, and the prose, in one deal file. As `updateClient`: no retry,
+ * the sha refuses a write over a change made since the read. Held to `dealProblem` once the
+ * change is merged in. */
+export async function updateDeal(
+  dealId: string,
+  changes: Record<string, string>,
+  body: string | null,
+  who: string,
+  options: Pick<RowSaveOptions, "expect"> = {},
+): Promise<boolean> {
+  if (!DEAL_ID.test(dealId)) throw new StoreError(`Not a deal ID: ${dealId}`);
+  const deal = await readDeal(dealId);
+  if (!deal) throw new StoreError(`No deal ${dealId}.`);
+  const path = `${DEALS_DIR}/${deal.file}`;
+  const stored = await readStored(path);
+  if (!stored) throw new StoreError(`${path} is not in the document store.`);
+
+  const document = splitDocument(stored.text);
+  if (options.expect) {
+    const changed: string[] = [];
+    for (const [key, value] of Object.entries(options.expect)) {
+      if (key === "body") {
+        if (proseOf(document.body) !== proseOf(value)) changed.push(key);
+      } else if (DEAL_KEYS.includes(key) && readValue(document.frontmatter, key).trim() !== value.trim()) {
+        changed.push(key);
+      }
+    }
+    if (changed.length > 0) throw staleError(DEAL, dealId, changed, { body: "The record itself" });
+  }
+
+  const merged: Record<string, string> = {};
+  for (const key of DEAL_KEYS) merged[key] = readValue(document.frontmatter, key);
+  Object.assign(merged, changes);
+  const refused = dealProblem(merged);
+  if (refused) throw new RefusedError(refused);
+
+  let frontmatter = document.frontmatter;
+  for (const [key, value] of Object.entries(changes)) {
+    if (key === "deal_id") continue;
+    frontmatter = setValue(frontmatter, key, value);
+  }
+  const text = joinDocument({ ...document, frontmatter, body: body === null ? document.body : body });
+  if (text === stored.text) return false;
+  await writeStored(path, text, `Deal ${dealId} edited in the admin by ${inMessage(who)}`, stored.sha);
+  return true;
+}
+
+/** `D-0001-somchai-villa.md`, from the deal's name. */
+function dealFileName(dealId: string, name: string): string {
+  const slug =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "deal";
+  return `${dealId}-${slug}.md`;
+}
+
+/** A new deal, copied from `deals/_template.md` as a client is from its template. Held to
+ * `dealProblem` before anything is written. */
+export async function addDeal(values: Record<string, string>, who: string): Promise<string> {
+  const refused = dealProblem(values);
+  if (refused) throw new RefusedError(refused);
+  const template = await readStored(DEAL_TEMPLATE);
+  if (!template) {
+    throw new StoreError(`${DEAL_TEMPLATE} is not in the document store, so a deal cannot be started from it.`);
+  }
+  const { deals, unreadable } = await readDealFiles();
+  const existing = [...deals.map((deal) => deal.deal_id), ...unreadable.map(dealIdFromFileName).filter(Boolean)];
+  const dealId = nextId(existing, "D");
+
+  const document = splitDocument(template.text);
+  let frontmatter = setValue(document.frontmatter, "deal_id", dealId);
+  const row = { ...values, created_on: today() };
+  for (const [key, value] of Object.entries(row)) {
+    if (key === "deal_id") continue;
+    frontmatter = setValue(frontmatter, key, value);
+  }
+  const name = values.name ?? "";
+  const heading = (name || dealId).replace(/\s+/g, " ").trim();
+  const body = document.body.replace("# <Name>", () => `# ${heading}`);
+  await writeStored(
+    `${DEALS_DIR}/${dealFileName(dealId, name)}`,
+    joinDocument({ ...document, frontmatter, body }),
+    `Deal ${dealId}, ${inMessage(name) || "no name yet"}, added in the admin by ${inMessage(who)}`,
+    null,
+  );
+  return dealId;
+}
+
+/** Where a record's activity log lives. Throws for anything that is not a record ID. */
+export function activityLogFile(recordId: string): string {
+  if (!ACTIVITY_RECORD_ID.test(recordId)) throw new StoreError(`Not a record ID: ${recordId}`);
+  return `${ACTIVITY_DIR}/${recordId}.json`;
+}
+
+/** A record's activity log, oldest first. A record with no file yet has an empty log. */
+export async function readActivityLog(recordId: string): Promise<ActivityLog> {
+  const path = activityLogFile(recordId);
+  const stored = await readStored(path);
+  if (!stored) return { record_id: recordId, entries: [] };
+  const data = parseJsonObject(path, stored.text);
+  return {
+    record_id: typeof data.record_id === "string" ? data.record_id : recordId,
+    entries: Array.isArray(data.entries) ? (data.entries as ActivityEntry[]) : [],
+  };
+}
+
+/** Why an entry cannot go into a log, or null. */
+export function activityEntryProblem(entry: ActivityEntry): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(entry.on ?? "")) {
+    return "An activity entry needs its date, YYYY-MM-DD or a full timestamp.";
+  }
+  if (!(ACTIVITY_TYPES as readonly string[]).includes(entry.type)) return `Not an activity type: ${entry.type}`;
+  if (!(ACTIVITY_SOURCES as readonly string[]).includes(entry.source)) return `Not an activity source: ${entry.source}`;
+  if (!(entry.who ?? "").trim()) return "An activity entry needs who it is from.";
+  if (!(entry.text ?? "").trim()) return "An activity entry needs its text.";
+  if (entry.text.length > 10000) return "An activity entry takes up to 10,000 characters.";
+  return null;
+}
+
+/**
+ * Add one entry to the end of a record's activity log, creating the file when the record has
+ * none. Append only (target architecture 6.6): nothing here edits or removes an entry. The
+ * shortlists' retry-safe JSON update, so an entry someone else added first is kept.
+ */
+export async function appendActivityEntry(recordId: string, entry: ActivityEntry): Promise<ActivityLog> {
+  const path = activityLogFile(recordId);
+  const refused = activityEntryProblem(entry);
+  if (refused) throw new RefusedError(refused);
+  const clean: ActivityEntry = {
+    on: entry.on,
+    type: entry.type,
+    channel: (entry.channel ?? "").trim(),
+    who: entry.who.trim(),
+    text: entry.text.trim(),
+    source: entry.source,
+  };
+  return updateJson<ActivityLog>(
+    path,
+    () => ({ record_id: recordId, entries: [] }),
+    (current) => ({
+      record_id: typeof current?.record_id === "string" && current.record_id ? current.record_id : recordId,
+      entries: [...(Array.isArray(current?.entries) ? current.entries : []), clean],
+    }),
+    `Activity on ${recordId}: ${clean.type}, by ${inMessage(clean.who)}`,
+  );
 }
 
 /** Where a change made here lands, for the screen to say out loud. */
