@@ -20,6 +20,7 @@ export function RecordList({
   extraColumns = [],
   total,
   tabs,
+  headerLinks,
   keep = {},
 }: {
   spec: RecordSpec;
@@ -35,6 +36,8 @@ export function RecordList({
   total?: number;
   /** Drawn under the count line, above the filters: the list's view tabs. */
   tabs?: ReactNode;
+  /** Drawn beside the "Add" button: another way to see the same rows. */
+  headerLinks?: ReactNode;
   /** Query parameters the filter form must carry, so filtering keeps the view. */
   keep?: Record<string, string>;
 }) {
@@ -61,12 +64,15 @@ export function RecordList({
         >
           {heading}
         </h1>
-        <Link
-          href={pathFor(NEW_RECORD)}
-          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
-        >
-          Add a {spec.one}
-        </Link>
+        <div className="flex items-center gap-3">
+          {headerLinks}
+          <Link
+            href={pathFor(NEW_RECORD)}
+            className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
+          >
+            Add a {spec.one}
+          </Link>
+        </div>
       </div>
       <p className="mt-2 text-sm text-muted">
         {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length} in{" "}

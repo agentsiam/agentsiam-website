@@ -21,6 +21,10 @@ export const ADMIN_DRAFTS = "/admin/drafts";
 /** Everything due across the lead files, in the order to work it. */
 export const ADMIN_TODAY = "/admin/today";
 
+/** The owner pipeline as columns, one per stage. A static segment beside `[ownerId]`, which
+ * no lead can collide with: an owner lead ID is always `L-` and four digits. */
+export const ADMIN_OWNER_BOARD = "/admin/owners/board";
+
 export function adminLeadPath(leadId: string): string {
   return `/admin/leads/${leadId}`;
 }

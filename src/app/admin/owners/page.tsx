@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
@@ -6,7 +7,7 @@ import { ViewTabs } from "@/components/admin/view-tabs";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { housesOfOwner } from "@/lib/admin/house-links";
 import { byDue, ownerGaps } from "@/lib/admin/readiness";
-import { adminOwnerPath } from "@/lib/admin/routes";
+import { ADMIN_OWNER_BOARD, adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
 import type { OwnerLead } from "@/lib/admin/types";
@@ -77,6 +78,11 @@ export default async function OwnersPage({
       total={leads.length}
       tabs={<ViewTabs current={view} counts={viewCounts(leads, today)} params={active} />}
       keep={view === "all" ? {} : { [VIEW_PARAM]: view }}
+      headerLinks={
+        <Link href={ADMIN_OWNER_BOARD} className="text-sm text-primary hover:underline">
+          See as a board
+        </Link>
+      }
       blurb="In the order to work them: overdue first, then due today, then by date. Missing is what a lead lacks before it can be worked, then before a proposal."
     />
   );

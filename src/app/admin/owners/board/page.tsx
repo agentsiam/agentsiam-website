@@ -1,0 +1,149 @@
+import Link from "next/link";
+import { requireSession } from "@/lib/admin/guard";
+import { Problem } from "@/components/admin/problem";
+import { DueFlag } from "@/components/admin/readiness";
+import { StageMove } from "@/components/admin/stage-move";
+import { StagePill } from "@/components/admin/stage-pill";
+import { todayInBangkok } from "@/lib/cleaning/document";
+import { daysBetween } from "@/lib/admin/dates";
+import { byDue, dueOf, isoDay } from "@/lib/admin/readiness";
+import { ADMIN_OWNER_BOARD, ADMIN_OWNERS, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
+import { OWNER } from "@/lib/admin/records";
+import { readOwnerLeads, readStageGuide, storeProblem } from "@/lib/admin/store";
+import { OWNER_STAGES, type OwnerLead } from "@/lib/admin/types";
+
+/**
+ * The owner pipeline as a board: one column per stage, in the CRM README's order, each lead a
+ * card with what decides the next call. The same rows as the list, read the same way on every
+ * request; the list is for filtering and the board is for seeing where the pipeline stands.
+ *
+ * A card moves to another stage from the board itself, through the same route and the same
+ * stage rule as the form. A stage the file holds and the README does not list gets a column
+ * of its own at the end, so no lead disappears from the board for being spelled differently.
+ */
+
+export const dynamic = "force-dynamic";
+
+function lastContact(lead: OwnerLead, today: string): string {
+  const day = isoDay(lead.last_contact_date);
+  if (!day) return "No contact recorded";
+  const days = daysBetween(day, today) ?? 0;
+  if (days <= 0) return "Last contact today";
+  return days === 1 ? "Last contact yesterday" : `Last contact ${days} days ago`;
+}
+
+function Card({ lead, today }: { lead: OwnerLead; today: string }) {
+  const icp = lead.icp || (lead.icp_suggested ? `${lead.icp_suggested} (suggested)` : "");
+  return (
+    <li className="rounded-box border border-hairline bg-bg p-3 text-sm">
+      <div className="flex items-baseline justify-between gap-2">
+        <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
+          {lead.lead_id}
+        </Link>
+        {lead.qualification ? (
+          <span
+            title="Grade"
+            className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-text"
+          >
+            Grade {lead.qualification}
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-0.5 font-medium text-text">{lead.name || <span className="text-muted">no name</span>}</p>
+      {icp ? <p className="text-xs text-muted">{icp}</p> : null}
+      <div className="mt-2">
+        <DueFlag row={lead} today={today} />
+      </div>
+      {lead.next_action ? <p className="mt-1 line-clamp-3 text-xs text-text">{lead.next_action}</p> : null}
+      <p className="mt-1.5 text-xs text-muted">{lastContact(lead, today)}</p>
+      <StageMove id={lead.lead_id} stage={lead.stage.trim()} stages={OWNER_STAGES} nextDate={isoDay(lead.next_action_date) ?? ""} />
+    </li>
+  );
+}
+
+export default async function OwnerBoardPage() {
+  await requireSession(ADMIN_OWNER_BOARD);
+
+  const problem = storeProblem();
+  if (problem) return <Problem>{problem}</Problem>;
+
+  let leads: OwnerLead[];
+  try {
+    leads = await readOwnerLeads();
+  } catch (error) {
+    return <Problem>{error instanceof Error ? error.message : `Could not read ${OWNER.file}.`}</Problem>;
+  }
+  const guide = new Map((await readStageGuide()).map((row) => [row.stage, row]));
+  const today = todayInBangkok();
+
+  const known = new Set<string>(OWNER_STAGES);
+  const other = Array.from(new Set(leads.map((lead) => lead.stage.trim()).filter((stage) => !known.has(stage))));
+  const columns = [...OWNER_STAGES, ...other].map((stage) => ({
+    stage,
+    leads: byDue(leads.filter((lead) => lead.stage.trim() === stage)),
+  }));
+
+  return (
+    <>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1>Owner pipeline</h1>
+        <div className="flex items-center gap-3">
+          <Link href={ADMIN_OWNERS} className="text-sm text-primary hover:underline">
+            See as a list
+          </Link>
+          <Link
+            href={adminOwnerPath(NEW_RECORD)}
+            className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
+          >
+            Add an owner lead
+          </Link>
+        </div>
+      </div>
+      <p className="mt-2 text-sm text-muted">
+        {leads.length} in {OWNER.file}, one column per stage in the CRM README&apos;s order, each in the order to work
+        it. Move a card from here; open it to change anything else.
+      </p>
+
+      {/* `relative` keeps each card's hidden label for a screen reader inside this scroll.
+          Without it the labels escape it and make the whole page as wide as the board on a
+          phone, which puts the Find box and the saved notice off the screen. */}
+      <div className="relative mt-6 overflow-x-auto overscroll-x-contain pb-3">
+        <ol className="flex min-w-max gap-3">
+          {columns.map(({ stage, leads: inStage }) => {
+            const overdue = inStage.filter((lead) => dueOf(lead, today) === "overdue").length;
+            const words = guide.get(stage);
+            return (
+              <li key={stage || "none"} className="w-64 shrink-0 rounded-panel border border-hairline bg-surface-2/60 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-text">
+                    {stage ? <StagePill stage={stage} /> : <span className="text-muted">no stage</span>}
+                    <span className="text-muted">{inStage.length}</span>
+                  </h2>
+                  {overdue > 0 ? (
+                    <span className="text-[11px] font-semibold text-deep-red">{overdue} overdue</span>
+                  ) : null}
+                </div>
+                {words ? (
+                  <p className="mt-1.5 text-[11px] leading-snug text-muted" title={`Exit criteria: ${words.exit}`}>
+                    {words.means}
+                  </p>
+                ) : !known.has(stage) ? (
+                  <p className="mt-1.5 text-[11px] leading-snug text-deep-gold">Not a stage the CRM README lists.</p>
+                ) : null}
+                {inStage.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">None.</p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {inStage.map((lead) => (
+                      <Card key={lead.lead_id} lead={lead} today={today} />
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </>
+  );
+}
