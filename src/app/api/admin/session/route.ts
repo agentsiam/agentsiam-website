@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { callerIp, rateLimit } from "@/lib/rate-limit";
 import {
   ADMIN_CONFIGURED,
   ADMIN_COOKIE,
@@ -8,6 +7,12 @@ import {
   issueSession,
   whoSignedIn,
 } from "@/lib/admin/session";
+import {
+  clearWrongPassphrases,
+  countWrongPassphrase,
+  signInAddress,
+  signInBlocked,
+} from "@/lib/admin/session-store";
 
 // Node runtime, like the other POST routes on this site.
 export const runtime = "nodejs";
@@ -20,10 +25,11 @@ export const runtime = "nodejs";
  * project's environment variables, and rotating one means editing a variable and
  * redeploying.
  *
- * Throttled per instance, ten tries in ten minutes. That is the same crude, honest limit
- * the contact and stay-request routes use: module scope on a serverless platform means one
- * bucket per warm instance, so it stops a script rather than a determined attacker. What
- * actually protects a passphrase here is its length.
+ * Ten wrong passphrases from one address in ten minutes, then a wait. Counted in the shared
+ * store, so the limit holds across instances, and only wrong passphrases count: a colleague
+ * signing in on every device they own is never the one locked out. The address is the client's
+ * as the platform reports it; session-store.ts says what that means off Vercel. What actually
+ * protects a passphrase is still its length.
  */
 
 export async function POST(request: Request) {
@@ -34,9 +40,10 @@ export async function POST(request: Request) {
     );
   }
 
-  if (rateLimit("admin-session", callerIp(request), { max: 10, windowMs: 10 * 60 * 1000 })) {
+  const address = signInAddress(request);
+  if (await signInBlocked(address)) {
     return NextResponse.json(
-      { error: "Too many tries. Wait ten minutes." },
+      { error: "Too many wrong passphrases from this connection. Wait ten minutes, then try again." },
       { status: 429 },
     );
   }
@@ -52,8 +59,10 @@ export async function POST(request: Request) {
   const passphrase = typeof body.passphrase === "string" ? body.passphrase : "";
   const who = whoSignedIn(passphrase);
   if (!who) {
+    await countWrongPassphrase(address);
     return NextResponse.json({ error: "That passphrase is not right." }, { status: 401 });
   }
+  await clearWrongPassphrases(address);
 
   const store = await cookies();
   store.set(ADMIN_COOKIE, await issueSession(who), {
