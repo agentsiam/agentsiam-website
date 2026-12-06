@@ -29,7 +29,14 @@ export function LinkProperty({ leadId, choices }: { leadId: string; choices: Poo
       const response = await fetch("/api/admin/rows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "property", id: picked, changes: { owner_lead_id: leadId } }),
+        // With the lead the list showed it linked to, so a property a colleague has linked
+        // elsewhere since is not taken from that lead without a word.
+        body: JSON.stringify({
+          kind: "property",
+          id: picked,
+          changes: { owner_lead_id: leadId },
+          expect: { owner_lead_id: choice?.linkedTo ?? "" },
+        }),
       });
       const answer = (await response.json().catch(() => ({}))) as { error?: string };
       if (response.ok) {
@@ -41,6 +48,8 @@ export function LinkProperty({ leadId, choices }: { leadId: string; choices: Poo
         router.refresh();
       } else {
         setMessage({ text: answer.error ?? "The link was not saved.", failed: true });
+        // A 409 means the list is out of date: draw it again with where each property is now.
+        if (response.status === 409) router.refresh();
       }
     } catch {
       setMessage({ text: "The link could not be sent. Check the connection and try again.", failed: true });
