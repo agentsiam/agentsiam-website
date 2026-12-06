@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
+import { DuplicateCheck } from "@/components/admin/duplicate-check";
 import { DateChips } from "@/components/admin/reschedule";
 import { StagePath } from "@/components/admin/stage-path";
 import {
@@ -431,7 +432,11 @@ export function RowForm({
         </section>
       ) : null}
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-4 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
+        {/* In the bar that stays on screen, because the fields it watches are halfway down. */}
+        {isNew && spec.kind === "owner" ? (
+          <DuplicateCheck name={form.name ?? ""} contact={form.contact_info ?? ""} line={form.line_user_id ?? ""} />
+        ) : null}
         <button
           type="submit"
           disabled={busy}
