@@ -65,7 +65,7 @@ function item(
     nextAction: row.next_action,
     nextDate: isoDay(row.next_action_date) ?? "",
     due: dueOf(asLead, today),
-    noStep: lacksNextStep(asLead),
+    noStep: lacksNextStep(asLead, today),
     closed,
     owner: extra.owner ?? "",
     lineUserId: extra.lineUserId ?? "",
@@ -129,9 +129,7 @@ export function bucketsOf(items: WorkItem[], today = todayInBangkok()): Buckets 
   return {
     overdue: open.filter((entry) => entry.due === "overdue").sort(byDate),
     today: open.filter((entry) => entry.due === "today").sort(byDate),
-    noStep: open
-      .filter((entry) => entry.noStep && entry.due !== "overdue" && entry.due !== "today")
-      .sort((a, b) => a.id.localeCompare(b.id)),
+    noStep: open.filter((entry) => entry.noStep).sort((a, b) => a.id.localeCompare(b.id)),
     upcoming: open
       .filter((entry) => {
         if (entry.due !== "upcoming" || entry.noStep) return false;

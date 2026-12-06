@@ -31,12 +31,21 @@ export function isClosed(stage: string): boolean {
 
 export type Due = "overdue" | "today" | "upcoming" | "none";
 
+type NextStep = { stage: string; next_action?: string; next_action_date: string };
+
 /**
- * An open lead with no next action, or none dated. The CRM README's cadence calls that "a lead
- * you have dropped", so it is flagged wherever the lead is listed rather than shown as a blank.
+ * An open lead with no next action, or none dated, and nothing due now. The CRM README's
+ * cadence calls that "a lead you have dropped", so it is flagged wherever the lead is listed
+ * rather than shown as a blank.
+ *
+ * Counted once. A lead whose date is today or past is in front of someone already, as overdue
+ * or due today, even when no action is written beside the date, so it is not counted here as
+ * well: the Today page and the list's "No next step" view read this one rule and agree.
  */
-export function lacksNextStep(row: { stage: string; next_action?: string; next_action_date: string }): boolean {
+export function lacksNextStep(row: NextStep, today = todayInBangkok()): boolean {
   if (isClosed(row.stage)) return false;
+  const due = dueOf(row, today);
+  if (due === "overdue" || due === "today") return false;
   return !(row.next_action ?? "").trim() || !isoDay(row.next_action_date);
 }
 
