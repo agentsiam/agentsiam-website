@@ -121,7 +121,7 @@ try {
 const require = createRequire(join(out, "test.cjs"));
 const { clearMove, moveVisit, scheduleFor } = require(join(out, "assign.js"));
 const { acceptState, agreedShape, answerVisit } = require(join(out, "accept.js"));
-const { cleanDayLabel, cleanTime, clearWhen, moveWhen, readWhenMoves } = require(
+const { calendarDate, cleanDayLabel, cleanTime, clearWhen, moveWhen, readWhenMoves } = require(
   join(out, "when.js"),
 );
 const { WHEN_KEY, set } = require(join(out, "store.js"));
@@ -276,6 +276,41 @@ console.log("\na move for a clean that has been and gone is pruned");
 await moveWhen({ slug: "2026-01-01-1200-275645", date: "2026-01-02", time: "09.00", shape: "x" }, TODAY);
 check("it is not kept", (await readWhenMoves()).has("2026-01-01-1200-275645"), false);
 check("and the live one still is", (await readWhenMoves()).has(SLUG), true);
+
+console.log("\na day that is not on the calendar is not a day to move to");
+check("the thirty second of December", calendarDate("2026-12-32"), null);
+check("the thirteenth month", calendarDate("2026-13-01"), null);
+check("the tester's far future", calendarDate("9999-99-99"), null);
+check("the twenty ninth of February in a year without one", calendarDate("2026-02-29"), null);
+check("and in a year with one", calendarDate("2028-02-29"), "2028-02-29");
+check("an ordinary day", calendarDate(MOVED), MOVED);
+check("not a string is nothing", calendarDate(20261217), null);
+
+console.log("\na move stored to such a day before 06/12/2026 is read as no move");
+// The shape is the clean's own, so the row would apply if it were read: a row that did not
+// match the clean would pass this check whatever the reader did.
+const before = (await hers("da")).find((one) => visitSlug(one) === SLUG);
+const shape = agreedShape({ ...before, movedTo: undefined });
+// The clean given to aun earlier was given at its published hour, so with the hour back that
+// would stand again and the clean would be hers. Cleared, so the clean stays on da's screen.
+await clearMove(SLUG, "da", TODAY);
+await set(
+  WHEN_KEY,
+  JSON.stringify({
+    moved: [
+      [SLUG, "9999-99-99", "10.00", shape, "2026-11-20T00:00:00Z", ""],
+      ["2026-12-20-1200-275645", "2026-12-21", "25.00", "x", "2026-11-20T00:00:00Z", ""],
+      ["2026-12-22-1200-275645", "2026-12-23", "09.00", "x", "2026-11-20T00:00:00Z", ""],
+    ],
+  }),
+);
+check("the impossible day is not read", (await readWhenMoves()).has(SLUG), false);
+check("so the clean is at its published hour", (await hers("da"))[0]?.time, "12.00");
+check("on its published day", (await hers("da"))[0]?.date, DATE);
+check("an hour that is not one is not read either", (await readWhenMoves()).has("2026-12-20-1200-275645"), false);
+check("a sound row beside them still is", (await readWhenMoves()).has("2026-12-22-1200-275645"), true);
+await move(MOVED, "10.00");
+check("and moving it again works", (await hers("da"))[0]?.time, "10.00");
 
 console.log("\nwith the run's own words published, nobody types a date");
 function withWords(words) {

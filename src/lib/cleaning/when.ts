@@ -84,8 +84,33 @@ const WHEN_TTL = 60 * 60 * 24 * 400;
  * compose because it is not language. */
 export const MOVED_TIME = /^([01]\d|2[0-3])\.[0-5]\d$/;
 
-/** An ISO calendar date, which is what every date in a document is. */
+/** An ISO calendar date, which is what every date in a document is. The shape only:
+ * `calendarDate` says whether the day exists. */
 export const MOVED_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A date a clean can be moved to, which is one that is on the calendar, or null.
+ *
+ * Until 06/12/2026 only the shape was checked, so 2026-12-32, 2026-13-01 and 9999-99-99 were
+ * all stored. A day that does not exist cannot be said in Thai or in English, so both phones
+ * showed the clean with an hour and no day, and 9999 was never pruned. The date is built and
+ * read back: a day the calendar does not have comes back as another day, and is refused.
+ */
+export function calendarDate(raw: unknown): string | null {
+  if (typeof raw !== "string" || !MOVED_DATE.test(raw)) return null;
+  const [year, month, day] = raw.split("-").map(Number);
+  const built = new Date(Date.UTC(year, month - 1, day));
+  const same =
+    built.getUTCFullYear() === year &&
+    built.getUTCMonth() === month - 1 &&
+    built.getUTCDate() === day;
+  return same ? raw : null;
+}
+
+/** How far ahead a clean can be moved: a year. A schedule runs months ahead, so this is room
+ * and not a rule about the work. It keeps every move inside the four hundred days the record
+ * is kept for, and it means every move is pruned in the end. */
+export const MOVE_AHEAD_DAYS = 365;
 
 /**
  * An hour typed on the admin screen, in the document's own form, or null.
@@ -108,7 +133,12 @@ function entries(value: unknown): Stored[] {
     (one): one is Stored =>
       Array.isArray(one) &&
       (one.length === 5 || one.length === 6) &&
-      one.every((part) => typeof part === "string"),
+      one.every((part) => typeof part === "string") &&
+      // A row moved to a day that does not exist, which the record could take until
+      // 06/12/2026. Read as no move, so the clean is back at its published hour rather than
+      // at an hour with no day, and the next change to the record leaves the row out.
+      calendarDate(one[1]) !== null &&
+      MOVED_TIME.test(one[2]),
   );
 }
 

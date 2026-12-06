@@ -11,9 +11,16 @@ import {
   setDeviceLabel,
   setPin,
 } from "@/lib/cleaning/devices";
-import { findVisit, parseDocument, todayInBangkok, type Visit } from "@/lib/cleaning/document";
 import {
-  MOVED_DATE,
+  addDays,
+  findVisit,
+  parseDocument,
+  todayInBangkok,
+  type Visit,
+} from "@/lib/cleaning/document";
+import {
+  MOVE_AHEAD_DAYS,
+  calendarDate,
   cleanDayLabel,
   cleanTime,
   clearWhen,
@@ -209,17 +216,26 @@ export async function POST(request: Request) {
         await clearWhen(slug, today);
         return NextResponse.json({ ok: true });
       }
-      const date = typeof body.date === "string" ? body.date : "";
+      const date = calendarDate(body.date);
       const time = cleanTime(body.time);
-      if (!MOVED_DATE.test(date) || !time) {
+      if (!date || !time) {
         return NextResponse.json(
-          { error: "A move needs a date and an hour written like 15.00." },
+          {
+            error:
+              "A move needs a date that is on the calendar, written like 2026-12-15, and an hour written like 15.00.",
+          },
           { status: 400 },
         );
       }
       if (date < today) {
         return NextResponse.json(
           { error: "That date has gone, so nobody would ever see the clean." },
+          { status: 409 },
+        );
+      }
+      if (date > addDays(today, MOVE_AHEAD_DAYS)) {
+        return NextResponse.json(
+          { error: "That date is more than a year away. Pick one within the next year." },
           { status: 409 },
         );
       }
