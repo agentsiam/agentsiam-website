@@ -370,9 +370,17 @@ its owner or address, and decides nothing. The agent API does not reach either f
 
 **A lead's stage is checked against its own row before it is written.** A lead set to `lost`
 needs its lost reason and one set to `nurture` needs the date to pick it up again, on the admin
-form and through the agent API alike. A date is written `YYYY-MM-DD` or the save is refused,
-because the work queue sorts on it. An owner the agent API adds under a new name is still refused
-when the email address or phone number in their contact cell is already on another owner's row.
+form and through the agent API alike. A date is a real day written `YYYY-MM-DD`, in a year from
+2000 to 2100, or the save is refused, because the work queue sorts on it: 2026-02-31 and a
+Buddhist-era 2569 are refused. An owner the agent API adds under a new name is still refused when
+an email address, phone number or LINE ID in the new row is already on another owner's row.
+
+**Every save is held to what the files can use.** A value that is not text or a number is refused
+rather than written as `[object Object]`. A line takes up to 2,000 characters and a block up to
+10,000. Nightly from and Monthly, shortest let take digits only, because the pool is ranked by
+them, and a number written with thousands separators is saved without them. A new record needs
+every required field, and a new owner or renter lead starts at `new`. The checks are
+`cleanChanges` in `src/lib/admin/records.ts`, which the admin and the agent API share.
 
 **Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
 date, with closed leads last, and each lead carries what it is still missing: first what it needs
@@ -487,9 +495,10 @@ date, next action and days since the last contact. A card moves to another stage
 board: pick the stage, then Move, never on the change of the list alone, and lost asks why
 while nurture asks when, as the stage rule does.
 
-**A new owner lead is checked for duplicates while it is typed.** The same LINE account, phone
-number in any format, email address in any case, LINE ID, or name, Thai names included, shows
-the lead it may be a copy of. The check runs on the server through `/api/admin/duplicates`, so
+**A new owner lead is checked for duplicates while it is typed.** The same LINE account, LINE
+ID, phone number in any format, email address in any case, or name, Thai names included, shows
+the lead it may be a copy of. Only whole handles are compared, so a word in a contact cell is
+never taken for a LINE ID, and honorifics such as Khun are not names. The check runs on the server through `/api/admin/duplicates`, so
 no other owner's contact details reach the browser, and it is a hint: two owners can share a
 first name. The matching is `src/lib/admin/contact-keys.ts`, the same rules the enquiry route
 uses to find a returning owner.
@@ -629,7 +638,8 @@ in a mailbox and whatever somebody retyped into the CSV by hand.
 
 **The order is the design, and a failure is never quiet.** The record goes first. If it cannot be
 written the submission is still emailed, because a renter who waited for a reply should get one,
-but the subject then says `NOT RECORDED` and the first row of the body says what went wrong.
+but the subject then says `NOT RECORDED` and the first row of the body says what went wrong. A
+row whose structured record did not save is kept, and its subject ends `record incomplete`.
 Nothing is kept and nobody is told only if the mail also fails, and that is the one case the
 renter is shown an error.
 
@@ -658,16 +668,19 @@ not, the error names the id that was added, so nobody adds the lead twice. Signi
 `ADMIN_PEOPLE` passphrase as every other screen. An agent does not use this screen; see "Agents
 reach leads through their own key".
 
-**Neither file carries a contact handle**, which is the CRM's own rule in
-`01-crm/README.md` and `01-crm/shortlists/README.md`: no guest email address and no guest phone
-number, because those stay in the mailbox the enquiry arrived in. The row names the channels the
-renter offered, the notification carries the handles, and the inquiry record holds no name and no
-handle at all. That is also what decision 92 needs, since the record is what an owner is shown and
+**The record carries no contact handle, and the row carries two.** By the CRM's own rule in
+`01-crm/README.md`, phone and WhatsApp numbers stay in the mailbox the enquiry arrived in. The row
+keeps the renter's email address and LINE ID in `email` and `line_id` and names the channels they
+offered, the notification carries every handle and the message as written, and the inquiry record
+holds no name and no handle at all. An email address or phone number in the renter's own words is
+stored as `[email address removed]` or `[phone number removed]`. That is also what decision 92 needs, since the record is what an owner is shown and
 the renter's details cross only once that owner has accepted the introduction terms for the lead.
 
 **One named channel, not email.** Email was required and is not any more: a submission needs a
 name, the dates, how they found us, and at least one of email, phone, WhatsApp or LINE. Thai and
-Chinese renters often use LINE and nothing else.
+Chinese renters often use LINE and nothing else. The dates must be real days and the counts of
+adults, children and pets inside the form's own limits: a request outside them can only be
+hand-rolled, and is refused rather than recorded as something else.
 
 **Three routing cases, recorded, all landing with AgentSiam.** The form carries a property's route
 slug when it sits on that property's page, and `beds24` on the `Property` decides the rest: a
@@ -749,10 +762,18 @@ quota, which every push counts against.
 adds the account, and the notification email for that follow carries it. Nothing writes it to the
 owner's pool row yet: see "Known gaps".
 
+**Each lead keeps one email address and one LINE ID in fields of their own**, `email` and
+`line_id`, on owner and renter leads alike. A second address or ID goes in Contact on an owner
+lead. The owner form fills both and puts a phone number in Contact; a returning owner is found by
+any of the three, an empty Email or LINE ID on their row is filled in, and one that differs is
+named in the history line. The renter request form fills both, and its phone and WhatsApp
+numbers stay in the mailbox. Both columns have to be in both CSV headers before a site that
+writes them is deployed.
+
 **A lead is linked to its LINE conversation by hand.** `line_user_id` on a renter or owner lead is
 pasted by Paul or Nils from the `LINE: <name>` email, because they know whose lead it is and nothing
 in a LINE message says so. The field refuses anything not shaped like a LINE user ID, a LINE ID such
-as `somchai123` included. Both lead pages say whose LINE the ID is, read from the record here, so a
+as `somchai123` included, which goes in LINE ID; LINE ID likewise refuses a LINE user ID. Both lead pages say whose LINE the ID is, read from the record here, so a
 wrong paste shows before a draft is refused. The sales agent drafts on LINE to the ID it reads off
 the lead. The column has to be in the CSV header before an ID is saved; `01-crm/README.md` says what
 it is.
@@ -1625,7 +1646,9 @@ flow, end to end, with nothing live anywhere near it.
   with a request from the last 90 days is flagged "Repeat of G-####" in its `requirements` cell,
   its inquiry record and the email, and is still recorded. Matching uses keyed fingerprints
   (`src/lib/lead-match.ts`) and needs `LEAD_MATCH_KEY` set; without it the email says the check
-  did not run. Leads recorded before it shipped carry no fingerprint and never match.
+  did not run. Leads recorded before it shipped carry no fingerprint and never match. The Email
+  and LINE ID fields of the rows are compared as well, without the key, so a row whose record did
+  not save is still found.
 - **The Thai and Chinese of the request form have had no native read (14/11/2026).** Sixty keys,
   the `sr*` block in the three dictionaries: the four contact channels, the date flexibility, the
   guest split, the budget unit and currency, the eight must-haves, the four questions behind the
