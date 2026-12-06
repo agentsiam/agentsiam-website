@@ -37,6 +37,7 @@ import {
   YES_NO_UNKNOWN,
 } from "./types";
 import { AREAS } from "@/lib/areas";
+import { isRealDay } from "./dates";
 
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
 const AREA_KEYS = AREAS.map((area) => area.slug);
@@ -829,13 +830,15 @@ export function leadRowProblem(
  * 2026-12-99 and 0000-00-00 in, and a Buddhist-era year such as 2569 is the right day in the
  * wrong calendar. Each made the work queue count days overdue wrongly, and one in a
  * registration took three pages down (CRM stress test, 06/12/2026).
+ *
+ * Whether the day exists is decided by isRealDay, the test the pages use when they read a
+ * date, so a day a save accepts is one they show as a day. The years are the save's own
+ * limit: a page still reads an old row with a year outside them as the day it names.
  */
 export function isCalendarDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (!isRealDay(value)) return false;
   const year = Number(value.slice(0, 4));
-  if (year < 2000 || year > 2100) return false;
-  const day = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
+  return year >= 2000 && year <= 2100;
 }
 
 /**
