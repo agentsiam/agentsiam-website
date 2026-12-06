@@ -11,6 +11,11 @@ export const runtime = "nodejs";
  * The numbers beside the admin's tabs: what is overdue or due today across the lead files and
  * partners, and what is waiting to be decided. Read when the nav loads, never cached, and never
  * more than counts: the records themselves stay behind their own pages.
+ *
+ * A count is a number only when every file it is counted from was read. When one of the lead
+ * files or partners.csv cannot be read, overdue, today and noStep are null and `problems` says
+ * which, because a total missing a file reads as "less to do" and is the one wrong answer a
+ * badge can give. The nav leaves a null count off and the Today page says what failed.
  */
 export async function GET() {
   const session = await currentSession();
@@ -20,17 +25,19 @@ export async function GET() {
   if (problem) return NextResponse.json({ error: problem }, { status: 503 });
 
   const today = todayInBangkok();
-  const [{ items }, waiting] = await Promise.all([readWorkItems(today), readWaiting()]);
+  const [{ items, problems }, waiting] = await Promise.all([readWorkItems(today), readWaiting()]);
   const buckets = bucketsOf(items, today);
+  const whole = problems.length === 0;
 
   return NextResponse.json(
     {
-      overdue: buckets.overdue.length,
-      today: buckets.today.length,
-      noStep: buckets.noStep.length,
+      overdue: whole ? buckets.overdue.length : null,
+      today: whole ? buckets.today.length : null,
+      noStep: whole ? buckets.noStep.length : null,
       reviews: waiting.reviews,
       registrations: waiting.registrations,
       drafts: waiting.drafts,
+      problems,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

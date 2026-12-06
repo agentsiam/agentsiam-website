@@ -1,5 +1,5 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { daysBetween } from "./dates";
+import { daysBetween, isRealDay } from "./dates";
 import { OWNER, RENTER, type RecordSpec } from "./records";
 import type { Lead, OwnerLead } from "./types";
 
@@ -15,19 +15,52 @@ import type { Lead, OwnerLead } from "./types";
 
 const CLOSED = new Set(["won", "lost", "booked"]);
 
+/**
+ * A stage or status as every rule compares it: trimmed and in lower case. The files are edited
+ * by hand as well as here, and "won " or "Lost" typed in a cell means what "won" and "lost" mean.
+ * Compared raw, the same row counted as closed in one place and as open and overdue in another.
+ */
+export function stageOf(value: string | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
 /** Won, lost or booked: a lead that needs nothing more. */
 export function isClosed(stage: string): boolean {
-  return CLOSED.has(stage.trim());
+  return CLOSED.has(stageOf(stage));
+}
+
+/**
+ * The next action the owner form writes when someone already on a lead writes in again. The
+ * site promises every enquiry a reply within two working days, a repeat one too, and the form
+ * leaves the stage to a person, so a won or lost lead keeps its stage and gets this step. Its
+ * date has to come due like any other, or the promise is kept nowhere: a closed lead's dates
+ * are otherwise left alone, because a lead closed with an old date still on it is not work.
+ */
+export const REPEAT_ENQUIRY_STEP = "Reply to their repeat website enquiry";
+
+/** Whether a lead's next step is work: always on an open lead, and on a closed one only while
+ * it carries the reply to a repeat enquiry. */
+export function isWorked(row: { stage: string; next_action?: string }): boolean {
+  return !isClosed(row.stage) || (row.next_action ?? "").trim().startsWith(REPEAT_ENQUIRY_STEP);
 }
 
 export type Due = "overdue" | "today" | "upcoming" | "none";
 
+type NextStep = { stage: string; next_action?: string; next_action_date: string };
+
 /**
- * An open lead with no next action, or none dated. The CRM README's cadence calls that "a lead
- * you have dropped", so it is flagged wherever the lead is listed rather than shown as a blank.
+ * An open lead with no next action, or none dated, and nothing due now. The CRM README's
+ * cadence calls that "a lead you have dropped", so it is flagged wherever the lead is listed
+ * rather than shown as a blank.
+ *
+ * Counted once. A lead whose date is today or past is in front of someone already, as overdue
+ * or due today, even when no action is written beside the date, so it is not counted here as
+ * well: the Today page and the list's "No next step" view read this one rule and agree.
  */
-export function lacksNextStep(row: { stage: string; next_action?: string; next_action_date: string }): boolean {
+export function lacksNextStep(row: NextStep, today = todayInBangkok()): boolean {
   if (isClosed(row.stage)) return false;
+  const due = dueOf(row, today);
+  if (due === "overdue" || due === "today") return false;
   return !(row.next_action ?? "").trim() || !isoDay(row.next_action_date);
 }
 
@@ -42,18 +75,23 @@ export function dueWords(due: Due, date: string, today = todayInBangkok()): stri
   return days > 0 ? `in ${days} days` : "";
 }
 
-/** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. */
+/** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. Null too for a day
+ * the calendar does not have, such as 2026-02-31: read as a date it sorted and counted as some
+ * other day, "5 days overdue" on a lead nobody had dated. Not a date is what it is. */
 export function isoDay(value: string | undefined): string | null {
   const text = (value ?? "").trim();
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (iso) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return isRealDay(text) ? text : null;
   const dmy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
-  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
-  return null;
+  if (!dmy) return null;
+  const iso = `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+  return isRealDay(iso) ? iso : null;
 }
 
-export function dueOf(row: { stage: string; next_action_date: string }, today = todayInBangkok()): Due {
-  if (CLOSED.has(row.stage)) return "none";
+export function dueOf(
+  row: { stage: string; next_action?: string; next_action_date: string },
+  today = todayInBangkok(),
+): Due {
+  if (!isWorked(row)) return "none";
   const day = isoDay(row.next_action_date);
   if (!day) return "none";
   return day < today ? "overdue" : day === today ? "today" : "upcoming";
@@ -62,13 +100,14 @@ export function dueOf(row: { stage: string; next_action_date: string }, today = 
 const DUE_ORDER: Record<Due, number> = { overdue: 0, today: 1, upcoming: 2, none: 3 };
 
 /** Open leads first; among them overdue, then today, then upcoming by date, then undated;
- * closed leads last. The order the day's work is done in. */
-export function byDue<T extends { stage: string; next_action_date: string }>(
+ * closed leads last, except one carrying the reply to a repeat enquiry, which is work. The
+ * order the day's work is done in. */
+export function byDue<T extends { stage: string; next_action?: string; next_action_date: string }>(
   rows: T[],
   today = todayInBangkok(),
 ): T[] {
   return [...rows].sort((a, b) => {
-    const closed = Number(CLOSED.has(a.stage)) - Number(CLOSED.has(b.stage));
+    const closed = Number(!isWorked(a)) - Number(!isWorked(b));
     if (closed) return closed;
     const due = DUE_ORDER[dueOf(a, today)] - DUE_ORDER[dueOf(b, today)];
     if (due) return due;
@@ -95,7 +134,7 @@ function gaps(
   row: Record<string, string | undefined>,
   steps: { step: string; keys: string[]; extra?: string[] }[],
 ): Gaps {
-  if (CLOSED.has(row.stage ?? "")) return { step: null, missing: [] };
+  if (isClosed(row.stage ?? "")) return { step: null, missing: [] };
   for (const { step, keys, extra = [] } of steps) {
     const missing = [...keys.filter((key) => blank(row, key)).map((key) => label(spec, key)), ...extra];
     if (missing.length) return { step, missing };

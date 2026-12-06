@@ -2,7 +2,7 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { getConversation, STORE_READY } from "@/lib/line-store";
 import { daysBetween } from "./dates";
-import { dueOf, isClosed, isoDay, lacksNextStep, type Due } from "./readiness";
+import { dueOf, isoDay, isWorked, lacksNextStep, stageOf, type Due } from "./readiness";
 import { recordHref } from "./queue";
 import {
   readGuestReviews,
@@ -40,6 +40,8 @@ export type WorkItem = {
   nextDate: string;
   due: Due;
   noStep: boolean;
+  /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
+   * inactive partner. */
   closed: boolean;
   /** Who owns a renter lead. Owner leads and partners have no such column. */
   owner: string;
@@ -52,8 +54,8 @@ function item(
   extra: { owner?: string; lineUserId?: string; closed?: boolean },
   today: string,
 ): WorkItem {
-  const closed = extra.closed ?? isClosed(row.stage);
-  // A partner's status is not a lead stage, so its closed state is worked out here and the
+  const closed = extra.closed ?? !isWorked(row);
+  // A partner's status is not a lead stage, so whether it is worked is decided here and the
   // due logic is given a stage it reads as closed or open accordingly.
   const asLead = { stage: closed ? "won" : "open", next_action: row.next_action, next_action_date: row.next_action_date };
   return {
@@ -65,7 +67,7 @@ function item(
     nextAction: row.next_action,
     nextDate: isoDay(row.next_action_date) ?? "",
     due: dueOf(asLead, today),
-    noStep: lacksNextStep(asLead),
+    noStep: lacksNextStep(asLead, today),
     closed,
     owner: extra.owner ?? "",
     lineUserId: extra.lineUserId ?? "",
@@ -105,7 +107,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { lineUserId: partner.line_user_id, closed: partner.status === "inactive" },
+        { lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),
@@ -129,9 +131,7 @@ export function bucketsOf(items: WorkItem[], today = todayInBangkok()): Buckets 
   return {
     overdue: open.filter((entry) => entry.due === "overdue").sort(byDate),
     today: open.filter((entry) => entry.due === "today").sort(byDate),
-    noStep: open
-      .filter((entry) => entry.noStep && entry.due !== "overdue" && entry.due !== "today")
-      .sort((a, b) => a.id.localeCompare(b.id)),
+    noStep: open.filter((entry) => entry.noStep).sort((a, b) => a.id.localeCompare(b.id)),
     upcoming: open
       .filter((entry) => {
         if (entry.due !== "upcoming" || entry.noStep) return false;
@@ -161,10 +161,10 @@ export type Waiting = {
 export async function readWaiting(): Promise<Waiting> {
   const [reviews, registrations, drafts] = await Promise.all([
     readGuestReviews()
-      .then((file) => file.reviews.filter((review) => review.status === "pending").length)
+      .then((file) => file.reviews.filter((review) => stageOf(review.status) === "pending").length)
       .catch(() => null),
     readRegistrations()
-      .then((rows) => rows.filter((row) => row.status === "pending").length)
+      .then((rows) => rows.filter((row) => stageOf(row.status) === "pending").length)
       .catch(() => null),
     DRAFTS_READY
       ? listDrafts()

@@ -17,7 +17,7 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
-import { signBy } from "@/lib/admin/registrations";
+import { acceptanceShortfall, signBy, unusableDate } from "@/lib/admin/registrations";
 import {
   PARTNER_ID,
   PARTNERS_FILE,
@@ -56,7 +56,9 @@ export default async function PartnerPage({
     values = { ...values, ...(partner as unknown as Record<string, string>) };
     registrations = (await readRegistrations().catch(() => [])).filter((row) => row.partner_id === partnerId);
   }
-  const signed = values.status === "active" && values.agreement_signed_date.trim() !== "";
+  const shortfall = isNew
+    ? null
+    : acceptanceShortfall({ status: values.status ?? "", agreement_signed_date: values.agreement_signed_date ?? "" });
   const activity = isNew ? null : await readActivity(PARTNERS_FILE, partnerId);
 
   return (
@@ -90,10 +92,9 @@ export default async function PartnerPage({
               Register a property
             </Link>
           </div>
-          {!signed ? (
+          {shortfall ? (
             <p className="mt-2 text-deep-gold">
-              The partner agreement is not signed yet, so a registration can be recorded as pending
-              but not accepted.
+              {shortfall}, so a registration can be recorded as pending but not accepted.
             </p>
           ) : null}
           {registrations.length === 0 ? (
@@ -108,7 +109,7 @@ export default async function PartnerPage({
                   <span>{row.owner_name}</span>
                   <span className="text-muted">{row.property_address}</span>
                   <StagePill stage={row.status} />
-                  <span className="text-xs text-muted">sign by {signBy(row) ?? "no date"}</span>
+                  <span className="text-xs text-muted">sign by {signBy(row) ?? unusableDate(row.registered_date)}</span>
                 </li>
               ))}
             </ul>

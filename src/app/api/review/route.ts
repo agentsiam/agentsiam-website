@@ -39,12 +39,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "rate" }, { status: 429 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+  // JSON that parses to null, a number or a list is invalid too: reading a field off null threw.
+  const parsed: unknown = await request.json().catch(() => null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
   }
+  const body = parsed as Record<string, unknown>;
 
   const token = typeof body.token === "string" ? body.token : "";
   const issued = readReviewToken(token);

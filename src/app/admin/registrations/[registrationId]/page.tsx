@@ -13,7 +13,15 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { REGISTRATION } from "@/lib/admin/records";
-import { commissionEnds, precheckMatches, signBy } from "@/lib/admin/registrations";
+import { isRealDay } from "@/lib/admin/dates";
+import {
+  acceptanceShortfall,
+  commissionEnds,
+  ownerSigned,
+  precheckMatches,
+  signBy,
+  unusableDate,
+} from "@/lib/admin/registrations";
 import {
   PARTNER_ID,
   readOwnerLeads,
@@ -71,6 +79,7 @@ export default async function RegistrationPage({
         all.filter((item) => item.registration_id !== registrationId),
       );
   const pathOf = { property: adminPropertyPath, owner: adminOwnerPath, registration: adminRegistrationPath };
+  const shortfall = partner ? acceptanceShortfall(partner) : null;
 
   return (
     <>
@@ -86,7 +95,7 @@ export default async function RegistrationPage({
           <Link href={adminPartnerPath(partner.partner_id)} className="text-primary hover:underline">
             {partner.partner_id} {partner.name}
           </Link>
-          {partner.status !== "active" ? <span className="text-deep-gold">, agreement not signed</span> : null}
+          {shortfall ? <span className="text-deep-gold">. {shortfall}.</span> : null}
         </p>
       ) : null}
 
@@ -94,8 +103,10 @@ export default async function RegistrationPage({
         <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
           <h2 className="text-base font-semibold text-text">Pre-check</h2>
           <p className="mt-1 text-muted">
-            Sign by {signBy(registration) ?? "no date"}. Commission ends{" "}
-            {commissionEnds(registration) ?? "once signed, 12 months on"}.
+            Sign by {signBy(registration) ?? unusableDate(registration.registered_date)}. Commission ends{" "}
+            {commissionEnds(registration) ??
+              (ownerSigned(registration) ? unusableDate(registration.signed_date) : "once signed, 12 months on")}
+            .
           </p>
           {matches.length === 0 ? (
             <p className="mt-2">Nothing in the pool, the owner leads or other registrations shares a word with this owner or address.</p>
@@ -103,7 +114,9 @@ export default async function RegistrationPage({
             <>
               <p className="mt-2 text-deep-gold">
                 These share a word with the owner&apos;s name or the address. If one is this property, and it
-                was in our records before {values.registered_date || "the registration"}, the registration is rejected.
+                was in our records before{" "}
+                {isRealDay(values.registered_date.trim()) ? values.registered_date.trim() : "the registration"}, the
+                registration is rejected.
               </p>
               <ul className="mt-2 space-y-1">
                 {matches.map((match) => (

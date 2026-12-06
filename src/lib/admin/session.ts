@@ -14,6 +14,13 @@
  * Fail closed, deliberately. Without ADMIN_COOKIE_SECRET nothing can be signed, so nobody
  * can sign in and every admin URL stays shut. An unconfigured admin is an inaccessible
  * admin, never an open one.
+ *
+ * A cookie is worth less than a signed name, because it can be copied. So each one carries an
+ * id of its own, which a sign-out records as ended in the store (session-store.ts, checked
+ * by currentSession), and a fingerprint of the passphrase it was issued against, so changing a
+ * colleague's passphrase ends every session they have at the next deploy, as removing them
+ * does. The fingerprint is an HMAC under the cookie secret: without the secret it says nothing
+ * about the passphrase, not even enough to test a guess against.
  */
 
 export const ADMIN_COOKIE = "as_admin";
@@ -123,7 +130,8 @@ export const SESSION_SIGNING_READY = SECRET.length >= MIN_SECRET_LENGTH;
 export const ADMIN_CONFIGURED =
   SESSION_SIGNING_READY && PEOPLE.some((person) => person.passphrase.length > 0);
 
-export type AdminSession = { who: string; expires: number };
+/** `sid` is the session's own id, which a sign-out ends. */
+export type AdminSession = { who: string; expires: number; sid: string };
 
 function encodeBase64Url(bytes: Uint8Array): string {
   let raw = "";
@@ -187,10 +195,25 @@ export function whoSignedIn(passphrase: string): string | null {
   return matches === 1 ? matched : null;
 }
 
+/** The fingerprint of the passphrase `who` signs in with now, or null when they have none.
+ * Domain-separated from the cookie signature by its prefix: a cookie payload is base64url and
+ * can never contain the NUL that starts this one. */
+async function passphraseFingerprint(who: string): Promise<string | null> {
+  const person = PEOPLE.find((item) => item.who === who);
+  if (!person || !person.passphrase) return null;
+  return signature(`\u0000passphrase\u0000${who}\u0000${person.passphrase}`);
+}
+
+function newSessionId(): string {
+  return encodeBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+}
+
 export async function issueSession(who: string): Promise<string> {
+  const pf = await passphraseFingerprint(who);
+  if (!pf) throw new Error("There is no passphrase to issue a session against.");
   const payload = encodeBase64Url(
     new TextEncoder().encode(
-      JSON.stringify({ who, expires: Date.now() + ADMIN_COOKIE_MAX_AGE * 1000 }),
+      JSON.stringify({ who, expires: Date.now() + ADMIN_COOKIE_MAX_AGE * 1000, sid: newSessionId(), pf }),
     ),
   );
   return `${payload}.${await signature(payload)}`;
@@ -200,6 +223,9 @@ export async function issueSession(who: string): Promise<string> {
  * The session a cookie carries, or null for anything that is not a live, correctly signed
  * one. Null is the only failure: a malformed cookie, a forged signature and an expired
  * session are the same answer to the caller, which is no.
+ *
+ * Whether the session was signed out is not known here, because that is in the store, which
+ * the proxy does not read. currentSession in guard.ts asks.
  */
 export async function readSession(token: string | undefined): Promise<AdminSession | null> {
   if (!token || !SESSION_SIGNING_READY) return null;
@@ -209,13 +235,17 @@ export async function readSession(token: string | undefined): Promise<AdminSessi
   try {
     const parsed = JSON.parse(new TextDecoder().decode(decodeBase64Url(payload))) as unknown;
     if (typeof parsed !== "object" || parsed === null) return null;
-    const { who, expires } = parsed as { who?: unknown; expires?: unknown };
+    const { who, expires, sid, pf } = parsed as { who?: unknown; expires?: unknown; sid?: unknown; pf?: unknown };
     if (typeof who !== "string" || typeof expires !== "number") return null;
+    // A cookie from before sessions had ids cannot be signed out, so it is not honoured: the
+    // colleague signs in once more and gets one that can.
+    if (typeof sid !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(sid) || typeof pf !== "string") return null;
     if (expires < Date.now()) return null;
     // A name taken out of ADMIN_PEOPLE ends that colleague's session at the next redeploy,
-    // rather than when the cookie would have expired.
-    if (!PEOPLE.some((person) => person.who === who)) return null;
-    return { who, expires };
+    // rather than when the cookie would have expired, and so does a changed passphrase.
+    const current = await passphraseFingerprint(who);
+    if (!current || !sameString(current, pf)) return null;
+    return { who, expires, sid };
   } catch {
     return null;
   }
