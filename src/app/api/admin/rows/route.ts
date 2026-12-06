@@ -3,7 +3,7 @@ import { currentSession } from "@/lib/admin/guard";
 import { CsvError } from "@/lib/admin/csv";
 import { cleanChanges, leadRowProblem, recordSpec, touchesStageRule } from "@/lib/admin/records";
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
-import { registrationProblem } from "@/lib/admin/registrations";
+import { readRegistrationContext, registrationProblem } from "@/lib/admin/registrations";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
 import { appendHistory, type Registration } from "@/lib/admin/types";
 import {
@@ -206,10 +206,13 @@ export async function POST(request: Request) {
     let check: ((rows: Record<string, string>[]) => string | null) | undefined;
 
     // A registration is held to the programme's rules: the partner exists and has signed
-    // before one is accepted, and one partner per property. The partners are read once; it is
-    // the registrations, which two partners can be adding to at once, that each attempt reads.
+    // before one is accepted, one partner per property, and a property, owner lead or client
+    // it names exists. The partners, and the lists the save's own references need, are read
+    // once; it is the registrations, which two partners can be adding to at once, that each
+    // attempt reads.
     if (spec.kind === "registration") {
       const partners = await readPartners();
+      const context = await readRegistrationContext(cleaned.changes as unknown as Registration);
       const isRegistration = new RegExp(`^${spec.idPrefix}-\\d{4,}$`);
       check = (rows) => {
         const all = (rows as unknown as Registration[])
@@ -222,6 +225,7 @@ export async function POST(request: Request) {
           current,
           all.filter((row) => row.registration_id !== id),
           partners,
+          context,
         );
       };
     }
