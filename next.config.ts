@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 import path from "path";
 
+/**
+ * The admin, its sign-in page and its API are never shown inside another page. A page on any
+ * agentsiam.com subdomain counts as the same site to the browser, so the cookie's SameSite rule
+ * does not stop one from framing a signed-in admin and steering clicks on it. CSP's
+ * frame-ancestors is the rule browsers follow now; X-Frame-Options says the same to older ones.
+ * The admin frames nothing of its own, so the answer is none rather than same origin.
+ */
+const NEVER_FRAMED = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig: NextConfig = {
   images: {
     // AVIF ahead of WebP. Without this block `formats` defaults to WebP only, and the
@@ -17,6 +29,9 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/admin", headers: NEVER_FRAMED },
+      { source: "/admin/:path*", headers: NEVER_FRAMED },
+      { source: "/api/admin/:path*", headers: NEVER_FRAMED },
       {
         // The cleaning team's door codes, which are the one thing in that app worth
         // stealing. **This is the path they actually travel on since 17/11/2026**, when

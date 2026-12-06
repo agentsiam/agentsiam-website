@@ -103,6 +103,48 @@ async function cleaning(request: NextRequest, pathname: string) {
   return NextResponse.redirect(url);
 }
 
+/** The admin's API. Not in routes.ts, which holds page paths. */
+const ADMIN_API = "/api/admin";
+
+/** Methods that change nothing, which a page on another site may cause freely. */
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/**
+ * Every write to the admin's API passes here first, whichever route it is for, and is refused
+ * unless it comes from a page of this same site. The session cookie is SameSite=Lax, which
+ * keeps it off a post from another site but not off one from a subdomain: to the browser,
+ * anything under agentsiam.com is the same site. Each route still checks the session itself;
+ * this is the one place that checks where the request came from, so a new route cannot forget.
+ *
+ * Browsers say where a request came from in Sec-Fetch-Site, and only same-origin, or none for
+ * one the person started themselves, is let through. A browser too old to send it sends
+ * Origin, which has to name this host, as the platform reports it. A request with neither is
+ * not from a browser page, so it carries no cookie a page could borrow, and is let through to
+ * the route's own session check.
+ */
+function adminApi(request: NextRequest) {
+  if (SAFE_METHODS.has(request.method)) return NextResponse.next();
+  const site = request.headers.get("sec-fetch-site");
+  if (site !== null) return site === "same-origin" || site === "none" ? NextResponse.next() : refuseCrossSite();
+  const origin = request.headers.get("origin");
+  if (origin === null) return NextResponse.next();
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").split(",")[0].trim();
+  let from = "";
+  try {
+    from = new URL(origin).host;
+  } catch {
+    from = "";
+  }
+  return from !== "" && from.toLowerCase() === host.toLowerCase() ? NextResponse.next() : refuseCrossSite();
+}
+
+function refuseCrossSite() {
+  return NextResponse.json(
+    { error: "The admin only takes changes from its own pages. Open the admin itself and try again there." },
+    { status: 403 },
+  );
+}
+
 /**
  * The admin's first gate. It reads the cookie and nothing else, which is all an edge check
  * should do, so every admin page and every /api/admin route verifies the session again for
@@ -128,6 +170,8 @@ async function admin(request: NextRequest, pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === ADMIN_API || pathname.startsWith(`${ADMIN_API}/`)) return adminApi(request);
 
   if (pathname === ADMIN_ROOT || pathname.startsWith(`${ADMIN_ROOT}/`)) {
     return admin(request, pathname);
@@ -162,5 +206,8 @@ export const config = {
   // /opengraph-image was being rewritten to /en/opengraph-image, which nothing serves.
   // That 404'd the og:image and twitter:image on every page in every language -- every
   // share card on the site was broken, silently, because nothing on the site links to it.
-  matcher: ["/((?!api|_next/static|_next/image|opengraph-image|.*\\..*).*)"],
+  //
+  // The admin's API is the one part of /api that comes through, so that every write to it is
+  // checked for where it came from in one place. See adminApi above.
+  matcher: ["/((?!api|_next/static|_next/image|opengraph-image|.*\\..*).*)", "/api/admin/:path*"],
 };
