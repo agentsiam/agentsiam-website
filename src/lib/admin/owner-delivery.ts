@@ -88,19 +88,46 @@ export type Requirement = {
   repeatOf: string;
 };
 
+/*
+ * Stored values, read for what they are. The inquiry record is written by the form, but also
+ * through the agent API and by hand, and one field of the wrong type, a number where the form
+ * writes text, took the lead page down at the first string method called on it.
+ */
+
+/** Text as stored: a string as it is, a finite number written out, anything else blank. */
+function textOf(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
+}
+
+/** A count as stored: a whole number from zero up, as a number or in digits; else null. */
+function countOf(value: unknown): number | null {
+  if (typeof value === "number") return Number.isInteger(value) && value >= 0 ? value : null;
+  if (typeof value === "string" && /^\s*\d+\s*$/.test(value)) return Number(value);
+  return null;
+}
+
+/** The text entries of a stored list, and no entries when it is not a list. */
+function textsOf(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((entry): entry is string => typeof entry === "string")
+    : [];
+}
+
 export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement {
   if (!inquiry) {
     return {
       fromForm: false,
       checkIn: "",
       checkOut: "",
-      nights: lead.nights,
-      datesAsTyped: lead.dates_requested,
+      nights: textOf(lead.nights),
+      datesAsTyped: textOf(lead.dates_requested),
       flexibility: "",
       adults: null,
       children: 0,
-      guestsAsTyped: lead.guests,
-      area: lead.area_wanted,
+      guestsAsTyped: textOf(lead.guests),
+      area: textOf(lead.area_wanted),
       bedroomsMinimum: "",
       pets: "",
       petsCount: null,
@@ -112,26 +139,27 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
       repeatOf: "",
     };
   }
+  const nights = countOf(inquiry.nights);
   return {
     fromForm: true,
-    checkIn: inquiry.check_in,
-    checkOut: inquiry.check_out,
-    nights: inquiry.nights == null ? lead.nights : String(inquiry.nights),
+    checkIn: textOf(inquiry.check_in),
+    checkOut: textOf(inquiry.check_out),
+    nights: nights === null ? textOf(lead.nights) : String(nights),
     datesAsTyped: "",
-    flexibility: inquiry.date_flexibility,
-    adults: inquiry.adults,
-    children: inquiry.children,
+    flexibility: textOf(inquiry.date_flexibility),
+    adults: countOf(inquiry.adults),
+    children: countOf(inquiry.children) ?? 0,
     guestsAsTyped: "",
-    area: inquiry.area_wanted,
-    bedroomsMinimum: inquiry.bedrooms_minimum,
-    pets: inquiry.pets,
-    petsCount: inquiry.pets_count,
-    petsSpecies: inquiry.pets_species,
-    smoking: inquiry.smoking,
-    mustHaves: inquiry.must_haves,
-    replyLanguage: inquiry.reply_language,
+    area: textOf(inquiry.area_wanted),
+    bedroomsMinimum: textOf(inquiry.bedrooms_minimum).trim(),
+    pets: textOf(inquiry.pets),
+    petsCount: countOf(inquiry.pets_count),
+    petsSpecies: textOf(inquiry.pets_species),
+    smoking: textOf(inquiry.smoking),
+    mustHaves: textsOf(inquiry.must_haves),
+    replyLanguage: textOf(inquiry.reply_language),
     consent: inquiry.consent_to_pass_to_owner === "yes" ? "yes" : "no",
-    repeatOf: inquiry.repeat_of ?? "",
+    repeatOf: textOf(inquiry.repeat_of),
   };
 }
 
@@ -380,10 +408,11 @@ export function askOwnerMessage(
 
   // Pets, only when they answered.
   if (requirement.pets && requirement.pets !== "none") {
+    // A value the form never offers is written as stored, never as "undefined".
     const kind =
       requirement.pets === "other"
         ? requirement.petsSpecies || labels.pets.other
-        : labels.pets[requirement.pets as keyof typeof labels.pets];
+        : (labels.pets[requirement.pets as keyof typeof labels.pets] ?? requirement.pets);
     const count = requirement.petsCount ?? 1;
     lines.push(th ? `- สัตว์เลี้ยง: ${kind} ${count} ตัว` : `- Pets: ${count} ${inline(kind)}`);
   } else if (requirement.pets === "none") {
@@ -391,7 +420,8 @@ export function askOwnerMessage(
   }
 
   if (requirement.smoking) {
-    const smoking = labels.smoking[requirement.smoking as keyof typeof labels.smoking];
+    const smoking =
+      labels.smoking[requirement.smoking as keyof typeof labels.smoking] ?? requirement.smoking;
     lines.push(th ? `- การสูบบุหรี่: ${smoking}` : `- Smoking: ${smoking}`);
   }
 
