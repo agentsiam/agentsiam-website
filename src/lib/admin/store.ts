@@ -33,7 +33,7 @@ import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { promisify } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { appendCsvRow, csvColumn, nextId, parseCsvObjects, updateCsvRow } from "./csv";
+import { appendCsvRow, csvColumn, linesOfId, nextId, parseCsvObjects, updateCsvRow } from "./csv";
 import type { BlockedList } from "./blocked";
 import type { GuestReviewFile } from "@/lib/guest-reviews/types";
 import {
@@ -685,6 +685,17 @@ async function readRows(path: string, what: string): Promise<Record<string, stri
     throw new StoreError(`${path} is not in the document store, so there are no ${what} to show.`);
   }
   return parseCsvObjects(stored.text);
+}
+
+/**
+ * The lines of a record's file whose row carries this id, counted from 1 as an editor counts
+ * them. More than one means the file was edited by hand and gave two rows one id. A reader
+ * that took the first would show one row's cells under the other's name, so whoever reads
+ * a row by id asks this first and says which lines to put right.
+ */
+export async function linesWithId(spec: RecordSpec, id: string): Promise<number[]> {
+  const stored = await readStored(spec.file);
+  return stored ? linesOfId(stored.text, spec.idColumn, id) : [];
 }
 
 /** Change cells in a renter lead's row in renter-leads.csv. False when the row already held

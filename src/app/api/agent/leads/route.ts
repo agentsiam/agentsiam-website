@@ -16,6 +16,7 @@ import {
   addProperty,
   historyLine,
   LEAD_ID,
+  linesWithId,
   OWNER_ID,
   ownersSharingContact,
   PROPERTY_ID,
@@ -65,8 +66,10 @@ export const dynamic = "force-dynamic";
  * structured enquiry; both refuse contact handles and values of the wrong type.
  * `historyEntry` is the owner pipeline's dated history line, the first one when adding.
  *
- * An enquiry file that cannot be read does not hold back its lead: the lead comes with
- * `inquiry: null` and `inquiryProblem` saying which file to mend.
+ * A row is read by its id, so an id that two rows of the file carry is refused with both line
+ * numbers rather than answered with the first. An enquiry file that cannot be read does not
+ * hold back its lead: the lead comes with `inquiry: null` and `inquiryProblem` saying which
+ * file to mend.
  *
  * A pool property is a row in property-pool.csv, `P-####` in `property_id`. The answers keep
  * the lead shape, `leads` and `lead`, so the agent's tools read all three tables one way; a
@@ -85,6 +88,23 @@ function refuse(error: string, status: number, extra: Record<string, unknown> = 
 /** "an owner lead", "a renter lead". */
 function indefinite(word: string): string {
   return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
+}
+
+/**
+ * The refusal for an id that more than one row carries, or null when it is one row's. Nothing
+ * can tell which row such an id means, so an answer with the first would show one row's
+ * cells under the other's name, and a change could land on the wrong one.
+ */
+async function sharedId(spec: RecordSpec, id: string, count: number) {
+  if (count < 2) return null;
+  const lines = await linesWithId(spec, id);
+  const where =
+    lines.length > 1 ? `, at lines ${lines.slice(0, -1).join(", ")} and ${lines[lines.length - 1]}` : "";
+  return refuse(
+    `${id} is on ${count} rows of ${spec.file}${where}, so it cannot be told which one is meant. Give each row its own ${spec.idColumn} in the file, then try again.`,
+    409,
+    { lines },
+  );
 }
 
 function gate(request: Request): { who: string } | NextResponse {
@@ -178,8 +198,11 @@ export async function GET(request: Request) {
     const rows = await rowsOf(which.kind);
     if (!id) return NextResponse.json({ kind: which.kind, leads: rows });
     if (!idPattern(which.kind).test(id)) return refuse(`${id} is not ${indefinite(which.spec.one)} ID.`, 400);
-    const lead = rows.find((row) => row[which.spec.idColumn] === id);
-    if (!lead) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+    const matching = rows.filter((row) => row[which.spec.idColumn] === id);
+    if (matching.length === 0) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+    const shared = await sharedId(which.spec, id, matching.length);
+    if (shared) return shared;
+    const lead = matching[0];
     // An enquiry file mended by hand can stop parsing. The lead is still worth answering
     // with; refusing it whole answered with a server error that named nothing.
     let inquiry: unknown = null;
@@ -374,8 +397,11 @@ export async function PATCH(request: Request) {
 
   try {
     const rows = await rowsOf(which.kind);
-    const current = rows.find((row) => row[which.spec.idColumn] === id);
-    if (!current) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+    const matching = rows.filter((row) => row[which.spec.idColumn] === id);
+    if (matching.length === 0) return refuse(`${id} is not in ${which.spec.file}.`, 404);
+    const shared = await sharedId(which.spec, id, matching.length);
+    if (shared) return shared;
+    const current = matching[0];
 
     const changed: Record<string, string> = {};
     const before: Record<string, string> = {};
