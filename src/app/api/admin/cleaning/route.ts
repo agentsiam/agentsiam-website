@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const problem = storeProblem();
   if (problem) return NextResponse.json({ error: problem }, { status: 503 });
 
-  let body: {
+  type Sent = {
     action?: unknown;
     person?: unknown;
     device?: unknown;
@@ -68,11 +68,22 @@ export async function POST(request: Request) {
     /** A comment to everyone on the job rather than to this person alone. Only `true` counts. */
     everyone?: unknown;
   };
+  let sent: unknown;
   try {
-    body = (await request.json()) as typeof body;
+    sent = await request.json();
   } catch {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  // JSON that is not an object parses without complaint and has no fields to read. Until
+  // 06/12/2026 a body of `null` got as far as reading the person off it, which threw outside
+  // every handler below and answered an empty 500.
+  if (typeof sent !== "object" || sent === null || Array.isArray(sent)) {
+    return NextResponse.json(
+      { error: "Malformed request. Send the action as a JSON object." },
+      { status: 400 },
+    );
+  }
+  const body = sent as Sent;
 
   const person = typeof body.person === "string" ? body.person : "";
   if (!PERSON_KEY.test(person)) {
