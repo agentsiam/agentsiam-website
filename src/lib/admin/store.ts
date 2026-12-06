@@ -943,6 +943,9 @@ export async function linkCandidateToPool(
   if (!existing) {
     return addProperty(
       {
+        // Every pool row says something about its licence, and a candidate that knows
+        // nothing about it has said nothing, so a new row starts where every row does.
+        short_stay_licence: "unknown",
         ...facts,
         offered_to: leadId,
         first_contact_date: today(),
@@ -960,14 +963,88 @@ export async function linkCandidateToPool(
     );
   }
 
-  const offered = addOfferedTo(existing.offered_to, leadId);
-  const changes: Partial<PoolProperty> = { ...facts };
-  if (offered !== existing.offered_to) changes.offered_to = offered;
-
-  // updateCsv writes nothing when the bytes would not change, so a save that tells the pool
-  // only what it already knew leaves no commit behind.
-  await updateProperty(existing.property_id, changes, who);
+  await mergeIntoPoolRow(existing.property_id, facts, leadId, who);
   return existing.property_id;
+}
+
+/**
+ * Record on a pool row that it was put to a lead, and change nothing else on it. What Add
+ * from pool writes: the candidate's facts came from this row, so writing them back could
+ * only lose what the row says in words the candidate's fixed lists do not have.
+ */
+export async function recordOffer(propertyId: string, leadId: string, who: string): Promise<void> {
+  if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
+  await mergeIntoPoolRow(propertyId, {}, leadId, who);
+}
+
+/**
+ * Merge a candidate's facts into an existing pool row and add the lead to `offered_to`.
+ *
+ * The changes are worked out against the row as the file holds it inside the write, not as
+ * it was read before, so a retry after a conflict merges into the newer row rather than
+ * putting back the older one. updateCsv writes nothing when the bytes would not change, so a
+ * save that tells the pool only what it already knew leaves no commit behind.
+ */
+async function mergeIntoPoolRow(
+  id: string,
+  facts: Partial<PoolProperty>,
+  leadId: string,
+  who: string,
+): Promise<void> {
+  const rowIn = (text: string) => parseCsvObjects(text).find((row) => row.property_id === id);
+  await updateCsv(
+    POOL_FILE,
+    (text) => {
+      const row = rowIn(text);
+      if (!row) throw new StoreError(`${id} is no longer in the property pool.`);
+      const changes = poolChanges(row, facts, leadId);
+      return Object.keys(changes).length > 0
+        ? updateCsvRow(text, "property_id", id, changes)
+        : text;
+    },
+    (before) => {
+      const row = rowIn(before);
+      const words = row ? describeRowChange(PROPERTY, row, poolChanges(row, facts, leadId)) : "";
+      const base = `Property ${id} edited in the admin by ${who}`;
+      return words ? `${base}: ${words}` : base;
+    },
+  );
+}
+
+/**
+ * The cells a candidate's facts change in its pool row.
+ *
+ * A value the row already holds is not a change. `offered_to` gains the lead and loses
+ * nothing. The contact channel is added to the row's list rather than written over it: the
+ * row lists every channel the owner uses and a candidate names the one it is worked in, so
+ * writing "phone" over "phone; WhatsApp; email" lost two ways of reaching the owner.
+ */
+function poolChanges(
+  row: Record<string, string>,
+  facts: Partial<PoolProperty>,
+  leadId: string,
+): Record<string, string> {
+  const changes: Record<string, string> = {};
+  for (const [column, value] of Object.entries(facts)) {
+    if (typeof value !== "string") continue;
+    const current = row[column] ?? "";
+    const next = column === "contact_channel" ? withChannel(current, value) : value;
+    if (next !== current) changes[column] = next;
+  }
+  const offered = addOfferedTo(row.offered_to ?? "", leadId);
+  if (offered !== (row.offered_to ?? "")) changes.offered_to = offered;
+  return changes;
+}
+
+/** A channel list with one more channel in it, or the list unchanged when it already names
+ * that channel. The pool separates channels with semicolons. */
+function withChannel(list: string, channel: string): string {
+  const channels = list
+    .split(/[;,]/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (channels.some((entry) => entry.toLowerCase() === channel.trim().toLowerCase())) return list;
+  return [...channels, channel.trim()].join("; ");
 }
 
 /* ---------------------------------------------------------------------------------------

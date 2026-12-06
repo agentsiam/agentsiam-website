@@ -5,10 +5,10 @@ import { candidateFromPool } from "@/lib/admin/owner-delivery";
 import {
   LEAD_ID,
   PROPERTY_ID,
-  linkCandidateToPool,
   readBlocked,
   readLead,
   readProperty,
+  recordOffer,
   updateProperty,
   updateShortlist,
 } from "@/lib/admin/store";
@@ -76,7 +76,10 @@ export async function POST(request: Request) {
     if (match) return bad(refusalReason(match), 422);
 
     try {
-      candidate.property_id = await linkCandidateToPool(candidate, leadId, session.who);
+      // Only the offer is recorded on the pool row. The candidate's facts were read from this
+      // row through the candidate's fixed lists, so writing them back put "unknown" over a
+      // licence worded any other way and cut a list of channels down to its first.
+      await recordOffer(property.property_id, leadId, session.who);
       const now = today();
       await updateShortlist(
         leadId,

@@ -658,6 +658,10 @@ export function normalisedName(name: string): string {
  * conversation. The candidate's own per-lead facts, price for these dates, availability for
  * these dates, status on this shortlist, are not here at all: they belong to the lead, not
  * to the building.
+ *
+ * `unknown` is left out for the same reason. It is what a candidate's licence says when
+ * nobody on that lead has asked, and the form fills it in by default, so carrying it across
+ * wrote "unknown" over a licence the pool already knew.
  */
 export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProperty> {
   const mapping: Array<[keyof PoolProperty, string]> = [
@@ -675,7 +679,8 @@ export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProper
   ];
   const facts: Partial<PoolProperty> = {};
   for (const [column, value] of mapping) {
-    if (value && value.trim()) facts[column] = value.trim();
+    const trimmed = typeof value === "string" ? value.trim() : "";
+    if (trimmed && trimmed.toLowerCase() !== "unknown") facts[column] = trimmed;
   }
   return facts;
 }
