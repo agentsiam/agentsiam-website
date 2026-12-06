@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { adminLeadPath, adminPropertyPath } from "@/lib/admin/routes";
 import {
   CANDIDATE_STATUSES,
@@ -24,6 +25,9 @@ import {
  *
  * Photo links are a textarea, one per line. A repeating field set would be tidier and
  * slower to use, and these arrive as a block pasted out of a chat.
+ *
+ * It behaves as the record forms do: Cmd+S or Ctrl+S saves, leaving with changes not saved
+ * asks first, and a refusal is announced and brought into view.
  */
 
 type Field = { label: string; hint?: string };
@@ -54,6 +58,11 @@ export function CandidateForm({
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // Set when the page is about to be left on purpose, after a save or a removal, so the
+  // unsaved-changes guard stands down for that one navigation.
+  const leaving = useRef(false);
 
   function set<K extends keyof Candidate>(key: K, value: Candidate[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -65,6 +74,16 @@ export function CandidateForm({
     .filter(Boolean);
 
   const missing = missingForReady({ ...form, photo_links: photoLinks });
+
+  const dirty = JSON.stringify(form) !== JSON.stringify(candidate) || photos !== candidate.photo_links.join("\n");
+  useSaveShortcut(formRef);
+  useLeaveGuard(dirty, leaving);
+
+  // The refusal is written at the top of a long form, and Save is at its foot: bring it into
+  // view rather than leave it off screen.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [error]);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -82,6 +101,7 @@ export function CandidateForm({
         }),
       });
       if (response.ok) {
+        leaving.current = true;
         window.location.assign(adminLeadPath(leadId));
         return;
       }
@@ -108,6 +128,7 @@ export function CandidateForm({
         body: JSON.stringify({ leadId, id: form.id }),
       });
       if (response.ok) {
+        leaving.current = true;
         window.location.assign(adminLeadPath(leadId));
         return;
       }
@@ -120,10 +141,12 @@ export function CandidateForm({
   }
 
   return (
-    <form onSubmit={save} className="mt-6 space-y-6">
+    <form ref={formRef} onSubmit={save} className="mt-6 space-y-6">
       {error ? (
         <p
-          className={`rounded-panel border border-hairline p-4 text-sm ${
+          ref={errorRef}
+          role="alert"
+          className={`scroll-mt-32 rounded-panel border border-hairline p-4 text-sm ${
             blocked ? "bg-wash-red font-semibold text-deep-red" : "bg-wash-red text-deep-red"
           }`}
         >
@@ -482,6 +505,9 @@ export function CandidateForm({
         <a href={adminLeadPath(leadId)} className="text-sm text-primary hover:underline">
           Back to the shortlist
         </a>
+        <span className="hidden text-xs text-muted sm:inline">
+          {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
+        </span>
         {!isNew ? (
           <button
             type="button"
