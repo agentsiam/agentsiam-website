@@ -75,11 +75,13 @@ export async function POST(request: Request) {
     const match = findBlocked(blocked, candidateFacts(candidate));
     if (match) return bad(refusalReason(match), 422);
 
+    // The shortlist first, because it is the decision, then the pool row's note that the
+    // house was put to this lead. The two files cannot be written in one commit, so a failure
+    // between them leaves the house on the shortlist with the pool row not yet saying so,
+    // and pressing Add again finishes the job: it never adds a second candidate, and it
+    // records the offer whether or not the shortlist needed writing. The other order left a
+    // pool row saying a house was offered to a lead whose shortlist never got it.
     try {
-      // Only the offer is recorded on the pool row. The candidate's facts were read from this
-      // row through the candidate's fixed lists, so writing them back put "unknown" over a
-      // licence worded any other way and cut a list of channels down to its first.
-      await recordOffer(property.property_id, leadId, session.who);
       const now = today();
       await updateShortlist(
         leadId,
@@ -109,10 +111,25 @@ export async function POST(request: Request) {
         },
         `Shortlist ${leadId}: add ${property.name} from the pool, ${propertyId} (${session.who} via the admin)`,
       );
-      return NextResponse.json({ ok: true });
     } catch (error) {
       return failed(error, "The property was not added.");
     }
+
+    // Only the offer is recorded on the pool row. The candidate's facts were read from this
+    // row through the candidate's fixed lists, so writing them back put "unknown" over a
+    // licence worded any other way and cut a list of channels down to its first.
+    try {
+      await recordOffer(property.property_id, leadId, session.who);
+    } catch (error) {
+      const why = error instanceof Error ? ` ${error.message.trim().replace(/\.?$/, ".")}` : "";
+      return bad(
+        `${propertyId} is on the shortlist for ${leadId}, but its pool row could not be updated ` +
+          `to say it was offered to this lead.${why} Press Add to shortlist again to record it; ` +
+          `it will not add the house twice.`,
+        502,
+      );
+    }
+    return NextResponse.json({ ok: true });
   }
 
   if (action === "asked") {
