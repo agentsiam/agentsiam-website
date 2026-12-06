@@ -198,7 +198,9 @@ export function OwnerDeliveryRow({
             ) : null}
           </div>
 
-          <p className="mt-1 text-xs text-muted">
+          {/* The handle can be a whole link, with no space to break at: it breaks anywhere, so a
+              phone does not get a page wider than its screen. */}
+          <p className="mt-1 text-xs text-muted wrap-anywhere">
             {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handle]
               .filter(Boolean)
               .join(", ") || "no details recorded"}

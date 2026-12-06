@@ -53,7 +53,7 @@ export function ActivityPanel({
           {entries.slice(0, SHOWN).map((entry) => (
             <li key={entry.sha} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-2.5">
               <span className="w-36 shrink-0 text-xs text-muted">{when(entry.when)}</span>
-              <span className="min-w-0 flex-1 text-text">
+              <span className="min-w-0 flex-1 text-text wrap-anywhere">
                 {entry.url ? (
                   <a href={entry.url} target="_blank" rel="noreferrer" className="hover:underline">
                     {said(entry.subject, id)}
