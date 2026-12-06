@@ -5,7 +5,7 @@ import { QuickReschedule } from "@/components/admin/reschedule";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
-import { startQueue } from "@/lib/admin/queue";
+import { QUEUE_LIMIT, startQueue } from "@/lib/admin/queue";
 import { ADMIN_DRAFTS, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
 import { DRAFTS_READY } from "@/lib/drafts";
 import { storeProblem } from "@/lib/admin/store";
@@ -157,7 +157,11 @@ export default async function TodayPage({
             href={start}
             className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
           >
-            Work through all {order.length}
+            {order.length === 1
+              ? "Work through it"
+              : order.length > QUEUE_LIMIT
+                ? `Work through the first ${QUEUE_LIMIT}`
+                : `Work through all ${order.length}`}
           </Link>
         ) : null}
       </div>
@@ -169,7 +173,8 @@ export default async function TodayPage({
 
       {Number.isInteger(worked) && worked > 0 ? (
         <p role="status" className="mt-4 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
-          That was the last of the {worked} you worked through. What is still listed below is what is still due.
+          {worked === 1 ? "That was the one you worked through." : `That was the last of the ${worked} you worked through.`}{" "}
+          What is still listed below is what is still due.
         </p>
       ) : null}
 
@@ -221,11 +226,17 @@ export default async function TodayPage({
       <section className="mt-8">
         <h2>Waiting on you</h2>
         <ul className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
-          <Waiting href={ADMIN_REVIEWS} count={waiting.reviews} what="guest reviews to publish or decline" />
+          <Waiting
+            href={ADMIN_REVIEWS}
+            count={waiting.reviews}
+            what="guest reviews to publish or decline"
+            one="guest review to publish or decline"
+          />
           <Waiting
             href={ADMIN_DRAFTS}
             count={waiting.drafts}
             what="follow-ups the sales agent drafted"
+            one="follow-up the sales agent drafted"
             unread={
               DRAFTS_READY
                 ? "The draft store did not answer. Reload in a minute, or open the follow-ups page to see the error."
@@ -236,6 +247,7 @@ export default async function TodayPage({
             href={`${ADMIN_REGISTRATIONS}?status=pending`}
             count={waiting.registrations}
             what="partner registrations to pre-check"
+            one="partner registration to pre-check"
           />
         </ul>
         {lineWaiting.length > 0 ? (
@@ -277,11 +289,14 @@ function Waiting({
   href,
   count,
   what,
+  one,
   unread = "Could not be read.",
 }: {
   href: string;
   count: number | null;
+  /** What is waiting, in the plural; `one` is the same words for a count of one. */
   what: string;
+  one: string;
   unread?: string;
 }) {
   return (
@@ -292,7 +307,8 @@ function Waiting({
         </span>
       ) : (
         <Link href={href} className="text-text hover:underline">
-          <span className={`font-semibold ${count > 0 ? "text-deep-gold" : "text-muted"}`}>{count}</span> {what}
+          <span className={`font-semibold ${count > 0 ? "text-deep-gold" : "text-muted"}`}>{count}</span>{" "}
+          {count === 1 ? one : what}
         </Link>
       )}
     </li>
