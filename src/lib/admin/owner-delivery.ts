@@ -444,7 +444,7 @@ export function askOwnerMessage(
     lines.push(
       th
         ? `- วันที่เข้าพัก: ${dmy(requirement.checkIn)} ถึง ${dmy(requirement.checkOut)} (${requirement.nights} คืน)${flex}`
-        : `- Dates: ${dmy(requirement.checkIn)} to ${dmy(requirement.checkOut)} (${requirement.nights} nights)${flex}`,
+        : `- Dates: ${dmy(requirement.checkIn)} to ${dmy(requirement.checkOut)} (${requirement.nights} ${requirement.nights === "1" ? "night" : "nights"})${flex}`,
     );
   } else if (requirement.datesAsTyped) {
     lines.push(th ? `- วันที่เข้าพัก: ${requirement.datesAsTyped}` : `- Dates: ${requirement.datesAsTyped}`);
