@@ -84,6 +84,17 @@ export function relativeDay(iso: string, today: string): string {
   return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
 
+/** How long ago a day was, for a contact already made: "today", "yesterday", "3 days ago".
+ * A day after today has not happened yet, so it reads "in the future" rather than "today".
+ * Empty when the value is not a real day. */
+export function agoWords(iso: string, today: string): string {
+  const days = daysBetween(iso, today);
+  if (days === null) return "";
+  if (days < 0) return "in the future";
+  if (days === 0) return "today";
+  return days === 1 ? "yesterday" : `${days} days ago`;
+}
+
 /** An ISO day as the house prose format, DD/MM/YYYY. Anything else, an impossible day such as
  * 2026-13-01 included, comes back unchanged, so it cannot pass for a real one. */
 export function proseDate(iso: string): string {
