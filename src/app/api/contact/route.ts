@@ -121,6 +121,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  // JSON that parses but is not an object, such as null or a list, is no enquiry either, and
+  // reading a field off it would be a server error rather than an answer.
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Malformed request." }, { status: 400 });
+  }
 
   // Honeypot. A real person never sees this field, so anything in it is a bot.
   // Answer 200 so the bot does not learn to retry with the field cleared.
