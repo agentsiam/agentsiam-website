@@ -2131,7 +2131,10 @@ flow, end to end, with nothing live anywhere near it.
 - **The 404 boundary is client-rendered in production.** Verified 06/09/2026 against
   `next build` plus `next start`: `/nope` returns a correct 404 status and, with JavaScript,
   the full localised page inside the normal layout. With JavaScript off the body is empty.
-  Every real page server-renders correctly, so this is confined to unmatched URLs. Next
+  Every real page server-renders correctly. The admin's not-found page, drawn when an admin
+  page calls `notFound()` for an ID that is not in its file, is rendered the same way:
+  checked 06/12/2026 under `next start`, `/admin/owners/L-9999` is a 404 with the whole admin
+  page with JavaScript and an empty body without. Next
   renders a `notFound()` boundary this way; forcing the catch-all dynamic was tried and
   changed nothing. Fixing it properly means the proxy matching the route table and rewriting
   to a real page with a 404 status, which is more machinery than the problem is worth today.
