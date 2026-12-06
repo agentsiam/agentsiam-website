@@ -475,7 +475,7 @@ export function RowForm({
         </section>
       ) : null}
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
+      <div data-save-bar className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
         {/* In the bar that stays on screen, because the fields it watches are halfway down. */}
         {isNew && spec.kind === "owner" ? (
           <DuplicateCheck name={form.name ?? ""} contact={form.contact_info ?? ""} line={form.line_user_id ?? ""} />
