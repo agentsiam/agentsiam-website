@@ -272,13 +272,33 @@ async function failUnlessRepoIsReachable(path: string): Promise<void> {
   );
 }
 
+/**
+ * User text inside a commit message: one line, no control characters, and short. A name, a
+ * page address or a candidate typed with a line break would otherwise start the message's
+ * body, where a line such as "Co-authored-by: ..." typed into a public form reads to git and
+ * GitHub as a trailer, and a value of any length would make the subject unreadable.
+ */
+export function inMessage(value: string, max = 80): string {
+  const line = value
+    .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return line.length > max ? `${line.slice(0, max - 3).trimEnd()}...` : line;
+}
+
+/** The longest commit message written, as one line. Every message here is a subject only. */
+const MESSAGE_MAX = 250;
+
 async function writeStored(
   path: string,
   text: string,
-  message: string,
+  rawMessage: string,
   sha: string | null,
 ): Promise<void> {
   const mode = requireStore();
+  // Every caller builds its message as one line, and some put user text in it. Made one line
+  // here as well, so no message from any route can carry a line break into the history.
+  const message = inMessage(rawMessage, MESSAGE_MAX);
 
   if (mode === "local") {
     const full = localPath(path);
@@ -553,7 +573,7 @@ export async function updateLead(
   await updateCsv(
     LEADS_FILE,
     (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>, { file: LEADS_FILE }),
-    editMessage(`Renter lead ${leadId} edited in the admin by ${who}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
+    editMessage(`Renter lead ${leadId} edited in the admin by ${inMessage(who)}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
   );
 }
 
@@ -563,7 +583,7 @@ export async function addLead(values: Partial<Lead>, who: string): Promise<strin
     "lead_id",
     "G",
     values as Record<string, string>,
-    (id) => `Renter lead ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -586,7 +606,7 @@ export async function addLeadFromRequestForm(
     "G",
     values as Record<string, string>,
     (id) =>
-      `Renter lead ${id}, ${values.name || "no name yet"}, from the request form on ${fromPage}`,
+      `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the request form on ${inMessage(fromPage)}`,
   );
 }
 
@@ -603,7 +623,7 @@ export async function writeInquiry(inquiry: Inquiry): Promise<void> {
     inquiryFile(inquiry.lead_id),
     () => inquiry,
     () => inquiry,
-    `Renter inquiry ${inquiry.lead_id}, ${inquiry.routing}, from the request form on ${inquiry.from_page}`,
+    `Renter inquiry ${inquiry.lead_id}, ${inMessage(inquiry.routing)}, from the request form on ${inMessage(inquiry.from_page)}`,
   );
 }
 
@@ -622,7 +642,7 @@ export async function writeManualInquiry(
     inquiryFile(leadId),
     () => record,
     () => record,
-    `Renter inquiry ${leadId}, entered in the admin by ${who}`,
+    `Renter inquiry ${leadId}, entered in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -640,7 +660,7 @@ export async function updateInquiryFields(
     inquiryFile(leadId),
     () => ({ lead_id: leadId }),
     (current) => ({ ...current, ...changes, lead_id: leadId }),
-    `Renter inquiry ${leadId} edited by ${who}`,
+    `Renter inquiry ${leadId} edited by ${inMessage(who)}`,
   );
 }
 
@@ -732,7 +752,7 @@ export async function updateOwnerLead(
       return updateCsvRow(text, "lead_id", leadId, next, { file: OWNERS_FILE });
     },
     editMessage(
-      `Owner lead ${leadId} edited in the admin by ${who}`,
+      `Owner lead ${leadId} edited in the admin by ${inMessage(who)}`,
       OWNER,
       "lead_id",
       leadId,
@@ -748,7 +768,7 @@ export async function addOwnerLead(values: Partial<OwnerLead>, who: string): Pro
     "lead_id",
     "L",
     values as Record<string, string>,
-    (id) => `Owner lead ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Owner lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -766,7 +786,7 @@ export async function addOwnerLeadFromForm(
     "lead_id",
     "L",
     values as Record<string, string>,
-    (id) => `Owner lead ${id}, ${values.name || "no name yet"}, from the owner form on ${fromPage}`,
+    (id) => `Owner lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the owner form on ${inMessage(fromPage)}`,
   );
 }
 
@@ -809,7 +829,7 @@ export async function writeOwnerInquiry(inquiry: OwnerInquiry): Promise<void> {
     ownerInquiryFile(inquiry.lead_id),
     () => inquiry,
     () => inquiry,
-    `Owner inquiry ${inquiry.lead_id}, from the owner form on ${inquiry.form_page}`,
+    `Owner inquiry ${inquiry.lead_id}, from the owner form on ${inMessage(inquiry.form_page)}`,
   );
 }
 
@@ -843,7 +863,7 @@ export async function updateProperty(
   await updateCsv(
     POOL_FILE,
     (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>, { file: POOL_FILE }),
-    editMessage(`Property ${propertyId} edited in the admin by ${who}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
+    editMessage(`Property ${propertyId} edited in the admin by ${inMessage(who)}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
   );
 }
 
@@ -853,7 +873,7 @@ export async function addProperty(values: Partial<PoolProperty>, who: string): P
     "property_id",
     "P",
     values as Record<string, string>,
-    (id) => `Property ${id}, ${values.name || "no name yet"}, added to the pool in the admin by ${who}`,
+    (id) => `Property ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added to the pool in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -871,7 +891,7 @@ export async function updatePartner(partnerId: string, changes: Partial<Partner>
   await updateCsv(
     PARTNERS_FILE,
     (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>, { file: PARTNERS_FILE }),
-    editMessage(`Partner ${partnerId} edited in the admin by ${who}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
+    editMessage(`Partner ${partnerId} edited in the admin by ${inMessage(who)}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
   );
 }
 
@@ -881,7 +901,7 @@ export async function addPartner(values: Partial<Partner>, who: string): Promise
     "partner_id",
     "PT",
     values as Record<string, string>,
-    (id) => `Partner ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Partner ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -904,7 +924,7 @@ export async function updateRegistration(
     REGISTRATIONS_FILE,
     (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>, { file: REGISTRATIONS_FILE }),
     editMessage(
-      `Registration ${registrationId} edited in the admin by ${who}`,
+      `Registration ${registrationId} edited in the admin by ${inMessage(who)}`,
       REGISTRATION,
       "registration_id",
       registrationId,
@@ -919,7 +939,8 @@ export async function addRegistration(values: Partial<Registration>, who: string
     "registration_id",
     "RG",
     values as Record<string, string>,
-    (id) => `Registration ${id}, ${values.partner_id || "no partner"} for ${values.owner_name || "no owner name"}, added in the admin by ${who}`,
+    (id) =>
+      `Registration ${id}, ${inMessage(values.partner_id ?? "") || "no partner"} for ${inMessage(values.owner_name ?? "") || "no owner name"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -1198,7 +1219,7 @@ export async function updateClient(
   }
   const text = joinDocument({ frontmatter, body: body === null ? document.body : body });
   if (text === stored.text) return;
-  await writeStored(path, text, `Client ${clientId} edited in the admin by ${who}`, stored.sha);
+  await writeStored(path, text, `Client ${clientId} edited in the admin by ${inMessage(who)}`, stored.sha);
 }
 
 /** A file name from a client's name: `C-0003-somchai.md`. */
@@ -1240,7 +1261,7 @@ export async function addClient(
   await writeStored(
     `${CLIENTS_DIR}/${file}`,
     joinDocument({ frontmatter, body }),
-    `Client ${clientId}, ${name || "no name yet"}, added in the admin by ${who}`,
+    `Client ${clientId}, ${inMessage(name) || "no name yet"}, added in the admin by ${inMessage(who)}`,
     null,
   );
   return clientId;
