@@ -65,7 +65,7 @@ import type {
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
 import { handleKeys, handleWords, lineHandle } from "./contact-keys";
 import { describeRowChange } from "./change-words";
-import { OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
+import { CLIENT, OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
 
 const REPO = process.env.CRM_REPO ?? "agentsiam/agentsiam-consulting";
 const BRANCH = process.env.CRM_BRANCH ?? "main";
@@ -115,6 +115,23 @@ export function inquiryFile(leadId: string): string {
 }
 
 export class StoreError extends Error {}
+
+/** A save refused by a rule it is held to inside the write attempt, such as one partner per
+ * property. The request's fault, unlike a store that cannot be reached. */
+export class RefusedError extends StoreError {}
+
+/**
+ * A save made against values someone else has changed since the page was opened. `changed`
+ * names those fields by column, so the page can keep the person's edits on screen and say
+ * which fields moved under them.
+ */
+export class StaleError extends StoreError {
+  changed: string[];
+  constructor(message: string, changed: string[]) {
+    super(message);
+    this.changed = changed;
+  }
+}
 
 export type StoreMode = "github" | "local" | "none";
 
@@ -515,6 +532,74 @@ async function updateCsv(
 }
 
 /**
+ * What a save to one row is held to. Both are checked inside each write attempt, against the
+ * file that attempt read, so a retry after someone else's write checks again against theirs.
+ */
+export type RowSaveOptions = {
+  /** The values the save was made against, by column: what each changed field held when the
+   * form or board was opened. Any that no longer matches refuses the whole save. */
+  expect?: Record<string, string>;
+  /** A rule over the whole file once this save is in it: the reason it is refused, or null.
+   * Given every row as the attempt read it. */
+  check?: (rows: Record<string, string>[]) => string | null;
+};
+
+/** "Owner lead", from the spec's "owner lead". */
+function recordName(spec: RecordSpec): string {
+  return spec.one.charAt(0).toUpperCase() + spec.one.slice(1);
+}
+
+/** Fields of the row that no longer hold what the save expected. Compared trimmed, because
+ * a stray space from a hand edit is not someone else's change. A key the row does not have
+ * is ignored. */
+function staleFields(row: Record<string, string>, expect: Record<string, string> | undefined): string[] {
+  if (!expect) return [];
+  return Object.entries(expect)
+    .filter(([key, value]) => key in row && (row[key] ?? "").trim() !== value.trim())
+    .map(([key]) => key);
+}
+
+function staleError(spec: RecordSpec, id: string, changed: string[], labels: Record<string, string> = {}): StaleError {
+  const named = changed.map(
+    (key) => labels[key] ?? spec.fields.find((field) => field.key === key)?.label ?? key.replace(/_/g, " "),
+  );
+  return new StaleError(
+    `${recordName(spec)} ${id} was changed by someone else since you opened it: ${named.join(", ")}. ` +
+      `Reload to see the new values.`,
+    changed,
+  );
+}
+
+/**
+ * The change to one row, as a text transform for `updateCsv`: the row found, held to the
+ * save's `expect` and `check`, then written. `changesFor` is given the row as this attempt
+ * read it, for a change worked out from it, such as a history line.
+ */
+function changeRow(
+  path: string,
+  spec: RecordSpec,
+  id: string,
+  options: RowSaveOptions,
+  changesFor: (row: Record<string, string> | undefined) => Record<string, string>,
+): (text: string) => string {
+  return (text) => {
+    const rows = parseCsvObjects(text);
+    const matching = rows.filter((row) => row[spec.idColumn] === id);
+    // None or two are refused by updateCsvRow, with the lines named; only one is held to
+    // anything here.
+    if (matching.length === 1) {
+      const changed = staleFields(matching[0], options.expect);
+      if (changed.length > 0) throw staleError(spec, id, changed);
+      const refused = options.check?.(rows) ?? null;
+      if (refused) throw new RefusedError(refused);
+    }
+    return updateCsvRow(text, spec.idColumn, id, changesFor(matching.length === 1 ? matching[0] : undefined), {
+      file: path,
+    });
+  };
+}
+
+/**
  * The commit message for a row saved from the admin: who saved it, then what changed, read
  * against the row as the file held it. "Owner lead L-0003 edited in the admin by <name>:
  * stage engaged to qualified; next action". The opening words are what they always were.
@@ -537,7 +622,8 @@ function editMessage(
 /**
  * Add a row and give it the next id in the file. The id is worked out inside the retry, so
  * a conflict with someone else's new row produces the id after theirs rather than a
- * duplicate.
+ * duplicate. `check`, when given, is a rule the new row is held to against every row this
+ * attempt read, so a row someone else added in the meantime is checked against too.
  */
 async function appendWithId(
   path: string,
@@ -545,6 +631,7 @@ async function appendWithId(
   prefix: string,
   values: Record<string, string>,
   message: (id: string) => string,
+  check?: (rows: Record<string, string>[]) => string | null,
 ): Promise<string> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -552,6 +639,8 @@ async function appendWithId(
     if (!stored) {
       throw new StoreError(`${path} is not in the document store, so nothing can be added to it.`);
     }
+    const refused = check?.(parseCsvObjects(stored.text)) ?? null;
+    if (refused) throw new RefusedError(refused);
     const id = nextId(csvColumn(stored.text, idColumn), prefix);
     const text = appendCsvRow(stored.text, { ...values, [idColumn]: id }, { file: path, idColumn });
     try {
@@ -581,11 +670,12 @@ export async function updateLead(
   leadId: string,
   changes: Partial<Lead>,
   who: string,
+  options: RowSaveOptions = {},
 ): Promise<boolean> {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
   return updateCsv(
     LEADS_FILE,
-    (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>, { file: LEADS_FILE }),
+    changeRow(LEADS_FILE, RENTER, leadId, options, () => changes as Record<string, string>),
     editMessage(`Renter lead ${leadId} edited in the admin by ${inMessage(who)}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
   );
 }
@@ -754,18 +844,20 @@ export async function updateOwnerLead(
   changes: Partial<OwnerLead>,
   who: string,
   historyEntry = "",
+  options: RowSaveOptions = {},
 ): Promise<boolean> {
   if (!OWNER_ID.test(leadId)) throw new StoreError(`Not an owner lead ID: ${leadId}`);
   return updateCsv(
     OWNERS_FILE,
-    (text) => {
+    changeRow(OWNERS_FILE, OWNER, leadId, options, (row) => {
       const next = { ...changes } as Record<string, string>;
       if (historyEntry.trim()) {
-        const row = parseCsvObjects(text).find((candidate) => candidate.lead_id === leadId);
-        next.history = appendHistory(row?.history ?? "", `${historyEntry.trim()} (${who})`);
+        // Over the history this attempt read, or over the one this save sets when it sets
+        // one too, so neither a retry nor the save itself loses a line.
+        next.history = appendHistory(next.history ?? row?.history ?? "", `${historyEntry.trim()} (${who})`);
       }
-      return updateCsvRow(text, "lead_id", leadId, next, { file: OWNERS_FILE });
-    },
+      return next;
+    }),
     editMessage(
       `Owner lead ${leadId} edited in the admin by ${inMessage(who)}`,
       OWNER,
@@ -873,11 +965,12 @@ export async function updateProperty(
   propertyId: string,
   changes: Partial<PoolProperty>,
   who: string,
+  options: RowSaveOptions = {},
 ): Promise<boolean> {
   if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
   return updateCsv(
     POOL_FILE,
-    (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>, { file: POOL_FILE }),
+    changeRow(POOL_FILE, PROPERTY, propertyId, options, () => changes as Record<string, string>),
     editMessage(`Property ${propertyId} edited in the admin by ${inMessage(who)}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
   );
 }
@@ -901,11 +994,16 @@ export async function readPartner(partnerId: string): Promise<Partner | null> {
   return (await readPartners()).find((row) => row.partner_id === partnerId) ?? null;
 }
 
-export async function updatePartner(partnerId: string, changes: Partial<Partner>, who: string): Promise<boolean> {
+export async function updatePartner(
+  partnerId: string,
+  changes: Partial<Partner>,
+  who: string,
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!PARTNER_ID.test(partnerId)) throw new StoreError(`Not a partner ID: ${partnerId}`);
   return updateCsv(
     PARTNERS_FILE,
-    (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>, { file: PARTNERS_FILE }),
+    changeRow(PARTNERS_FILE, PARTNER, partnerId, options, () => changes as Record<string, string>),
     editMessage(`Partner ${partnerId} edited in the admin by ${inMessage(who)}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
   );
 }
@@ -929,15 +1027,22 @@ export async function readRegistration(registrationId: string): Promise<Registra
   return (await readRegistrations()).find((row) => row.registration_id === registrationId) ?? null;
 }
 
+/**
+ * Change a registration. The programme's rules, one partner per property among them, are
+ * `options.check`, run inside each write attempt against the registrations that attempt read:
+ * two partners registering one property in the same second cannot both land, because the
+ * second attempt to write sees the first.
+ */
 export async function updateRegistration(
   registrationId: string,
   changes: Partial<Registration>,
   who: string,
+  options: RowSaveOptions = {},
 ): Promise<boolean> {
   if (!REGISTRATION_ID.test(registrationId)) throw new StoreError(`Not a registration ID: ${registrationId}`);
   return updateCsv(
     REGISTRATIONS_FILE,
-    (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>, { file: REGISTRATIONS_FILE }),
+    changeRow(REGISTRATIONS_FILE, REGISTRATION, registrationId, options, () => changes as Record<string, string>),
     editMessage(
       `Registration ${registrationId} edited in the admin by ${inMessage(who)}`,
       REGISTRATION,
@@ -948,7 +1053,12 @@ export async function updateRegistration(
   );
 }
 
-export async function addRegistration(values: Partial<Registration>, who: string): Promise<string> {
+/** Add a registration, held to `check` against the registrations each write attempt read. */
+export async function addRegistration(
+  values: Partial<Registration>,
+  who: string,
+  check?: (rows: Registration[]) => string | null,
+): Promise<string> {
   return appendWithId(
     REGISTRATIONS_FILE,
     "registration_id",
@@ -956,6 +1066,9 @@ export async function addRegistration(values: Partial<Registration>, who: string
     values as Record<string, string>,
     (id) =>
       `Registration ${id}, ${inMessage(values.partner_id ?? "") || "no partner"} for ${inMessage(values.owner_name ?? "") || "no owner name"}, added in the admin by ${inMessage(who)}`,
+    check
+      ? (rows) => check(rows.filter((row) => REGISTRATION_ID.test(row.registration_id ?? "")) as unknown as Registration[])
+      : undefined,
   );
 }
 
@@ -1219,6 +1332,7 @@ export async function updateClient(
   changes: Record<string, string>,
   body: string | null,
   who: string,
+  options: Pick<RowSaveOptions, "expect"> = {},
 ): Promise<boolean> {
   const client = await readClient(clientId);
   if (!client) throw new StoreError(`No client ${clientId}.`);
@@ -1227,6 +1341,21 @@ export async function updateClient(
   if (!stored) throw new StoreError(`${path} is not in the document store.`);
 
   const document = splitDocument(stored.text);
+  // Held to what the page opened with, against this read: the sha below then refuses a
+  // write over anything changed after it. `body` is the prose, compared with line endings
+  // made LF, because a browser may send CRLF for what the file holds as LF.
+  if (options.expect) {
+    const changed: string[] = [];
+    for (const [key, value] of Object.entries(options.expect)) {
+      if (key === "body") {
+        if (proseOf(document.body) !== proseOf(value)) changed.push(key);
+      } else if (CLIENT_KEYS.includes(key) && readValue(document.frontmatter, key).trim() !== value.trim()) {
+        changed.push(key);
+      }
+    }
+    if (changed.length > 0) throw staleError(CLIENT, clientId, changed, { body: "The record itself" });
+  }
+
   let frontmatter = document.frontmatter;
   for (const [key, value] of Object.entries(changes)) {
     if (key === "client_id") continue;
@@ -1236,6 +1365,11 @@ export async function updateClient(
   if (text === stored.text) return false;
   await writeStored(path, text, `Client ${clientId} edited in the admin by ${inMessage(who)}`, stored.sha);
   return true;
+}
+
+/** Prose as compared for a stale save: LF line endings, trimmed. */
+function proseOf(text: string): string {
+  return text.replace(/\r\n?/g, "\n").trim();
 }
 
 /** A file name from a client's name: `C-0003-somchai.md`. */

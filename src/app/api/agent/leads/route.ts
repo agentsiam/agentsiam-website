@@ -23,6 +23,8 @@ import {
   readOwnerInquiry,
   readOwnerLeads,
   readProperties,
+  RefusedError,
+  StaleError,
   storeProblem,
   StoreError,
   updateInquiryFields,
@@ -145,7 +147,10 @@ function unknownKeys(spec: RecordSpec, changes: Record<string, unknown>): string
 }
 
 function storeFailure(error: unknown) {
-  if (error instanceof CsvError) return refuse(error.message, 400);
+  // A rule refused inside the write attempt, or the file cannot take the change: the
+  // request's to change, so 400. Any other StoreError is the store's, 409, as before.
+  if (error instanceof RefusedError || error instanceof CsvError) return refuse(error.message, 400);
+  if (error instanceof StaleError) return refuse(error.message, 409, { changed: error.changed });
   if (error instanceof StoreError) return refuse(error.message, 409);
   throw error;
 }
@@ -357,13 +362,20 @@ export async function PATCH(request: Request) {
       });
     }
 
+    // The stage rule again inside the write attempt, against the row that attempt read, so
+    // a save that lands after someone else's is held to the row as they left it.
+    const check =
+      !isProperty && Object.keys(changed).length > 0
+        ? (rows: Record<string, string>[]) =>
+            leadRowProblem({ ...rows.find((row) => row[which.spec.idColumn] === id), ...changed }, changed)
+        : undefined;
     let wroteRow = false;
     if (Object.keys(changed).length > 0 || historyEntry) {
       wroteRow =
         which.kind === "renter"
-          ? await updateLead(id, changed, gated.who)
+          ? await updateLead(id, changed, gated.who, { check })
           : which.kind === "owner"
-            ? await updateOwnerLead(id, changed, gated.who, historyEntry)
+            ? await updateOwnerLead(id, changed, gated.who, historyEntry, { check })
             : await updateProperty(id, changed, gated.who);
     }
     const wroteInquiry = hasInquiry ? await updateInquiryFields(id, inquiryPatch, gated.who) : false;
