@@ -8,7 +8,13 @@ import {
 import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
-import { movedAway, readAssignments, scheduleFor, type Assignment } from "@/lib/cleaning/assign";
+import {
+  moveKey,
+  movedAway,
+  readAssignments,
+  scheduleFor,
+  type Assignment,
+} from "@/lib/cleaning/assign";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -222,7 +228,6 @@ export default async function AdminCleaningBoardPage() {
         }
       }
       if (visit.date > last) continue;
-      const move = moves.get(slug);
       const seat: Seat = {
         person,
         role: schedule.role,
@@ -233,7 +238,7 @@ export default async function AdminCleaningBoardPage() {
             : status === "accepted"
               ? (state.takenAt.get(slug) ?? null)
               : null,
-        givenBy: move && move.to === person && move.from !== person ? move.from : null,
+        givenBy: visit.givenBy ?? null,
         movedWhen: Boolean(visit.movedTo),
         visit,
       };
@@ -313,7 +318,7 @@ export default async function AdminCleaningBoardPage() {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
       const house = propertyOf(document, visit)?.name ?? null;
-      const move = moves.get(slug);
+      const move = moves.get(moveKey(slug, person));
       if (move && movedAway(move, person, visit)) {
         moved.push({ from: person, to: move.to, slug, line: englishLine(visit), date: visit.date, house, at: move.at });
         continue;
@@ -452,7 +457,7 @@ export default async function AdminCleaningBoardPage() {
           </p>
           <ul className="mt-3 space-y-2">
             {moved.map((one) => (
-              <li key={one.slug} className="rounded-box bg-bg p-3 text-sm">
+              <li key={`${one.from}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
                   {one.house ? `${one.house} · ` : ""}
@@ -462,7 +467,7 @@ export default async function AdminCleaningBoardPage() {
                   </Link>{" "}
                   on {stamp(one.at)}
                 </p>
-                <CleaningUndoMove slug={one.slug} to={one.to} />
+                <CleaningUndoMove slug={one.slug} from={one.from} />
               </li>
             ))}
           </ul>

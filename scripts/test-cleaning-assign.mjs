@@ -190,7 +190,7 @@ publish([WEEKEND, APRIL], [HERS]);
 check("and it holds again once the line is what it was", (await scheduleFor("da")).visits.length, 2);
 
 console.log("\ngiving it back");
-await clearMove(SLUG, TODAY);
+await clearMove(SLUG, "aun", TODAY);
 check("nothing is moved", (await readAssignments()).size, 0);
 check("she has both of hers again", (await scheduleFor("aun")).visits.length, 2);
 check("and the other cleaner has only her own", (await scheduleFor("da")).visits.length, 1);

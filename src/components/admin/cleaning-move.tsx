@@ -135,7 +135,7 @@ export function CleaningMove({
 }
 
 /** Put a moved clean back where the skill published it. */
-export function CleaningUndoMove({ slug, to }: { slug: string; to: string }) {
+export function CleaningUndoMove({ slug, from }: { slug: string; from: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -144,9 +144,9 @@ export function CleaningUndoMove({ slug, to }: { slug: string; to: string }) {
     if (busy) return;
     setBusy(true);
     setMessage("");
-    // The person field is the one the clean was published to, which the row already knows;
-    // the route needs it only to name the action, since a slug names one clean on its own.
-    const error = await send({ action: "unassign", person: to, slug });
+    // The person it was published to, because a slug names a job and not a part of one: the
+    // cleaner and the laundry run share it, and each of their parts can be moved on its own.
+    const error = await send({ action: "unassign", person: from, slug });
     setMessage(error);
     setBusy(false);
     if (!error) router.refresh();

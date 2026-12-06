@@ -107,6 +107,12 @@ export type Visit = {
    * matters: a shape that changed for all of them would ask all of them again.
    */
   movedTo?: string;
+  /**
+   * Who this clean was published to, when Paul has given it to the person whose schedule it
+   * is on. Set by src/lib/cleaning/assign.ts and never by a document; it is how a screen and a
+   * route tell a clean that was given to her from one of her own.
+   */
+  givenBy?: string;
   /** ISO date. What this app sorts and compares on, and the only date arithmetic it does. */
   date: string;
   /** The time as the Note prints it, already inside `line`. Kept because it is structure. */

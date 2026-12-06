@@ -351,10 +351,48 @@ function seed() {
 }
 
 /** The shape a move of one of Aun's cleans is recorded against, as the admin route records it. */
+/** The slug a visit off a schedule is known by, which for a clean moved in time is the one it
+ * was published under. */
+const slugOf = (one) => one.slug ?? slug(one);
+
 async function shapeOf(person, wanted) {
   const schedule = await scheduleFor(person);
-  return agreedShape(schedule.visits.find((one) => slug(one) === wanted));
+  return agreedShape(schedule.visits.find((one) => slugOf(one) === wanted));
 }
+
+/** One job with a cleaner and a laundry run on it, and a second job that Ting shares with Da,
+ * which is where Ting's document has Da's name and number. Every number is invented. */
+const JOB = visit("2026-12-13", "12.00", "lotus", "อาทิตย์ 13 ธค");
+const SHARED = visit("2026-12-14", "10.00", "lotus", "จันทร์ 14 ธค");
+const X = slug(JOB);
+const beside = (key, name, role, phone) => ({ key, name, role_label: role, phone });
+
+function seedJob() {
+  reset();
+  put(
+    "cleaning:note:aun",
+    documentFor("aun", "อัน", "cleaning", [
+      { ...JOB, with: [beside("ting", "ติ่ง", "ส่งผ้า:", "000 000 0003")] },
+    ]),
+  );
+  put(
+    "cleaning:note:da",
+    documentFor("da", "ดา", "cleaning", [
+      { ...SHARED, with: [beside("ting", "ติ่ง", "ส่งผ้า:", "000 000 0003")] },
+    ]),
+  );
+  put(
+    "cleaning:note:ting",
+    documentFor("ting", "ติ่ง", "laundry", [
+      { ...JOB, with: [beside("aun", "อัน", "ทำความสะอาด:", "000 000 0001")] },
+      { ...SHARED, with: [beside("da", "ดา", "ทำความสะอาด:", "000 000 0002")] },
+    ]),
+  );
+  put("cleaning:note:pa", documentFor("pa", "ป้า", "cleaning", [visit("2026-12-20", "09.00", "lotus", "อาทิตย์ 20 ธค")]));
+}
+
+const holdsJob = async (person) =>
+  (await scheduleFor(person)).visits.filter((one) => slugOf(one) === X);
 
 /* -------------------------------------------------------------------------- *
  * A read that fails is never followed by a write.
@@ -378,7 +416,7 @@ check("and nothing is written after the failed read", wroteAfterFailure("cleanin
 check("the three moves are untouched", stored("cleaning:assign"), threeMoves);
 check("and the lock it was made under is let go", stored("cleaning:lock:assign"), null);
 fail("GET", "cleaning:assign");
-check("putting one back fails the same way", await outcome(clearMove(slug(AUN[0]), TODAY)), "store error");
+check("putting one back fails the same way", await outcome(clearMove(slug(AUN[0]), "aun", TODAY)), "store error");
 check("and still nothing is lost", stored("cleaning:assign"), threeMoves);
 fail("GET", "cleaning:assign", "throw");
 check("a request that never arrives is a store error too", await outcome(readAssignments()), "store error");
@@ -497,6 +535,46 @@ check(
   (await resolveDevice("da", phone))?.person,
   "da",
 );
+
+/* -------------------------------------------------------------------------- *
+ * The clean and the laundry run on one job are moved apart.
+ * -------------------------------------------------------------------------- */
+
+console.log("\nthe clean and the laundry run on one job, each given to somebody");
+seedJob();
+const aunsPart = await shapeOf("aun", X);
+const tingsPart = await shapeOf("ting", X);
+check("Aun's clean goes to Da", await moveVisit({ slug: X, from: "aun", to: "da", line: aunsPart }, TODAY), "ok");
+check("then Ting's laundry run to Aun", await moveVisit({ slug: X, from: "ting", to: "aun", line: tingsPart }, TODAY), "ok");
+// One move per slug kept only the second, so Aun had her clean back and Ting kept her run.
+check("both moves are kept", (await readAssignments()).size, 2);
+check("Da does the cleaning", (await holdsJob("da")).map((one) => one.givenBy).join(), "aun");
+check("Aun does the laundry run, once", (await holdsJob("aun")).map((one) => one.givenBy).join(), "ting");
+check("and Ting no longer has it", (await holdsJob("ting")).length, 0);
+await clearMove(X, "ting", TODAY);
+check("giving Ting's back gives her the run", (await holdsJob("ting")).length, 1);
+check("and leaves the clean with Da", (await holdsJob("da")).length, 1);
+check("so Aun has none of it", (await holdsJob("aun")).length, 0);
+
+console.log("\none person never holds two parts of one job");
+check(
+  "Ting's run cannot go to Da, who cleans that job",
+  await moveVisit({ slug: X, from: "ting", to: "da", line: tingsPart }, TODAY),
+  "holds",
+);
+check(
+  "nor to somebody with nothing published",
+  await moveVisit({ slug: X, from: "ting", to: "nobody", line: tingsPart }, TODAY),
+  "unpublished",
+);
+check("neither writes anything", (await readAssignments()).size, 1);
+check("ป้า can take it", await moveVisit({ slug: X, from: "ting", to: "pa", line: tingsPart }, TODAY), "ok");
+
+console.log("\na row from the old record that gives a clean to the person it came from");
+seedJob();
+put("cleaning:assign", { moved: [[X, "aun", "aun", aunsPart, "2026-12-01T00:00:00.000Z"]] });
+check("is read as no move", (await readAssignments()).size, 0);
+check("so she has her clean", (await holdsJob("aun")).length, 1);
 
 /* -------------------------------------------------------------------------- *
  * Requests that arrive together each keep their change.

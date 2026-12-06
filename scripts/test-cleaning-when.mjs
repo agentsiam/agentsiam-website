@@ -303,7 +303,7 @@ writeFileSync(path, JSON.stringify(withWords(WORDS)));
 // back on its own would revive the assignment made earlier: that was held against the shape
 // without a moved hour in it, and restoring the hour restores the shape.
 await clearWhen(SLUG, TODAY);
-await clearMove(SLUG, TODAY);
+await clearMove(SLUG, "da", TODAY);
 await move(MOVED, "09.00");
 const spoken = (await hers("da"))[0];
 check("the new day is said in Thai", spoken?.dayLabel, "พฤหัส 17 ธค");
