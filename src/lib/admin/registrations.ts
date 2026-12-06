@@ -39,10 +39,13 @@ export function registrationProblem(
   const partner = partners.find((item) => text(item.partner_id) === partnerId);
   if (!partner) return `There is no partner ${partnerId}. Add the partner first.`;
 
-  // The partner agreement has to exist when a registration is accepted, and one that goes
-  // straight to signed is accepted in the same step. Checked at that moment only: one
-  // accepted earlier stays editable whatever has happened to the partner since.
-  if (accepted(row) && !accepted(before)) {
+  // The partner agreement has to exist, and the partner be active, when a registration is
+  // accepted, and one that goes straight to signed is accepted in the same step. Checked again
+  // when an accepted registration is moved to another partner, because the move hands the
+  // property to someone the check never saw. One accepted earlier that stays with its partner
+  // stays editable whatever has happened to the partner since.
+  const moved = before !== undefined && text(before.partner_id) !== partnerId;
+  if (accepted(row) && (!accepted(before) || moved)) {
     if (!text(partner.agreement_signed_date)) {
       return `${partnerId} has not signed the partner agreement, and no registration is accepted before it is.`;
     }
