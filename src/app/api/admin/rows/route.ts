@@ -109,13 +109,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No changes were sent." }, { status: 400 });
   }
 
-  const cleaned = cleanChanges(spec, body.changes as Record<string, unknown>, {
-    adding: !(typeof body.id === "string" && body.id.trim()),
-  });
-  if ("error" in cleaned) {
-    return NextResponse.json({ error: cleaned.error }, { status: 400 });
-  }
-
   // Left out, the save adds a record. Anything sent must be the id as text: a number here
   // used to read as no id at all and added a new row where a change was meant.
   if (body.id !== undefined && body.id !== null && typeof body.id !== "string") {
@@ -125,6 +118,10 @@ export async function POST(request: Request) {
     );
   }
   const id = typeof body.id === "string" ? body.id.trim() : "";
+  const cleaned = cleanChanges(spec, body.changes as Record<string, unknown>, { adding: !id });
+  if ("error" in cleaned) {
+    return NextResponse.json({ error: cleaned.error }, { status: 400 });
+  }
   for (const key of ["historyEntry", "body"] as const) {
     if (body[key] !== undefined && body[key] !== null && typeof body[key] !== "string") {
       return NextResponse.json({ error: `${key} must be text.` }, { status: 400 });
