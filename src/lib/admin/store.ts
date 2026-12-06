@@ -1534,7 +1534,9 @@ export async function updateClient(
     if (key === "client_id") continue;
     frontmatter = setValue(frontmatter, key, value);
   }
-  const text = joinDocument({ frontmatter, body: body === null ? document.body : body });
+  // The fences go back as they were read, so a byte order mark or Windows line endings an
+  // editor wrote are kept rather than dropped by the first save.
+  const text = joinDocument({ ...document, frontmatter, body: body === null ? document.body : body });
   if (text === stored.text) return false;
   await writeStored(path, text, `Client ${clientId} edited in the admin by ${inMessage(who)}`, stored.sha);
   return true;
@@ -1579,11 +1581,14 @@ export async function addClient(
   }
 
   const name = values.name ?? "";
-  const body = document.body.replace("# <Name>", `# ${name || clientId}`);
+  // The heading takes the name as typed, on one line. A replacement given as a function is
+  // used as it is: as a string, "$&" or "$'" in a name would have been read as a pattern.
+  const heading = (name || clientId).replace(/\s+/g, " ").trim();
+  const body = document.body.replace("# <Name>", () => `# ${heading}`);
   const file = clientFileName(clientId, name);
   await writeStored(
     `${CLIENTS_DIR}/${file}`,
-    joinDocument({ frontmatter, body }),
+    joinDocument({ ...document, frontmatter, body }),
     `Client ${clientId}, ${inMessage(name) || "no name yet"}, added in the admin by ${inMessage(who)}`,
     null,
   );
