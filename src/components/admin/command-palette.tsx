@@ -73,6 +73,7 @@ export function CommandPalette() {
   const [failed, setFailed] = useState(false);
   const isOpen = useRef(false);
   const returnTo = useRef<HTMLElement | null>(null);
+  const box = useRef<HTMLInputElement>(null);
   const listId = useId();
 
   function read() {
@@ -113,6 +114,19 @@ export function CommandPalette() {
   });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      // While Find is open the page behind it is out of reach. Tab stays in the box, the one
+      // control the dialog has, and Escape closes it wherever focus has got to. Tab used to
+      // walk out into the page behind, and Escape, heard only by the box, then did nothing.
+      if (isOpen.current && event.key === "Escape") {
+        event.preventDefault();
+        handlers.current.hide();
+        return;
+      }
+      if (isOpen.current && event.key === "Tab") {
+        event.preventDefault();
+        box.current?.focus();
+        return;
+      }
       if (isCommand(event, "k")) {
         event.preventDefault();
         if (isOpen.current) handlers.current.hide();
@@ -177,6 +191,7 @@ export function CommandPalette() {
         className="w-full max-w-xl overflow-hidden rounded-panel border border-hairline bg-bg shadow-lg"
       >
         <input
+          ref={box}
           // The dialog is drawn only while open, so this focuses it as it opens.
           autoFocus
           type="text"
