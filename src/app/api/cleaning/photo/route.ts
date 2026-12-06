@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 import { storePhoto } from "@/lib/cleaning/photos";
 import { incr } from "@/lib/cleaning/store";
 
@@ -30,7 +30,8 @@ const WINDOW_SECONDS = 60 * 60;
  * trusting a slug sent by the client twice rather than once.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
   if (!(await pinGiven(holder))) return NextResponse.json({ ok: false }, { status: 403 });
 
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     const used = await incr(`cleaning:photorate:${holder.person}`, WINDOW_SECONDS);
     if (used > PER_HOUR) return NextResponse.json({ ok: false }, { status: 429 });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
 
   const file = await request.blob();

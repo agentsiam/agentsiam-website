@@ -67,7 +67,9 @@ try {
 }
 
 const require = createRequire(join(out, "test.cjs"));
-const { asVisit, before, pastVisits, recordHistory } = require(join(out, "history.js"));
+const { amongPastCleans, asVisit, before, forgetAhead, pastVisits, recordHistory } = require(
+  join(out, "history.js"),
+);
 const { visitSlug } = require(join(out, "document.js"));
 
 let failures = 0;
@@ -128,6 +130,32 @@ await recordHistory("da", [nextWeek], house, TOMORROW);
 kept = await pastVisits("da");
 check("today's clean is now behind her", before(kept, TOMORROW).some((one) => one.date === "2026-11-19"), true);
 check("and is not shown as ahead of her", before(kept, TOMORROW).some((one) => one.date === "2026-11-26"), false);
+
+console.log("\na clean given to somebody else leaves her ledger at once, while it is ahead");
+// Paul gives her Thursday to somebody else on the Monday, and she does not open the app again
+// until the Friday. Before 06/12/2026 nothing took the row out until she opened the app, and
+// by then the clean was behind her and stayed: one of her past cleans, with somebody else's
+// thread on it.
+await recordHistory("aun", [yesterday, nextWeek], house, TODAY);
+await forgetAhead("aun", visitSlug(nextWeek), TODAY);
+check("the clean ahead of her is gone", (await pastVisits("aun")).some((one) => one.date === "2026-11-26"), false);
+await recordHistory("aun", [], house, "2026-11-27");
+check(
+  "so the day after it, it is not among her past cleans",
+  before(await pastVisits("aun"), "2026-11-27").some((one) => one.date === "2026-11-26"),
+  false,
+);
+await forgetAhead("aun", visitSlug(yesterday), TODAY);
+check("a clean already behind her is not touched", (await pastVisits("aun")).some((one) => one.date === "2026-11-18"), true);
+await forgetAhead("nobody", visitSlug(nextWeek), TODAY);
+check("and a person with no ledger is left with none", (await pastVisits("nobody")).length, 0);
+
+console.log("\na past clean is one a comment can be written on, and nothing else is");
+await recordHistory("pa", [yesterday, nextWeek], house, TODAY);
+check("yesterday's clean is among her past cleans", await amongPastCleans("pa", visitSlug(yesterday), TODAY), true);
+check("next week's is not, though the ledger holds it", await amongPastCleans("pa", visitSlug(nextWeek), TODAY), false);
+check("nor is a clean she never had", await amongPastCleans("pa", "2026-11-17-1200-one", TODAY), false);
+check("nor anything of somebody with no ledger", await amongPastCleans("nobody", visitSlug(yesterday), TODAY), false);
 
 console.log("\nninety days and no more");
 await recordHistory("da", [visit("2026-06-01", "12.00", "จันทร์ 1 มิย")], house, TODAY);

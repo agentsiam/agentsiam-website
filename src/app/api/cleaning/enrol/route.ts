@@ -19,6 +19,10 @@ import {
 
 export const runtime = "nodejs";
 
+/** What an enrolment link's token looks like: 32 random bytes, base64url. Only a token of
+ * this shape is ever put back into a path this route redirects to. */
+const ENROL_TOKEN_SHAPE = /^[A-Za-z0-9_-]{32,128}$/;
+
 /**
  * Enrols this browser against an enrolment link and her PIN.
  *
@@ -78,7 +82,12 @@ export async function POST(request: Request) {
     // because the device record exists, not because the agent still matches.
     spent = await spendEnrolToken(token, pin, request.headers.get("user-agent") ?? undefined);
   } catch {
-    spent = { state: "dead" };
+    // **A store that did not answer is not a dead link.** It was, until 06/12/2026, which
+    // told her to ask Paul for a new link when the one in her hand was fine. Back to the
+    // same screen, which says to try again. A token that is not the shape of one is sent
+    // where any bad link goes, so this path is never built from something she typed.
+    if (!ENROL_TOKEN_SHAPE.test(token)) return back(CLEANING_NO_ACCESS);
+    return back(`${cleaningEnrolPath(token)}?unavailable=1`);
   }
 
   // **A wrong code is not a dead link**, and telling her to ask Paul for a new one would be

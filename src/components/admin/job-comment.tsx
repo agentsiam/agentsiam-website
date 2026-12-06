@@ -119,6 +119,8 @@ export function JobComment({ person, slug }: { person: string; slug: string }) {
         maxLength={MAX_COMMENT_LENGTH}
         rows={2}
         placeholder="Reply to her about this clean"
+        // A placeholder is a hint and goes the moment he types, so it is not the box's name.
+        aria-label="Reply to her about this clean"
         className="w-full rounded-box border border-hairline bg-bg px-3 py-2 text-sm text-text placeholder:text-muted"
       />
       {photos.length > 0 ? (

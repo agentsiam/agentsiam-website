@@ -1,5 +1,5 @@
 import { visitSlug, type Visit } from "./document";
-import { acceptKey, get, set } from "./store";
+import { acceptKey, getJson, set, withLock } from "./store";
 
 /**
  * Which cleans she has taken on, and which are still waiting for her.
@@ -124,17 +124,20 @@ function entries(value: unknown): AcceptEntry[] {
   );
 }
 
+/**
+ * Her answers as stored, or none when she has given none.
+ *
+ * **A store that does not answer is an error, not a record with no answers in it.** It was
+ * the second until 06/12/2026, on the argument that she is then asked again rather than a
+ * clean quietly counting as answered. That held for a screen. Answering a clean reads this,
+ * adds one row and writes it all back, so one failed read replaced every earlier answer with
+ * the one she had just given: her refusals came back as new work and left Paul's list. The
+ * read throws, and the request that needed it fails without writing.
+ */
 async function read(person: string): Promise<AcceptRecord> {
-  try {
-    const raw = await get(acceptKey(person));
-    const record = raw ? (JSON.parse(raw) as Partial<AcceptRecord>) : null;
-    if (!record) return { taken: [], declined: [] };
-    return { taken: entries(record.taken), declined: entries(record.declined) };
-  } catch {
-    // Unreachable or unreadable. Everything then reads as waiting, which is the safe way for
-    // this to fail: she is asked again rather than a clean quietly counting as answered.
-    return { taken: [], declined: [] };
-  }
+  const record = (await getJson(acceptKey(person))) as Partial<AcceptRecord> | null;
+  if (!record) return { taken: [], declined: [] };
+  return { taken: entries(record.taken), declined: entries(record.declined) };
 }
 
 /**
@@ -191,17 +194,42 @@ export async function acceptState(person: string, visits: Visit[]): Promise<Acce
  */
 export async function clearAnswer(
   person: string,
-  visits: Visit[],
+  visits: VisitsNow,
   slug: string,
 ): Promise<void> {
-  const record = await read(person);
-  const live = new Set(visits.map((one) => visitSlug(one)));
-  const keep = (list: AcceptEntry[]) => list.filter(([one]) => live.has(one) && one !== slug);
-  await set(
-    acceptKey(person),
-    JSON.stringify({ taken: keep(record.taken), declined: keep(record.declined) } satisfies AcceptRecord),
-    ACCEPT_TTL,
-  );
+  await withLock(lockOf(person), async () => {
+    const record = await read(person);
+    const live = new Set((await now(visits)).map((one) => visitSlug(one)));
+    const keep = (list: AcceptEntry[]) => list.filter(([one]) => live.has(one) && one !== slug);
+    await set(
+      acceptKey(person),
+      JSON.stringify({ taken: keep(record.taken), declined: keep(record.declined) } satisfies AcceptRecord),
+      ACCEPT_TTL,
+    );
+  });
+}
+
+/**
+ * Her visits, or how to read them.
+ *
+ * **A reader, wherever the answer must be about the schedule as it is at the moment of
+ * writing.** Every write of this record happens under her lock, and a list read before the
+ * lock was taken can already be out of date: Paul gives the clean to somebody else, his
+ * route waits for her lock to clear her answer, and meanwhile her own answer goes through
+ * against the schedule she had a moment before. Read inside the lock, her answer about a
+ * clean that is no longer hers is refused, and his clear finds nothing left to undo. A plain
+ * list is still accepted, which is what a caller with nothing to race uses.
+ */
+export type VisitsNow = Visit[] | (() => Promise<Visit[]>);
+
+async function now(visits: VisitsNow): Promise<Visit[]> {
+  return typeof visits === "function" ? visits() : visits;
+}
+
+/** One lock per person, because the record is one per person: her answers never wait on
+ * somebody else's. */
+function lockOf(person: string): string {
+  return `accept:${person}`;
 }
 
 /**
@@ -218,24 +246,30 @@ export async function clearAnswer(
  */
 export async function answerVisit(
   person: string,
-  visits: Visit[],
+  visits: VisitsNow,
   slug: string,
   answer: AcceptAnswer,
 ): Promise<boolean> {
-  const visit = visits.find((one) => visitSlug(one) === slug);
-  if (!visit) return false;
+  // **One answer at a time per person.** Six taps at once each read the record, added their
+  // own row and wrote it all back, and the record kept one or two of the six. Under the lock
+  // each one reads what the one before it wrote.
+  return withLock(lockOf(person), async () => {
+    const list = await now(visits);
+    const visit = list.find((one) => visitSlug(one) === slug);
+    if (!visit) return false;
 
-  const record = await read(person);
-  const live = new Set(visits.map((one) => visitSlug(one)));
-  const keep = (list: AcceptEntry[]) =>
-    list.filter(([one]) => live.has(one) && one !== slug);
-  const taken = keep(record.taken);
-  const declined = keep(record.declined);
-  (answer === "yes" ? taken : declined).push([slug, agreedShape(visit), new Date().toISOString()]);
-  await set(
-    acceptKey(person),
-    JSON.stringify({ taken, declined } satisfies AcceptRecord),
-    ACCEPT_TTL,
-  );
-  return true;
+    const record = await read(person);
+    const live = new Set(list.map((one) => visitSlug(one)));
+    const keep = (entries: AcceptEntry[]) =>
+      entries.filter(([one]) => live.has(one) && one !== slug);
+    const taken = keep(record.taken);
+    const declined = keep(record.declined);
+    (answer === "yes" ? taken : declined).push([slug, agreedShape(visit), new Date().toISOString()]);
+    await set(
+      acceptKey(person),
+      JSON.stringify({ taken, declined } satisfies AcceptRecord),
+      ACCEPT_TTL,
+    );
+    return true;
+  });
 }

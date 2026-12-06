@@ -1,6 +1,6 @@
 import { plainLine } from "./english";
 import { addDays, propertyFromSlug, visitSlug, type Visit } from "./document";
-import { get, historyKey, set } from "./store";
+import { getJson, historyKey, set, withLock } from "./store";
 
 /**
  * The cleans she has already done, kept by this app because the document stops at today.
@@ -57,19 +57,20 @@ function entries(value: unknown): Stored[] {
   );
 }
 
-/** Everything she has done that is still worth keeping, oldest first. */
+/**
+ * Everything she has done that is still worth keeping, oldest first.
+ *
+ * **A store that does not answer is an error, not an empty ledger.** `recordHistory` below
+ * rebuilds the ledger from this and writes it back, and the cleans it has already dropped
+ * from her document exist nowhere else: one failed read was a payslip thread she could never
+ * reach again. A screen that only shows the past can catch this and show less; nothing that
+ * writes may.
+ */
 export async function pastVisits(person: string): Promise<PastVisit[]> {
-  try {
-    const raw = await get(historyKey(person));
-    const stored = raw ? entries((JSON.parse(raw) as { done?: unknown }).done) : [];
-    return stored
-      .map(([slug, date, label, time, house]) => ({ slug, date, label, time, house }))
-      .sort((a, b) => a.date.localeCompare(b.date));
-  } catch {
-    // Unreadable or unreachable. She sees the past her document still carries and nothing
-    // more, which is where she was before this existed.
-    return [];
-  }
+  const record = (await getJson(historyKey(person))) as { done?: unknown } | null;
+  return entries(record?.done)
+    .map(([slug, date, label, time, house]) => ({ slug, date, label, time, house }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**
@@ -81,6 +82,17 @@ export async function pastVisits(person: string): Promise<PastVisit[]> {
  * it answers with what is behind her and nothing else.
  */
 export async function recordHistory(
+  person: string,
+  visits: Visit[],
+  houseOf: (visit: Visit) => string,
+  today: string,
+): Promise<void> {
+  // Under her own lock, because two of her phones opening the app at once each read the
+  // ledger, add their rows and write it all back, and the second would drop the first's.
+  await withLock(`history:${person}`, () => fold(person, visits, houseOf, today));
+}
+
+async function fold(
   person: string,
   visits: Visit[],
   houseOf: (visit: Visit) => string,
@@ -117,6 +129,41 @@ export async function recordHistory(
 /** The entries behind her, which is all a screen may show. */
 export function before(past: PastVisit[], today: string): PastVisit[] {
   return past.filter((one) => one.date < today);
+}
+
+/**
+ * Whether a clean is one of hers that is behind her, out of the ledger.
+ *
+ * What a route asks where a screen offers something on a past clean: her job page and Paul's
+ * page about her both open a clean the run has dropped from her document, and the thread on it
+ * is where the payslip goes. Asked of the same entries those screens show, so a route cannot
+ * refuse what a screen offers, or allow what no screen shows.
+ */
+export async function amongPastCleans(
+  person: string,
+  slug: string,
+  today: string,
+): Promise<boolean> {
+  return before(await pastVisits(person), today).some((one) => one.slug === slug);
+}
+
+/**
+ * Take one clean out of her ledger the moment it leaves her, if it is still ahead of her.
+ *
+ * `fold` does the same the next time she opens the app, by the same rule: a clean that left
+ * her schedule before it happened was never hers. Until 06/12/2026 that was the only place it
+ * happened, so a clean given to somebody else on the Monday, for the Tuesday, stayed in her
+ * ledger if she did not open the app before the Tuesday, and from the Wednesday it was one of
+ * her past cleans, with the thread of the person who did it.
+ */
+export async function forgetAhead(person: string, slug: string, today: string): Promise<void> {
+  await withLock(`history:${person}`, async () => {
+    const past = await pastVisits(person);
+    const kept = past.filter((one) => one.slug !== slug || one.date < today);
+    if (kept.length === past.length) return;
+    const rows: Stored[] = kept.map((one) => [one.slug, one.date, one.label, one.time, one.house]);
+    await set(historyKey(person), JSON.stringify({ done: rows }), HISTORY_TTL);
+  });
 }
 
 /**

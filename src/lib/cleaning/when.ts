@@ -46,7 +46,7 @@
 
 import { sameClean } from "./accept";
 import { visitSlug, type Visit } from "./document";
-import { WHEN_KEY, get, set } from "./store";
+import { WHEN_KEY, getJson, set, withLock } from "./store";
 
 /** One move of a clean's own date and hour. `shape` is what the clean read when it was
  * moved, so a clean that has changed since drops the move instead of holding it. */
@@ -84,8 +84,33 @@ const WHEN_TTL = 60 * 60 * 24 * 400;
  * compose because it is not language. */
 export const MOVED_TIME = /^([01]\d|2[0-3])\.[0-5]\d$/;
 
-/** An ISO calendar date, which is what every date in a document is. */
+/** An ISO calendar date, which is what every date in a document is. The shape only:
+ * `calendarDate` says whether the day exists. */
 export const MOVED_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A date a clean can be moved to, which is one that is on the calendar, or null.
+ *
+ * Until 06/12/2026 only the shape was checked, so 2026-12-32, 2026-13-01 and 9999-99-99 were
+ * all stored. A day that does not exist cannot be said in Thai or in English, so both phones
+ * showed the clean with an hour and no day, and 9999 was never pruned. The date is built and
+ * read back: a day the calendar does not have comes back as another day, and is refused.
+ */
+export function calendarDate(raw: unknown): string | null {
+  if (typeof raw !== "string" || !MOVED_DATE.test(raw)) return null;
+  const [year, month, day] = raw.split("-").map(Number);
+  const built = new Date(Date.UTC(year, month - 1, day));
+  const same =
+    built.getUTCFullYear() === year &&
+    built.getUTCMonth() === month - 1 &&
+    built.getUTCDate() === day;
+  return same ? raw : null;
+}
+
+/** How far ahead a clean can be moved: a year. A schedule runs months ahead, so this is room
+ * and not a rule about the work. It keeps every move inside the four hundred days the record
+ * is kept for, and it means every move is pruned in the end. */
+export const MOVE_AHEAD_DAYS = 365;
 
 /**
  * An hour typed on the admin screen, in the document's own form, or null.
@@ -108,7 +133,12 @@ function entries(value: unknown): Stored[] {
     (one): one is Stored =>
       Array.isArray(one) &&
       (one.length === 5 || one.length === 6) &&
-      one.every((part) => typeof part === "string"),
+      one.every((part) => typeof part === "string") &&
+      // A row moved to a day that does not exist, which the record could take until
+      // 06/12/2026. Read as no move, so the clean is back at its published hour rather than
+      // at an hour with no day, and the next change to the record leaves the row out.
+      calendarDate(one[1]) !== null &&
+      MOVED_TIME.test(one[2]),
   );
 }
 
@@ -127,23 +157,23 @@ export function cleanDayLabel(raw: unknown): string {
 /** A day in words is short. `อังคาร 15 ธค` is twelve characters. */
 export const MAX_DAY_LABEL = 40;
 
-/** Every move of an hour that stands, by the slug of the clean it moves. */
+/**
+ * Every move of an hour that stands, by the slug of the clean it moves.
+ *
+ * **A store that does not answer is an error here**, for the reason src/lib/cleaning/assign.ts
+ * gives for its own record: moving one clean reads this, changes a row and writes it all back,
+ * so "nothing is moved" after a failed read was every other clean put back at its published
+ * hour, and every assignment made against a moved hour lapsing with it.
+ */
 export async function readWhenMoves(): Promise<Map<string, WhenMove>> {
-  try {
-    const raw = await get(WHEN_KEY);
-    const stored = raw ? entries((JSON.parse(raw) as { moved?: unknown }).moved) : [];
-    return new Map(
-      stored.map(([slug, date, time, shape, at, label]) => [
-        slug,
-        { slug, date, time, shape, at, label: label ?? "" },
-      ]),
-    );
-  } catch {
-    // Unreadable or unreachable. Nothing is moved, which is the safe way for this to fail:
-    // every clean reads at the hour the skill published it at, which is the hour the LINE
-    // Note in her hand prints too.
-    return new Map();
-  }
+  const record = (await getJson(WHEN_KEY)) as { moved?: unknown } | null;
+  const stored = entries(record?.moved);
+  return new Map(
+    stored.map(([slug, date, time, shape, at, label]) => [
+      slug,
+      { slug, date, time, shape, at, label: label ?? "" },
+    ]),
+  );
 }
 
 /**
@@ -167,25 +197,32 @@ async function write(moves: Map<string, WhenMove>, today: string): Promise<void>
   await set(WHEN_KEY, JSON.stringify({ moved: kept }), WHEN_TTL);
 }
 
+/** The lock every change to this record is made under, for the reason assign.ts gives. */
+const WHEN_LOCK = "when";
+
 /** Move one clean's date and hour, or move it again. One entry per clean, so the last word
  * wins and a clean is never at two hours. */
 export async function moveWhen(move: Omit<WhenMove, "at">, today: string): Promise<void> {
-  const moves = await readWhenMoves();
-  // Cleaned here as well as at the screen that typed it, so no caller can leave a line break
-  // in a day's words and no row can hold one.
-  moves.set(move.slug, {
-    ...move,
-    label: cleanDayLabel(move.label),
-    at: new Date().toISOString(),
+  await withLock(WHEN_LOCK, async () => {
+    const moves = await readWhenMoves();
+    // Cleaned here as well as at the screen that typed it, so no caller can leave a line
+    // break in a day's words and no row can hold one.
+    moves.set(move.slug, {
+      ...move,
+      label: cleanDayLabel(move.label),
+      at: new Date().toISOString(),
+    });
+    await write(moves, today);
   });
-  await write(moves, today);
 }
 
 /** Put it back at the hour the skill published it at. */
 export async function clearWhen(slug: string, today: string): Promise<void> {
-  const moves = await readWhenMoves();
-  moves.delete(slug);
-  await write(moves, today);
+  await withLock(WHEN_LOCK, async () => {
+    const moves = await readWhenMoves();
+    moves.delete(slug);
+    await write(moves, today);
+  });
 }
 
 /**

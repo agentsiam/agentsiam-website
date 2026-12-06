@@ -77,6 +77,9 @@ export type AccessBlock = DocumentBlock & { property: string | null; ownCode: bo
  * placeholder: a number on a screen is a number somebody dials.
  */
 export type VisitPerson = {
+  /** Her roster key, where the document carries one. What lets a screen say who holds a part
+   * of the job now that Paul has given it to somebody else; never shown. */
+  key?: string;
   name: string;
   roleLabel: string | null;
   phone: string | null;
@@ -107,6 +110,12 @@ export type Visit = {
    * matters: a shape that changed for all of them would ask all of them again.
    */
   movedTo?: string;
+  /**
+   * Who this clean was published to, when Paul has given it to the person whose schedule it
+   * is on. Set by src/lib/cleaning/assign.ts and never by a document; it is how a screen and a
+   * route tell a clean that was given to her from one of her own.
+   */
+  givenBy?: string;
   /** ISO date. What this app sorts and compares on, and the only date arithmetic it does. */
   date: string;
   /** The time as the Note prints it, already inside `line`. Kept because it is structure. */
@@ -236,7 +245,13 @@ function asVisitPeople(value: unknown): VisitPerson[] {
       const e = entry as Record<string, unknown>;
       const name = asString(e.name);
       if (!name) return null;
-      return { name, roleLabel: asString(e.role_label), phone: asString(e.phone) };
+      const key = asString(e.key);
+      return {
+        ...(key ? { key } : {}),
+        name,
+        roleLabel: asString(e.role_label),
+        phone: asString(e.phone),
+      };
     })
     .filter((person): person is VisitPerson => person !== null);
 }

@@ -44,11 +44,14 @@ import {
   enrolFailKey,
   enrolKey,
   get,
+  getJson,
   incr,
   keysUnder,
   pinFailKey,
   pinKey,
   set,
+  setIfPresent,
+  withLock,
 } from "./store";
 
 /**
@@ -190,18 +193,17 @@ export async function spendEnrolToken(
   const record = parse<EnrolRecord>(await get(enrolKey(token)));
   if (!record || !PERSON_KEY.test(record.person)) return { state: "dead" };
 
-  const failures = Number(await get(enrolFailKey(token))) || 0;
-  if (failures >= ENROL_MAX_FAILURES) {
-    await del(enrolKey(token));
-    return { state: "dead" };
-  }
-
-  const answer = await samePin(record.person, pin);
+  const her = await readPin(record.person);
   // No PIN set for her is Paul's to fix and nothing she can get right, so it is not counted
   // against the link.
-  if (answer === "unset") return { state: "unset" };
-  if (answer !== "ok") {
-    const count = await incr(enrolFailKey(token), ENROL_TOKEN_TTL);
+  if (!her) return { state: "unset" };
+
+  // **Counted before it is checked**, for the reason `checkPin` gives: twelve tries sent at
+  // once had eleven wrong PINs checked against a link that dies after five, and the right one
+  // still enrolled a phone. Each try now takes its own number first, and a number past the
+  // limit is never compared with anything.
+  const count = await incr(enrolFailKey(token), ENROL_TOKEN_TTL);
+  if (count > ENROL_MAX_FAILURES || !(await samePin(her, pin))) {
     if (count >= ENROL_MAX_FAILURES) {
       await del(enrolKey(token));
       return { state: "dead" };
@@ -217,28 +219,80 @@ export async function spendEnrolToken(
     lastSeenAt: now,
     agent: agent ? agent.slice(0, 120) : undefined,
   };
-  await set(deviceKey(device), JSON.stringify(stored), DEVICE_TTL);
-  await addToIndex(record.person, device);
+  await enrolInIndex(record.person, device, stored);
   await del(enrolFailKey(token));
   return { state: "ok", person: record.person, device };
 }
 
+/**
+ * The phones enrolled to one person, as ids.
+ *
+ * **An index that cannot be read is an error, not an empty one.** Enrolling a phone reads
+ * this, adds one id and writes it back, so "empty" would be written back as an index holding
+ * only the new phone: every other phone would still open the app and would be gone from
+ * Paul's screen, which is the one place he can revoke it.
+ */
 async function readIndex(person: string): Promise<string[]> {
-  const parsed = parse<unknown>(await get(deviceIndexKey(person)));
+  const parsed = await getJson(deviceIndexKey(person));
   if (!Array.isArray(parsed)) return [];
   return parsed.filter((id): id is string => typeof id === "string" && DEVICE_ID.test(id));
 }
 
-async function addToIndex(person: string, device: string): Promise<void> {
-  const ids = await readIndex(person);
-  if (!ids.includes(device)) ids.push(device);
-  await set(deviceIndexKey(person), JSON.stringify(ids));
+/**
+ * The lock every change to one person's index is made under.
+ *
+ * Enrolling, revoking and the tidy-up in `listDevices` each read the index and write it back
+ * whole, so two of them at once kept only the second one's change. The one that loses
+ * matters: a phone enrolled while another was being revoked could drop out of the index and
+ * keep opening the app, on no screen Paul can revoke it from.
+ */
+const indexLock = (person: string) => `devices:${person}`;
+
+/**
+ * Put a new phone in her index and write its record, as one step under the index lock.
+ *
+ * **Into the index first, then the record.** The index is how Paul's screen lists a phone,
+ * and the record is what makes it open the app. Written the other way round, a store that
+ * failed between the two left a phone that worked and that no screen could list or revoke.
+ * This way round the worst case is an id with no record, which the list drops on sight. Both
+ * under the lock, so the list's tidy-up never sees the id before its record exists and
+ * drops a phone that is about to work.
+ */
+async function enrolInIndex(person: string, device: string, stored: DeviceRecord): Promise<void> {
+  await withLock(indexLock(person), async () => {
+    const ids = await readIndex(person);
+    if (!ids.includes(device)) ids.push(device);
+    await set(deviceIndexKey(person), JSON.stringify(ids));
+    await set(deviceKey(device), JSON.stringify(stored), DEVICE_TTL);
+  });
 }
 
-async function removeFromIndex(person: string, device: string): Promise<void> {
-  const ids = (await readIndex(person)).filter((id) => id !== device);
-  await set(deviceIndexKey(person), JSON.stringify(ids));
+/**
+ * Take ids out of her index whose record has gone. Each one is checked again under the lock,
+ * so an id is only ever dropped for a phone that no longer opens the app.
+ */
+async function dropFromIndex(person: string, candidates: string[]): Promise<void> {
+  await withLock(indexLock(person), async () => {
+    const ids = await readIndex(person);
+    const gone = new Set<string>();
+    for (const id of candidates) {
+      if (!ids.includes(id)) continue;
+      const record = parse<DeviceRecord>(await get(deviceKey(id)));
+      if (!record || record.person !== person) gone.add(id);
+    }
+    if (gone.size === 0) return;
+    await set(deviceIndexKey(person), JSON.stringify(ids.filter((id) => !gone.has(id))));
+  });
 }
+
+/**
+ * The lock a change to one device record is made under.
+ *
+ * Two things rewrite a record whole: a visit moving its last-seen time and Paul naming it.
+ * Each re-reads the record under this lock and writes only if the record is still there, so
+ * neither undoes the other and neither brings back a phone revoked in between.
+ */
+const deviceLock = (device: string) => `device:${device}`;
 
 /* -------------------------------------------------------------------------- *
  * Resolving a phone
@@ -257,42 +311,70 @@ export async function resolveDevice(person: string, device: string): Promise<Dev
   const record = parse<DeviceRecord>(await get(deviceKey(device)));
   if (!record || record.person !== person) return null;
 
-  const last = Date.parse(record.lastSeenAt);
-  if (!Number.isFinite(last) || Date.now() - last > LAST_SEEN_REFRESH_MS) {
-    await set(
-      deviceKey(device),
-      JSON.stringify({ ...record, lastSeenAt: new Date().toISOString() }),
-      DEVICE_TTL,
-    );
+  if (stale(record)) {
+    // **Best effort.** The question this function answers is whether the phone is still
+    // enrolled, and the read above has answered it. A last-seen time that could not be
+    // written is an hour's bookkeeping for Paul's screen, not a reason to refuse her.
+    try {
+      await withLock(deviceLock(device), async () => {
+        const now = parse<DeviceRecord>(await get(deviceKey(device)));
+        if (!now || now.person !== person || !stale(now)) return;
+        // **Only over a record that is still there.** Until 06/12/2026 this was a plain write
+        // of the copy read above, so a phone Paul revoked between that read and this write was
+        // written straight back: it opened the app again, and it was in no index, so no screen
+        // listed it to revoke a second time.
+        await setIfPresent(
+          deviceKey(device),
+          JSON.stringify({ ...now, lastSeenAt: new Date().toISOString() }),
+          DEVICE_TTL,
+        );
+      });
+    } catch {
+      // Written on the next visit instead.
+    }
   }
   return record;
 }
 
-/** Every phone enrolled to one person, newest first, with the ones whose record has gone
- * dropped from the index as they are noticed. */
+/** Whether a record's last-seen time is old enough to move. */
+function stale(record: DeviceRecord): boolean {
+  const last = Date.parse(record.lastSeenAt);
+  return !Number.isFinite(last) || Date.now() - last > LAST_SEEN_REFRESH_MS;
+}
+
+/**
+ * Every phone enrolled to one person, newest first, with the ones whose record has gone
+ * dropped from the index as they are noticed.
+ *
+ * The tidy-up takes out the ids found dead and nothing else, from the index as it reads at
+ * that moment and after checking each one again. Until 06/12/2026 it wrote back the list it
+ * read at the top, which also dropped a phone enrolled while this page was being built.
+ */
 export async function listDevices(
   person: string,
 ): Promise<Array<DeviceRecord & { device: string }>> {
   const ids = await readIndex(person);
   const found: Array<DeviceRecord & { device: string }> = [];
-  const live: string[] = [];
+  const gone: string[] = [];
   for (const id of ids) {
     const record = parse<DeviceRecord>(await get(deviceKey(id)));
-    if (!record || record.person !== person) continue;
-    live.push(id);
+    if (!record || record.person !== person) {
+      gone.push(id);
+      continue;
+    }
     found.push({ ...record, device: id });
   }
-  if (live.length !== ids.length) await set(deviceIndexKey(person), JSON.stringify(live));
+  if (gone.length > 0) await dropFromIndex(person, gone);
   return found.sort((a, b) => b.enrolledAt.localeCompare(a.enrolledAt));
 }
 
 /**
  * Name one enrolment, or remove the name by saving an empty one.
  *
- * Read, amend, write. Safe as a whole-record write because the admin screen is the only
- * writer of a name and the other fields are not his to set, and the one field that moves on
- * its own, lastSeenAt, is only ever moved forward by a visit. The TTL is renewed with it,
- * the same way a visit renews it, which cannot widen access: a cookie past
+ * Read, amend, write, under the record's lock, because a visit moving lastSeenAt rewrites the
+ * same record and the two used to undo each other. Written only over a record that is still
+ * there, so naming a phone at the moment it is revoked cannot bring it back. The TTL is
+ * renewed with it, the same way a visit renews it, which cannot widen access: a cookie past
  * CLEANING_COOKIE_MAX_AGE is refused on its own terms whatever the record says.
  */
 export async function setDeviceLabel(
@@ -301,11 +383,12 @@ export async function setDeviceLabel(
   label: string,
 ): Promise<boolean> {
   if (!PERSON_KEY.test(person) || !DEVICE_ID.test(device)) return false;
-  const record = parse<DeviceRecord>(await get(deviceKey(device)));
-  if (!record || record.person !== person) return false;
-  const named: DeviceRecord = { ...record, label: cleanDeviceLabel(label) || undefined };
-  await set(deviceKey(device), JSON.stringify(named), DEVICE_TTL);
-  return true;
+  return withLock(deviceLock(device), async () => {
+    const record = parse<DeviceRecord>(await get(deviceKey(device)));
+    if (!record || record.person !== person) return false;
+    const named: DeviceRecord = { ...record, label: cleanDeviceLabel(label) || undefined };
+    return setIfPresent(deviceKey(device), JSON.stringify(named), DEVICE_TTL);
+  });
 }
 
 /** Revoke one phone. The cookie on it stops resolving immediately and no lock is touched. */
@@ -314,7 +397,7 @@ export async function revokeDevice(person: string, device: string): Promise<bool
   const record = parse<DeviceRecord>(await get(deviceKey(device)));
   if (!record || record.person !== person) return false;
   await del(deviceKey(device));
-  await removeFromIndex(person, device);
+  await dropFromIndex(person, [device]);
   // Her PIN counter on that phone goes with it, so a re-enrolled phone does not inherit a
   // lockout from the phone that was lost.
   await del(pinFailKey(person, device));
@@ -385,45 +468,58 @@ export async function setPin(person: string, pin: string): Promise<void> {
 }
 
 export async function pinSetAt(person: string): Promise<string | null> {
-  return parse<PinRecord>(await get(pinKey(person)))?.setAt ?? null;
+  return (await readPin(person))?.setAt ?? null;
 }
 
 export type PinCheck = "ok" | "wrong" | "locked" | "unset";
+
+/** Her PIN record, or null when Paul has not set one. */
+async function readPin(person: string): Promise<PinRecord | null> {
+  return parse<PinRecord>(await get(pinKey(person)));
+}
 
 /**
  * Whether this is her PIN. Nothing counted, nothing written, no opinion about tries.
  *
  * The comparison on its own, because two different things now stand in front of a PIN and
  * they count their failures in different places: her phone counts against the phone, an
- * enrolment link counts against the link. Both ask this the same question.
+ * enrolment link counts against the link. Both ask this the same question, and both count
+ * the try before they ask it.
  */
-async function samePin(person: string, pin: string): Promise<PinCheck> {
-  const record = parse<PinRecord>(await get(pinKey(person)));
-  if (!record) return "unset";
-  if (!PIN_SHAPE.test(pin)) return "wrong";
+async function samePin(record: PinRecord, pin: string): Promise<boolean> {
+  if (!PIN_SHAPE.test(pin)) return false;
   const offered = await derive(pin, record.salt, record.iterations);
-  return offered === record.hash ? "ok" : "wrong";
+  return offered === record.hash;
 }
 
 /**
- * Check a PIN, counting the failures in the shared store.
+ * Check a PIN, counting the tries in the shared store.
  *
  * Per person and per phone. Counting per phone rather than per person means a stolen phone
  * cannot lock the owner out of her own codes from somewhere else, and the phone doing the
  * guessing is the one that stops answering.
+ *
+ * **Every try is counted before it is checked**, the right PIN included, and the count is
+ * cleared when the PIN is right. Until 06/12/2026 the count was read first and raised only
+ * after a wrong answer, so tries sent together all read the same low count and were all
+ * checked: a burst of twenty from one phone had seventeen wrong PINs checked against a limit
+ * of five, and still let the right one in. Each try now takes its own number from the store,
+ * and a number past the limit is refused without comparing anything. Tried one at a time the
+ * answers are the same as before: the fifth wrong PIN locks the phone, and a locked phone is
+ * refused whatever it sends until the window ends.
  */
 export async function checkPin(person: string, device: string, pin: string): Promise<PinCheck> {
   if (!PERSON_KEY.test(person) || !DEVICE_ID.test(device)) return "wrong";
 
-  const failures = Number(await get(pinFailKey(person, device))) || 0;
-  if (failures >= PIN_MAX_FAILURES) return "locked";
+  const record = await readPin(person);
+  // Not counted: no PIN set is Paul's to fix and nothing she can get right.
+  if (!record) return "unset";
 
-  const answer = await samePin(person, pin);
-  if (answer === "unset") return "unset";
-  if (answer === "ok") {
+  const count = await incr(pinFailKey(person, device), PIN_LOCK_SECONDS);
+  if (count > PIN_MAX_FAILURES) return "locked";
+  if (await samePin(record, pin)) {
     await del(pinFailKey(person, device));
     return "ok";
   }
-  const count = await incr(pinFailKey(person, device), PIN_LOCK_SECONDS);
   return count >= PIN_MAX_FAILURES ? "locked" : "wrong";
 }

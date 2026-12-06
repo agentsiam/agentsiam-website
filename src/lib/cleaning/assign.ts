@@ -4,12 +4,13 @@ import {
   visitSlug,
   type TeamDocument,
   type Visit,
+  type VisitPerson,
 } from "./document";
 import { sameClean } from "./accept";
 import { plainLine } from "./english";
-import { ASSIGN_KEY, get, readNote, set } from "./store";
+import { ASSIGN_KEY, getJson, readNote, set, withLock } from "./store";
 import { dayWordsOf } from "./thai-date";
-import { applyWhen, readWhenMoves } from "./when";
+import { applyWhen, readWhenMoves, type WhenMove } from "./when";
 
 /**
  * A clean moved from the person it was published to, to somebody else.
@@ -31,11 +32,13 @@ import { applyWhen, readWhenMoves } from "./when";
  * button, it is the second one this evening after a declined clean leaving her screens, and it
  * is in README's known gaps. The app and the Note were identical by construction until today.
  *
- * **A move is about one person's clean and not about the hour.** A slug is the date, the hour
- * and the house, which the cleaner and the laundry run on one job share, so every read checks
- * the person the move was taken from as well as the slug. Paul, 19/11/2026: reassigning the
- * cleaning between Da and Aun does not reassign Ting, and a laundry run Ting has already
- * accepted stands until she cancels it.
+ * **A move is about one person's part of a clean and not about the hour.** A slug is the date,
+ * the hour and the house, which the cleaner and the laundry run on one job share, so a move is
+ * kept and found by the slug and the person it was taken from together. Paul, 19/11/2026:
+ * reassigning the cleaning between Da and Aun does not reassign Ting, and a laundry run Ting
+ * has already accepted stands until she cancels it. Until 06/12/2026 the record kept one move
+ * per slug, so moving Ting's laundry run wrote over the move of Aun's clean on the same job,
+ * and putting either back put back both.
  *
  * **A door code is never moved with the clean.** The access block in a document carries that
  * person's own code for that house, and per-person codes exist so that a lost phone costs one
@@ -77,47 +80,122 @@ function entries(value: unknown): Stored[] {
   );
 }
 
-/** Every move that stands, by the slug of the clean it moves. */
+/**
+ * Where one person's part of one clean is kept: the slug and the person it was taken from.
+ *
+ * Both, because the cleaner and the laundry run on one job share the slug and are moved
+ * separately. Rows were already stored with both and are read exactly as before; what
+ * changed on 06/12/2026 is that two rows with one slug no longer stand in for each other.
+ */
+export function moveKey(slug: string, from: string): string {
+  return `${slug} ${from}`;
+}
+
+/**
+ * Every move that stands, by `moveKey`.
+ *
+ * **A store that does not answer is an error here, never "nothing is moved".** It was the
+ * second until 06/12/2026, on the argument that a clean then reads as belonging to the
+ * person it was published to, which is what the LINE Note says too. That held for a screen
+ * and was a disaster for a write: giving a clean away reads this record, changes one row and
+ * writes the whole record back, so one failed read put every clean Paul had given away back
+ * with the person who turned it down, and answered "ok". The read and the write share this
+ * function, so it throws, and the request fails and says so.
+ *
+ * A row that moves a clean from somebody to herself is read as no move, which is what every
+ * screen already made of it. Only the old one-row-per-slug record wrote one, when giving a
+ * clean back to the person it was published to from another cleaner's card.
+ */
 export async function readAssignments(): Promise<Map<string, Assignment>> {
-  try {
-    const raw = await get(ASSIGN_KEY);
-    const stored = raw ? entries((JSON.parse(raw) as { moved?: unknown }).moved) : [];
-    return new Map(
-      stored.map(([slug, from, to, line, at]) => [slug, { slug, from, to, line, at }]),
-    );
-  } catch {
-    // Unreadable or unreachable. Nothing is moved, which is the safe way for this to fail:
-    // every clean reads as belonging to the person it was published to, which is what the
-    // LINE Note in her hand says too.
-    return new Map();
-  }
+  const record = (await getJson(ASSIGN_KEY)) as { moved?: unknown } | null;
+  const stored = entries(record?.moved).filter(([, from, to]) => from !== to);
+  return new Map(
+    stored.map(([slug, from, to, line, at]) => [moveKey(slug, from), { slug, from, to, line, at }]),
+  );
+}
+
+/**
+ * The later of the day a clean was published for and the day it was moved to.
+ *
+ * What a row is pruned on, the same rule src/lib/cleaning/when.ts keeps for its own record.
+ * Pruning on the published date alone threw away a move made on a clean that had been pushed
+ * forward past it: giving it to somebody else answered "ok" and stored nothing, and a move
+ * already standing vanished on the next write of anything else.
+ */
+function lastDay(slug: string, whens: Map<string, WhenMove>): string {
+  const published = slug.slice(0, 10);
+  const moved = whens.get(slug)?.date;
+  return moved && moved > published ? moved : published;
 }
 
 async function write(moves: Map<string, Assignment>, today: string): Promise<void> {
-  // Pruned by the date in the slug, which is where a visit's date already is. A move for a
-  // clean that has happened is a row nobody will read again.
+  // Read as strictly as the record itself, under the same lock as the write: a failed read
+  // here would prune every move on a clean pushed forward in time.
+  const whens = await readWhenMoves();
   const kept = [...moves.values()]
-    .filter((move) => move.slug.slice(0, 10) >= today)
+    .filter((move) => move.from !== move.to && lastDay(move.slug, whens) >= today)
     .map((move) => [move.slug, move.from, move.to, move.line, move.at] as Stored);
   await set(ASSIGN_KEY, JSON.stringify({ moved: kept }), ASSIGN_TTL);
 }
 
-/** Give one clean to somebody else, or move it again. One entry per clean, so the last word
- * wins and a clean is never on two schedules. */
+/** The lock every change to this record is made under, so two of Paul's moves made at once
+ * are both kept rather than the second writing back a record without the first. */
+const ASSIGN_LOCK = "assign";
+
+/** What came of giving a part of a clean to somebody. */
+export type MoveResult =
+  /** Moved. */
+  | "ok"
+  /** Nothing is published for the person it was to go to, so there is no schedule to put it on. */
+  | "unpublished"
+  /** She already holds a part of this job, and one person cannot hold two parts of one slug. */
+  | "holds";
+
+/**
+ * Give one person's part of a clean to somebody else, or move it on again.
+ *
+ * One row per part, so the last word wins and a part is never on two schedules. **It refuses
+ * to give a part to somebody who already holds one of the same job**: the cleaner and the
+ * laundry run on one job share the slug, and every record this app keeps about a clean, her
+ * answer, the thread, the ledger and the job's own address, is keyed on it, so two parts on
+ * one schedule would be one clean drawn twice and answered once. Checked under the lock, so
+ * two moves made at once cannot both put a part of the same job on one schedule.
+ *
+ * `arriving` runs under the same lock once the move is known to be allowed and before it is
+ * written. It is where the route forgets the answer of the person the clean is reaching, at a
+ * moment when she cannot be answering about it, because it is not on her schedule yet.
+ */
 export async function moveVisit(
   move: Omit<Assignment, "at">,
   today: string,
-): Promise<void> {
-  const moves = await readAssignments();
-  moves.set(move.slug, { ...move, at: new Date().toISOString() });
-  await write(moves, today);
+  arriving?: () => Promise<void>,
+): Promise<MoveResult> {
+  return withLock(ASSIGN_LOCK, async () => {
+    const theirs = await scheduleFor(move.to);
+    if (!theirs) return "unpublished";
+    if (theirs.visits.some((visit) => visitSlug(visit) === move.slug)) return "holds";
+    await arriving?.();
+    const moves = await readAssignments();
+    moves.set(moveKey(move.slug, move.from), { ...move, at: new Date().toISOString() });
+    await write(moves, today);
+    return "ok";
+  });
 }
 
-/** Give it back to the person it was published to. */
-export async function clearMove(slug: string, today: string): Promise<void> {
-  const moves = await readAssignments();
-  moves.delete(slug);
-  await write(moves, today);
+/** Give one person's part of a clean back to her, which is where the skill published it.
+ * `arriving` runs under the lock before the write, for the reason `moveVisit` gives. */
+export async function clearMove(
+  slug: string,
+  from: string,
+  today: string,
+  arriving?: () => Promise<void>,
+): Promise<void> {
+  await withLock(ASSIGN_LOCK, async () => {
+    await arriving?.();
+    const moves = await readAssignments();
+    moves.delete(moveKey(slug, from));
+    await write(moves, today);
+  });
 }
 
 /** Whether this move still stands against the clean as it is published now, by the same test
@@ -135,7 +213,8 @@ export function moveHolds(move: Assignment | undefined, visit: Visit): boolean {
 /** Whether this person's clean has been given to somebody else: the move stands, and it was
  * taken from her. A slug is the date, the hour and the house, so the clean and the laundry run
  * on one job share it, and the laundry colleague of a moved clean has not been moved. Paul's
- * overview asks this; the schedules below ask the same two halves inline. */
+ * overview asks this, with the move found by `moveKey` for her; the schedules below ask the
+ * same two halves inline. */
 export function movedAway(move: Assignment | undefined, person: string, visit: Visit): boolean {
   return Boolean(move && move.from === person && moveHolds(move, visit));
 }
@@ -169,35 +248,37 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
   const moves = await readAssignments();
   if (moves.size === 0) return own;
 
-  const mine = own.visits.filter((visit) => {
-    const move = moves.get(visitSlug(visit));
-    // **Only the person it was taken from loses it.** A slug is the date, the hour and the
-    // house, so the laundry run and the clean on one job share one: without this, moving the
-    // clean from Da to Aun would take Ting's laundry off her screen as well. Paul,
-    // 19/11/2026: reassigning the cleaning does not reassign Ting.
-    if (!move || move.from !== person) return true;
-    return !moveHolds(move, visit) || move.to === person;
-  });
-
-  const donors = new Set(
-    [...moves.values()].filter((move) => move.to === person && move.from !== person).map((m) => m.from),
+  // **Only the person it was taken from loses it.** A slug is the date, the hour and the
+  // house, so the laundry run and the clean on one job share one: the move is found by the
+  // slug and her together, so moving the clean from Da to Aun leaves Ting's laundry where it
+  // is. Paul, 19/11/2026: reassigning the cleaning does not reassign Ting.
+  const mine = own.visits.filter(
+    (visit) => !moveHolds(moves.get(moveKey(visitSlug(visit), person)), visit),
   );
+
+  // Every document read on the way, her own first, so a giver's or a colleague's is read once
+  // and a colleague's name is looked for in her own document before anybody else's.
+  const documents = new Map<string, TeamDocument | null>([[person, published]]);
+  const donors = new Set([...moves.values()].filter((move) => move.to === person).map((m) => m.from));
   const extra: Visit[] = [];
   const properties = [...own.properties];
   for (const donor of donors) {
-    const document = parseDocument(await readNote(donor).catch(() => null));
+    // Read as strictly as her own document. A donor's document that could not be read was
+    // skipped until 06/12/2026, which took the clean off this screen as if it had not been
+    // given to her, and a route reading her schedule then refused her answer about it.
+    const document = parseDocument(await readNote(donor));
+    documents.set(donor, document);
     if (!document) continue;
     for (const visit of applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined)) {
-      const move = moves.get(visitSlug(visit));
-      // The same two-sided check: this donor's own clean, and only if it is this person it
-      // was given to. The donor's laundry colleague shares the slug and is not this.
-      if (!move || move.from !== donor || move.to !== person) continue;
-      if (!moveHolds(move, visit)) continue;
+      const move = moves.get(moveKey(visitSlug(visit), donor));
+      // This donor's own part, and only if it is this person it was given to. The donor's
+      // laundry colleague shares the slug and has a key of her own.
+      if (!move || move.to !== person || !moveHolds(move, visit)) continue;
       // The stored line goes too, not only what the screens draw. Every screen prints
       // `plainLine` now, so this changes nothing on one; what it changes is the line the
       // accept record writes down and the line Paul's own screens print, neither of which
       // should carry the name of the cleaner who turned it down.
-      extra.push({ ...visit, line: plainLine(visit) });
+      extra.push({ ...visit, line: plainLine(visit), givenBy: donor });
       // The house, so her screen can say which gate and put the address on a map. Never the
       // access block beside it: those are her colleague's own door codes.
       const house = document.properties.find((one) => one.id === visit.property);
@@ -205,5 +286,85 @@ export async function scheduleFor(person: string): Promise<TeamDocument | null> 
     }
   }
 
-  return { ...own, visits: sortVisits([...mine, ...extra]), properties };
+  const visits = await withColleaguesNow(person, sortVisits([...mine, ...extra]), moves, whens, documents);
+  return { ...own, visits, properties };
+}
+
+/**
+ * Her visits, with each colleague whose part of the job Paul gave away replaced by the person
+ * who has it now.
+ *
+ * The people on a visit are published with it, so until 06/12/2026 the laundry run beside a
+ * clean that had been given from Aun to Da still read "cleaning: Aun", with Aun's number, and
+ * would have rung the wrong woman about the right house. A colleague is replaced only where
+ * the move of her part still stands against her own copy of the clean, which takes reading
+ * her document; the person who has it now is named from the people on this person's own
+ * visits first, then from anybody else's, and from her own document's name with no number
+ * when nobody's visits carry her.
+ */
+async function withColleaguesNow(
+  person: string,
+  visits: Visit[],
+  moves: Map<string, Assignment>,
+  whens: Map<string, WhenMove>,
+  documents: Map<string, TeamDocument | null>,
+): Promise<Visit[]> {
+  const slugs = new Set(visits.map((visit) => visitSlug(visit)));
+  const elsewhere = [...moves.values()].filter((move) => move.from !== person && slugs.has(move.slug));
+  if (elsewhere.length === 0) return visits;
+
+  const documentOf = async (who: string): Promise<TeamDocument | null> => {
+    if (!documents.has(who)) documents.set(who, parseDocument(await readNote(who)));
+    return documents.get(who) ?? null;
+  };
+
+  // Who holds each part now, by `moveKey`, for the moves that still stand.
+  const holder = new Map<string, string>();
+  for (const move of elsewhere) {
+    const document = await documentOf(move.from);
+    if (!document) continue;
+    const theirs = applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined).find(
+      (visit) => visitSlug(visit) === move.slug,
+    );
+    if (theirs && moveHolds(move, theirs)) holder.set(moveKey(move.slug, move.from), move.to);
+  }
+  if (holder.size === 0) return visits;
+
+  const named = new Map<string, Omit<VisitPerson, "roleLabel">>();
+  const personNamed = async (who: string): Promise<Omit<VisitPerson, "roleLabel">> => {
+    const known = named.get(who);
+    if (known) return known;
+    let found: Omit<VisitPerson, "roleLabel"> | null = null;
+    for (const document of documents.values()) {
+      for (const visit of document?.visits ?? []) {
+        const entry = visit.with.find((one) => one.key === who);
+        if (entry) {
+          found = { key: who, name: entry.name, phone: entry.phone };
+          break;
+        }
+      }
+      if (found) break;
+    }
+    found ??= { key: who, name: (await documentOf(who))?.name ?? who, phone: null };
+    named.set(who, found);
+    return found;
+  };
+
+  const changed: Visit[] = [];
+  for (const visit of visits) {
+    const slug = visitSlug(visit);
+    if (!visit.with.some((one) => one.key && holder.has(moveKey(slug, one.key)))) {
+      changed.push(visit);
+      continue;
+    }
+    const people: VisitPerson[] = [];
+    for (const one of visit.with) {
+      const now = one.key ? holder.get(moveKey(slug, one.key)) : undefined;
+      if (!now) people.push(one);
+      // Her part of the job is the one she is doing, not a colleague's.
+      else if (now !== person) people.push({ ...(await personNamed(now)), roleLabel: one.roleLabel });
+    }
+    changed.push({ ...visit, with: people });
+  }
+  return changed;
 }

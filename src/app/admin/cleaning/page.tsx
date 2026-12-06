@@ -8,7 +8,13 @@ import {
 import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
-import { movedAway, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
+import {
+  moveKey,
+  movedAway,
+  readAssignments,
+  scheduleFor,
+  type Assignment,
+} from "@/lib/cleaning/assign";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -25,6 +31,7 @@ import { englishLine } from "@/lib/cleaning/english";
 import { ADMIN_CLEANING, adminCleaningPersonPath } from "@/lib/cleaning/routes";
 import { readNote, storeProblem } from "@/lib/cleaning/store";
 import { dayWordsOf } from "@/lib/cleaning/thai-date";
+import { applyWhen, readWhenMoves, type WhenMove } from "@/lib/cleaning/when";
 
 /**
  * Paul's board: the next two weeks of cleans, one card per job, everyone on it and how each of
@@ -47,7 +54,11 @@ import { dayWordsOf } from "@/lib/cleaning/thai-date";
  * **The "turned down" and "moved" lists still read the published documents**, exactly as they
  * did before, because they are the one place that has to show what the skill said before
  * anybody moved anything. The skill does not read the app's moves: that is open in the product
- * system, and these two lists say so in their own words until it is fixed.
+ * system, and these two lists say so in their own words until it is fixed. **Each clean is read
+ * at the hour it stands at now**, though, because that is the clean she answered about. Read at
+ * its published hour, as it was until 06/12/2026, a refusal of a clean Paul had moved in time
+ * matched nothing and was missing from the list: on its day card only, inside the fortnight,
+ * and nowhere at all beyond it.
  *
  * Never a door code. Whether a person has her own code for a house is read, as before, only
  * to warn before a clean is given to somebody who would see the job and not the number.
@@ -146,17 +157,36 @@ export default async function AdminCleaningBoardPage() {
   const today = todayInBangkok();
   const last = addDays(today, BOARD_DAYS - 1);
 
+  // **A read that failed is named on the screen, not drawn as nothing.** This page writes
+  // nothing, so showing what it could read is safe; what is not safe is a board that looks
+  // complete. A failed read of the moves drew every clean Paul had given away back under the
+  // person who turned it down, which invites giving it away a second time.
+  const unread: string[] = [];
+  const nothing =
+    <T,>(what: string, fallback: T) =>
+    (): T => {
+      unread.push(what);
+      return fallback;
+    };
+
   // Both views of every person: what the skill published, and what is in force now.
   const published = new Map<string, TeamDocument>();
   const schedules = new Map<string, TeamDocument>();
   for (const person of people) {
-    const document = parseDocument(await readNote(person).catch(() => null));
+    const document = parseDocument(
+      await readNote(person).catch(nothing(`${person}'s published schedule`, null)),
+    );
     if (document) published.set(person, document);
-    const schedule = await scheduleFor(person).catch(() => null);
+    const schedule = await scheduleFor(person).catch(nothing(`${person}'s schedule`, null));
     if (schedule) schedules.set(person, schedule);
   }
 
-  const moves = await readAssignments().catch(() => new Map());
+  const moves = await readAssignments().catch(
+    nothing("the cleans given to somebody else", new Map<string, Assignment>()),
+  );
+  const whens = await readWhenMoves().catch(
+    nothing("the cleans moved to another hour", new Map<string, WhenMove>()),
+  );
 
   /** Who could take this clean: everyone with a schedule to merge it into, her own name first,
    * which asks her again rather than moving anything. Codes never travel with a clean, so
@@ -183,11 +213,13 @@ export default async function AdminCleaningBoardPage() {
   }> = [];
   let waitingCount = 0;
   for (const [person, schedule] of schedules) {
-    const state = await acceptState(person, schedule.visits).catch(() => ({
-      waiting: new Set<string>(),
-      takenAt: new Map<string, string>(),
-      declinedAt: new Map<string, string>(),
-    }));
+    const state = await acceptState(person, schedule.visits).catch(
+      nothing(`${person}'s answers`, {
+        waiting: new Set<string>(),
+        takenAt: new Map<string, string>(),
+        declinedAt: new Map<string, string>(),
+      }),
+    );
     for (const visit of schedule.visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
@@ -204,7 +236,6 @@ export default async function AdminCleaningBoardPage() {
         }
       }
       if (visit.date > last) continue;
-      const move = moves.get(slug);
       const seat: Seat = {
         person,
         role: schedule.role,
@@ -215,7 +246,7 @@ export default async function AdminCleaningBoardPage() {
             : status === "accepted"
               ? (state.takenAt.get(slug) ?? null)
               : null,
-        givenBy: move && move.to === person && move.from !== person ? move.from : null,
+        givenBy: visit.givenBy ?? null,
         movedWhen: Boolean(visit.movedTo),
         visit,
       };
@@ -288,14 +319,15 @@ export default async function AdminCleaningBoardPage() {
     at: string;
   }> = [];
   for (const [person, document] of published) {
-    const { declinedAt } = await acceptState(person, document.visits).catch(() => ({
-      declinedAt: new Map<string, string>(),
-    }));
-    for (const visit of document.visits) {
+    const visits = applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined);
+    const { declinedAt } = await acceptState(person, visits).catch(
+      nothing(`${person}'s answers`, { declinedAt: new Map<string, string>() }),
+    );
+    for (const visit of visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
       const house = propertyOf(document, visit)?.name ?? null;
-      const move = moves.get(slug);
+      const move = moves.get(moveKey(slug, person));
       if (move && movedAway(move, person, visit)) {
         moved.push({ from: person, to: move.to, slug, line: englishLine(visit), date: visit.date, house, at: move.at });
         continue;
@@ -324,6 +356,15 @@ export default async function AdminCleaningBoardPage() {
       {failure ? (
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {failure}
+        </p>
+      ) : null}
+      {unread.length > 0 ? (
+        <p
+          role="alert"
+          className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red"
+        >
+          The store did not answer for {[...new Set(unread)].join(", ")}, so this board is
+          missing them. Nothing was changed. Reload the page before moving anything.
         </p>
       ) : null}
       {!failure && schedules.size === 0 ? (
@@ -425,7 +466,7 @@ export default async function AdminCleaningBoardPage() {
           </p>
           <ul className="mt-3 space-y-2">
             {moved.map((one) => (
-              <li key={one.slug} className="rounded-box bg-bg p-3 text-sm">
+              <li key={`${one.from}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
                   {one.house ? `${one.house} · ` : ""}
@@ -435,7 +476,7 @@ export default async function AdminCleaningBoardPage() {
                   </Link>{" "}
                   on {stamp(one.at)}
                 </p>
-                <CleaningUndoMove slug={one.slug} to={one.to} />
+                <CleaningUndoMove slug={one.slug} from={one.from} />
               </li>
             ))}
           </ul>

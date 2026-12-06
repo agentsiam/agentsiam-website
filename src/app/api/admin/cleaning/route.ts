@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { agreedShape, clearAnswer } from "@/lib/cleaning/accept";
-import { clearMove, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
+import { clearMove, moveKey, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
+import { amongPastCleans, forgetAhead } from "@/lib/cleaning/history";
 import {
   PIN_SHAPE,
   createEnrolToken,
@@ -11,9 +12,10 @@ import {
   setDeviceLabel,
   setPin,
 } from "@/lib/cleaning/devices";
-import { findVisit, parseDocument, todayInBangkok } from "@/lib/cleaning/document";
+import { addDays, findVisit, todayInBangkok, type Visit } from "@/lib/cleaning/document";
 import {
-  MOVED_DATE,
+  MOVE_AHEAD_DAYS,
+  calendarDate,
   cleanDayLabel,
   cleanTime,
   clearWhen,
@@ -22,7 +24,7 @@ import {
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { cleaningEnrolPath } from "@/lib/cleaning/routes";
 import { PERSON_KEY } from "@/lib/cleaning/session";
-import { readNote, storeProblem } from "@/lib/cleaning/store";
+import { CleaningStoreError, storeProblem } from "@/lib/cleaning/store";
 
 export const runtime = "nodejs";
 
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
   const problem = storeProblem();
   if (problem) return NextResponse.json({ error: problem }, { status: 503 });
 
-  let body: {
+  type Sent = {
     action?: unknown;
     person?: unknown;
     device?: unknown;
@@ -66,11 +68,22 @@ export async function POST(request: Request) {
     /** A comment to everyone on the job rather than to this person alone. Only `true` counts. */
     everyone?: unknown;
   };
+  let sent: unknown;
   try {
-    body = (await request.json()) as typeof body;
+    sent = await request.json();
   } catch {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  // JSON that is not an object parses without complaint and has no fields to read. Until
+  // 06/12/2026 a body of `null` got as far as reading the person off it, which threw outside
+  // every handler below and answered an empty 500.
+  if (typeof sent !== "object" || sent === null || Array.isArray(sent)) {
+    return NextResponse.json(
+      { error: "Malformed request. Send the action as a JSON object." },
+      { status: 400 },
+    );
+  }
+  const body = sent as Sent;
 
   const person = typeof body.person === "string" ? body.person : "";
   if (!PERSON_KEY.test(person)) {
@@ -92,19 +105,42 @@ export async function POST(request: Request) {
       return NextResponse.json({ url: enrolUrl(request, token) });
     }
 
-    // **Moving a clean, and putting it back.** `person` is the one it was published to, which
-    // is how every other action here names the person it is about. The clean is checked against
-    // her published document rather than against what she is shown, because a clean already
-    // moved once is no longer on her screens and moving it on is exactly what this is for.
+    // **Moving a clean, and putting it back.** `person` is whoever's card the control is on, and
+    // the clean is checked against her schedule as she sees it, because a clean already given
+    // to her is not in her published document and moving it on is exactly what this is for.
+    //
+    // **A part of a clean, not the clean.** The cleaner and the laundry run on one job share its
+    // slug, so what moves is the part of the person it was published to: hers, or, where it was
+    // given to her, the giver's. Until 06/12/2026 a move was found by the slug alone, so moving
+    // Ting's laundry run wrote over the move of Aun's clean on the same job.
+    //
+    // **Answers are forgotten where a clean arrives.** Whoever it reaches is asked about it
+    // afresh: until 06/12/2026 a clean given back to somebody arrived with the yes she had given
+    // before it left, already accepted, with no buttons. That clear is made under the lock the
+    // move is written under, so she cannot answer in between. Where a clean leaves, her answer
+    // is tidied away after the move: she can no longer see it, and a clean that comes back to
+    // her arrives through one of the clears above.
     if (body.action === "assign" || body.action === "unassign") {
       const slug = typeof body.slug === "string" ? body.slug : "";
       if (!VISIT_SLUG.test(slug)) {
         return NextResponse.json({ error: "That is not a job." }, { status: 400 });
       }
+      const today = todayInBangkok();
+
+      // **Giving it back**, from the list of moved cleans. `person` is the one it was published
+      // to. A page loaded before 06/12/2026 sends the one it was given to instead, so that is
+      // looked for too rather than answering "ok" and moving nothing.
       if (body.action === "unassign") {
-        await clearMove(slug, todayInBangkok());
+        const moves = await readAssignments();
+        const move =
+          moves.get(moveKey(slug, person)) ??
+          [...moves.values()].find((one) => one.slug === slug && one.to === person);
+        if (!move) return NextResponse.json({ ok: true });
+        await clearMove(slug, move.from, today, () => clearAnswer(move.from, visitsOf(move.from), slug));
+        await tidyLeaving(move.to, slug, today);
         return NextResponse.json({ ok: true });
       }
+
       const to = typeof body.to === "string" ? body.to : "";
       if (!PERSON_KEY.test(to)) {
         return NextResponse.json({ error: "That is not a roster key." }, { status: 400 });
@@ -117,30 +153,52 @@ export async function POST(request: Request) {
       if (!visit) {
         return NextResponse.json({ error: "That person has no such job." }, { status: 404 });
       }
-      // **Giving it back to the person who turned it down.** Paul, 19/11/2026: it does not have
-      // to go to somebody else. There is nothing to move, so what happens instead is that her
-      // answer is forgotten and the clean reaches her again as new work, and any move somebody
-      // else was holding it under is cleared with it.
+      // **Who loses it stays the person it was published to**, however many times it moves.
+      // The schedule run keeps publishing that clean to her on every run, so she is the one it
+      // has to be taken off; recording the last holder instead would hand it back to the first
+      // one the next time anybody looked.
+      const from = visit.givenBy ?? person;
+
+      // **Asking her again.** Paul, 19/11/2026: it does not have to go to somebody else. There
+      // is nothing to move, so her answer is forgotten and the clean reaches her again as new
+      // work. On a clean of her own, a move that has lapsed is cleared with it, so it cannot
+      // come back into force if the clean changes back; on one given to her, the move is what
+      // puts it in front of her and stays.
       if (to === person) {
-        await clearMove(slug, todayInBangkok());
-        await clearAnswer(person, hers?.visits ?? [], slug);
+        if (from === person) await clearMove(slug, person, today);
+        await clearAnswer(person, visitsOf(person), slug);
         return NextResponse.json({ ok: true });
       }
-      // She has to have a schedule of her own to receive it: a moved clean is merged into a
-      // published document, and there is nothing to merge it into otherwise.
-      if (!(await readNote(to).catch(() => null))) {
+
+      // **Back to the person it was published to**, from the card of the one holding it.
+      if (to === from) {
+        await clearMove(slug, from, today, () => clearAnswer(from, visitsOf(from), slug));
+        await tidyLeaving(person, slug, today);
+        return NextResponse.json({ ok: true });
+      }
+
+      // **To somebody else.** A read that failed is not "nothing published": it throws, and the
+      // answer says the store did not answer rather than something untrue about her schedule.
+      const result = await moveVisit({ slug, from, to, line: agreedShape(visit) }, today, () =>
+        clearAnswer(to, visitsOf(to), slug),
+      );
+      if (result === "unpublished") {
         return NextResponse.json(
           { error: `Nothing is published for ${to}, so there is no schedule to add it to.` },
           { status: 409 },
         );
       }
-      // **Who loses it stays the person it was published to**, however many times it moves.
-      // The schedule run keeps publishing that clean to her on every run, so she is the one it
-      // has to be taken off; recording the last holder instead would hand it back to the first
-      // one the next time anybody looked.
-      const standing = (await readAssignments()).get(slug);
-      const from = standing?.from ?? person;
-      await moveVisit({ slug, from, to, line: agreedShape(visit) }, todayInBangkok());
+      if (result === "holds") {
+        return NextResponse.json(
+          {
+            error:
+              `${to} already has a part in this job, and one person cannot hold two. ` +
+              `Give hers to somebody else first.`,
+          },
+          { status: 409 },
+        );
+      }
+      await tidyLeaving(person, slug, today);
       return NextResponse.json({ ok: true });
     }
 
@@ -164,17 +222,26 @@ export async function POST(request: Request) {
         await clearWhen(slug, today);
         return NextResponse.json({ ok: true });
       }
-      const date = typeof body.date === "string" ? body.date : "";
+      const date = calendarDate(body.date);
       const time = cleanTime(body.time);
-      if (!MOVED_DATE.test(date) || !time) {
+      if (!date || !time) {
         return NextResponse.json(
-          { error: "A move needs a date and an hour written like 15.00." },
+          {
+            error:
+              "A move needs a date that is on the calendar, written like 2026-12-15, and an hour written like 15.00.",
+          },
           { status: 400 },
         );
       }
       if (date < today) {
         return NextResponse.json(
           { error: "That date has gone, so nobody would ever see the clean." },
+          { status: 409 },
+        );
+      }
+      if (date > addDays(today, MOVE_AHEAD_DAYS)) {
+        return NextResponse.json(
+          { error: "That date is more than a year away. Pick one within the next year." },
           { status: 409 },
         );
       }
@@ -233,10 +300,17 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-      // Her own document decides which jobs exist, exactly as it does on her phone. Paul
-      // cannot start a thread on a job she does not have.
-      const document = parseDocument(await readNote(person));
-      if (!document || !findVisit(document.visits, slug)) {
+      // Her own schedule decides which jobs exist, exactly as it does on her phone. Paul
+      // cannot start a thread on a job she does not have. Her schedule as she sees it, moves
+      // included, and her past cleans out of the ledger, because those are the cleans his
+      // page about her offers a comment on: until 06/12/2026 this read her published document
+      // alone, so a clean given to her, and a past clean the run had dropped, which is where
+      // the payslip goes, were both refused.
+      const hers = await scheduleFor(person);
+      const known =
+        (hers !== null && findVisit(hers.visits, slug) !== null) ||
+        (await amongPastCleans(person, slug, todayInBangkok()));
+      if (!hers || !known) {
         return NextResponse.json({ error: "That person has no such job." }, { status: 404 });
       }
       const result = await addComment(slug, {
@@ -262,6 +336,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
   } catch (error) {
+    // **A store that did not answer changed nothing**, and says so. Every action above reads
+    // before it writes and a failed read throws before the write, so this is a promise the
+    // code keeps rather than a hope. Told apart from any other failure because the remedy is
+    // different: this one is "try again", anything else is a bug.
+    if (error instanceof CleaningStoreError) {
+      return NextResponse.json(
+        { error: `The store did not answer, so nothing was changed. Try again. (${error.message})` },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "That did not work." },
       { status: 500 },
@@ -269,6 +353,37 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+}
+
+/** Her visits as they are at the moment her answers are rewritten, read under her own lock
+ * by `clearAnswer`, so the clear is made against her schedule after the move rather than
+ * before it. */
+function visitsOf(person: string): () => Promise<Visit[]> {
+  return async () => (await scheduleFor(person))?.visits ?? [];
+}
+
+/**
+ * Tidy up after a clean that has just left her schedule, if the store answers: forget her
+ * answer about it, and take it out of her ledger while it is still ahead of her.
+ *
+ * Best effort, because the move it follows has been made and the request has to say so. An
+ * answer left behind is harmless: no screen reads an answer about a clean she does not hold,
+ * the next answer she gives prunes it, and a clean that comes back to her has its answer
+ * forgotten as it arrives. A ledger row left behind goes the next time she opens the app, and
+ * no screen shows it before its day; what this adds is the case where she does not open the
+ * app before that day, after which it would read as a clean she did.
+ */
+async function tidyLeaving(person: string, slug: string, today: string): Promise<void> {
+  try {
+    await clearAnswer(person, visitsOf(person), slug);
+  } catch {
+    // Pruned on her next answer instead.
+  }
+  try {
+    await forgetAhead(person, slug, today);
+  } catch {
+    // Dropped the next time she opens the app, which is enough if that is before the clean.
+  }
 }
 
 /**

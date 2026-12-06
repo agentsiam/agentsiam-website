@@ -21,7 +21,7 @@
  */
 
 import type { Visit } from "./document";
-import { get, seenKey, set } from "./store";
+import { getJson, seenKey, set } from "./store";
 
 /** Ninety days. Long enough that a quiet month does not reset her markers, short enough
  * that an abandoned app stops holding her job lines. */
@@ -66,14 +66,16 @@ export async function visitsDigest(visits: Visit[]): Promise<string> {
     .join("");
 }
 
+/**
+ * What has changed since she last looked.
+ *
+ * A store that does not answer throws. It read as a first open until 06/12/2026, which drew
+ * no markers, and the screen then told the store she had seen everything: the lines she had
+ * not read lost their markers for good. The page that asks fails instead, so nothing is
+ * recorded from a screen that could not say what had changed.
+ */
 export async function sinceLastSeen(person: string, visits: Visit[]): Promise<SeenState> {
-  let record: SeenRecord | null = null;
-  try {
-    const raw = await get(seenKey(person));
-    record = raw ? (JSON.parse(raw) as SeenRecord) : null;
-  } catch {
-    record = null;
-  }
+  const record = (await getJson(seenKey(person))) as SeenRecord | null;
   if (!record || !Array.isArray(record.visits)) {
     return { changed: new Set(), lastOpened: null };
   }

@@ -8,7 +8,7 @@ import {
   type Comment,
   type CommentAuthor,
 } from "./comment-shape";
-import { get, keysUnder, set } from "./store";
+import { get, keysUnder, set, withLock } from "./store";
 
 /**
  * A conversation about one clean, between the person doing it and AgentSiam.
@@ -38,7 +38,9 @@ import { get, keysUnder, set } from "./store";
  *     would otherwise mean one of them silently losing what they wrote, and the case this
  *     exists for is exactly two people talking at once.
  *   - **A cap per thread and a cap per comment.** A phone somebody else is holding cannot
- *     fill the store, and nothing here holds an essay.
+ *     fill the store, and nothing here holds an essay. The thread's count and the write that
+ *     follows it run under one lock per thread, since 06/12/2026: counted apart from the
+ *     write, fifteen comments sent at once to a thread five short of the cap took it past.
  *   - **A deadline.** Longer than the schedule's, because a conversation about a clean
  *     outlives the schedule it was on, and short enough that this does not become a filing
  *     cabinet nobody empties.
@@ -139,31 +141,36 @@ export async function addComment(
   // this was asked for. Nothing at all is not.
   if (!body && images.length === 0) return "empty";
 
-  const existing = await keysUnder(threadPrefix(slug));
-  if (existing.length >= MAX_COMMENTS) return "full";
+  // The count and the write together, under the thread's own lock. The comments themselves
+  // stay one key each, so this lock guards the cap and nothing else: two people writing at
+  // once still both get written, one after the other.
+  return withLock(`comment:${slug}`, async (): Promise<AddResult> => {
+    const existing = await keysUnder(threadPrefix(slug));
+    if (existing.length >= MAX_COMMENTS) return "full";
 
-  const at = new Date();
-  // The millisecond, so the key sorts, and six random characters so two people writing in
-  // the same millisecond cannot write over each other.
-  const id = `${at.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
-  const to = comment.to ?? null;
-  const stored: Omit<Comment, "id"> = {
-    at: at.toISOString(),
-    by: comment.by,
-    name: comment.name,
-    body,
-    images,
-    to,
-  };
-  // The photos' owner first, so there is no moment when a private photo is on a comment and
-  // the route that serves it does not yet know whose it is.
-  if (to) {
-    for (const path of images) {
-      await set(`${PRIVATE_PHOTO_PREFIX}${path}`, to, COMMENT_TTL_SECONDS);
+    const at = new Date();
+    // The millisecond, so the key sorts, and six random characters so two people writing in
+    // the same millisecond cannot write over each other.
+    const id = `${at.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
+    const to = comment.to ?? null;
+    const stored: Omit<Comment, "id"> = {
+      at: at.toISOString(),
+      by: comment.by,
+      name: comment.name,
+      body,
+      images,
+      to,
+    };
+    // The photos' owner first, so there is no moment when a private photo is on a comment
+    // and the route that serves it does not yet know whose it is.
+    if (to) {
+      for (const path of images) {
+        await set(`${PRIVATE_PHOTO_PREFIX}${path}`, to, COMMENT_TTL_SECONDS);
+      }
     }
-  }
-  await set(`${threadPrefix(slug)}${id}`, JSON.stringify(stored), COMMENT_TTL_SECONDS);
-  return "ok";
+    await set(`${threadPrefix(slug)}${id}`, JSON.stringify(stored), COMMENT_TTL_SECONDS);
+    return "ok";
+  });
 }
 
 /** The one person who may open a photo on a private comment, or null for a shared one. */

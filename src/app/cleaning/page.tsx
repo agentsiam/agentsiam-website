@@ -60,14 +60,11 @@ export default async function SchedulePage() {
   const lang = await teamLang();
   const t = teamStrings(lang);
 
-  let document = null;
-  try {
-    document = await scheduleFor(holder.person);
-  } catch {
-    // The store is unreachable, or what is under her key is not readable. She cannot act on
-    // either, so she gets the one message she can act on.
-    document = null;
-  }
+  // **A store that did not answer throws past this page**, to src/app/cleaning/error.tsx, and
+  // never becomes a page saying she has no schedule. It became one until 06/12/2026, and that
+  // page was answered 200, so the service worker saved it over the schedule it keeps for a
+  // house with no signal. An error is not saved, and the worker answers it with that copy.
+  const document = await scheduleFor(holder.person);
 
   if (!document) {
     return (
@@ -80,7 +77,7 @@ export default async function SchedulePage() {
   // The gate. Her name is shown above it, from her own document, because a phone that has
   // just been enrolled should say whose it is before it asks for anything.
   if (!(await pinGiven(holder))) {
-    const set = await pinSetAt(holder.person).catch(() => null);
+    const set = await pinSetAt(holder.person);
     return (
       <main lang={document.lang}>
         {set ? (
@@ -95,11 +92,9 @@ export default async function SchedulePage() {
   const today = todayInBangkok();
   // How she has answered her cleans. Read before anything is drawn, because it decides whether
   // this screen renders at all and which visits are hers to see.
-  const state = await acceptState(holder.person, document.visits).catch(() => ({
-    waiting: new Set<string>(),
-    takenAt: new Map<string, string>(),
-    declinedAt: new Map<string, string>(),
-  }));
+  // A store that did not answer throws here too: read as "nothing answered", it sent her to
+  // the new-work screen with every clean she had already answered back on it.
+  const state = await acceptState(holder.person, document.visits);
   // **Anything new holds her on its own screen first.** Paul, 18/11/2026: the accept screen
   // has to be a different screen from the calendar and the list, so that she answers all of
   // the new work before she goes into her schedule. Only cleans from today onwards count: a
@@ -126,7 +121,7 @@ export default async function SchedulePage() {
   // Anything the document still carries wins, because it is the published row; the ledger
   // fills in behind it. src/lib/cleaning/history.ts says why the app may hold this at all.
   const live = new Set(visits.map((visit) => visitSlug(visit)));
-  const past = before(await pastVisits(holder.person).catch(() => []), today).filter(
+  const past = before(await pastVisits(holder.person), today).filter(
     (one) => !live.has(one.slug),
   );
   const pastHouses = new Map(past.map((one) => [one.slug, one.house]));

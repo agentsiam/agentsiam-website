@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { checkPin } from "@/lib/cleaning/devices";
-import { currentHolder } from "@/lib/cleaning/guard";
+import { holderForRoute } from "@/lib/cleaning/guard";
 import {
   CLEANING_PIN_COOKIE,
   CLEANING_PIN_MAX_AGE,
@@ -24,12 +24,13 @@ export const runtime = "nodejs";
  * Counting per phone rather than per person means the phone doing the guessing is the one
  * that stops answering, and a stolen handset cannot lock its owner out of her own codes.
  *
- * The answer says which of three things happened, in one word, and nothing else: no tries
- * remaining, no PIN set, or wrong. The wording the team reads is her own copy, chosen on
- * the client from that word.
+ * The answer says which of four things happened, in one word, and nothing else: no tries
+ * remaining, no PIN set, wrong, or the store did not answer. The wording the team reads is
+ * her own copy, chosen on the client from that word.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return NextResponse.json({ state: "unavailable" }, { status: 503 });
   if (!holder) return NextResponse.json({ state: "no-device" }, { status: 401 });
 
   let pin = "";
@@ -44,7 +45,10 @@ export async function POST(request: Request) {
   try {
     state = await checkPin(holder.person, holder.device, pin);
   } catch {
-    return NextResponse.json({ state: "wrong" }, { status: 503 });
+    // **Not "wrong".** It was, until 06/12/2026, so a store that did not answer told her the
+    // PIN she had typed correctly was not her code. Nothing was checked and nothing counted,
+    // and the form says to try again.
+    return NextResponse.json({ state: "unavailable" }, { status: 503 });
   }
 
   if (state !== "ok") {

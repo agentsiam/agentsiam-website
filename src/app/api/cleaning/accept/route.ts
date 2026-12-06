@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { answerVisit, type AcceptAnswer } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { VISIT_SLUG } from "@/lib/cleaning/comment-shape";
-import { currentHolder, pinGiven } from "@/lib/cleaning/guard";
+import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
 
 export const runtime = "nodejs";
 
@@ -15,10 +15,11 @@ export const runtime = "nodejs";
  * the thread on the job screen, which is already the place on these phones where somebody types.
  *
  * The same four gates the comment route describes, for the same reasons, and the third is
- * again the one that matters: the slug is checked against her own published document, so a
- * guessed slug cannot write a row about a clean that is not hers. `answerVisit` checks it a
- * second time against the same list, because a route that trusts its own earlier check is a
- * route that stops checking the day somebody refactors it.
+ * again the one that matters: the slug is checked against her own schedule, so a guessed slug
+ * cannot write a row about a clean that is not hers. Since 06/12/2026 `answerVisit` makes that
+ * check itself, reading her schedule under the lock it writes under, because a schedule read
+ * before the lock could already be out of date: Paul giving the clean away at that moment
+ * used to leave both of them told "ok".
  *
  * No rate limit, unlike the comment route. There are at most a few dozen cleans on a
  * schedule, answering one twice is the same row written twice, and the write is bounded by
@@ -29,7 +30,8 @@ export const runtime = "nodejs";
  * store already holds.
  */
 export async function POST(request: Request) {
-  const holder = await currentHolder();
+  const holder = await holderForRoute();
+  if (holder === "unavailable") return storeUnavailable();
   if (!holder) return NextResponse.json({ ok: false }, { status: 401 });
   if (!(await pinGiven(holder))) return NextResponse.json({ ok: false }, { status: 403 });
 
@@ -46,19 +48,19 @@ export async function POST(request: Request) {
   }
   if (!VISIT_SLUG.test(slug) || !answer) return NextResponse.json({ ok: false }, { status: 400 });
 
-  let document = null;
   try {
-    document = await scheduleFor(holder.person);
-  } catch {
-    document = null;
-  }
-  if (!document) return NextResponse.json({ ok: false }, { status: 503 });
-
-  try {
-    const answered = await answerVisit(holder.person, document.visits, slug, answer);
+    // Her schedule is read inside the write, under her lock, so a clean Paul gave to
+    // somebody else a moment ago is refused here rather than accepted as hers.
+    const person = holder.person;
+    const answered = await answerVisit(
+      person,
+      async () => (await scheduleFor(person))?.visits ?? [],
+      slug,
+      answer,
+    );
     if (!answered) return NextResponse.json({ ok: false }, { status: 404 });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 503 });
+    return storeUnavailable();
   }
 
   return NextResponse.json({ ok: true });

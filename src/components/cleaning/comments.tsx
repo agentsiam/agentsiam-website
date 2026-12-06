@@ -206,6 +206,9 @@ export function Comments({
           maxLength={MAX_COMMENT_LENGTH}
           rows={3}
           placeholder={placeholder || undefined}
+          // Its name as well as its hint, because the hint goes the moment she types and a
+          // screen reader then has nothing to call the box.
+          aria-label={placeholder || undefined}
           className={`${field} px-4 py-3 text-[16px] leading-7`}
         />
         {photos.length > 0 ? (

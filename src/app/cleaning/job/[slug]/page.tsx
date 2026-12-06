@@ -19,7 +19,7 @@ import { scheduleFor } from "@/lib/cleaning/assign";
 import { visitLine } from "@/lib/cleaning/english";
 import { listComments } from "@/lib/cleaning/comments";
 import { pinGiven, requireHolder } from "@/lib/cleaning/guard";
-import { asVisit, pastVisits } from "@/lib/cleaning/history";
+import { asVisit, before, pastVisits } from "@/lib/cleaning/history";
 import { teamLang } from "@/lib/cleaning/lang";
 import { houseMarks, markOf } from "@/lib/cleaning/houses";
 import { CLEANING_SCHEDULE } from "@/lib/cleaning/routes";
@@ -68,22 +68,14 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // through it is sent from anywhere else under /cleaning.
   if (!(await pinGiven(holder))) redirect(CLEANING_SCHEDULE);
 
-  let document = null;
-  try {
-    document = await scheduleFor(holder.person);
-  } catch {
-    document = null;
-  }
+  // A store that did not answer throws past this page to src/app/cleaning/error.tsx rather
+  // than drawing "no schedule", which the service worker would have saved over the copy of
+  // this job, thread included, that it keeps for a house with no signal.
+  const document = await scheduleFor(holder.person);
 
   // Her answers, read before the job is drawn: one of them decides whether this clean is hers
   // to look at at all.
-  const state = document
-    ? await acceptState(holder.person, document.visits).catch(() => ({
-        waiting: new Set<string>(),
-        takenAt: new Map<string, string>(),
-        declinedAt: new Map<string, string>(),
-      }))
-    : null;
+  const state = document ? await acceptState(holder.person, document.visits) : null;
   // **A clean she turned down is gone from here too.** Paul, 18/11/2026. The link she came
   // in by is gone with it, so this is for one she kept, and the honest answer is her
   // schedule rather than a screen about work that is no longer hers.
@@ -98,9 +90,17 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // screen needs: the day, the hour and the house. Everything else on the page is conditional
   // on a field the ledger does not keep, so it quietly becomes the thread and its heading,
   // which is what she came for. src/lib/cleaning/history.ts says why the app holds it.
+  //
+  // **Only a clean behind her**, which is all any screen may read out of the ledger. It also
+  // holds the cleans still ahead of her, so that it has the row before the run drops it, and
+  // a clean taken from her before its day is one of those until she next opens the app. Until
+  // 06/12/2026 this read the whole ledger, so a clean given to somebody else still opened
+  // here, with the address and the thread of the person now doing it.
   const kept = live
     ? null
-    : (await pastVisits(holder.person).catch(() => [])).find((one) => one.slug === slug) ?? null;
+    : (before(await pastVisits(holder.person), todayInBangkok()).find(
+        (one) => one.slug === slug,
+      ) ?? null);
   const visit = live ?? (kept ? asVisit(kept) : null);
   if (!document || !state || !visit) {
     return (
@@ -121,7 +121,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   // The thread is read here rather than in the client, so it is on the page the service
   // worker saves and a phone with no signal still shows what was said. Writing needs the
   // network; reading what is already there does not.
-  const comments = await listComments(slug, holder.person).catch(() => []);
+  const comments = await listComments(slug, holder.person);
   // Whether this one is still waiting for an answer. Same record the new-work screen reads,
   // so that screen and this one cannot disagree about one clean. A declined clean never gets
   // here, and an accepted one shows no buttons: changing her mind about work she agreed to is

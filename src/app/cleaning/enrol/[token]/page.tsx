@@ -39,7 +39,7 @@ export default async function EnrolPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ wrong?: string; unset?: string }>;
+  searchParams: Promise<{ wrong?: string; unset?: string; unavailable?: string }>;
 }) {
   const { token } = await params;
   const asked = await searchParams;
@@ -53,14 +53,16 @@ export default async function EnrolPage({
     ? written(t.pinWrong)
     : asked.unset
       ? written(t.pinMissing)
-      : "";
+      : asked.unavailable
+        ? // The store did not answer the last try. Her phone's words for a send that did
+          // not land, because that is what happened and the remedy is the same: again.
+          written(t.commentFailed)
+        : "";
 
-  let person: string | null = null;
-  try {
-    person = await peekEnrolToken(token);
-  } catch {
-    person = null;
-  }
+  // **A store that did not answer throws**, to src/app/cleaning/error.tsx, rather than
+  // reading as a link that does not exist. It read as one until 06/12/2026, and the screen
+  // then told her to ask Paul for a new link when the one she was holding was fine.
+  const person = await peekEnrolToken(token);
 
   if (!person) {
     return (
