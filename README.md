@@ -1800,6 +1800,32 @@ flow, end to end, with nothing live anywhere near it.
   purpose, and the owner introduction as the consent box words it; and two recipients under
   "Who else sees it", the GitHub repository that holds the enquiry records and an owner where
   the box is ticked. The GitHub line is true of the contact form too, which never named it.
+- **Bugs the CRM stress test found and left (06/12/2026).** Each was seen and not fixed:
+  - Two saves of the same new house name at once can both add a pool row, because nothing locks
+    across the pool and shortlist files.
+  - A hand-entered lead's dates and guests reach the owner message as the row has them, notes
+    in brackets included.
+  - History lines are dated YYYY-MM-DD by the admin and DD/MM/YYYY by hand. Which one the CRM
+    keeps is a question for whoever owns its format.
+  - The readers take a Buddhist-era year, so 2569-11-02 is read as a day 543 years ahead. Only
+    the save refuses a year outside 2000 to 2100.
+  - A file over 1 MB is still written through the GitHub contents API, untried at that size.
+  - The pool photo route answers a store that cannot be read with 404 "No such photo.", and the
+    candidate and owner-delivery saves answer a leads file that cannot be read with 500.
+  - A duplicate ID is answered 400 by the admin and 409 by the agent API.
+  - Any change to guest reviews rewrites `guest-reviews.json` in the writer's own layout.
+  - `normalisedName` folds neither accents nor Thai digits, so "Café" and "Cafe" are two houses.
+  - A house kept out by a rate that cannot be read shows that reason nowhere on the lead page.
+  - HEIC photographs do not show in Chrome or Firefox.
+  - The one-off `scripts/link-shortlists-to-pool.mjs` still writes a candidate's facts over the
+    pool row: give it `poolChanges` before it is run again.
+  - In the cleaning app, `POST /api/cleaning/seen` takes the device cookie without the PIN, and
+    writes only her own ledger and seen state; a failed photo upload counts towards the hourly
+    limit; her comment route takes a comment on a clean she declined, though no screen offers
+    one; and a move row written before 06/12/2026, keyed by the slug alone, can still put two
+    parts of one job on one schedule, which a new move cannot.
+  - The cleaning store's lock waits five seconds at most, so many writers to one record over a
+    slow store are told to try again. Seen in the harness, not measured in production.
 - **The lead list reads every shortlist file on every page load.** Five leads is five extra
   reads, which is nothing locally and five GitHub requests in production. It is fine at this
   size and is the first thing to change if the CRM grows to dozens of open renter leads.
