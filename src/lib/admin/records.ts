@@ -775,8 +775,10 @@ export const RECORDS: Record<RecordKind, RecordSpec> = {
   registration: REGISTRATION,
 };
 
+/** Own keys only: "constructor" or "toString" is a key of every object, and was taken for a
+ * record until 06/12/2026, which answered with a server error. */
 export function recordSpec(kind: string): RecordSpec | null {
-  return (RECORDS as Record<string, RecordSpec>)[kind] ?? null;
+  return Object.hasOwn(RECORDS, kind) ? RECORDS[kind as RecordKind] : null;
 }
 
 /** The columns a form may write: everything in the spec that is not the id. */
