@@ -9,6 +9,7 @@ import {
   writableFields,
   type RecordSpec,
 } from "@/lib/admin/records";
+import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
 import {
   addLead,
   addOwnerLead,
@@ -176,22 +177,12 @@ export async function GET(request: Request) {
   }
 }
 
-async function readBody(request: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const body = (await request.json()) as unknown;
-    return body && typeof body === "object" && !Array.isArray(body)
-      ? (body as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: Request) {
   const gated = gate(request);
   if (gated instanceof NextResponse) return gated;
-  const body = await readBody(request);
-  if (!body) return refuse("The request must be one JSON object.", 400);
+  const read = await readJsonObject(request, SAVE_BODY_LIMIT);
+  if ("error" in read) return refuse(read.error, read.status);
+  const body = read.value;
 
   const which = kindOf(body.kind);
   if (!which) return refuse(KIND_REFUSAL, 400);
@@ -295,8 +286,9 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const gated = gate(request);
   if (gated instanceof NextResponse) return gated;
-  const body = await readBody(request);
-  if (!body) return refuse("The request must be one JSON object.", 400);
+  const read = await readJsonObject(request, SAVE_BODY_LIMIT);
+  if ("error" in read) return refuse(read.error, read.status);
+  const body = read.value;
 
   const which = kindOf(body.kind);
   if (!which) return refuse(KIND_REFUSAL, 400);

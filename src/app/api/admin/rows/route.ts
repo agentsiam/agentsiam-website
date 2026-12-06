@@ -4,6 +4,7 @@ import { CsvError } from "@/lib/admin/csv";
 import { cleanChanges, leadRowProblem, recordSpec, touchesStageRule } from "@/lib/admin/records";
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import { registrationProblem } from "@/lib/admin/registrations";
+import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
 import type { Registration } from "@/lib/admin/types";
 import {
   addClient,
@@ -52,26 +53,16 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
-  let body: {
-    kind?: unknown;
-    id?: unknown;
-    changes?: unknown;
-    historyEntry?: unknown;
-    body?: unknown;
-    inquiry?: unknown;
-  };
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return NextResponse.json({ error: "Malformed request." }, { status: 400 });
-  }
+  const read = await readJsonObject(request, SAVE_BODY_LIMIT);
+  if ("error" in read) return NextResponse.json({ error: read.error }, { status: read.status });
+  const body = read.value;
 
   const spec = typeof body.kind === "string" ? recordSpec(body.kind) : null;
   if (!spec) {
     return NextResponse.json({ error: "That is not a record this admin edits." }, { status: 400 });
   }
 
-  if (typeof body.changes !== "object" || body.changes === null) {
+  if (typeof body.changes !== "object" || body.changes === null || Array.isArray(body.changes)) {
     return NextResponse.json({ error: "No changes were sent." }, { status: 400 });
   }
 
