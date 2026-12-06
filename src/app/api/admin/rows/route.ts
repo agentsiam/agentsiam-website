@@ -303,8 +303,16 @@ export async function POST(request: Request) {
     // say which. A RefusedError is a rule, a CsvError the request or the file: an id that is
     // not there, a column that file does not have, a row a save would lose. Both are 400. Any
     // other StoreError is the store's: unreachable, or still conflicting after three attempts.
+    // The form keeps the person's edits on screen, and a reload would lose them, so the answer
+    // says to copy them first; the agent API gives the store's words alone.
     if (error instanceof StaleError) {
-      return NextResponse.json({ error: error.message, changed: error.changed }, { status: 409 });
+      return NextResponse.json(
+        {
+          error: `${error.message} Your edits are still on the page: copy what you want to keep, then reload to see the new values.`,
+          changed: error.changed,
+        },
+        { status: 409 },
+      );
     }
     if (error instanceof RefusedError || error instanceof CsvError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

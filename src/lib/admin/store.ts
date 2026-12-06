@@ -588,7 +588,7 @@ function staleError(spec: RecordSpec, id: string, changed: string[], labels: Rec
   );
   return new StaleError(
     `${recordName(spec)} ${id} was changed by someone else since you opened it: ${named.join(", ")}. ` +
-      `Reload to see the new values.`,
+      `Nothing was saved.`,
     changed,
   );
 }
