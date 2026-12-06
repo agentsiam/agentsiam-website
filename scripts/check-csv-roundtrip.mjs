@@ -27,6 +27,7 @@ import {
   csvColumn,
   linesOfId,
   nextId,
+  scanCsv,
 } from "../src/lib/admin/csv.ts";
 
 const store =
@@ -77,6 +78,12 @@ for (const file of FILES) {
     return "lengths differ only at the end";
   };
   check("read and written back is byte for byte the same file", rewritten === text, rewritten === text ? "" : firstDifference());
+
+  // A cell that goes on after its closing quotation mark is a hand edit to put right in the
+  // file, not a fault in the writer: the admin refuses to save that one row and says why.
+  for (const record of scanCsv(text).filter((each) => each.ragged.length > 0)) {
+    console.log(`  note  line ${record.ragged[0]}: a quoted cell goes on after its closing mark, so the admin will not save this row`);
+  }
 
   // A file with its header and no rows yet has nothing to edit, so the edit checks run on
   // one appended row: the writer is still held to the file's real header.
@@ -198,6 +205,30 @@ console.log("\nmade-up files, each with one thing a hand edit leaves behind");
   check(
     "a row clear of it still saves, and the run-on text is left exactly as it was",
     other === text.replace("L-0005,E,end", "L-0005,E2,end"),
+  );
+}
+
+{
+  // A quotation mark typed at the start of a cell, with a quoted cell later on the line: the
+  // later cell's opening mark closes the first, the cells between are read as one, and every
+  // cell after sits a column early. A value written by column would land under the wrong
+  // heading, so that row's save is refused, naming the line. The other rows still save.
+  const text = 'lead_id,name,notes,next_action\nL-0001,A,ok,call\nL-0002,"Mike (55 TV),plain,"call, then email"\nL-0003,C,plain,visit\n';
+  const own = refusal(() => updateCsvRow(text, "lead_id", "L-0002", { next_action: "x" }, { file: "leads.csv" }));
+  check(
+    "saving a row whose quoted cell closes early is refused, naming the file and the line",
+    own !== null && own.includes("leads.csv") && own.includes("line 3") && own.includes("L-0002"),
+    own ?? "it was written",
+  );
+  const other = updateCsvRow(text, "lead_id", "L-0003", { next_action: "y" }, { file: "leads.csv" });
+  check(
+    "a row clear of it still saves, and the misread row is left exactly as it was",
+    other === text.replace("L-0003,C,plain,visit", "L-0003,C,plain,y"),
+  );
+  const quoted = 'lead_id,name,notes\nL-0001,"A, B","x"\r\nL-0002,"C",d';
+  check(
+    "a quoted cell followed by a comma, a line break or the end of the file is not taken for one",
+    scanCsv(quoted).every((record) => record.ragged.length === 0),
   );
 }
 

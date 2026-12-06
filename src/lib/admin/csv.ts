@@ -44,6 +44,8 @@ export type CsvRecord = {
   lastLine: number;
   /** The file ended inside one of its quoted cells, because nobody closed it. */
   open: boolean;
+  /** The lines of the cells that go on after their closing quotation mark: see refuseRagged. */
+  ragged: number[];
 };
 
 /** Every record in the file, the header first, with where each one sits in the text. */
@@ -61,6 +63,7 @@ export function scanCsv(text: string): CsvRecord[] {
     const cells: string[] = [];
     const raw: string[] = [];
     const lines: number[] = [];
+    const ragged: number[] = [];
     let open = false;
 
     for (;;) {
@@ -82,6 +85,10 @@ export function scanCsv(text: string): CsvRecord[] {
             }
             index += 1;
             open = false;
+            // A closing quotation mark ends the cell. Anything else before the next comma
+            // means this mark closed a cell it did not open: see refuseRagged.
+            const next = text[index];
+            if (index < length && next !== "," && next !== "\n" && next !== "\r") ragged.push(lines[lines.length - 1]);
             break;
           }
           // A CRLF inside the cell is one line break, counted at its LF.
@@ -113,7 +120,7 @@ export function scanCsv(text: string): CsvRecord[] {
           ? text[index]
           : "";
     index += lineEnd.length;
-    records.push({ cells, raw, lines, start, end, lineEnd, line: first, lastLine: line, open });
+    records.push({ cells, raw, lines, start, end, lineEnd, line: first, lastLine: line, open, ragged });
     // A file that ends without a newline still has a last row, and one that ends with a
     // newline does not gain an empty one, because the loop stops at the end of the text.
     if (lineEnd) line += 1;
@@ -317,6 +324,28 @@ function refuseRunOn(text: string, records: CsvRecord[], target: CsvRecord, idIn
   );
 }
 
+/**
+ * Refuse to rewrite a record whose cells no longer sit under their columns.
+ *
+ * A quoted cell ends at its closing quotation mark. A hand edit that puts a quotation mark at
+ * the start of a cell, with another cell's opening mark later on the line, makes that mark the
+ * closing one: the cells between are read as one, every cell after it sits a column early, and
+ * a value written by column would land under the wrong one. Text straight after a closing
+ * quotation mark is the sign of it, so nothing is written and the line is named. Saves to the
+ * other rows of the file go on as before, and leave this one as it is.
+ */
+function refuseRagged(target: CsvRecord, idIndex: number, file: string): void {
+  if (target.ragged.length === 0) return;
+  throw new CsvError(
+    `${target.cells[idIndex]} cannot be saved while ${file} reads as it does: on line ` +
+      `${target.ragged[0]}, a cell that starts with a quotation mark goes on after the mark ` +
+      `that closes it. That is how a row reads when a quotation mark typed at the start of a ` +
+      `cell has run on into the cells after it, and a value written by column could then land ` +
+      `in the wrong one. Nothing was written. Put the quotation marks right in the file, then ` +
+      `save again.`,
+  );
+}
+
 /** The rows a file holds, by the value in the id column, blank lines left out. */
 function heldIds(records: CsvRecord[], idIndex: number): string[] {
   return records
@@ -395,6 +424,7 @@ export function updateCsvRow(
   if (idIndex === -1) throw new CsvError(`${idColumn} is not a column in ${file}.`);
   const target = onlyRecord(text, records, idIndex, idColumn, id, file);
   refuseRunOn(text, records, target, idIndex, file);
+  refuseRagged(target, idIndex, file);
 
   const byColumn = new Map<number, string>();
   for (const [name, value] of Object.entries(changes)) byColumn.set(header.indexOf(name), value);
