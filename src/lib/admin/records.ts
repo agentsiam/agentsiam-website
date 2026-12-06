@@ -217,7 +217,7 @@ export const RENTER: RecordSpec = {
     { title: "Contact", keys: ["lead_id", "name", "contact_channel", "email", "line_id", "line_user_id"] },
     {
       title: "What they need",
-      hint: "The stay as they asked for it. The top five on the lead page is ranked against this.",
+      hint: "The stay as they asked for it.",
       keys: ["dates_requested", "nights", "guests", "area_wanted", "budget_thb", "requirements"],
     },
     { title: "Source", keys: ["source", "received_date"] },
@@ -454,7 +454,7 @@ export const PROPERTY: RecordSpec = {
     { title: "Location", keys: ["area", "area_key", "map_link"] },
     {
       title: "Rates",
-      hint: "The two \"from\" figures are what the top five ranks on. Plain numbers only.",
+      hint: "Plain numbers only.",
       keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb"],
     },
     { title: "Source and notes", keys: ["source", "notes"] },

@@ -250,7 +250,7 @@ export function OwnerDeliveryRow({
             href={adminCandidatePath(leadId, row.candidateId)}
             className="text-xs text-primary hover:underline"
           >
-            On the shortlist
+            Edit this house for the lead
           </a>
         )}
         <span className="text-xs text-muted">Message in</span>

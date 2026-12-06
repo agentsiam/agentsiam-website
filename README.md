@@ -387,8 +387,7 @@ an email address, phone number or LINE ID in the new row is already on another o
 
 **Every save is held to what the files can use.** A value that is not text or a number is refused
 rather than written as `[object Object]`. A line takes up to 2,000 characters and a block up to
-10,000. Nightly from and Monthly, shortest let take digits only, because the pool is ranked by
-them, and a number written with thousands separators is saved without them. A new record needs
+10,000. Nightly from and Monthly, shortest let take digits only, and a number written with thousands separators is saved without them. A new record needs
 every required field, and a new owner or renter lead starts at `new`. The checks are
 `cleanChanges` in `src/lib/admin/records.ts`, which the admin and the agent API share.
 
@@ -533,8 +532,8 @@ and name too, so a house typed in by name alone is still checked. A phone number
 last eight digits wherever they appear; names and handles match in any script, Thai included;
 an outlet needs at least four letters, or eight digits for a phone. A match refuses the save and
 names the operator and the outlet. Add from pool goes through the same check, and a pool house
-it refuses is never suggested in a lead's top five; while the list cannot be read, no pool house
-is suggested. An outlet
+it refuses is not offered in a lead's list to add from; while the list cannot be read, no pool
+house can be added. An outlet
 can be added from `/admin/blocked`; removing one is a decision about who AgentSiam deals with
 and is made in the document store with a commit message saying why. One case no check can
 catch is on the list and said out loud on screen: a blocked operator co-hosting on an owner's
@@ -571,7 +570,13 @@ renter lead opens on its edit page, because a next step is what the queue is for
 queue, a renter lead's own page edits its next step in place: stage, who owns it, the next
 action and its date, and the lost reason, saved together under the same stage rule. An owner
 lead's Next step holds the "Add to history" box, so what happened and what happens next are
-one save, and the contact and the last three history lines follow it. A queue holds
+one save, and the contact and the last three history lines follow it. A renter lead's page
+lists the houses offered to the renter, its shortlist: a pool house is added from a list,
+a house found elsewhere through the form, and either way its pool row records the lead in
+`offered_to`. Each pool house carries its owner messages, ask if it is free, the terms and
+the renter's details, folded under it. Paul replaced the ranked "top five" suggestions with
+this on 07/12/2026: of the six renter enquiries before it, none was answered from a house
+already in the pool. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
 started shows the admin's not-found page, with the queue strip to go on or stop.
 
@@ -1811,7 +1816,7 @@ flow, end to end, with nothing live anywhere near it.
   against their pool row, plus a one-time code to the renter before anything is forwarded. The
   follow is now recorded and its `userId` emailed (see "LINE messages for the sales agent"), once
   that channel is switched on; nothing writes the `userId` to the pool row, and the one-time code
-  does not exist. A form lead's messages and top five follow its row where a person has changed
+  does not exist. A form lead's owner messages follow its row where a person has changed
   the dates, nights, guests, area or budget since the form wrote them; the bedroom minimum, pets,
   smoking and must-haves still come from the enquiry record as sent, which the admin cannot
   edit.
