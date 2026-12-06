@@ -12,13 +12,25 @@ import { adminOwnerPath } from "@/lib/admin/routes";
  * block: the save goes ahead if the person adding the lead knows they are two owners. A match
  * opens in a new tab, so the form being filled in is not lost.
  */
-export function DuplicateCheck({ name, contact, line }: { name: string; contact: string; line: string }) {
+export function DuplicateCheck({
+  name,
+  contact,
+  line,
+  email = "",
+  lineId = "",
+}: {
+  name: string;
+  contact: string;
+  line: string;
+  email?: string;
+  lineId?: string;
+}) {
   const [matches, setMatches] = useState<DuplicateMatch[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      if (!name.trim() && !contact.trim() && !line.trim()) {
+      if (![name, contact, line, email, lineId].some((value) => value.trim())) {
         setMatches([]);
         return;
       }
@@ -26,7 +38,7 @@ export function DuplicateCheck({ name, contact, line }: { name: string; contact:
         const response = await fetch("/api/admin/duplicates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, contact, line }),
+          body: JSON.stringify({ name, contact, line, email, lineId }),
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -46,7 +58,7 @@ export function DuplicateCheck({ name, contact, line }: { name: string; contact:
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [name, contact, line]);
+  }, [name, contact, line, email, lineId]);
 
   if (matches.length === 0) return null;
   return (

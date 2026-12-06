@@ -139,7 +139,43 @@ const LINE_USER_ID: FieldSpec = {
     source: "U[0-9a-f]{32}",
     says:
       "A LINE user ID is U and 32 letters and digits, copied from the LINE email about them. " +
-      "Their LINE ID, such as somchai123, is not it and cannot be used to write to them.",
+      "Their LINE ID, such as somchai123, is not it: that goes in LINE ID.",
+  },
+};
+
+/**
+ * An email address and a LINE ID, each in a field of its own (Paul, 06/12/2026): the two
+ * handles a lead is most often worked on, where they can be read at a glance and where the
+ * owner form's check for a returning owner finds them. One of each; a second address or ID
+ * goes in Contact on an owner lead. Renter leads keep these two too, and still no phone or
+ * WhatsApp number: those stay in the mailbox the enquiry arrived in.
+ *
+ * Each part of the email pattern has a length limit, so checking a long value cannot take
+ * long. A LINE ID is the one word LINE lets a person choose, written without the word LINE.
+ */
+const EMAIL: FieldSpec = {
+  key: "email",
+  label: "Email",
+  kind: "text",
+  hint: "One address, as they gave it",
+  pattern: {
+    source: String.raw`[^\s@;,<>()"']{1,64}@[^\s@;,<>()"']{1,253}\.[A-Za-z]{2,24}`,
+    says: "An email address is one address with no spaces, such as name@example.com.",
+  },
+};
+
+const LINE_ID: FieldSpec = {
+  key: "line_id",
+  label: "LINE ID",
+  kind: "text",
+  hint: "As they gave it, such as somchai123. Not the LINE user ID",
+  pattern: {
+    // Never U and 32 hex digits: that is the LINE user ID, which has a field of its own.
+    source: "(?!U[0-9a-f]{32}$)@?[A-Za-z0-9._-]{2,40}",
+    says:
+      "A LINE ID is one word of letters, digits, dots, hyphens and underscores, such as " +
+      "somchai123, written without the word LINE. U and 32 letters and digits is the LINE " +
+      "user ID, which goes in LINE user ID.",
   },
 };
 
@@ -165,7 +201,7 @@ export const RENTER: RecordSpec = {
       next: true,
       keys: ["stage", "owner", "next_action", "next_action_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "line_user_id"] },
+    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "email", "line_id", "line_user_id"] },
     {
       title: "What they need",
       hint: "The stay as they asked for it. The top five on the lead page is ranked against this.",
@@ -186,6 +222,8 @@ export const RENTER: RecordSpec = {
     { key: "stage", label: "Stage", kind: "select", options: RENTER_STAGES },
     { key: "owner", label: "Owned by", kind: "select", options: PEOPLE },
     { key: "contact_channel", label: "Contact channel", kind: "text", hint: "How they reached us" },
+    EMAIL,
+    LINE_ID,
     LINE_USER_ID,
     { key: "source", label: "Source", kind: "text" },
     { key: "received_date", label: "Received", kind: "date" },
@@ -225,7 +263,7 @@ export const OWNER: RecordSpec = {
     },
     {
       title: "Source",
-      keys: ["lead_id", "name", "type", "contact_channel", "contact_info", "line_user_id"],
+      keys: ["lead_id", "name", "type", "contact_channel", "email", "line_id", "contact_info", "line_user_id"],
       slot: "properties",
     },
     {
@@ -306,7 +344,14 @@ export const OWNER: RecordSpec = {
       options: CONTACT_CHANNELS,
       hint: "Every channel they use",
     },
-    { key: "contact_info", label: "Contact", kind: "text" },
+    EMAIL,
+    LINE_ID,
+    {
+      key: "contact_info",
+      label: "Contact",
+      kind: "text",
+      hint: "Phone numbers and any other handle, as written",
+    },
     LINE_USER_ID,
     {
       key: "type",

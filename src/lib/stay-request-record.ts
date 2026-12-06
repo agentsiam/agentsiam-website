@@ -10,10 +10,13 @@
  * Two rules shape it. The structured answers go into `requirements` as plain sentences,
  * because that column is where a person reads the lead and the file has nowhere else to put
  * them; the same answers go into the inquiry record as fields, because that is what can be
- * matched against property-pool.csv. And no contact handle is written to either file, by the
- * rule stated in the CRM's own README: those stay in the mailbox the enquiry arrived in.
+ * matched against property-pool.csv. And no contact handle is written to the inquiry record,
+ * which can be shown to a property owner. The row keeps the renter's email address and LINE
+ * ID in fields of their own (Paul, 06/12/2026); a phone or WhatsApp number stays in the
+ * mailbox the enquiry arrived in, by the rule in the CRM's own README.
  */
 
+import { lineIdAsWritten } from "@/lib/admin/contact-keys";
 import type { Inquiry, Lead } from "@/lib/admin/types";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { languageName } from "@/lib/stay-request";
@@ -117,6 +120,15 @@ export function leadRowFrom(
   reachable: Reachable,
   channelKinds: string[],
 ): Partial<Lead> {
+  // The email the route has already checked, and the LINE box when what was typed is a LINE
+  // ID; anything else typed there is in the notification only, like a phone number.
+  const email = channelKinds.includes("email") ? reachable.email : "";
+  const lineId = lineIdAsWritten(reachable.line);
+  const inMailbox = [
+    reachable.phone ? "phone" : "",
+    reachable.whatsapp ? "WhatsApp" : "",
+    reachable.line && !lineId ? "LINE" : "",
+  ].filter(Boolean);
   return {
     name: reachable.name,
     // The wording the two rows logged by hand already use, with the channels the renter
@@ -125,8 +137,13 @@ export function leadRowFrom(
     // writing rows beside his should not invent a second vocabulary for the same facts.
     contact_channel:
       channelKinds.length > 0
-        ? `website stay-request form: ${channelKinds.join(", ")} (handles in ${CONTACT_EMAIL})`
+        ? `website stay-request form: ${channelKinds.join(", ")}${
+            inMailbox.length > 0 ? ` (${inMailbox.join(" and ")} in ${CONTACT_EMAIL})` : ""
+          }`
         : `website stay-request form (${CONTACT_EMAIL})`,
+    // Only when given, so a row is never written a column the file may not have yet.
+    ...(email ? { email } : {}),
+    ...(lineId ? { line_id: lineId } : {}),
     source: `inbound (${inquiry.found_via}, ${inquiry.from_page})`,
     received_date: inquiry.received_on,
     dates_requested: datesAsWritten(inquiry),

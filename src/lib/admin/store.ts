@@ -63,7 +63,7 @@ import type {
   Shortlist,
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
-import { handleKeys } from "./contact-keys";
+import { handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import { OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
 
@@ -742,33 +742,48 @@ export async function addOwnerLeadFromForm(
 }
 
 /**
- * The owner whose row already carries this email or phone, if one does, so a second enquiry
- * from the same person lands on their row rather than opening a second lead.
+ * The owner whose row already carries this email, phone or LINE ID, if one does, so a second
+ * enquiry from the same person lands on their row rather than opening a second lead.
  *
- * Matched inside `contact_info`, which is free text worked by hand as well: an email as a whole
- * address, never as part of a longer one, and a phone as the number it is however it is
- * written. Never on a word of the cell: a word typed in the phone box ("Facebook", "email")
- * matched any lead whose cell used the same word, and filed a stranger's enquiry onto it.
+ * An email is matched as a whole address, in the Email field or inside `contact_info`, which
+ * is free text worked by hand; a phone as the number it is however it is written; a LINE ID
+ * against the LINE ID field only. Never on a word of the contact cell: a word typed in the
+ * phone box ("Facebook", "email") matched any lead whose cell used the same word, and filed a
+ * stranger's enquiry onto it. A LINE ID typed in the phone box, as the form invited until it
+ * had a box of its own, is still compared with the LINE ID field.
  */
 export function findOwnerByContact(
   leads: OwnerLead[],
   email: string,
   phone: string,
+  lineId = "",
 ): OwnerLead | null {
   const wanted = new Set(handleKeys(`${email} ${phone}`));
-  if (wanted.size === 0) return null;
+  const line = lineIdKey(lineId) ?? (/\p{L}/u.test(phone) ? lineIdKey(phone) : null);
+  if (wanted.size === 0 && !line) return null;
   for (const lead of leads) {
-    if (handleKeys(lead.contact_info ?? "").some((key) => wanted.has(key))) return lead;
+    if (leadHandleKeys(lead).some((key) => wanted.has(key))) return lead;
+    if (line && lineIdKey(lead.line_id ?? "") === line) return lead;
   }
   return null;
 }
 
-/** Every owner lead whose contact cell shares an email address or a phone number with this
- * one: what the agent API checks before it adds an owner under a name it has not seen. */
-export function ownersSharingContact(leads: OwnerLead[], info: string): OwnerLead[] {
-  const wanted = new Set(handleKeys(info));
-  if (wanted.size === 0) return [];
-  return leads.filter((lead) => handleKeys(lead.contact_info ?? "").some((key) => wanted.has(key)));
+/** Every owner lead that shares an email address, a phone number or a LINE ID with this new
+ * one: what the agent API checks before it adds an owner under a name it has not seen. Takes
+ * the new row's contact cell, or the row itself so its Email and LINE ID fields count too. */
+export function ownersSharingContact(
+  leads: OwnerLead[],
+  given: string | Partial<Pick<OwnerLead, "contact_info" | "email" | "line_id">>,
+): OwnerLead[] {
+  const row = typeof given === "string" ? { contact_info: given } : given;
+  const wanted = new Set(leadHandleKeys({ contact_info: row.contact_info ?? "", email: row.email }));
+  const line = lineIdKey(row.line_id ?? "");
+  if (wanted.size === 0 && !line) return [];
+  return leads.filter(
+    (lead) =>
+      leadHandleKeys(lead).some((key) => wanted.has(key)) ||
+      (line !== null && lineIdKey(lead.line_id ?? "") === line),
+  );
 }
 
 /** The owner enquiry record, written once, right after its row exists. A repeat enquiry from

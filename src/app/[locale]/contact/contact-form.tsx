@@ -19,7 +19,8 @@ import { CONTACT_EMAIL, EMAIL_PATTERN } from "@/lib/site";
  *
  * - Email is its own required field. The design has a single "Email, phone or LINE" input,
  *   but the notification sets reply-to from the address, so a LINE handle in that slot
- *   would silently break replies. Phone / LINE stays as an optional second field.
+ *   would silently break replies. Phone and LINE ID are optional boxes of their own, one
+ *   of the three is required, and each lands in its own field of the owner's lead.
  * - Selecting a condo shows the warning inline rather than after submitting. That is the
  *   design's own note, moved earlier: telling someone the answer is probably no *before*
  *   they write three paragraphs is the whole point of the qualifier upstream.
@@ -159,7 +160,7 @@ export function ContactForm({
       setError(t.c2FormNeedDetails);
       return;
     }
-    if (!String(fields.email ?? "").trim() && !String(fields.phone ?? "").trim()) {
+    if (![fields.email, fields.phone, fields.line].some((value) => String(value ?? "").trim())) {
       setError(t.c2FormNeedContact);
       return;
     }
@@ -284,15 +285,31 @@ export function ContactForm({
         </label>
       </div>
 
-      <label className="mt-3.5 grid gap-1.5 text-sm">
-        <span className="sr-only">{t.contactWay}</span>
-        <input
-          name="phone"
-          autoComplete="tel"
-          className={field}
-          placeholder={t.c2FormPhoneLabel}
-        />
-      </label>
+      {/* Phone and LINE ID in boxes of their own since 06/12/2026, so each lands in its own
+          field of the lead. The labels are the stay form's, already in all three languages. */}
+      <div className="mt-3.5 grid gap-3.5 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
+        <label className="grid gap-1.5 text-sm">
+          <span className="sr-only">{t.srPhone}</span>
+          <input
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            className={field}
+            placeholder={t.srPhone}
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm">
+          <span className="sr-only">{t.srLine}</span>
+          <input
+            name="line"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            className={field}
+            placeholder={t.srLine}
+          />
+        </label>
+      </div>
 
       <p className="mt-2 text-xs text-muted">{t.c2FormReachHint}</p>
 

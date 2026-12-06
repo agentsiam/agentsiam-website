@@ -33,4 +33,16 @@ const leads = [
 ];
 eq(m.ownerDuplicates(leads, { name: "Someone New", contact: "Facebook Messenger only", line: "" }), [], "a word in the contact box matches nobody");
 eq(m.ownerDuplicates(leads, { name: "Khun Other", contact: "053 777 888", line: "" }).map((x) => x.id), ["L-0002"], "the landline finds its lead");
+// The LINE ID field (06/12/2026): compared on its own, never with the words of a contact cell.
+eq(m.lineIdKey("LINE: @Somchai_99"), "somchai_99", "a LINE ID loses the word LINE and the @");
+eq(m.lineIdKey("ask on facebook"), null, "a sentence is not a LINE ID");
+eq(m.lineIdKey("abc"), null, "three characters is not a LINE ID to match on");
+eq(m.lineIdAsWritten("LINE ID somchai.1"), "somchai.1", "written as given, without the label");
+eq(m.lineIdAsWritten("Facebook Messenger only"), "", "a sentence is not written as a LINE ID");
+const withIds = [
+  { lead_id: "L-0003", name: "Anan", stage: "new", contact_info: "LINE somchai_99", line_user_id: "", line_id: "" },
+  { lead_id: "L-0004", name: "Ploy", stage: "new", contact_info: "", line_user_id: "", line_id: "@Somchai_99", email: "ploy@example.com" },
+];
+eq(m.ownerDuplicates(withIds, { name: "Nobody", contact: "", line: "", lineId: "somchai_99" }).map((x) => [x.id, x.why]), [["L-0004", "the same LINE ID"]], "a LINE ID matches the LINE ID field only");
+eq(m.ownerDuplicates(withIds, { name: "Nobody", contact: "", line: "", email: "PLOY@example.com" }).map((x) => x.id), ["L-0004"], "the Email field is compared, in any case");
 if (!process.exitCode) console.log("contact keys: all checks pass");

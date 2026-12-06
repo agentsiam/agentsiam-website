@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { handleKeys, leadHandleKeys, lineIdAsWritten, lineIdKey } from "@/lib/admin/contact-keys";
 import {
   addOwnerLeadFromForm,
   findOwnerByContact,
@@ -34,6 +35,7 @@ const MAX = {
   name: 80,
   email: 160,
   phone: 60,
+  line: 60,
   propertyType: 40,
   area: 40,
   locale: 8,
@@ -139,6 +141,11 @@ export async function POST(request: Request) {
   const name = clean(body.name, "name");
   const email = clean(body.email, "email");
   const phone = clean(body.phone, "phone");
+  // The LINE ID box, beside the phone box since 06/12/2026. A value that is one word of what a
+  // LINE ID is made of goes in the lead's LINE ID field; anything else they typed there is
+  // kept in the contact cell as written, so nothing they gave is lost.
+  const line = clean(body.line, "line");
+  const lineId = lineIdAsWritten(line);
   const propertyType = clean(body.propertyType, "propertyType");
   const area = clean(body.area, "area");
   const message = clean(body.message, "message");
@@ -152,10 +159,10 @@ export async function POST(request: Request) {
   const page = clean(body.page, "page") || "/contact";
   const attribution = cleanAttribution(body.attribution);
 
-  // Email or phone/LINE, at least one. A given email still has to look like one, because it
-  // becomes the reply-to address.
+  // An email, a phone or a LINE ID, at least one. A given email still has to look like one,
+  // because it becomes the reply-to address.
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  if (!name || (!emailOk && !phone) || (email && !emailOk) || !listed || !propertyType || !area || !bedrooms) {
+  if (!name || (!emailOk && !phone && !line) || (email && !emailOk) || !listed || !propertyType || !area || !bedrooms) {
     return NextResponse.json(
       { error: "Please check the name and contact fields." },
       { status: 400 },
@@ -170,7 +177,7 @@ export async function POST(request: Request) {
   let recordProblem: string | null = null;
 
   try {
-    repeatOf = findOwnerByContact(await readOwnerLeads(), emailOk ? email : "", phone);
+    repeatOf = findOwnerByContact(await readOwnerLeads(), emailOk ? email : "", phone, line);
     if (repeatOf) {
       leadId = repeatOf.lead_id;
       // The site promises a reply within two working days to every enquiry, a repeat one
@@ -189,17 +196,43 @@ export async function POST(request: Request) {
               next_action_date: replyBy,
             }
           : {};
+      // An email or LINE ID the row has no value for is filled in; one that differs from the
+      // row's is not written over it. Either way the history line names what was given that
+      // the row does not hold, and the name if it is not the row's, so a match that was wrong
+      // leaves this person's details on the record rather than nowhere.
+      const fill = {
+        ...(emailOk && !(repeatOf.email ?? "").trim() ? { email } : {}),
+        ...(lineId && !(repeatOf.line_id ?? "").trim() ? { line_id: lineId } : {}),
+      };
+      const held = new Set(leadHandleKeys(repeatOf));
+      const isNew = (value: string) => {
+        const keys = handleKeys(value);
+        return keys.length === 0 ? !(repeatOf?.contact_info ?? "").includes(value) : keys.some((key) => !held.has(key));
+      };
+      const given = [
+        emailOk && !("email" in fill) && isNew(email) ? `email ${email}` : "",
+        phone && isNew(phone) ? `phone ${phone}` : "",
+        line && !("line_id" in fill) && (!lineIdKey(line) || lineIdKey(line) !== lineIdKey(repeatOf.line_id ?? ""))
+          ? `LINE ID ${line}`
+          : "",
+      ].filter(Boolean);
+      const asName = name.trim().toLowerCase() === (repeatOf.name ?? "").trim().toLowerCase() ? "" : ` as ${name}`;
       await updateOwnerLead(
         leadId,
-        { last_contact_date: receivedOn, ...reply },
+        { last_contact_date: receivedOn, ...reply, ...fill },
         "the owner form",
-        `Website form again from ${page}, ${listed === "Yes" ? "listed" : "not listed"}, ` +
-          `${bedrooms} bed ${propertyType}, ${area}. In their words: ${message || "(no message)"}`,
+        `Website form again from ${page}${asName}, ${listed === "Yes" ? "listed" : "not listed"}, ` +
+          `${bedrooms} bed ${propertyType}, ${area}.` +
+          (given.length > 0 ? ` Gave ${given.join(", ")}.` : "") +
+          ` In their words: ${message || "(no message)"}`,
       );
     } else {
-      const contactInfo = [email ? `email: ${email}` : "", phone ? `phone / LINE: ${phone}` : ""]
+      // The email and the LINE ID have fields of their own; the cell keeps the phone, and a
+      // LINE box answer that is not a LINE ID, as written.
+      const contactInfo = [phone ? `phone: ${phone}` : "", line && !lineId ? `LINE: ${line}` : ""]
         .filter(Boolean)
         .join("; ");
+      const channels = [emailOk ? "email" : "", phone ? "phone" : "", line ? "LINE" : ""].filter(Boolean);
       const notes = [
         `Website form, wrote in ${wroteIn}, from ${page}.`,
         `Listed: ${listed}.`,
@@ -218,8 +251,11 @@ export async function POST(request: Request) {
           property_type: PROPERTY_TYPES[propertyType] ?? propertyType,
           area,
           units: "1",
-          contact_channel: emailOk ? "email" : "phone",
+          contact_channel: channels.join("; "),
           contact_info: contactInfo,
+          // Only when given, so a row is never written a column the file may not have yet.
+          ...(emailOk ? { email } : {}),
+          ...(lineId ? { line_id: lineId } : {}),
           // A link we sent one owner is tagged utm_medium=outreach (the CRM README's UTM
           // scheme), so a form that follows our message stays an outbound lead.
           origin: attribution.utm_medium.toLowerCase() === "outreach" ? "outbound" : "inbound",
@@ -246,6 +282,7 @@ export async function POST(request: Request) {
         name,
         email,
         phone,
+        line,
         wrote_in: wroteIn,
         form_page: page,
         listed,
@@ -295,7 +332,8 @@ export async function POST(request: Request) {
     ["Name", name],
     ["ICP", icp],
     ["Email", email || "not given"],
-    ["Phone / LINE", phone || "not given"],
+    ["Phone", phone || "not given"],
+    ["LINE ID", line || "not given"],
     ["Listed now", listed || "not answered"],
     ["With an agency", listed === "Yes" ? agency || "not answered" : "n/a"],
     ["Listing link", listingUrl || "not given"],

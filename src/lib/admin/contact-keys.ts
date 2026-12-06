@@ -1,5 +1,6 @@
 /**
- * How two contact cells are compared: the email addresses and phone numbers in them, as keys.
+ * How two leads' contact details are compared: the email addresses and phone numbers in their
+ * cells, as keys, and the LINE ID in its own field.
  * Moved out of store.ts so the duplicate check on a new owner lead can use the same rules the
  * enquiry route uses to find a returning owner, rather than a second copy. Pure, and safe in a
  * browser bundle, though the check itself runs on the server so contact details never leave it.
@@ -71,6 +72,34 @@ export function handleKeys(text: string): string[] {
 }
 
 /**
+ * A lead's email addresses and phone numbers as keys: the Email field and whatever the Contact
+ * cell holds, which is free text worked by hand.
+ */
+export function leadHandleKeys(lead: Pick<OwnerLead, "contact_info" | "email">): string[] {
+  return handleKeys(`${lead.contact_info ?? ""} ${lead.email ?? ""}`);
+}
+
+/**
+ * A LINE ID as it is compared: lower case, without an @ in front or the word LINE before it.
+ * Null for anything that is not one word of the letters, digits, dots, hyphens and underscores
+ * a LINE ID is made of, or is under four characters, so a sentence or a stray word never
+ * matches. Compared only with the LINE ID field, never with the words of a contact cell.
+ */
+export function lineIdKey(value: string): string | null {
+  const id = value.trim().replace(LINE_LABEL, "").toLowerCase().replace(/^@/, "");
+  return /^[a-z0-9._-]{4,40}$/.test(id) ? id : null;
+}
+
+/** "LINE: ", "LINE ID " and the like, typed in front of the ID itself. */
+const LINE_LABEL = /^line(?:\s*id)?(?:\s*[:：]\s*|\s+)/i;
+
+/** A LINE ID as it goes into a lead's LINE ID field: as they gave it, without the word LINE in
+ * front. Blank when what was typed is not a LINE ID. */
+export function lineIdAsWritten(value: string): string {
+  return lineIdKey(value) ? value.trim().replace(LINE_LABEL, "") : "";
+}
+
+/**
  * Words that say how a person is addressed rather than who they are. "Khun Somchai" and
  * "Khun Malee" are two owners, and a first word in common is no hint that they are one.
  * Shorter ones (Mr, Ms, Dr, K.) are already left out by length.
@@ -118,16 +147,17 @@ export type DuplicateMatch = { id: string; name: string; stage: string; why: str
 
 /**
  * The owner leads a new one may be a second copy of, strongest first: the same LINE account,
- * phone number or email address, then the same name, then a name that starts with the same
- * word. A hint before a save, never a refusal: two owners can share a first name, and the
+ * LINE ID, phone number or email address, then the same name, then a name that starts with the
+ * same word. A hint before a save, never a refusal: two owners can share a first name, and the
  * person adding the lead is the one who knows.
  */
 export function ownerDuplicates(
   leads: OwnerLead[],
-  typed: { name: string; contact: string; line: string },
+  typed: { name: string; contact: string; line: string; email?: string; lineId?: string },
 ): DuplicateMatch[] {
-  const keys = new Set(handleKeys(typed.contact));
+  const keys = new Set(handleKeys(`${typed.contact} ${typed.email ?? ""}`));
   const line = typed.line.trim();
+  const lineId = lineIdKey(typed.lineId ?? "");
   const words = nameWords(typed.name);
   const found: { match: DuplicateMatch; strength: number }[] = [];
   for (const lead of leads) {
@@ -137,7 +167,11 @@ export function ownerDuplicates(
       why.push("the same LINE account");
       strength = 3;
     }
-    const shared = handleKeys(lead.contact_info ?? "").filter((key) => keys.has(key));
+    if (lineId && lineIdKey(lead.line_id ?? "") === lineId) {
+      why.push("the same LINE ID");
+      strength = 3;
+    }
+    const shared = leadHandleKeys(lead).filter((key) => keys.has(key));
     if (shared.some((key) => key.startsWith("phone:"))) why.push("the same phone number");
     if (shared.some((key) => key.startsWith("email:"))) why.push("the same email address");
     if (shared.length > 0) strength = Math.max(strength, 3);

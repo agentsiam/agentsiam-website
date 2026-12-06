@@ -120,6 +120,10 @@ export type Lead = {
   lost_reason: string;
   /** Blank, or absent in a file whose header predates the column. See LINE_USER_ID in records.ts. */
   line_user_id?: string;
+  /** One address and one LINE ID, as they gave them (Paul, 06/12/2026). Optional for the same
+   * reason as line_user_id, and so that no form posts them unless they were typed. */
+  email?: string;
+  line_id?: string;
 };
 
 /**
@@ -392,6 +396,10 @@ export type OwnerLead = {
   type: string;
   /** Optional, and kept out of `emptyOwnerLead`, so no form posts it unless it was typed. */
   line_user_id?: string;
+  /** One address and one LINE ID, as they gave them; anything more stays in `contact_info`.
+   * Optional for the same reason as line_user_id. */
+  email?: string;
+  line_id?: string;
   origin: string;
   source: string;
   referred_by: string;
@@ -453,6 +461,8 @@ export type OwnerInquiry = {
   name: string;
   email: string;
   phone: string;
+  /** The LINE ID box, added 06/12/2026; absent from enquiries received before it. */
+  line?: string;
   wrote_in: string;
   form_page: string;
   listed: string;

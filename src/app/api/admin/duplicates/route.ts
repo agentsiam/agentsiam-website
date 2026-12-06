@@ -22,8 +22,14 @@ export async function POST(request: Request) {
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const text = (key: string) => (typeof body?.[key] === "string" ? (body[key] as string).slice(0, 500) : "");
-  const typed = { name: text("name"), contact: text("contact"), line: text("line") };
-  if (!typed.name.trim() && !typed.contact.trim() && !typed.line.trim()) {
+  const typed = {
+    name: text("name"),
+    contact: text("contact"),
+    line: text("line"),
+    email: text("email"),
+    lineId: text("lineId"),
+  };
+  if (!Object.values(typed).some((value) => value.trim())) {
     return NextResponse.json({ matches: [] }, { headers: { "Cache-Control": "no-store" } });
   }
 
