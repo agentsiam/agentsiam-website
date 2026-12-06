@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { recount } from "@/components/admin/admin-nav";
 
 /**
  * The draft as an editable box, with Send and Discard.
@@ -44,6 +45,8 @@ export function DraftDecision({
       setError(body.error ?? "Could not save.");
     }
     router.refresh();
+    // The tab badges count what is waiting, and this changed it without leaving the page.
+    recount();
   }
 
   const edited = value.trim() !== text.trim();

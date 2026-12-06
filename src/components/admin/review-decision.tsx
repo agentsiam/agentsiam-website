@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { recount } from "@/components/admin/admin-nav";
 import { DECLINE_REASONS } from "@/lib/guest-reviews/types";
 
 /** Publish, or decline with a reason from the fixed list. */
@@ -26,6 +27,8 @@ export function ReviewDecision({ id, status }: { id: string; status: string }) {
       return;
     }
     router.refresh();
+    // The tab badges count what is waiting, and this changed it without leaving the page.
+    recount();
   }
 
   return (
