@@ -232,11 +232,11 @@ export async function POST(request: Request) {
       .filter((row) => duplicateKey(which.kind, row.name ?? "") === wanted)
       .map((row) => row[which.spec.idColumn]);
     // An owner is the same person under another spelling of their name as often as not, so
-    // the email addresses and phone numbers in the new row are checked too, the way the
-    // owner form checks a repeat enquiry.
+    // the email addresses, phone numbers and LINE ID in the new row are checked too, the way
+    // the owner form checks a repeat enquiry.
     const byContact =
-      which.kind === "owner" && cleaned.changes.contact_info
-        ? ownersSharingContact(rows as unknown as OwnerLead[], cleaned.changes.contact_info)
+      which.kind === "owner"
+        ? ownersSharingContact(rows as unknown as OwnerLead[], cleaned.changes)
             .map((lead) => lead.lead_id)
             .filter((id) => !byName.includes(id))
         : [];
@@ -245,7 +245,7 @@ export async function POST(request: Request) {
       const found = [
         byName.length ? `${name} is already in ${which.spec.file} as ${byName.join(", ")}.` : "",
         byContact.length
-          ? `${byContact.join(", ")} in ${which.spec.file} ${byContact.length === 1 ? "has" : "have"} the same email or phone.`
+          ? `${byContact.join(", ")} in ${which.spec.file} ${byContact.length === 1 ? "has" : "have"} the same email, phone or LINE ID.`
           : "",
       ]
         .filter(Boolean)
