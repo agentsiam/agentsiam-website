@@ -202,6 +202,7 @@ export function RowForm({
   newRowBase,
   inquiryBox = false,
   slots = {},
+  afterNext,
   afterSave,
   stageGuide = [],
 }: {
@@ -222,6 +223,10 @@ export function RowForm({
   /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
    * so it must not be a form itself. */
   slots?: Record<string, ReactNode>;
+  /** Drawn straight after the Next step section, before the other sections: what a person
+   * reads while deciding the next step, such as the contact and the latest history. Inside
+   * the form, so it must not be a form itself. */
+  afterNext?: ReactNode;
   /** Where a saved existing row goes instead of `backTo`: the next record when this one was
    * opened from Today's "Work through". The button then says so. */
   afterSave?: string;
@@ -267,6 +272,23 @@ export function RowForm({
 
   const hasHistory = spec.kind === "owner";
   const groups = groupFields(spec);
+  const hasNext = groups.some((group) => group.next);
+  const historyBox = (
+    <>
+      <Label
+        htmlFor="history-entry"
+        label="Add to history"
+        hint="What happened: dated and attributed on save, appended to the end. What they actually said, not a paraphrase."
+      />
+      <textarea
+        id="history-entry"
+        className={INPUT}
+        rows={3}
+        value={historyEntry}
+        onChange={(event) => setHistoryEntry(event.target.value)}
+      />
+    </>
+  );
   const hasBody = spec.kind === "client" && body !== undefined;
   const stageField = spec.fields.find((field) => field.key === "stage" && field.kind === "select");
   const isLead = spec.kind === "owner" || spec.kind === "renter";
@@ -428,7 +450,7 @@ export function RowForm({
         </p>
       ) : null}
 
-      {groups.map((group, index) => (
+      {groups.map((group, index) => [
         <section
           key={`${index}-${group.title}`}
           className={`rounded-panel border bg-bg p-5 ${
@@ -473,26 +495,15 @@ export function RowForm({
               />
             ))}
           </div>
+          {/* What happened and what happens next are one task, so the history box sits with
+              the next step and the two save together. */}
+          {group.next && hasHistory && !isNew ? <div className="mt-5">{historyBox}</div> : null}
           {group.slot && slots[group.slot] ? <div className="mt-5">{slots[group.slot]}</div> : null}
-        </section>
-      ))}
+        </section>,
+        group.next && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
+      ])}
 
-      {hasHistory && !isNew ? (
-        <section className="rounded-panel border border-hairline bg-bg p-5">
-          <Label
-            htmlFor="history-entry"
-            label="Add to history"
-            hint="Dated and attributed on save, appended to the end. What they actually said, not a paraphrase."
-          />
-          <textarea
-            id="history-entry"
-            className={INPUT}
-            rows={3}
-            value={historyEntry}
-            onChange={(event) => setHistoryEntry(event.target.value)}
-          />
-        </section>
-      ) : null}
+      {hasHistory && !isNew && !hasNext ? <section className="rounded-panel border border-hairline bg-bg p-5">{historyBox}</section> : null}
 
       {takesInquiry ? (
         <section className="rounded-panel border border-hairline bg-bg p-5">

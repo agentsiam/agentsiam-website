@@ -26,8 +26,8 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  * clients) and the follow-ups the agent has drafted for them, then the day-to-day operations.
  * The page you are on is marked, which the old row of identical blue links never did.
  *
- * A number beside a tab is work waiting there: on Today, what is overdue or due today, red
- * while anything is overdue; on the others, what is waiting to be decided. The counts are read
+ * A number beside a tab is work waiting there: on Today, the new leads and what is overdue or due today, red
+ * while anything is new or overdue; on the others, what is waiting to be decided. The counts are read
  * from /api/admin/counts after the page has loaded, so a slow store never holds the page up,
  * and read again on moving between sections at most once every thirty seconds.
  *
@@ -38,6 +38,8 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
 
 type Counts = {
   /** Null when a lead file could not be read, so no number is shown rather than a wrong one. */
+  /** New leads nobody has answered. Optional: a page served before the deploy may not send it. */
+  fresh?: number | null;
   overdue: number | null;
   today: number | null;
   noStep: number | null;
@@ -69,12 +71,13 @@ const GROUPS: Section[][] = [
       match: startsWith(ADMIN_TODAY),
       badge: (counts) => {
         if (counts.overdue === null || counts.today === null) return null;
-        const value = counts.overdue + counts.today;
+        const fresh = counts.fresh ?? 0;
+        const value = fresh + counts.overdue + counts.today;
         if (!value) return null;
         return {
           value,
-          tone: counts.overdue ? "red" : "gold",
-          says: `${counts.overdue} overdue, ${counts.today} due today`,
+          tone: fresh || counts.overdue ? "red" : "gold",
+          says: `${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
         };
       },
     },

@@ -31,7 +31,8 @@ export async function GET() {
 
   return NextResponse.json(
     {
-      overdue: whole ? buckets.overdue.length : null,
+      fresh: whole ? buckets.fresh.length : null,
+      overdue: whole ? buckets.overdue.length + buckets.stale.length : null,
       today: whole ? buckets.today.length : null,
       noStep: whole ? buckets.noStep.length : null,
       reviews: waiting.reviews,

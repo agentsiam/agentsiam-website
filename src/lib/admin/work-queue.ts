@@ -1,8 +1,7 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { getConversation, STORE_READY } from "@/lib/line-store";
-import { daysBetween } from "./dates";
-import { dueOf, isoDay, isWorked, lacksNextStep, stageOf, type Due } from "./readiness";
+import { dueOf, isoDay, isWorked, lacksNextStep, stageOf } from "./readiness";
 import { recordHref } from "./queue";
 import {
   readGuestReviews,
@@ -21,39 +20,14 @@ import {
  * partners and says so, rather than taking the day's leads down with it. Nothing is written.
  */
 
-export type WorkKind = "renter" | "owner" | "partner";
+export { bucketsOf, KIND_LABEL, STALE_AFTER, workOrder } from "./work-order";
+export type { Buckets, WorkItem, WorkKind } from "./work-order";
+import type { WorkItem, WorkKind } from "./work-order";
 
-export const KIND_LABEL: Record<WorkKind, string> = {
-  renter: "Renter lead",
-  owner: "Owner lead",
-  partner: "Partner",
-};
-
-export type WorkItem = {
-  kind: WorkKind;
-  id: string;
-  name: string;
-  href: string;
-  /** The lead's stage, or for a partner its status. */
-  stage: string;
-  nextAction: string;
-  nextDate: string;
-  /** The next action date as the file holds it, for a save to be checked against: `nextDate`
-   * is read into ISO, and a cell written 05/12/2026 is not the text 2026-12-05. */
-  nextDateRaw: string;
-  due: Due;
-  noStep: boolean;
-  /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
-   * inactive partner. */
-  closed: boolean;
-  /** Who owns a renter lead. Owner leads and partners have no such column. */
-  owner: string;
-  lineUserId: string;
-};
 
 function item(
   kind: WorkKind,
-  row: { id: string; name: string; stage: string; next_action: string; next_action_date: string },
+  row: { id: string; name: string; stage: string; next_action: string; next_action_date: string; received_date?: string },
   extra: { owner?: string; lineUserId?: string; closed?: boolean },
   today: string,
 ): WorkItem {
@@ -75,6 +49,8 @@ function item(
     closed,
     owner: extra.owner ?? "",
     lineUserId: extra.lineUserId ?? "",
+    received: isoDay(row.received_date) ?? "",
+    isNew: kind !== "partner" && !closed && stageOf(row.stage) === "new",
   };
 }
 
@@ -119,37 +95,6 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
   return { items, problems };
 }
 
-export type Buckets = {
-  overdue: WorkItem[];
-  today: WorkItem[];
-  noStep: WorkItem[];
-  /** Due in the next seven days. */
-  upcoming: WorkItem[];
-};
-
-const byDate = (a: WorkItem, b: WorkItem) =>
-  (a.nextDate || "9999").localeCompare(b.nextDate || "9999") || a.id.localeCompare(b.id);
-
-export function bucketsOf(items: WorkItem[], today = todayInBangkok()): Buckets {
-  const open = items.filter((entry) => !entry.closed);
-  return {
-    overdue: open.filter((entry) => entry.due === "overdue").sort(byDate),
-    today: open.filter((entry) => entry.due === "today").sort(byDate),
-    noStep: open.filter((entry) => entry.noStep).sort((a, b) => a.id.localeCompare(b.id)),
-    upcoming: open
-      .filter((entry) => {
-        if (entry.due !== "upcoming" || entry.noStep) return false;
-        const days = daysBetween(today, entry.nextDate);
-        return days !== null && days <= 7;
-      })
-      .sort(byDate),
-  };
-}
-
-/** The order a person works the day in: overdue, then due today, then the dropped leads. */
-export function workOrder(buckets: Buckets): WorkItem[] {
-  return [...buckets.overdue, ...buckets.today, ...buckets.noStep];
-}
 
 export type Waiting = {
   /** Guest reviews nobody has published or declined. */

@@ -109,6 +109,10 @@ export function byDue<T extends { stage: string; next_action?: string; next_acti
   return [...rows].sort((a, b) => {
     const closed = Number(!isWorked(a)) - Number(!isWorked(b));
     if (closed) return closed;
+    // A lead still at new has had no answer yet, so it leads the list whatever its date
+    // (Paul, 07/12/2026), as it leads Today.
+    const fresh = Number(stageOf(b.stage) === "new") - Number(stageOf(a.stage) === "new");
+    if (fresh) return fresh;
     const due = DUE_ORDER[dueOf(a, today)] - DUE_ORDER[dueOf(b, today)];
     if (due) return due;
     return (isoDay(a.next_action_date) ?? "9999").localeCompare(isoDay(b.next_action_date) ?? "9999");

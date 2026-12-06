@@ -130,9 +130,10 @@ function reset() {
  * The checks.
  * -------------------------------------------------------------------------- */
 
-const built = compile("crm-store", ["src/lib/admin/store.ts", "src/lib/admin/readiness.ts"]);
+const built = compile("crm-store", ["src/lib/admin/store.ts", "src/lib/admin/readiness.ts", "src/lib/admin/work-order.ts"]);
 const store = built.load("lib/admin/store.js");
 const readiness = built.load("lib/admin/readiness.js");
+const queue = built.load("lib/admin/work-order.js");
 const types = built.load("lib/admin/types.js");
 const { check, failures } = checker();
 const today = types.today();
@@ -308,6 +309,34 @@ const gapsWith = readiness.ownerGaps(ownerLead, 0, people[0]).missing.join("; ")
 check("a lead with no handle and no contact is unreachable", /reach/i.test(gapsWithout), gapsWithout);
 check("the same lead with a contact that holds an email is reachable", !/reach/i.test(gapsWith), gapsWith);
 check("a contact with nothing on it leaves the lead unreachable", /reach/i.test(readiness.ownerGaps(ownerLead, 0, people[1]).missing.join("; ")));
+
+console.log("\npriority: new leads first, the recently missed before the stale");
+const lead = (lead_id, stage, next_action_date, received_date = "") => ({ lead_id, name: lead_id, stage, next_action: "x", next_action_date, received_date });
+const sorted = readiness.byDue([lead("L-1", "engaged", "2026-11-01"), lead("L-2", "new", "2026-12-20"), lead("L-3", "lost", "2026-11-01"), lead("L-4", "contacted", "2026-12-07")], "2026-12-07");
+check("a list puts an open new lead first, whatever its date", sorted.map((row) => row.lead_id).join() === "L-2,L-1,L-4,L-3", sorted.map((row) => row.lead_id).join());
+const work = (id, stage, nextDate, received, kind = "owner") => ({
+  kind, id, name: id, href: "", stage, nextAction: "x", nextDate, nextDateRaw: nextDate,
+  due: nextDate < "2026-12-07" ? "overdue" : nextDate === "2026-12-07" ? "today" : "upcoming",
+  noStep: false, closed: false, owner: "", lineUserId: "", received, isNew: stage === "new" && kind !== "partner",
+});
+const buckets = queue.bucketsOf(
+  [
+    work("L-old", "engaged", "2026-11-02", "2026-10-01"),
+    work("G-new", "new", "2026-12-06", "2026-12-06", "renter"),
+    work("L-new", "new", "2026-12-09", "2026-12-06"),
+    work("L-older-new", "new", "2026-11-28", "2026-11-26"),
+    work("L-2d", "contacted", "2026-12-05", "2026-11-20"),
+    work("L-5d", "contacted", "2026-12-02", "2026-11-20"),
+    work("L-today", "engaged", "2026-12-07", "2026-11-20"),
+  ],
+  "2026-12-07",
+);
+const ids = (list) => list.map((each) => each.id).join();
+check("new leads come first, oldest arrival first, whatever their date", ids(buckets.fresh) === "L-older-new,G-new,L-new", ids(buckets.fresh));
+check("overdue up to a week, most recently missed first", ids(buckets.overdue) === "L-2d,L-5d", ids(buckets.overdue));
+check("over a week overdue is stale", ids(buckets.stale) === "L-old", ids(buckets.stale));
+check("a new lead is listed once only", !ids(buckets.overdue).includes("new") && !ids(buckets.upcoming).includes("new"));
+check("work through runs new, overdue, stale, today", ids(queue.workOrder(buckets)) === "L-older-new,G-new,L-new,L-2d,L-5d,L-old,L-today", ids(queue.workOrder(buckets)));
 
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);

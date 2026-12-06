@@ -402,8 +402,9 @@ the screens read as nothing to save rather than as a failure; the agent API says
 change, so nothing was saved." A request body over 256 KB answers 413, and one that is not a
 single JSON object answers 400.
 
-**Both lead lists are a work queue.** Each is sorted overdue first, then due today, then by
-date, with closed leads last, and each lead carries what it is still missing: first what it needs
+**Both lead lists are a work queue.** Each puts the open leads still at `new` first, whatever
+their date, because nobody has answered them; then overdue, due today, then by date, with closed
+leads last, and each lead carries what it is still missing: first what it needs
 before it can be worked, then for an owner what it needs before a proposal, and for a renter
 what it needs before a house is sourced. The same shows at the head of the lead's page. The
 minimum is the CRM README's "Minimum data", and `src/lib/admin/readiness.ts` computes it on every
@@ -550,9 +551,14 @@ admin did not. Every one of these is a reading of the files above or a save thro
 route and the same rules as the forms; none of them keeps anything of its own.
 
 **Today, at `/admin/today`, is where a day starts.** Every next step across renter leads, owner
-leads and partners in one list: overdue first, oldest first, then due today, then the open leads
-with no next action or no date for it, which the CRM README calls dropped, then the next seven
-days. A row's date moves to tomorrow, in three days or in a week without opening the record,
+leads and partners in one list. First the new leads nobody has answered: every open lead at
+`new`, whatever its date, oldest arrival first, each saying when it arrived, until its stage
+moves on. Then what was missed in the last seven days, most recent first; then the stale, over
+seven days overdue, to re-date or close; then due today; then the open leads with no next action
+or no date for it, which the CRM README calls dropped; then the next seven days. A long next
+action shows its first line, with the rest a tap away. The order is `src/lib/admin/work-order.ts`
+and Paul set it on 07/12/2026, so that a new lead is never buried under delayed items. A row's
+date moves to tomorrow, in three days or in a week without opening the record,
 one commit per click. Under that, what is waiting on a person: guest reviews to decide,
 follow-ups the sales agent drafted, partner registrations to pre-check, and open leads whose
 newest LINE message is theirs. A reply typed in the LINE Official Account app is not recorded
@@ -561,12 +567,16 @@ by the site, and the page says so.
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
-renter lead opens on its edit page, because a next step is what the queue is for. A queue holds
+renter lead opens on its edit page, because a next step is what the queue is for. Outside the
+queue, a renter lead's own page edits its next step in place: stage, who owns it, the next
+action and its date, and the lost reason, saved together under the same stage rule. An owner
+lead's Next step holds the "Add to history" box, so what happened and what happens next are
+one save, and the contact and the last three history lines follow it. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
 started shows the admin's not-found page, with the queue strip to go on or stop.
 
-**The tabs carry counts.** Today shows what is overdue or due today, red while anything is
-overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
+**The tabs carry counts.** Today shows the new leads and what is overdue or due today, red while
+anything is new or overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
 once after a change saved in place: a quick reschedule, a board move, or a draft or review
 decided. While a lead file cannot be read, Today shows no number rather than one that leaves

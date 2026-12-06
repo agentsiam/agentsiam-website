@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { QuickReschedule } from "@/components/admin/reschedule";
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { proseDate } from "@/lib/admin/dates";
+import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
 import { QUEUE_LIMIT, startQueue } from "@/lib/admin/queue";
 import { ADMIN_DRAFTS, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
@@ -15,6 +15,7 @@ import {
   KIND_LABEL,
   readWaiting,
   readWorkItems,
+  STALE_AFTER,
   workOrder,
   type WorkItem,
 } from "@/lib/admin/work-queue";
@@ -24,8 +25,9 @@ import {
  * them, and what else is waiting on a person.
  *
  * The lead lists each sort overdue first already, but separately, so a day's work meant three
- * lists. This page is the one starting point: overdue, due today, then the open leads with no
- * next step at all, which the CRM README calls dropped. "Work through" opens each in turn.
+ * lists. This page is the one starting point: the new leads nobody has answered, then what was
+ * missed in the last week, the stale, what is due today, and the open leads with no next step
+ * at all, which the CRM README calls dropped. "Work through" opens each in turn.
  *
  * Read on every request and never written: a date moved from here is a save through the same
  * route as the record's own form, one commit per click.
@@ -39,7 +41,40 @@ const KIND_TONE: Record<WorkItem["kind"], string> = {
   partner: "bg-surface-2 text-muted",
 };
 
-function Row({ item, today, showMove = true }: { item: WorkItem; today: string; showMove?: boolean }) {
+/** Past this many characters a next action shows its first line, with the rest a tap away: a
+ * full one ran to six lines, and fourteen of them took two screens. */
+const SHORT = 110;
+
+function NextAction({ text }: { text: string }) {
+  if (text.length <= SHORT) return <p className="text-text">{text}</p>;
+  return (
+    <details className="group">
+      <summary className="cursor-pointer list-none text-text [&::-webkit-details-marker]:hidden">
+        <span className="line-clamp-1 group-open:line-clamp-none">{text}</span>
+        <span className="text-xs text-primary group-open:hidden">more</span>
+      </summary>
+    </details>
+  );
+}
+
+function arrived(item: WorkItem, today: string): string {
+  if (!item.received) return "Arrival date not recorded.";
+  const days = daysBetween(item.received, today) ?? 0;
+  const when = days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+  return `Arrived ${when}, ${proseDate(item.received)}.`;
+}
+
+function Row({
+  item,
+  today,
+  showMove = true,
+  isNew = false,
+}: {
+  item: WorkItem;
+  today: string;
+  showMove?: boolean;
+  isNew?: boolean;
+}) {
   const words = dueWords(item.due, item.nextDate, today);
   return (
     <li className="grid gap-2 border-b border-hairline px-4 py-3 last:border-0 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
@@ -59,11 +94,8 @@ function Row({ item, today, showMove = true }: { item: WorkItem; today: string; 
         </div>
       </div>
       <div className="min-w-0 text-sm">
-        {item.nextAction ? (
-          <p className="text-text">{item.nextAction}</p>
-        ) : (
-          <p className="text-deep-gold">No next action written.</p>
-        )}
+        {isNew ? <p className="mb-0.5 text-xs font-semibold text-deep-red">{arrived(item, today)}</p> : null}
+        {item.nextAction ? <NextAction text={item.nextAction} /> : <p className="text-deep-gold">No next action written.</p>}
         <p className="mt-0.5 text-xs text-muted">
           {item.nextDate ? `${proseDate(item.nextDate)}${words ? `, ${words}` : ""}` : "No date set."}
         </p>
@@ -84,6 +116,7 @@ function Section({
   items,
   today,
   empty,
+  isNew = false,
 }: {
   id: string;
   title: string;
@@ -91,6 +124,7 @@ function Section({
   items: WorkItem[];
   today: string;
   empty: string;
+  isNew?: boolean;
 }) {
   return (
     <section id={id} className="mt-8 scroll-mt-32">
@@ -103,7 +137,7 @@ function Section({
       ) : (
         <ul className="mt-3 rounded-panel border border-hairline bg-bg">
           {items.map((item) => (
-            <Row key={item.id} item={item} today={today} />
+            <Row key={item.id} item={item} today={today} isNew={isNew} />
           ))}
         </ul>
       )}
@@ -184,8 +218,9 @@ export default async function TodayPage({
         </p>
       ))}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Count href="#overdue" label="Overdue" value={buckets.overdue.length} tone="text-deep-red" />
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <Count href="#new" label="New, not answered" value={buckets.fresh.length} tone="text-deep-red" />
+        <Count href="#overdue" label="Overdue" value={buckets.overdue.length + buckets.stale.length} tone="text-deep-red" />
         <Count href="#due-today" label="Due today" value={buckets.today.length} tone="text-deep-gold" />
         <Count href="#no-next-step" label="No next step" value={buckets.noStep.length} tone="text-deep-gold" />
         <Count href="#this-week" label="In the next 7 days" value={buckets.upcoming.length} tone="text-text" />
@@ -199,13 +234,32 @@ export default async function TodayPage({
       ) : null}
 
       <Section
+        id="new"
+        title="New, not yet answered"
+        items={buckets.fresh}
+        today={today}
+        empty="No new lead is waiting for a first answer."
+        hint="Every open lead still at new, whatever its date, oldest arrival first. It leaves this list when its stage moves on."
+        isNew
+      />
+      <Section
         id="overdue"
         title="Overdue"
         items={buckets.overdue}
         today={today}
-        empty="Nothing is overdue."
-        hint="Oldest first. Do it, or move the date to when it will be done."
+        empty={`Nothing missed in the last ${STALE_AFTER} days.`}
+        hint={`Missed in the last ${STALE_AFTER} days, most recent first. Do it, or move the date to when it will be done.`}
       />
+      {buckets.stale.length > 0 ? (
+        <Section
+          id="stale"
+          title={`Stale, over ${STALE_AFTER} days: re-date or close`}
+          items={buckets.stale}
+          today={today}
+          empty=""
+          hint="Overdue for more than a week. Give each a real date, or close it as lost with its reason."
+        />
+      ) : null}
       <Section id="due-today" title="Due today" items={buckets.today} today={today} empty="Nothing else falls due today." />
       <Section
         id="no-next-step"

@@ -262,7 +262,6 @@ export default async function OwnerPage({
         )
       ) : null}
       {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount, contact)} row={values} /> : null}
-      {contact ? <ContactPanel contact={contact} /> : null}
       {contactProblem ? (
         <p className="mt-5 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {contactProblem} The details below are the lead&apos;s own, as they were before the contact.
@@ -270,6 +269,30 @@ export default async function OwnerPage({
       ) : null}
 
       <RowForm
+        afterNext={
+          isNew ? undefined : (
+            <>
+              {contact ? <ContactPanel contact={contact} /> : null}
+              {history.length > 0 ? (
+                <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+                  <h2 className="text-base font-semibold text-text">Recent history</h2>
+                  <ol className="mt-3 space-y-2">
+                    {history.slice(-3).map((entry, index) => (
+                      <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
+                        {entry}
+                      </li>
+                    ))}
+                  </ol>
+                  {history.length > 3 ? (
+                    <a href="#history" className="mt-2 inline-block text-xs text-primary hover:underline">
+                      All {history.length} lines
+                    </a>
+                  ) : null}
+                </section>
+              ) : null}
+            </>
+          )
+        }
         slots={propertiesPanel ? { properties: propertiesPanel } : {}}
         spec={contact ? ownerSpecWithContact() : OWNER}
         values={values as unknown as Record<string, string>}
@@ -308,7 +331,7 @@ export default async function OwnerPage({
       ) : null}
 
       {history.length > 0 ? (
-        <section className="mt-8">
+        <section id="history" className="mt-8 scroll-mt-32">
           <h2 className="text-sm font-semibold text-text">History</h2>
           {/* A history line can carry a link or a message ID with no space to break at. On a phone
               it would push the page wider than the screen, so it breaks anywhere instead. */}
@@ -320,7 +343,7 @@ export default async function OwnerPage({
             ))}
           </ol>
           <p className="mt-2 text-xs text-muted">
-            Newest last, as the CRM keeps it. Added to by the box above, never edited away.
+            Newest last, as the CRM keeps it. Added to by the box in Next step, never edited away.
           </p>
         </section>
       ) : null}

@@ -38,6 +38,7 @@ import {
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import { RENTER } from "@/lib/admin/records";
+import { NextStepEditor } from "@/components/admin/next-step-editor";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import {
   OwnerDeliveryRow,
@@ -316,12 +317,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     );
   }
 
-  // Grouped the way the edit form is: what to do next first, then what they asked for.
-  const nextStep: Array<[string, string]> = [
-    ["Stage", lead.stage],
-    ["Owned by", lead.owner],
-    ["Next action date", lead.next_action_date],
-  ];
+  const optionsOf = (key: string) => RENTER.fields.find((field) => field.key === key)?.options ?? [];
   const need: Array<[string, string]> = [
     ["Dates", lead.dates_requested],
     ["Nights", lead.nights],
@@ -357,17 +353,20 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
             Do this next
           </span>
         </h2>
-        <p className="mt-2 text-base text-text">
-          {lead.next_action || <span className="text-muted">No next action set.</span>}
-        </p>
-        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-3">
-          {nextStep.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs font-semibold text-muted">{label}</dt>
-              <dd className="text-text">{value || <span className="text-muted">not set</span>}</dd>
-            </div>
-          ))}
-        </dl>
+        <NextStepEditor
+          // Drawn again from the file when the page refreshes with a change saved elsewhere.
+          key={[lead.stage, lead.owner, lead.next_action, lead.next_action_date, lead.lost_reason].join("\u0001")}
+          id={lead.lead_id}
+          saved={{
+            stage: lead.stage ?? "",
+            owner: lead.owner ?? "",
+            next_action: lead.next_action ?? "",
+            next_action_date: lead.next_action_date ?? "",
+            lost_reason: lead.lost_reason ?? "",
+          }}
+          stages={optionsOf("stage")}
+          people={optionsOf("owner")}
+        />
       </section>
 
       <section className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm">
