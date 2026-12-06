@@ -2,7 +2,7 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { getConversation, STORE_READY } from "@/lib/line-store";
 import { daysBetween } from "./dates";
-import { dueOf, isClosed, isoDay, lacksNextStep, stageOf, type Due } from "./readiness";
+import { dueOf, isoDay, isWorked, lacksNextStep, stageOf, type Due } from "./readiness";
 import { recordHref } from "./queue";
 import {
   readGuestReviews,
@@ -40,6 +40,8 @@ export type WorkItem = {
   nextDate: string;
   due: Due;
   noStep: boolean;
+  /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
+   * inactive partner. */
   closed: boolean;
   /** Who owns a renter lead. Owner leads and partners have no such column. */
   owner: string;
@@ -52,8 +54,8 @@ function item(
   extra: { owner?: string; lineUserId?: string; closed?: boolean },
   today: string,
 ): WorkItem {
-  const closed = extra.closed ?? isClosed(row.stage);
-  // A partner's status is not a lead stage, so its closed state is worked out here and the
+  const closed = extra.closed ?? !isWorked(row);
+  // A partner's status is not a lead stage, so whether it is worked is decided here and the
   // due logic is given a stage it reads as closed or open accordingly.
   const asLead = { stage: closed ? "won" : "open", next_action: row.next_action, next_action_date: row.next_action_date };
   return {

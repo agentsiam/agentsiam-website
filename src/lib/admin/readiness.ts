@@ -29,6 +29,21 @@ export function isClosed(stage: string): boolean {
   return CLOSED.has(stageOf(stage));
 }
 
+/**
+ * The next action the owner form writes when someone already on a lead writes in again. The
+ * site promises every enquiry a reply within two working days, a repeat one too, and the form
+ * leaves the stage to a person, so a won or lost lead keeps its stage and gets this step. Its
+ * date has to come due like any other, or the promise is kept nowhere: a closed lead's dates
+ * are otherwise left alone, because a lead closed with an old date still on it is not work.
+ */
+export const REPEAT_ENQUIRY_STEP = "Reply to their repeat website enquiry";
+
+/** Whether a lead's next step is work: always on an open lead, and on a closed one only while
+ * it carries the reply to a repeat enquiry. */
+export function isWorked(row: { stage: string; next_action?: string }): boolean {
+  return !isClosed(row.stage) || (row.next_action ?? "").trim().startsWith(REPEAT_ENQUIRY_STEP);
+}
+
 export type Due = "overdue" | "today" | "upcoming" | "none";
 
 type NextStep = { stage: string; next_action?: string; next_action_date: string };
@@ -72,8 +87,11 @@ export function isoDay(value: string | undefined): string | null {
   return isRealDay(iso) ? iso : null;
 }
 
-export function dueOf(row: { stage: string; next_action_date: string }, today = todayInBangkok()): Due {
-  if (isClosed(row.stage)) return "none";
+export function dueOf(
+  row: { stage: string; next_action?: string; next_action_date: string },
+  today = todayInBangkok(),
+): Due {
+  if (!isWorked(row)) return "none";
   const day = isoDay(row.next_action_date);
   if (!day) return "none";
   return day < today ? "overdue" : day === today ? "today" : "upcoming";
@@ -82,13 +100,14 @@ export function dueOf(row: { stage: string; next_action_date: string }, today = 
 const DUE_ORDER: Record<Due, number> = { overdue: 0, today: 1, upcoming: 2, none: 3 };
 
 /** Open leads first; among them overdue, then today, then upcoming by date, then undated;
- * closed leads last. The order the day's work is done in. */
-export function byDue<T extends { stage: string; next_action_date: string }>(
+ * closed leads last, except one carrying the reply to a repeat enquiry, which is work. The
+ * order the day's work is done in. */
+export function byDue<T extends { stage: string; next_action?: string; next_action_date: string }>(
   rows: T[],
   today = todayInBangkok(),
 ): T[] {
   return [...rows].sort((a, b) => {
-    const closed = Number(isClosed(a.stage)) - Number(isClosed(b.stage));
+    const closed = Number(!isWorked(a)) - Number(!isWorked(b));
     if (closed) return closed;
     const due = DUE_ORDER[dueOf(a, today)] - DUE_ORDER[dueOf(b, today)];
     if (due) return due;
