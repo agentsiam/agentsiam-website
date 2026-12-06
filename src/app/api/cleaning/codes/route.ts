@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { acceptState } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { accessFor, findVisit, todayInBangkok } from "@/lib/cleaning/document";
 import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
@@ -33,6 +34,10 @@ export const dynamic = "force-dynamic";
  * device is still enrolled, her PIN has been given on this phone, and the job is one her own
  * published document carries **today**. Her document holds her jobs and nobody else's, which
  * is what makes it the thing worth checking a slug against.
+ *
+ * **And not one she turned down.** A clean she declined is off her screens, and her job page
+ * for it sends her back to her schedule, but until 06/12/2026 this answered its codes anyway:
+ * a clean she said no to is a house she has no reason to open.
  */
 export async function GET(request: Request) {
   const holder = await holderForRoute();
@@ -52,6 +57,9 @@ export async function GET(request: Request) {
     if (!document || !visit || visit.date !== todayInBangkok()) {
       return NextResponse.json({ ok: false }, { status: 404 });
     }
+    // The same answer again: from here a clean she declined is not hers either.
+    const state = await acceptState(holder.person, document.visits);
+    if (state.declinedAt.has(slug)) return NextResponse.json({ ok: false }, { status: 404 });
     block = accessFor(document, visit.property);
   } catch {
     return storeUnavailable();
