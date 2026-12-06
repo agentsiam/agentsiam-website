@@ -1,5 +1,6 @@
-import { addDaysIso, addMonthsIso, isRealDay } from "./dates";
+import { addDaysIso, addMonthsIso, bangkokToday, isRealDay } from "./dates";
 import { stageOf } from "./readiness";
+import { readClients, readOwnerLeads, readProperties } from "./store";
 import { HOLDING_STATUSES, type OwnerLead, type Partner, type PoolProperty, type Registration } from "./types";
 
 /**
@@ -26,6 +27,28 @@ const holds = (row: Registration) => HOLDING.has(registrationStatus(row));
 const accepted = (row: Registration | undefined) =>
   row !== undefined && ["accepted", "signed"].includes(registrationStatus(row));
 
+/**
+ * The records a registration names, for the save to check they exist, and the day to judge
+ * dates against. Each list is optional: a caller that has not read one skips that check rather
+ * than refusing every save.
+ */
+export type RegistrationContext = {
+  properties?: Pick<PoolProperty, "property_id">[];
+  owners?: Pick<OwnerLead, "lead_id">[];
+  clients?: { client_id: string }[];
+  today?: string;
+};
+
+/** The context a save checks `row` against, reading only the lists its references need. */
+export async function readRegistrationContext(row: Registration): Promise<RegistrationContext> {
+  const [properties, owners, clients] = await Promise.all([
+    text(row.property_id) ? readProperties() : undefined,
+    text(row.owner_lead_id) ? readOwnerLeads() : undefined,
+    text(row.client_id) ? readClients() : undefined,
+  ]);
+  return { properties, owners, clients };
+}
+
 /** Why this registration may not be saved as it stands, or null. `row` is the registration
  * as it would be after the save; `before` is the registration as it stands now, undefined for
  * a new one; `others` is every other registration in the file. */
@@ -34,10 +57,38 @@ export function registrationProblem(
   before: Registration | undefined,
   others: Registration[],
   partners: Partner[],
+  context: RegistrationContext = {},
 ): string | null {
+  const today = context.today ?? bangkokToday();
   const partnerId = text(row.partner_id);
+  if (!partnerId) return "A registration names the partner who made it, their PT-number. Add it first.";
   const partner = partners.find((item) => text(item.partner_id) === partnerId);
   if (!partner) return `There is no partner ${partnerId}. Add the partner first.`;
+
+  // A reference this save sets has to name a record that exists, or the registration points
+  // at nothing and the pre-check and the commission are worked out against a typo. Only what
+  // the save changes is checked, so a reference that was already wrong does not block a save
+  // that corrects something else.
+  const changed = (key: "property_id" | "owner_lead_id" | "client_id") =>
+    text(row[key]) !== "" && text(row[key]) !== text(before?.[key]);
+  if (context.properties && changed("property_id")) {
+    const id = text(row.property_id);
+    if (!context.properties.some((item) => item.property_id === id)) {
+      return `There is no pool property ${id}. Check the P-number, or leave it blank if the property is not in the pool.`;
+    }
+  }
+  if (context.owners && changed("owner_lead_id")) {
+    const id = text(row.owner_lead_id);
+    if (!context.owners.some((item) => item.lead_id === id)) {
+      return `There is no owner lead ${id}. Check the L-number, or leave it blank if the owner is not a lead.`;
+    }
+  }
+  if (context.clients && changed("client_id")) {
+    const id = text(row.client_id);
+    if (!context.clients.some((item) => item.client_id === id)) {
+      return `There is no client ${id}. Add the client record first, then name it here.`;
+    }
+  }
 
   // The partner agreement has to exist, and the partner be active, when a registration is
   // accepted, and one that goes straight to signed is accepted in the same step. Checked again
@@ -55,11 +106,22 @@ export function registrationProblem(
   }
 
   // The owner signs within 90 days of registration or the registration lapses, and the
-  // commission runs from the day they sign, so a signed registration carries both.
+  // commission runs from the day they sign, so a signed registration carries both, as real
+  // days, in that order, and the signature already made.
   if (registrationStatus(row) === "signed") {
+    const registered = text(row.registered_date);
     const signed = text(row.signed_date);
+    if (!isRealDay(registered)) {
+      return "A signed registration needs the day it was registered, as YYYY-MM-DD: the 90 days to sign run from it.";
+    }
     if (!isRealDay(signed)) {
       return "A signed registration needs the day the owner signed, as YYYY-MM-DD: the commission runs from it.";
+    }
+    if (signed < registered) {
+      return `The owner signed on ${signed}, before the registration on ${registered}. Correct whichever of the two dates is wrong.`;
+    }
+    if (signed > today) {
+      return `The owner's signing day, ${signed}, is after today. Mark it signed once they have signed.`;
     }
     if (!text(row.client_id)) {
       return "A signed registration names the client record the owner became, its C-####.";
