@@ -39,7 +39,9 @@
 
 import { AREAS, distanceKm, type Area } from "@/lib/areas";
 import { PROPERTIES, type Property } from "@/lib/property";
-import type { Candidate, PoolProperty } from "./types";
+import { BUDGET_UNITS, CURRENCIES } from "@/lib/stay-request";
+import { budgetAsWritten } from "@/lib/stay-request-record";
+import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 import type { Requirement } from "./owner-delivery";
 
 export const TOP_PICKS = 5;
@@ -127,6 +129,62 @@ export function bahtAmount(value: unknown): number | null {
 function nightsOf(requirement: Requirement): number | null {
   const nights = firstNumber(requirement.nights);
   return nights !== null && nights > 0 ? nights : null;
+}
+
+/** What the renter said they would pay, before it is turned into a total for the stay. */
+export type BudgetAsked = { amount: number | null; unit: string; currency: string };
+
+/** "25,000 THB per month", the way the form writes the row's budget, or that without the
+ * currency or the unit, with the form's own currencies and units; null for anything else. */
+const BUDGET_IN_ROW = new RegExp(
+  `^(.+?)(?:\\s+(${CURRENCIES.join("|")}))?(?:\\s+(${BUDGET_UNITS.join("|")}))?$`,
+  "i",
+);
+
+/**
+ * The renter's budget for the ranking. A lead entered by hand has only its row, read as it
+ * always was: the first number, with no unit, so it is compared by hand. A form lead's budget
+ * comes from the enquiry record unless the row now states a different one: the row is where
+ * a person corrects it, and the enquiry record cannot be edited in the admin. A row giving the
+ * same amount in more words, "up to 30,000 THB per month, slightly flexible", is the same
+ * budget, and one giving a different amount in words of its own is compared by hand.
+ */
+export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
+  const rowText = (typeof lead.budget_thb === "string" ? lead.budget_thb : "").trim();
+  const firstAmount = Number(rowText.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null;
+  const byHand: BudgetAsked = { amount: firstAmount, unit: "", currency: "THB" };
+  if (!inquiry) return byHand;
+
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const fromForm: BudgetAsked = {
+    amount: bahtAmount(inquiry.budget_amount),
+    unit: text(inquiry.budget_unit),
+    currency: text(inquiry.budget_currency),
+  };
+  // budgetAsWritten calls a number method on the amount, which a hand-edited record may
+  // not hold.
+  const written =
+    typeof inquiry.budget_amount === "number" || inquiry.budget_amount === null
+      ? budgetAsWritten(inquiry)
+      : null;
+  if (!rowText || rowText === written) return fromForm;
+
+  const match = rowText.match(BUDGET_IN_ROW);
+  const amount = match ? bahtAmount(match[1]) : null;
+  if (match && amount !== null) {
+    const stated: BudgetAsked = {
+      amount,
+      // The column is budget_thb: a row that names no currency is in baht.
+      currency: match[2]?.toUpperCase() ?? "THB",
+      unit: match[3]?.toLowerCase() ?? "",
+    };
+    const same =
+      stated.amount === fromForm.amount &&
+      stated.currency === (fromForm.currency || "THB") &&
+      (stated.unit === "" || stated.unit === fromForm.unit);
+    return same ? fromForm : stated;
+  }
+  return firstAmount !== null && firstAmount === fromForm.amount ? fromForm : byHand;
 }
 
 /** The renter's budget as a total for the stay in baht, or null with the reason. */

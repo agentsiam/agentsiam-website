@@ -15,7 +15,9 @@
  */
 
 import { getDictionary } from "@/i18n";
+import { DATE_FLEXIBILITY } from "@/lib/stay-request";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
+import { datesAsWritten } from "@/lib/stay-request-record";
 import { CONTACT_CHANNELS, LICENCES, POOL_KINDS, WALKABLE } from "./types";
 import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 
@@ -64,7 +66,9 @@ const CAP_IN_THAI: Record<string, string> = { "one month's rent": "ค่าเ�
 /**
  * A requirement in one shape whether it came through the form or was typed into the lead
  * row by hand. A hand-entered lead has no inquiry record, so most fields are blank, its
- * dates are whatever the row says, and it has no consent on record.
+ * dates are whatever the row says, and it has no consent on record. A form lead's dates,
+ * nights, guests and area come from its row instead wherever a person has changed the row
+ * since the form wrote it.
  */
 export type Requirement = {
   fromForm: boolean;
@@ -115,6 +119,35 @@ function textsOf(value: unknown): string[] {
     : [];
 }
 
+/**
+ * The stay as the form writes it into the row, "2027-01-05 to 2027-02-28 (month only)", with
+ * the dates changed or the bracket changed or gone; null for anything else. A bracket that is
+ * not one of the form's own flexibility answers is left out rather than read as one, because
+ * a row's brackets are where people write notes, and a note must not reach an owner.
+ */
+function stayFromRow(
+  text: string,
+): { checkIn: string; checkOut: string; nights: number; flexibility: string } | null {
+  const match = text.match(
+    /^(\d{4}-\d{2}-\d{2})\s*(?:to|-)\s*(\d{4}-\d{2}-\d{2})\s*(?:\(([^()]*)\))?$/i,
+  );
+  if (!match) return null;
+  const [, checkIn, checkOut, bracket] = match;
+  const start = Date.parse(`${checkIn}T00:00:00Z`);
+  const end = Date.parse(`${checkOut}T00:00:00Z`);
+  // Some engines read 2027-02-30 as a day in March. A date that does not exist is not read.
+  const real = (time: number, iso: string) =>
+    Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === iso;
+  if (!real(start, checkIn) || !real(end, checkOut) || end <= start) return null;
+  const said = bracket?.trim().toLowerCase() ?? "";
+  const flexibility = !said
+    ? "exact"
+    : (DATE_FLEXIBILITY as readonly string[]).includes(said)
+      ? said
+      : "";
+  return { checkIn, checkOut, nights: Math.round((end - start) / 86_400_000), flexibility };
+}
+
 export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement {
   if (!inquiry) {
     return {
@@ -139,18 +172,56 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
       repeatOf: "",
     };
   }
-  const nights = countOf(inquiry.nights);
+  // The lead row can be edited in the admin and the enquiry record cannot, so where the row
+  // no longer says what the request form wrote into it, a person has changed it since, and
+  // the row is what the messages and the ranking go by. Before this, a renter's new dates
+  // were put right on the row and the owners were still asked about the old ones. A blank
+  // row cell changes nothing: it is more often a cell nobody filled than one emptied.
+  const row = {
+    dates: textOf(lead.dates_requested).trim(),
+    nights: textOf(lead.nights).trim(),
+    guests: textOf(lead.guests).trim(),
+    area: textOf(lead.area_wanted).trim(),
+  };
+  const formNights = countOf(inquiry.nights);
+  const formAdults = countOf(inquiry.adults);
+  const formChildren = countOf(inquiry.children) ?? 0;
+
+  let checkIn = textOf(inquiry.check_in);
+  let checkOut = textOf(inquiry.check_out);
+  let flexibility = textOf(inquiry.date_flexibility);
+  let datesAsTyped = "";
+  let nights = row.nights || (formNights === null ? "" : String(formNights));
+  if (row.dates && row.dates !== datesAsWritten(inquiry).trim()) {
+    const stay = stayFromRow(row.dates);
+    if (stay) {
+      ({ checkIn, checkOut, flexibility } = stay);
+      // New dates under the old number of nights: the dates decide. A number of nights the
+      // person changed as well is theirs to keep.
+      if (!row.nights || row.nights === String(formNights)) nights = String(stay.nights);
+    } else {
+      checkIn = "";
+      checkOut = "";
+      flexibility = "";
+      datesAsTyped = row.dates;
+    }
+  }
+
+  // The form writes the row's guests as adults and children added up.
+  const guestsChanged =
+    row.guests !== "" && (formAdults === null || row.guests !== String(formAdults + formChildren));
+
   return {
     fromForm: true,
-    checkIn: textOf(inquiry.check_in),
-    checkOut: textOf(inquiry.check_out),
-    nights: nights === null ? textOf(lead.nights) : String(nights),
-    datesAsTyped: "",
-    flexibility: textOf(inquiry.date_flexibility),
-    adults: countOf(inquiry.adults),
-    children: countOf(inquiry.children) ?? 0,
-    guestsAsTyped: "",
-    area: textOf(inquiry.area_wanted),
+    checkIn,
+    checkOut,
+    nights,
+    datesAsTyped,
+    flexibility,
+    adults: guestsChanged ? null : formAdults,
+    children: guestsChanged ? 0 : formChildren,
+    guestsAsTyped: guestsChanged ? row.guests : "",
+    area: row.area || textOf(inquiry.area_wanted),
     bedroomsMinimum: textOf(inquiry.bedrooms_minimum).trim(),
     pets: textOf(inquiry.pets),
     petsCount: countOf(inquiry.pets_count),

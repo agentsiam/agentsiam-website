@@ -42,7 +42,7 @@ import {
   type StepChip,
 } from "@/components/admin/owner-delivery";
 import {
-  bahtAmount,
+  budgetAsked,
   missReasons,
   portfolio,
   rankPortfolio,
@@ -225,17 +225,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
   );
   const ranking = rankPortfolio({
     requirement,
-    budget: inquiry
-      ? {
-          amount: bahtAmount(inquiry.budget_amount),
-          unit: inquiry.budget_unit,
-          currency: inquiry.budget_currency,
-        }
-      : {
-          amount: Number(lead.budget_thb.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null,
-          unit: "",
-          currency: "THB",
-        },
+    budget: budgetAsked(lead, inquiry),
     houses: portfolio(properties),
     shortlist: shortlist.candidates,
     earlier,
