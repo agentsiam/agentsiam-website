@@ -27,6 +27,17 @@ const holds = (row: Registration) => HOLDING.has(registrationStatus(row));
 const accepted = (row: Registration | undefined) =>
   row !== undefined && ["accepted", "signed"].includes(registrationStatus(row));
 
+/** Where a partner's agreement stands: signed on a real day no later than today, or not. A date
+ * in the future or one the calendar does not have is not a signature yet. */
+export type AgreementState = "signed" | "missing" | "invalid" | "future";
+
+export function agreementState(partner: Pick<Partner, "agreement_signed_date">, today = bangkokToday()): AgreementState {
+  const day = text(partner.agreement_signed_date);
+  if (!day) return "missing";
+  if (!isRealDay(day)) return "invalid";
+  return day > today ? "future" : "signed";
+}
+
 /**
  * The records a registration names, for the save to check they exist, and the day to judge
  * dates against. Each list is optional: a caller that has not read one skips that check rather
@@ -90,15 +101,23 @@ export function registrationProblem(
     }
   }
 
-  // The partner agreement has to exist, and the partner be active, when a registration is
-  // accepted, and one that goes straight to signed is accepted in the same step. Checked again
-  // when an accepted registration is moved to another partner, because the move hands the
-  // property to someone the check never saw. One accepted earlier that stays with its partner
-  // stays editable whatever has happened to the partner since.
+  // The partner agreement has to be signed, on a real day no later than today, and the partner
+  // active, when a registration is accepted, and one that goes straight to signed is accepted
+  // in the same step. Checked again when an accepted registration is moved to another partner,
+  // because the move hands the property to someone the check never saw. One accepted earlier
+  // that stays with its partner stays editable whatever has happened to the partner since.
   const moved = before !== undefined && text(before.partner_id) !== partnerId;
   if (accepted(row) && (!accepted(before) || moved)) {
-    if (!text(partner.agreement_signed_date)) {
+    const day = text(partner.agreement_signed_date);
+    const agreement = agreementState(partner, today);
+    if (agreement === "missing") {
       return `${partnerId} has not signed the partner agreement, and no registration is accepted before it is.`;
+    }
+    if (agreement === "invalid") {
+      return `${partnerId}'s agreement date, ${day}, is not a real date, so the agreement does not count as signed. Correct it on the partner first.`;
+    }
+    if (agreement === "future") {
+      return `${partnerId}'s agreement date, ${day}, is after today, so the agreement does not count as signed yet, and no registration is accepted before it is.`;
     }
     if (stageOf(partner.status) !== "active") {
       return `${partnerId} is ${text(partner.status) || "not active"}, so no registration of theirs is accepted. Make the partner active first if they are working with us again.`;
