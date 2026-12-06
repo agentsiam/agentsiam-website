@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN_API_CLEANING } from "@/lib/cleaning/routes";
 
@@ -67,6 +67,11 @@ export function CleaningMove({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const picked = candidates.find((one) => one.person === to);
+  // **One id per control, not per clean.** A slug names a job and not a part of one, so the
+  // cleaner's card and the laundry run's card carry the same slug, and a clean she turned down
+  // is on the board twice. Until 06/12/2026 the id was built from the slug, so the board held
+  // each one two or more times and a label could focus the other person's control.
+  const pick = useId();
 
   async function give() {
     if (!to || busy) return;
@@ -89,11 +94,11 @@ export function CleaningMove({
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-xs text-muted" htmlFor={`to-${slug}`}>
+        <label className="text-xs text-muted" htmlFor={pick}>
           Give it to
         </label>
         <select
-          id={`to-${slug}`}
+          id={pick}
           value={to}
           onChange={(event) => setTo(event.target.value)}
           className="rounded-box border border-hairline bg-bg px-2 py-1 text-sm text-text"
@@ -224,6 +229,10 @@ export function CleaningWhen({
   // would invite leaving the wrong date in place.
   const saved = date === published ? "" : label;
   const [thai, setThai] = useState(saved);
+  // Per control and not per clean, for the reason the control above gives.
+  const ids = useId();
+  const dayId = `${ids}-day`;
+  const thaiId = `${ids}-thai`;
 
   async function act(payload: Record<string, string>) {
     if (busy) return;
@@ -238,11 +247,11 @@ export function CleaningWhen({
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-xs text-muted" htmlFor={`day-${slug}`}>
+        <label className="text-xs text-muted" htmlFor={dayId}>
           Move it to
         </label>
         <input
-          id={`day-${slug}`}
+          id={dayId}
           type="date"
           value={day}
           onChange={(event) => setDay(event.target.value)}
@@ -281,11 +290,11 @@ export function CleaningWhen({
       {day !== published ? (
         <div className="mt-2">
           <div className="flex flex-wrap items-center gap-2">
-            <label className="text-xs text-muted" htmlFor={`thai-${slug}`}>
+            <label className="text-xs text-muted" htmlFor={thaiId}>
               {composes ? "That day in Thai, if you want your own words" : "That day in Thai"}
             </label>
             <input
-              id={`thai-${slug}`}
+              id={thaiId}
               value={thai}
               maxLength={40}
               placeholder="อังคาร 15 ธค"
