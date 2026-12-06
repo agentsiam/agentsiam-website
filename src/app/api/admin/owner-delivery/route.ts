@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
+import { NEW_CANDIDATE } from "@/lib/admin/routes";
 import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
 import { candidateFromPool } from "@/lib/admin/owner-delivery";
 import {
@@ -99,10 +100,11 @@ export async function POST(request: Request) {
               ...current.candidates,
               {
                 ...candidate,
-                id: candidateId(
-                  candidate.property_name,
-                  current.candidates.map((entry) => entry.id),
-                ),
+                // "new" is the empty form's address: never a candidate's id.
+                id: candidateId(candidate.property_name, [
+                  ...current.candidates.map((entry) => entry.id),
+                  NEW_CANDIDATE,
+                ]),
                 added_by: session.who,
                 added_on: now,
                 updated_by: session.who,

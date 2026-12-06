@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
+import { NEW_CANDIDATE } from "@/lib/admin/routes";
 import {
   candidateFacts,
   findBlocked,
@@ -362,10 +363,12 @@ export async function POST(request: Request) {
         } else {
           candidates.push({
             ...candidate,
-            id: candidateId(
-              candidate.property_name,
-              candidates.map((entry) => entry.id),
-            ),
+            // "new" is the address of the empty form, so a candidate given it as its id
+            // could never be opened. It counts as taken, and such a name gets "new-2".
+            id: candidateId(candidate.property_name, [
+              ...candidates.map((entry) => entry.id),
+              NEW_CANDIDATE,
+            ]),
             added_by: session.who,
             added_on: now,
             updated_by: session.who,
