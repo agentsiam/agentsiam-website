@@ -144,12 +144,21 @@ export type MoveResult =
  * answer, the thread, the ledger and the job's own address, is keyed on it, so two parts on
  * one schedule would be one clean drawn twice and answered once. Checked under the lock, so
  * two moves made at once cannot both put a part of the same job on one schedule.
+ *
+ * `arriving` runs under the same lock once the move is known to be allowed and before it is
+ * written. It is where the route forgets the answer of the person the clean is reaching, at a
+ * moment when she cannot be answering about it, because it is not on her schedule yet.
  */
-export async function moveVisit(move: Omit<Assignment, "at">, today: string): Promise<MoveResult> {
+export async function moveVisit(
+  move: Omit<Assignment, "at">,
+  today: string,
+  arriving?: () => Promise<void>,
+): Promise<MoveResult> {
   return withLock(ASSIGN_LOCK, async () => {
     const theirs = await scheduleFor(move.to);
     if (!theirs) return "unpublished";
     if (theirs.visits.some((visit) => visitSlug(visit) === move.slug)) return "holds";
+    await arriving?.();
     const moves = await readAssignments();
     moves.set(moveKey(move.slug, move.from), { ...move, at: new Date().toISOString() });
     await write(moves, today);
@@ -157,9 +166,16 @@ export async function moveVisit(move: Omit<Assignment, "at">, today: string): Pr
   });
 }
 
-/** Give one person's part of a clean back to her, which is where the skill published it. */
-export async function clearMove(slug: string, from: string, today: string): Promise<void> {
+/** Give one person's part of a clean back to her, which is where the skill published it.
+ * `arriving` runs under the lock before the write, for the reason `moveVisit` gives. */
+export async function clearMove(
+  slug: string,
+  from: string,
+  today: string,
+  arriving?: () => Promise<void>,
+): Promise<void> {
   await withLock(ASSIGN_LOCK, async () => {
+    await arriving?.();
     const moves = await readAssignments();
     moves.delete(moveKey(slug, from));
     await write(moves, today);

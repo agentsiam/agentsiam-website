@@ -253,7 +253,7 @@ function wroteAfterFailure(key) {
 
 const require = createRequire(join(out, "test.cjs"));
 const { clearMove, moveVisit, readAssignments, scheduleFor } = require(join(out, "assign.js"));
-const { agreedShape, answerVisit, clearAnswer } = require(join(out, "accept.js"));
+const { acceptState, agreedShape, answerVisit, clearAnswer } = require(join(out, "accept.js"));
 const { clearWhen, moveWhen, readWhenMoves } = require(join(out, "when.js"));
 const { pastVisits, recordHistory } = require(join(out, "history.js"));
 const {
@@ -557,24 +557,61 @@ check("and leaves the clean with Da", (await holdsJob("da")).length, 1);
 check("so Aun has none of it", (await holdsJob("aun")).length, 0);
 
 console.log("\none person never holds two parts of one job");
+let arrived = 0;
+const arriving = async () => {
+  arrived += 1;
+};
 check(
   "Ting's run cannot go to Da, who cleans that job",
-  await moveVisit({ slug: X, from: "ting", to: "da", line: tingsPart }, TODAY),
+  await moveVisit({ slug: X, from: "ting", to: "da", line: tingsPart }, TODAY, arriving),
   "holds",
 );
 check(
   "nor to somebody with nothing published",
-  await moveVisit({ slug: X, from: "ting", to: "nobody", line: tingsPart }, TODAY),
+  await moveVisit({ slug: X, from: "ting", to: "nobody", line: tingsPart }, TODAY, arriving),
   "unpublished",
 );
 check("neither writes anything", (await readAssignments()).size, 1);
-check("ป้า can take it", await moveVisit({ slug: X, from: "ting", to: "pa", line: tingsPart }, TODAY), "ok");
+check("nor forgets anybody's answer", arrived, 0);
+check("ป้า can take it", await moveVisit({ slug: X, from: "ting", to: "pa", line: tingsPart }, TODAY, arriving), "ok");
+check("and the step for whoever it reaches runs once", arrived, 1);
 
 console.log("\na row from the old record that gives a clean to the person it came from");
 seedJob();
 put("cleaning:assign", { moved: [[X, "aun", "aun", aunsPart, "2026-12-01T00:00:00.000Z"]] });
 check("is read as no move", (await readAssignments()).size, 0);
 check("so she has her clean", (await holdsJob("aun")).length, 1);
+
+console.log("\nher answer and Paul giving the clean away, at the same moment");
+for (const order of ["her answer first", "Paul's move first"]) {
+  seedJob();
+  const herVisits = async () => (await scheduleFor("aun")).visits;
+  const daVisits = async () => (await scheduleFor("da")).visits;
+  // What the admin route does: forget Da's answer as the clean reaches her, under the lock the
+  // move is written under, then tidy away Aun's.
+  const paul = async () => {
+    await moveVisit({ slug: X, from: "aun", to: "da", line: aunsPart }, TODAY, () =>
+      clearAnswer("da", daVisits, X),
+    );
+    await clearAnswer("aun", herVisits, X);
+  };
+  let moving = null;
+  if (order === "Paul's move first") {
+    // Her tap has taken her lock and not read her schedule yet when the move is written.
+    around("after", "SET", "cleaning:lock:accept:aun", () => {
+      moving = paul();
+      return sleep(80);
+    });
+  }
+  const told = await answerVisit("aun", herVisits, X, "yes");
+  if (moving) await moving;
+  else await paul();
+  check(`${order}: she is told`, told, order === "her answer first");
+  const kept = JSON.parse(stored("cleaning:accept:aun") ?? '{"taken":[]}');
+  check(`${order}: her record holds no yes for a clean that is Da's`, kept.taken.some(([one]) => one === X), false);
+  const da = await scheduleFor("da");
+  check(`${order}: the clean is Da's, waiting for her`, (await acceptState("da", da.visits)).waiting.has(X), true);
+}
 
 /* -------------------------------------------------------------------------- *
  * Requests that arrive together each keep their change.

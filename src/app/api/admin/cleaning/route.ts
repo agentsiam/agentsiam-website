@@ -11,7 +11,7 @@ import {
   setDeviceLabel,
   setPin,
 } from "@/lib/cleaning/devices";
-import { findVisit, parseDocument, todayInBangkok } from "@/lib/cleaning/document";
+import { findVisit, parseDocument, todayInBangkok, type Visit } from "@/lib/cleaning/document";
 import {
   MOVED_DATE,
   cleanDayLabel,
@@ -100,6 +100,13 @@ export async function POST(request: Request) {
     // slug, so what moves is the part of the person it was published to: hers, or, where it was
     // given to her, the giver's. Until 06/12/2026 a move was found by the slug alone, so moving
     // Ting's laundry run wrote over the move of Aun's clean on the same job.
+    //
+    // **Answers are forgotten where a clean arrives.** Whoever it reaches is asked about it
+    // afresh: until 06/12/2026 a clean given back to somebody arrived with the yes she had given
+    // before it left, already accepted, with no buttons. That clear is made under the lock the
+    // move is written under, so she cannot answer in between. Where a clean leaves, her answer
+    // is tidied away after the move: she can no longer see it, and a clean that comes back to
+    // her arrives through one of the clears above.
     if (body.action === "assign" || body.action === "unassign") {
       const slug = typeof body.slug === "string" ? body.slug : "";
       if (!VISIT_SLUG.test(slug)) {
@@ -116,7 +123,8 @@ export async function POST(request: Request) {
           moves.get(moveKey(slug, person)) ??
           [...moves.values()].find((one) => one.slug === slug && one.to === person);
         if (!move) return NextResponse.json({ ok: true });
-        await clearMove(slug, move.from, today);
+        await clearMove(slug, move.from, today, () => clearAnswer(move.from, visitsOf(move.from), slug));
+        await tidyAnswer(move.to, slug);
         return NextResponse.json({ ok: true });
       }
 
@@ -145,19 +153,22 @@ export async function POST(request: Request) {
       // puts it in front of her and stays.
       if (to === person) {
         if (from === person) await clearMove(slug, person, today);
-        await clearAnswer(person, hers?.visits ?? [], slug);
+        await clearAnswer(person, visitsOf(person), slug);
         return NextResponse.json({ ok: true });
       }
 
       // **Back to the person it was published to**, from the card of the one holding it.
       if (to === from) {
-        await clearMove(slug, from, today);
+        await clearMove(slug, from, today, () => clearAnswer(from, visitsOf(from), slug));
+        await tidyAnswer(person, slug);
         return NextResponse.json({ ok: true });
       }
 
       // **To somebody else.** A read that failed is not "nothing published": it throws, and the
       // answer says the store did not answer rather than something untrue about her schedule.
-      const result = await moveVisit({ slug, from, to, line: agreedShape(visit) }, today);
+      const result = await moveVisit({ slug, from, to, line: agreedShape(visit) }, today, () =>
+        clearAnswer(to, visitsOf(to), slug),
+      );
       if (result === "unpublished") {
         return NextResponse.json(
           { error: `Nothing is published for ${to}, so there is no schedule to add it to.` },
@@ -174,6 +185,7 @@ export async function POST(request: Request) {
           { status: 409 },
         );
       }
+      await tidyAnswer(person, slug);
       return NextResponse.json({ ok: true });
     }
 
@@ -312,6 +324,29 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ error: "Unknown action." }, { status: 400 });
+}
+
+/** Her visits as they are at the moment her answers are rewritten, read under her own lock
+ * by `clearAnswer`, so the clear is made against her schedule after the move rather than
+ * before it. */
+function visitsOf(person: string): () => Promise<Visit[]> {
+  return async () => (await scheduleFor(person))?.visits ?? [];
+}
+
+/**
+ * Forget her answer about a clean that has just left her schedule, if the store answers.
+ *
+ * Best effort, because the move it follows has been made and the request has to say so. An
+ * answer left behind is harmless: no screen reads an answer about a clean she does not hold,
+ * the next answer she gives prunes it, and a clean that comes back to her has its answer
+ * forgotten as it arrives.
+ */
+async function tidyAnswer(person: string, slug: string): Promise<void> {
+  try {
+    await clearAnswer(person, visitsOf(person), slug);
+  } catch {
+    // Pruned on her next answer instead.
+  }
 }
 
 /**
