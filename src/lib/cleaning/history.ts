@@ -132,6 +132,25 @@ export function before(past: PastVisit[], today: string): PastVisit[] {
 }
 
 /**
+ * Take one clean out of her ledger the moment it leaves her, if it is still ahead of her.
+ *
+ * `fold` does the same the next time she opens the app, by the same rule: a clean that left
+ * her schedule before it happened was never hers. Until 06/12/2026 that was the only place it
+ * happened, so a clean given to somebody else on the Monday, for the Tuesday, stayed in her
+ * ledger if she did not open the app before the Tuesday, and from the Wednesday it was one of
+ * her past cleans, with the thread of the person who did it.
+ */
+export async function forgetAhead(person: string, slug: string, today: string): Promise<void> {
+  await withLock(`history:${person}`, async () => {
+    const past = await pastVisits(person);
+    const kept = past.filter((one) => one.slug !== slug || one.date < today);
+    if (kept.length === past.length) return;
+    const rows: Stored[] = kept.map((one) => [one.slug, one.date, one.label, one.time, one.house]);
+    await set(historyKey(person), JSON.stringify({ done: rows }), HISTORY_TTL);
+  });
+}
+
+/**
  * A ledger entry as a visit, so that one list, one day grouping and one calendar can hold
  * both without knowing which is which.
  *

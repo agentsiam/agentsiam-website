@@ -3,6 +3,7 @@ import { currentSession } from "@/lib/admin/guard";
 import { agreedShape, clearAnswer } from "@/lib/cleaning/accept";
 import { clearMove, moveKey, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
+import { forgetAhead } from "@/lib/cleaning/history";
 import {
   PIN_SHAPE,
   createEnrolToken,
@@ -131,7 +132,7 @@ export async function POST(request: Request) {
           [...moves.values()].find((one) => one.slug === slug && one.to === person);
         if (!move) return NextResponse.json({ ok: true });
         await clearMove(slug, move.from, today, () => clearAnswer(move.from, visitsOf(move.from), slug));
-        await tidyAnswer(move.to, slug);
+        await tidyLeaving(move.to, slug, today);
         return NextResponse.json({ ok: true });
       }
 
@@ -167,7 +168,7 @@ export async function POST(request: Request) {
       // **Back to the person it was published to**, from the card of the one holding it.
       if (to === from) {
         await clearMove(slug, from, today, () => clearAnswer(from, visitsOf(from), slug));
-        await tidyAnswer(person, slug);
+        await tidyLeaving(person, slug, today);
         return NextResponse.json({ ok: true });
       }
 
@@ -192,7 +193,7 @@ export async function POST(request: Request) {
           { status: 409 },
         );
       }
-      await tidyAnswer(person, slug);
+      await tidyLeaving(person, slug, today);
       return NextResponse.json({ ok: true });
     }
 
@@ -350,18 +351,26 @@ function visitsOf(person: string): () => Promise<Visit[]> {
 }
 
 /**
- * Forget her answer about a clean that has just left her schedule, if the store answers.
+ * Tidy up after a clean that has just left her schedule, if the store answers: forget her
+ * answer about it, and take it out of her ledger while it is still ahead of her.
  *
  * Best effort, because the move it follows has been made and the request has to say so. An
  * answer left behind is harmless: no screen reads an answer about a clean she does not hold,
  * the next answer she gives prunes it, and a clean that comes back to her has its answer
- * forgotten as it arrives.
+ * forgotten as it arrives. A ledger row left behind goes the next time she opens the app, and
+ * no screen shows it before its day; what this adds is the case where she does not open the
+ * app before that day, after which it would read as a clean she did.
  */
-async function tidyAnswer(person: string, slug: string): Promise<void> {
+async function tidyLeaving(person: string, slug: string, today: string): Promise<void> {
   try {
     await clearAnswer(person, visitsOf(person), slug);
   } catch {
     // Pruned on her next answer instead.
+  }
+  try {
+    await forgetAhead(person, slug, today);
+  } catch {
+    // Dropped the next time she opens the app, which is enough if that is before the clean.
   }
 }
 
