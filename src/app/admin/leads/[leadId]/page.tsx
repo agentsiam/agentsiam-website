@@ -31,6 +31,7 @@ import {
   askOwnerMessage,
   introductionFee,
   matchPool,
+  ownerFacingName,
   renterDetailsMessage,
   requirementOf,
   termsMessage,
@@ -275,10 +276,14 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     candidateId: match.candidate?.id ?? null,
     askedOn: match.candidate?.asked_on ?? "",
     askedForEarlier: match.askedForEarlier,
-    ask: {
-      th: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "th"),
-      en: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "en"),
-    },
+    // A name that is all notes in brackets leaves the owner nothing to read once the notes go,
+    // and the message would ask about a house it never names.
+    ask: ownerFacingName(match.property.name)
+      ? {
+          th: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "th"),
+          en: askOwnerMessage(requirement, match.property.name, match.property.contact_channel, "en"),
+        }
+      : null,
     terms: (() => {
       if (match.termsAgreed) return null;
       const th = termsMessage(fee, match.property.contact_channel, "th", match.feePaidBy);

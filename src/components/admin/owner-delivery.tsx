@@ -32,7 +32,8 @@ export type DeliveryRow = {
   candidateId: string | null;
   askedOn: string;
   askedForEarlier: { leadId: string; askedOn: string }[];
-  ask: { th: string; en: string };
+  /** Null when the pool name is all notes in brackets, so there is no name to ask about. */
+  ask: { th: string; en: string } | null;
   /** The introduction terms, for an owner who has not accepted them; null otherwise, or when
    * the price book could not be read. */
   terms: { th: string; en: string } | null;
@@ -269,7 +270,14 @@ export function OwnerDeliveryRow({
       <p className="mt-3 text-xs font-semibold text-muted">
         1. Ask if it is free. The requirement only: no fee, no name, no contact, no budget.
       </p>
-      <CopyBox text={row.ask[language]} label={`${row.propertyId}: ask if it is free, in ${languageName}`} />
+      {row.ask ? (
+        <CopyBox text={row.ask[language]} label={`${row.propertyId}: ask if it is free, in ${languageName}`} />
+      ) : (
+        <p className="mt-1 text-xs text-deep-red">
+          No message: this house&apos;s name in the pool is all notes in brackets, which never reach an
+          owner, so the message would name no house. Give the pool row the name its owner knows it by.
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
