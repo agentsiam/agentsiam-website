@@ -1760,7 +1760,7 @@ export const en = {
   donKaeoPoolNote: "The pool is shared with the one other house in the compound.",
   acmTagline: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, gym and sauna in the building",
   acmDesc1: "A brand new one-bedroom condo of 32 m² in Arise Charoen Mueang, fully furnished with new furniture and appliances. The kitchen has an island and a range hood, and there is a washer and dryer in the unit.",
-  acmDesc2: "The building has a saltwater pool, a sauna, a steam room, a gym and a library, and runs a free shuttle to Central Chiangmai, Makro and Big C. Central Festival, Bangkok Hospital and international schools are nearby. Let by the month only, available from 10 December 2026.",
+  acmDesc2: "The building has a saltwater pool, a sauna, a steam room, a gym and a library, and runs a free shuttle to Central Chiangmai, Makro and Big C. Central Festival, Bangkok Hospital and international schools are nearby. Let by the month only.",
   acmSizeValue: "32 m²",
   acmPoolNote: "The pool is the building's, shared with other residents, and so are the sauna, steam room and gym.",
   acmFaqMinStayA: "One month. This condo is let by the month only, and a longer contract lowers the monthly rent.",

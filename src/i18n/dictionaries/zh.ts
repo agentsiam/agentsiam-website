@@ -1527,7 +1527,7 @@ export const zh: Dictionary = {
   donKaeoPoolNote: "泳池与同一院落内的另一栋房屋共用。",
   acmTagline: "清迈 Charoen Mueang 全新一卧室公寓，楼内有盐水泳池、健身房和桑拿",
   acmDesc1: "位于 Arise Charoen Mueang 的全新一卧室公寓，面积 32 平方米，配齐全新家具和电器。厨房有中岛台和抽油烟机，室内配有洗衣机和烘干机。",
-  acmDesc2: "楼内有盐水泳池、桑拿、蒸汽房、健身房和图书室，并提供免费班车前往 Central Chiangmai、Makro 和 Big C。靠近 Central Festival、曼谷医院和国际学校。仅按月出租，2026 年 12 月 10 日起可入住。",
+  acmDesc2: "楼内有盐水泳池、桑拿、蒸汽房、健身房和图书室，并提供免费班车前往 Central Chiangmai、Makro 和 Big C。靠近 Central Festival、曼谷医院和国际学校。仅按月出租。",
   acmSizeValue: "32 平方米",
   acmPoolNote: "泳池属于大楼，与其他住户共用，桑拿、蒸汽房和健身房也是如此。",
   acmFaqMinStayA: "一个月。这套公寓仅按月出租，签约时间越长，月租越低。",
