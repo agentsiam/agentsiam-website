@@ -2,7 +2,7 @@ import { DraftDecision } from "@/components/admin/draft-decision";
 import { Problem } from "@/components/admin/problem";
 import { requireSession } from "@/lib/admin/guard";
 import { ADMIN_DRAFTS } from "@/lib/admin/routes";
-import { decisionRefusal, DRAFTS_READY, listDrafts, sendBlocker, type Draft } from "@/lib/drafts";
+import { decisionRefusal, DRAFTS_READY, readDrafts, sendBlocker, type Draft } from "@/lib/drafts";
 import { getConversation as getLineConversation, readMessages as readLineMessages } from "@/lib/line-store";
 import {
   getConversation as getWhatsAppConversation,
@@ -57,10 +57,11 @@ export default async function DraftsAdminPage() {
   const refusal = decisionRefusal(session.who);
 
   let drafts: Draft[] = [];
+  let unreadable: string[] = [];
   let readError: string | null = DRAFTS_READY ? null : "The store is not configured on this deployment.";
   if (DRAFTS_READY) {
     try {
-      drafts = await listDrafts();
+      ({ drafts, unreadable } = await readDrafts());
     } catch (error) {
       readError = error instanceof Error ? error.message : "Could not read the drafts.";
     }
@@ -68,10 +69,24 @@ export default async function DraftsAdminPage() {
 
   const pending = drafts.filter((d) => d.status === "pending");
   const decided = drafts.filter((d) => d.status !== "pending");
+  // Each draft's conversation is read on its own, so one that cannot be read costs that draft
+  // its context and its Send button, and the others still show.
   const shown = await Promise.all(
-    pending.map(async (d) => ({ d, ...(await context(d)), blocked: await sendBlocker(d.channel, d.to) })),
+    pending.map(async (d) => {
+      try {
+        return { d, ...(await context(d)), blocked: await sendBlocker(d.channel, d.to) };
+      } catch (error) {
+        const why = error instanceof Error ? error.message : "no answer";
+        return {
+          d,
+          name: undefined,
+          thread: [] as Line[],
+          blocked: `The conversation could not be read (${why}), so this draft cannot be checked against it or sent yet. Reload in a minute.`,
+        };
+      }
+    }),
   );
-  const decidedNames = await Promise.all(decided.map((d) => recipientName(d)));
+  const decidedNames = await Promise.all(decided.map((d) => recipientName(d).catch(() => undefined)));
 
   return (
     <>
@@ -96,9 +111,20 @@ export default async function DraftsAdminPage() {
         </div>
       ) : null}
 
+      {unreadable.length > 0 ? (
+        <div className="mt-6">
+          <Problem>
+            {unreadable.length === 1 ? "One draft" : `${unreadable.length} drafts`} in the store could not be read,
+            so {unreadable.length === 1 ? "it is" : "they are"} not shown: {unreadable.join(", ")}. The entries are left
+            as they are. Whoever looks after the sales-support agent can look at them in the store; every other draft
+            is below.
+          </Problem>
+        </div>
+      ) : null}
+
       {!readError && pending.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-          Nothing is waiting.
+          {unreadable.length > 0 ? "Nothing else is waiting." : "Nothing is waiting."}
         </p>
       ) : null}
 

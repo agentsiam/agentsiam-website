@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ADMIN_DRAFTS } from "@/lib/admin/routes";
-import { createDraft, discardDraft, DRAFTS_READY, listDrafts } from "@/lib/drafts";
+import { createDraft, discardDraft, DRAFTS_READY, readDrafts } from "@/lib/drafts";
 import { getConversation as getLineConversation } from "@/lib/line-store";
 import { notificationBody, sendMail } from "@/lib/mailer";
 import { SITE_URL } from "@/lib/site";
@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
  * Nils presses Send. See `src/lib/drafts.ts` for the rules a draft is held to.
  *
  * GET                    every draft still kept, newest first, so the agent can see which
- *                        of its drafts were sent, changed, discarded or are still waiting
+ *                        of its drafts were sent, changed, discarded or are still waiting,
+ *                        and as `unreadable` the ids of any entry that could not be read
  * POST                   a new draft: { channel: "line" | "whatsapp", to, text, author, note? }
  * DELETE ?id=&author=    withdraw a draft that has not been sent
  *
@@ -36,7 +37,8 @@ function authorised(request: Request): boolean {
 export async function GET(request: Request) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
   if (!DRAFTS_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
-  return NextResponse.json({ drafts: await listDrafts() });
+  const { drafts, unreadable } = await readDrafts();
+  return NextResponse.json({ drafts, unreadable });
 }
 
 export async function POST(request: Request) {

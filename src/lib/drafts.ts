@@ -105,24 +105,76 @@ const DRAFTS = "draft:all";
 const lockKey = (id: string) => `draft:lock:${id}`;
 const now = () => Math.floor(Date.now() / 1000);
 
+const CHANNELS: readonly string[] = ["line", "whatsapp"];
+const STATUSES: readonly string[] = ["pending", "sent", "discarded", "unknown"];
+
+/** A stored draft, or null when the entry is not one: not JSON, or missing what the screen
+ * and a send rely on. The store is written by this file alone, but an entry edited by hand
+ * or cut short must cost that one draft, not every draft on the screen. */
+function parseDraft(raw: string): Draft | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const d = value as Record<string, unknown>;
+  const readable =
+    typeof d.id === "string" &&
+    typeof d.channel === "string" &&
+    CHANNELS.includes(d.channel) &&
+    typeof d.to === "string" &&
+    typeof d.text === "string" &&
+    typeof d.author === "string" &&
+    typeof d.createdTs === "number" &&
+    typeof d.status === "string" &&
+    STATUSES.includes(d.status);
+  return readable ? (value as Draft) : null;
+}
+
+/** Thrown for a draft whose entry cannot be read, so nobody sends or discards it blind. */
+export class UnreadableDraft extends Error {
+  constructor() {
+    super("This draft's entry in the store cannot be read, so it cannot be sent or discarded from here.");
+  }
+}
+
 export async function getDraft(id: string): Promise<Draft | undefined> {
   const raw = await redis<string | null>(["HGET", DRAFTS, id]);
-  return raw ? (JSON.parse(raw) as Draft) : undefined;
+  if (!raw) return undefined;
+  const draft = parseDraft(raw);
+  if (!draft) throw new UnreadableDraft();
+  return draft;
 }
 
 async function putDraft(d: Draft): Promise<void> {
   await redis(["HSET", DRAFTS, d.id, JSON.stringify(d)]);
 }
 
-/** Every draft still kept, newest first. Prunes on the way, like the conversation stores. */
-export async function listDrafts(): Promise<Draft[]> {
+/**
+ * Every draft still kept, newest first, and the ids of any entry that could not be read. Prunes
+ * on the way, like the conversation stores. An unreadable entry is left where it is, for a
+ * person to look at: its age cannot be read either, so it is not pruned.
+ */
+export async function readDrafts(): Promise<{ drafts: Draft[]; unreadable: string[] }> {
   const flat = await redis<string[]>(["HGETALL", DRAFTS]);
   const all: Draft[] = [];
-  for (let i = 1; i < flat.length; i += 2) all.push(JSON.parse(flat[i]) as Draft);
+  const unreadable: string[] = [];
+  for (let i = 1; i < flat.length; i += 2) {
+    const draft = parseDraft(flat[i]);
+    if (draft) all.push(draft);
+    else unreadable.push(flat[i - 1]);
+  }
   const cutoff = now() - KEEP_SECONDS;
   const expired = all.filter((d) => (d.decidedTs ?? d.createdTs) < cutoff);
   if (expired.length > 0) await redis(["HDEL", DRAFTS, ...expired.map((d) => d.id)]);
-  return all.filter((d) => !expired.includes(d)).sort((a, b) => b.createdTs - a.createdTs);
+  return { drafts: all.filter((d) => !expired.includes(d)).sort((a, b) => b.createdTs - a.createdTs), unreadable };
+}
+
+/** Every readable draft still kept, newest first. */
+export async function listDrafts(): Promise<Draft[]> {
+  return (await readDrafts()).drafts;
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
