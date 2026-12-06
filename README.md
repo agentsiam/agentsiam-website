@@ -450,6 +450,11 @@ npm run test:crm-records
 npm run test:crm-store
 ```
 
+Phase 2's reconciliation report, `scripts/crm-migrate.mjs`, reads a local checkout through
+`CRM_LOCAL_PATH` and proposes the contacts, pool links and activity entries phase 3 would write,
+listing what it could not decide. It writes nothing; its report carries IDs and counts only, and
+`--plan <path>` saves the full proposal, handles included, outside every repository.
+
 **Editing a CSV by hand.** A quotation mark opens a quoted cell only as the first character of a
 cell; anywhere else it is text. A cell that starts with a quote and never closes it on its line
 makes a save to the rows it covers refuse, naming the line. Two rows that carry one ID are named
