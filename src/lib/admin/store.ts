@@ -188,13 +188,42 @@ async function readStored(path: string): Promise<Stored | null> {
   }
 
   const body = (await response.json()) as { content?: string; encoding?: string; sha?: string };
-  if (body.encoding !== "base64" || typeof body.content !== "string") {
+  if (body.encoding === "base64" && typeof body.content === "string") {
+    return {
+      text: Buffer.from(body.content, "base64").toString("utf8"),
+      sha: body.sha ?? null,
+    };
+  }
+  // Over one megabyte, the contents API still answers with the file's sha but leaves the
+  // content out, with encoding "none". GitHub's documented way to those bytes is the Git
+  // blobs API, which serves blobs up to 100 MB. It is asked by that same sha, so the text
+  // read is exactly the version the write will be checked against.
+  if (body.encoding === "none" && typeof body.sha === "string" && body.sha) {
+    return { text: await readBlob(path, body.sha), sha: body.sha };
+  }
+  throw new StoreError(`GitHub returned ${path} in an encoding this cannot read.`);
+}
+
+/** A file's bytes by its blob sha, for a file too large for the contents API to include. */
+async function readBlob(path: string, sha: string): Promise<string> {
+  const response = await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${encodeURIComponent(sha)}`, {
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new StoreError(
+      `GitHub answered ${response.status} reading ${path}, which is over one megabyte and so is read as a blob. ${await shortBody(response)}`,
+    );
+  }
+  const blob = (await response.json()) as { content?: string; encoding?: string };
+  if (blob.encoding !== "base64" || typeof blob.content !== "string") {
     throw new StoreError(`GitHub returned ${path} in an encoding this cannot read.`);
   }
-  return {
-    text: Buffer.from(body.content, "base64").toString("utf8"),
-    sha: body.sha ?? null,
-  };
+  return Buffer.from(blob.content, "base64").toString("utf8");
 }
 
 /** Set once the repository has answered for this process. A token that can see it keeps
