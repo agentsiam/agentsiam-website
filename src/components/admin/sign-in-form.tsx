@@ -11,6 +11,10 @@ import { useState } from "react";
  *
  * One deliberate vagueness. A wrong passphrase says the passphrase is wrong and does not
  * say whether that name exists, because there are two names and both are easy to guess.
+ *
+ * The error sits in a live region that is always on the page, so a screen reader announces
+ * each new message as it arrives, and the field points at it, so moving back to the field
+ * reads it again.
  */
 export function SignInForm({ next }: { next: string }) {
   const [passphrase, setPassphrase] = useState("");
@@ -55,6 +59,8 @@ export function SignInForm({ next }: { next: string }) {
         value={passphrase}
         onChange={(event) => setPassphrase(event.target.value)}
         className="mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? "passphrase-error" : undefined}
         required
       />
       <button
@@ -64,7 +70,9 @@ export function SignInForm({ next }: { next: string }) {
       >
         {busy ? "Signing in" : "Sign in"}
       </button>
-      {error ? <p className="mt-3 text-sm text-deep-red">{error}</p> : null}
+      <p id="passphrase-error" role="alert" className={error ? "mt-3 text-sm text-deep-red" : "sr-only"}>
+        {error}
+      </p>
     </form>
   );
 }
