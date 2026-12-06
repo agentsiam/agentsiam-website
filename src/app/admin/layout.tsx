@@ -3,7 +3,9 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import "../globals.css";
 import "./admin.css";
+import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SavedNotice } from "@/components/admin/saved-notice";
 import { SignOut } from "@/components/admin/sign-out";
 import { Logo } from "@/components/logo";
 import { currentSession } from "@/lib/admin/guard";
@@ -111,6 +113,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </header>
 
         <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 sm:py-10">{children}</main>
+
+        {/* Reads the address, so it waits in its own boundary rather than holding up the page. */}
+        {session ? (
+          <Suspense fallback={null}>
+            <SavedNotice />
+          </Suspense>
+        ) : null}
 
         {session ? (
           <footer className="mx-auto max-w-[1240px] px-4 pb-10 sm:px-6">

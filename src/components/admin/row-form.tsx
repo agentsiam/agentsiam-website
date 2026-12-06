@@ -11,6 +11,7 @@ import {
   type FieldSpec,
   type RecordSpec,
 } from "@/lib/admin/records";
+import { SAVED_PARAM, ADDED_PARAM } from "@/lib/admin/saved";
 import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
 /**
@@ -282,6 +283,13 @@ export function RowForm({
     };
   }, [dirty]);
 
+  /** Where to go once the save has landed, carrying the ID so the next page can say so. */
+  function landing(id: string): string {
+    const url = new URL(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo), window.location.origin);
+    url.searchParams.set(isNew ? ADDED_PARAM : SAVED_PARAM, id);
+    return `${url.pathname}${url.search}${url.hash}`;
+  }
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -304,7 +312,7 @@ export function RowForm({
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
         leaving.current = true;
-        window.location.assign(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo));
+        window.location.assign(landing(id));
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string };
