@@ -1402,6 +1402,7 @@ export const en = {
   vibeChangKhian: "quiet lanes at the foot of Doi Suthep, a short drive from Nimman",
   vibeChangPhueak: "north of the old city, markets and the university quarter",
   vibePaDaet: "south of the centre, near Central Airport and the ring road",
+  vibeCharoenMueang: "east of the Ping river, around Charoen Mueang Road and the railway station",
   // Television, not smart TV. The owner's post says only that there is one.
   feature_tv: "Television",
   feature_bbq: "Barbecue",
@@ -1482,6 +1483,7 @@ export const en = {
   areaChangKhian: "Chang Khian",
   areaChangPhueak: "Chang Phueak",
   areaPaDaet: "Pa Daet",
+  areaCharoenMueang: "Charoen Mueang",
   // Labels a link to ONE house. viewProperty says 'See the houses' and belongs on a link to the collection; it was on both, so a footer link under 'All properties' promised a selection and opened a single townhouse.
   seeHouse: "See {name}",
 
@@ -1755,6 +1757,15 @@ export const en = {
   donKaeoFaqAddressA: "Once your stay is agreed. This page shows the area only.",
   donKaeoFaqExactA: "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   donKaeoPoolNote: "The pool is shared with the one other house in the compound.",
+  acmTagline: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, gym and sauna in the building",
+  acmDesc1: "A brand new one-bedroom condo of 32 m² in Arise Charoen Mueang, fully furnished with new furniture and appliances. The kitchen has an island and a range hood, and there is a washer and dryer in the unit.",
+  acmDesc2: "The building has a saltwater pool, a sauna, a steam room, a gym and a library, and runs a free shuttle to Central Chiangmai, Makro and Big C. Central Festival, Bangkok Hospital and international schools are nearby. Let by the month only, available from 10 December 2026.",
+  acmSizeValue: "32 m²",
+  acmPoolNote: "The pool is the building's, shared with other residents, and so are the sauna, steam room and gym.",
+  acmFaqMinStayA: "One month. This condo is let by the month only, and a longer contract lowers the monthly rent.",
+  acmFaqExactA: "The bedroom count and the size are the owner's own figures for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  metaAcmTitle: "Arise Charoen Mueang 1-Bed, Charoen Mueang, Chiang Mai",
+  metaAcmDesc: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, sauna and gym in the building. Let by the month only. Enquire for dates.",
 
   // -- Contact page phone line ---------------------------------------------
   // Label before CONTACT_TELEPHONE on the contact page. The footer shows the number unlabelled, like the email.

@@ -767,6 +767,60 @@ export const THAI_GARDEN_HOUSE: Property = {
   descriptionKeys: ["tghDesc1", "tghDesc2"],
 };
 
+/**
+ * A condo unit AgentSiam does not manage, listed for enquiry only under S7 renter introduction,
+ * renter-paid: the owner runs the let. Every value is a field in
+ * as-operations/properties/pending_AriseCharoenMueang/AriseCharoenMueang-property-profile.md in
+ * the consulting repo; a blank or TODO field there is left off here, which is why the page
+ * carries no bathroom, bed or guest count.
+ */
+export const ARISE_CHAROEN_MUEANG: Property = {
+  slug: "arisecharoenmueang",
+  photoSet: "arisecharoenmueang",
+  title: "Arise Charoen Mueang 1-Bed",
+  taglineKey: "acmTagline",
+  areaSlug: "charoen-mueang",
+  citySlug: "chiang-mai",
+  // Public point, not the unit: a Street View viewpoint near the building on a property
+  // portal, rounded to two decimals.
+  lat: 18.78,
+  lng: 99.03,
+  type: "apartment",
+  bedrooms: 1,
+  bathrooms: null,
+  // All in, as Garden Pavilion (Paul, 06/12/2026): the owner's month-to-month rent plus the
+  // renter's 15%, over 30.5 nights, rounded up to the next 50. The rent is on pool row P-0025.
+  fromPrice: 850,
+  features: ["pool", "kitchen", "washer"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: null,
+  // One month minimum. Only the booking flow reads these; the page answers from `enquiryCopy`.
+  minStay: 30,
+  maxStay: 90,
+  fill: "bg-primary",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "bedrooms", value: "1" },
+    { labelKey: "factLivingArea", valueKey: "acmSizeValue" },
+  ],
+  descriptionKeys: ["acmDesc1", "acmDesc2"],
+  address: null,
+  // Not in the profile: the owner runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: null,
+    guestsA: null,
+    petsA: "donKaeoFaqPetsA",
+    minStayA: "acmFaqMinStayA",
+    exactA: "acmFaqExactA",
+    poolNote: "acmPoolNote",
+    addressA: "donKaeoFaqAddressA",
+  },
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -780,6 +834,7 @@ export const PROPERTIES: Property[] = [
   CHANG_KHLAN_POOL_VILLA,
   GARDEN_PAVILION,
   THAI_GARDEN_HOUSE,
+  ARISE_CHAROEN_MUEANG,
 ];
 
 /**

@@ -18,6 +18,16 @@ import areas_7 from "@/photos/areas/old-city.jpeg";
 import areas_8 from "@/photos/areas/san-sai.jpeg";
 import areas_9 from "@/photos/areas/santitham.jpeg";
 import areas_10 from "@/photos/areas/wat-ket.jpeg";
+import arisecharoenmueang_0 from "@/photos/arisecharoenmueang/01-living-room-kitchen.jpg";
+import arisecharoenmueang_1 from "@/photos/arisecharoenmueang/02-living-room.jpg";
+import arisecharoenmueang_2 from "@/photos/arisecharoenmueang/03-bedroom.jpg";
+import arisecharoenmueang_3 from "@/photos/arisecharoenmueang/04-kitchen-island.jpg";
+import arisecharoenmueang_4 from "@/photos/arisecharoenmueang/05-kitchen-counter.jpg";
+import arisecharoenmueang_5 from "@/photos/arisecharoenmueang/06-kitchen-laundry.jpg";
+import arisecharoenmueang_6 from "@/photos/arisecharoenmueang/07-living-room-tv.jpg";
+import arisecharoenmueang_7 from "@/photos/arisecharoenmueang/08-dining-table-detail.jpg";
+import arisecharoenmueang_8 from "@/photos/arisecharoenmueang/09-bathroom-shower.jpg";
+import arisecharoenmueang_9 from "@/photos/arisecharoenmueang/10-bathroom-basin.jpg";
 import atriumvilla_0 from "@/photos/atriumvilla/01-cover-double-height-living-room.jpeg";
 import atriumvilla_1 from "@/photos/atriumvilla/02-123ff2ca.jpeg";
 import atriumvilla_2 from "@/photos/atriumvilla/03-421cd200.jpeg";
@@ -414,6 +424,18 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: areas_8, file: "san-sai.jpeg", alt: "A modern two-storey house behind a clipped hedge on a suburban street, San Sai, Chiang Mai" },
     { src: areas_9, file: "santitham.jpeg", alt: "A two-storey townhouse with a shaded forecourt on a residential street, Santitham, Chiang Mai" },
     { src: areas_10, file: "wat-ket.jpeg", alt: "A coffee shop, hardware store and food counter on Charoen Mueang Road in Wat Ket, Chiang Mai" },
+  ],
+  "arisecharoenmueang": [
+    { src: arisecharoenmueang_0, file: "01-living-room-kitchen.jpg", alt: "Living area looking towards the open kitchen, with two stools at the marble-look island" },
+    { src: arisecharoenmueang_1, file: "02-living-room.jpg", alt: "Living room with a sofa, armchair and rug beside the kitchen island and the bedroom door" },
+    { src: arisecharoenmueang_2, file: "03-bedroom.jpg", alt: "Bed made up in white beside a window with sheer and full-length curtains" },
+    { src: arisecharoenmueang_3, file: "04-kitchen-island.jpg", alt: "Kitchen with a marble-look island, fridge, sink and front-loading washing machine" },
+    { src: arisecharoenmueang_4, file: "05-kitchen-counter.jpg", alt: "Kitchen wall with sink, fridge and cupboards, seen across the island" },
+    { src: arisecharoenmueang_5, file: "06-kitchen-laundry.jpg", alt: "Front-loading washing machine under the kitchen counter beside the fridge" },
+    { src: arisecharoenmueang_6, file: "07-living-room-tv.jpg", alt: "Window corner with a small round table and a TV on a white sideboard" },
+    { src: arisecharoenmueang_7, file: "08-dining-table-detail.jpg", alt: "The kitchen island set for two with plates, bowls and cups" },
+    { src: arisecharoenmueang_8, file: "09-bathroom-shower.jpg", alt: "Glass-walled shower with a rain head and patterned floor tiles" },
+    { src: arisecharoenmueang_9, file: "10-bathroom-basin.jpg", alt: "Bathroom basin and mirror on a marble-look counter" },
   ],
   "atriumvilla": [
     { src: atriumvilla_0, file: "01-cover-double-height-living-room.jpeg", alt: "The double-height living room, with a white sofa, the dining table and the marble kitchen island beyond" },

@@ -122,6 +122,17 @@ export const AREAS: Area[] = [
     lng: 98.98,
     radius: 0.015,
   },
+  // Added for the Arise Charoen Mueang listing (Paul, 06/12/2026). The centre is a point on
+  // Charoen Mueang Road between the river and the railway station, read off the road rather
+  // than off the condo, approximate.
+  {
+    slug: "charoen-mueang",
+    name: "Charoen Mueang",
+    vibe: "east of the Ping river, around Charoen Mueang Road and the railway station",
+    lat: 18.787,
+    lng: 99.015,
+    radius: 0.015,
+  },
 ];
 
 export function areaBySlug(slug: string): Area | undefined {
