@@ -239,7 +239,12 @@ export async function createDraft(input: {
  * says so, and one that is accepted stays.
  */
 async function holdingLock<T>(id: string, who: string, act: () => Promise<Result<T>>): Promise<Result<T>> {
-  const locked = await redis<string | null>(["SET", lockKey(id), who, "NX", "EX", LOCK_SECONDS]);
+  // The lock holds this request's own value, so the release can tell it from a lock somebody
+  // took after this one expired. Until 06/12/2026 it held the person's name and the release
+  // deleted the key whoever held it: a send that outlived LOCK_SECONDS let a second one start,
+  // and then took that one's lock away from it too.
+  const token = `${who}:${crypto.randomUUID()}`;
+  const locked = await redis<string | null>(["SET", lockKey(id), token, "NX", "EX", LOCK_SECONDS]);
   if (locked !== "OK") {
     return {
       ok: false,
@@ -253,8 +258,14 @@ async function holdingLock<T>(id: string, who: string, act: () => Promise<Result
     if (error instanceof UnreadableDraft) return { ok: false, status: 409, error: error.message };
     throw error;
   } finally {
-    await redis(["DEL", lockKey(id)]).catch(() => undefined);
+    await releaseLock(id, token).catch(() => undefined);
   }
+}
+
+/** Delete a draft's lock while it is still the one this request took; otherwise it is left to
+ * whoever holds it now. A lock that cannot be released here runs out on its own. */
+async function releaseLock(id: string, token: string): Promise<void> {
+  if ((await redis<string | null>(["GET", lockKey(id)])) === token) await redis(["DEL", lockKey(id)]);
 }
 
 /** Withdraw or decline a draft that has not been sent. */
