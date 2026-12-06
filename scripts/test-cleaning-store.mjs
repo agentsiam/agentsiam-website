@@ -9,7 +9,7 @@
  * stored", and the write that followed it wiped every clean Paul had given away, every clean
  * he had moved in time, a cleaner's earlier answers and her past cleans, each time answering
  * "ok". Requests that arrived together overwrote each other's answers, and a PIN lockout of
- * five tries let nineteen through when they came at once.
+ * five tries checked seventeen wrong PINs when twenty came at once.
  *
  * So this runs the same modules over the REST backend, with `fetch` answered by a small Redis
  * kept in memory here. It can fail one chosen command, or make every command take a little
@@ -257,6 +257,7 @@ const { agreedShape, answerVisit, clearAnswer } = require(join(out, "accept.js")
 const { clearWhen, moveWhen, readWhenMoves } = require(join(out, "when.js"));
 const { pastVisits, recordHistory } = require(join(out, "history.js"));
 const {
+  checkPin,
   createEnrolToken,
   listDevices,
   resolveDevice,
@@ -269,6 +270,14 @@ const { MAX_COMMENTS, addComment } = require(join(out, "comments.js"));
 const { sinceLastSeen } = require(join(out, "seen.js"));
 const { CleaningStoreError, get, incr } = require(join(out, "store.js"));
 
+/** How many PINs have been compared with a stored one. Every comparison derives a key, so
+ * counting the derivations counts the guesses that were actually checked. */
+let compared = 0;
+const deriveBits = crypto.subtle.deriveBits.bind(crypto.subtle);
+crypto.subtle.deriveBits = async (...args) => {
+  compared += 1;
+  return deriveBits(...args);
+};
 
 let failures = 0;
 let ran = 0;
@@ -629,6 +638,55 @@ const named = (await spendEnrolToken(await createEnrolToken("da"), "4821", "name
 around("before", "SET", `cleaning:device:${named}`, () => revokeDevice("da", named));
 check("the name is not saved", await setDeviceLabel("da", named, "kitchen phone"), false);
 check("and the phone stays revoked", await resolveDevice("da", named), null);
+
+console.log("\ntwenty wrong PINs at once from one phone");
+seed();
+await setPin("da", "4821");
+const guessed = (await spendEnrolToken(await createEnrolToken("da"), "4821", "guessed")).device;
+compared = 0;
+latency = 20;
+const guesses = await Promise.all(
+  Array.from({ length: 20 }, (_, at) => checkPin("da", guessed, String(100000 + at))),
+);
+latency = 0;
+// Each used to read the count, find it under five, and be checked.
+check("five are checked", compared, 5);
+check("four are told wrong", guesses.filter((one) => one === "wrong").length, 4);
+check("and the rest are told the phone is locked", guesses.filter((one) => one === "locked").length, 16);
+check("then the right PIN is refused too", await checkPin("da", guessed, "4821"), "locked");
+check("without being checked", compared, 5);
+
+console.log("\nPINs one at a time, which answer as they always did");
+seed();
+await setPin("da", "4821");
+const careful = (await spendEnrolToken(await createEnrolToken("da"), "4821", "careful")).device;
+const oneByOne = [];
+for (let at = 0; at < 4; at += 1) oneByOne.push(await checkPin("da", careful, "1111"));
+check("four wrong PINs are each told wrong", oneByOne.join(","), "wrong,wrong,wrong,wrong");
+check("the right one after them opens the codes", await checkPin("da", careful, "4821"), "ok");
+check("and clears the count", stored(`cleaning:pinfail:da:${careful}`), null);
+for (let at = 0; at < 4; at += 1) await checkPin("da", careful, "1111");
+check("the fifth wrong one locks the phone", await checkPin("da", careful, "1111"), "locked");
+check("and the right one after it is refused", await checkPin("da", careful, "4821"), "locked");
+seed();
+check("with no PIN set, a try is not counted", await checkPin("da", careful, "4821"), "unset");
+check("so no count is left behind", stored(`cleaning:pinfail:da:${careful}`), null);
+
+console.log("\ntwelve wrong PINs at once against one enrolment link");
+seed();
+await setPin("ting", "5150");
+const guessedLink = await createEnrolToken("ting");
+compared = 0;
+latency = 20;
+const tries = await Promise.all(
+  Array.from({ length: 12 }, (_, at) => spendEnrolToken(guessedLink, String(200000 + at), "guess")),
+);
+latency = 0;
+check("five are checked", compared, 5);
+check("four are told wrong", tries.filter((one) => one.state === "wrong").length, 4);
+check("the rest find the link dead", tries.filter((one) => one.state === "dead").length, 8);
+check("the link is gone", stored(`cleaning:enrol:${guessedLink}`), null);
+check("so the right PIN no longer enrols a phone", (await spendEnrolToken(guessedLink, "5150", "late")).state, "dead");
 
 console.log("\na counter always has a window");
 for (const failing of ["EXPIRE", "SET"]) {

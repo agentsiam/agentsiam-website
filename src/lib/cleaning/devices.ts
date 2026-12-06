@@ -193,18 +193,17 @@ export async function spendEnrolToken(
   const record = parse<EnrolRecord>(await get(enrolKey(token)));
   if (!record || !PERSON_KEY.test(record.person)) return { state: "dead" };
 
-  const failures = Number(await get(enrolFailKey(token))) || 0;
-  if (failures >= ENROL_MAX_FAILURES) {
-    await del(enrolKey(token));
-    return { state: "dead" };
-  }
-
-  const answer = await samePin(record.person, pin);
+  const her = await readPin(record.person);
   // No PIN set for her is Paul's to fix and nothing she can get right, so it is not counted
   // against the link.
-  if (answer === "unset") return { state: "unset" };
-  if (answer !== "ok") {
-    const count = await incr(enrolFailKey(token), ENROL_TOKEN_TTL);
+  if (!her) return { state: "unset" };
+
+  // **Counted before it is checked**, for the reason `checkPin` gives: twelve tries sent at
+  // once had eleven wrong PINs checked against a link that dies after five, and the right one
+  // still enrolled a phone. Each try now takes its own number first, and a number past the
+  // limit is never compared with anything.
+  const count = await incr(enrolFailKey(token), ENROL_TOKEN_TTL);
+  if (count > ENROL_MAX_FAILURES || !(await samePin(her, pin))) {
     if (count >= ENROL_MAX_FAILURES) {
       await del(enrolKey(token));
       return { state: "dead" };
@@ -469,45 +468,58 @@ export async function setPin(person: string, pin: string): Promise<void> {
 }
 
 export async function pinSetAt(person: string): Promise<string | null> {
-  return parse<PinRecord>(await get(pinKey(person)))?.setAt ?? null;
+  return (await readPin(person))?.setAt ?? null;
 }
 
 export type PinCheck = "ok" | "wrong" | "locked" | "unset";
+
+/** Her PIN record, or null when Paul has not set one. */
+async function readPin(person: string): Promise<PinRecord | null> {
+  return parse<PinRecord>(await get(pinKey(person)));
+}
 
 /**
  * Whether this is her PIN. Nothing counted, nothing written, no opinion about tries.
  *
  * The comparison on its own, because two different things now stand in front of a PIN and
  * they count their failures in different places: her phone counts against the phone, an
- * enrolment link counts against the link. Both ask this the same question.
+ * enrolment link counts against the link. Both ask this the same question, and both count
+ * the try before they ask it.
  */
-async function samePin(person: string, pin: string): Promise<PinCheck> {
-  const record = parse<PinRecord>(await get(pinKey(person)));
-  if (!record) return "unset";
-  if (!PIN_SHAPE.test(pin)) return "wrong";
+async function samePin(record: PinRecord, pin: string): Promise<boolean> {
+  if (!PIN_SHAPE.test(pin)) return false;
   const offered = await derive(pin, record.salt, record.iterations);
-  return offered === record.hash ? "ok" : "wrong";
+  return offered === record.hash;
 }
 
 /**
- * Check a PIN, counting the failures in the shared store.
+ * Check a PIN, counting the tries in the shared store.
  *
  * Per person and per phone. Counting per phone rather than per person means a stolen phone
  * cannot lock the owner out of her own codes from somewhere else, and the phone doing the
  * guessing is the one that stops answering.
+ *
+ * **Every try is counted before it is checked**, the right PIN included, and the count is
+ * cleared when the PIN is right. Until 06/12/2026 the count was read first and raised only
+ * after a wrong answer, so tries sent together all read the same low count and were all
+ * checked: a burst of twenty from one phone had seventeen wrong PINs checked against a limit
+ * of five, and still let the right one in. Each try now takes its own number from the store,
+ * and a number past the limit is refused without comparing anything. Tried one at a time the
+ * answers are the same as before: the fifth wrong PIN locks the phone, and a locked phone is
+ * refused whatever it sends until the window ends.
  */
 export async function checkPin(person: string, device: string, pin: string): Promise<PinCheck> {
   if (!PERSON_KEY.test(person) || !DEVICE_ID.test(device)) return "wrong";
 
-  const failures = Number(await get(pinFailKey(person, device))) || 0;
-  if (failures >= PIN_MAX_FAILURES) return "locked";
+  const record = await readPin(person);
+  // Not counted: no PIN set is Paul's to fix and nothing she can get right.
+  if (!record) return "unset";
 
-  const answer = await samePin(person, pin);
-  if (answer === "unset") return "unset";
-  if (answer === "ok") {
+  const count = await incr(pinFailKey(person, device), PIN_LOCK_SECONDS);
+  if (count > PIN_MAX_FAILURES) return "locked";
+  if (await samePin(record, pin)) {
     await del(pinFailKey(person, device));
     return "ok";
   }
-  const count = await incr(pinFailKey(person, device), PIN_LOCK_SECONDS);
   return count >= PIN_MAX_FAILURES ? "locked" : "wrong";
 }
