@@ -184,9 +184,16 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
 
   // Putting the requirement to pool owners. Each read fails soft: a pool or price book that
   // cannot be read is reported on the screen rather than taking the lead page down with it.
-  const inquiry = await readInquiry(leadId).catch(() => null);
-  const requirement = requirementOf(lead, inquiry);
   const poolProblem: string[] = [];
+  const inquiry = await readInquiry(leadId).catch((error) => {
+    poolProblem.push(
+      `The enquiry record could not be read, so what is put to pool owners comes from the lead's row alone: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return null;
+  });
+  const requirement = requirementOf(lead, inquiry);
   const properties = await readProperties().catch((error) => {
     poolProblem.push(`The property pool could not be read: ${error instanceof Error ? error.message : "unknown error"}`);
     return [];

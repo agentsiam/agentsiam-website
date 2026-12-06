@@ -63,6 +63,7 @@ export default async function OwnerPage({
 
   let values = emptyOwnerLead();
   let inquiry: OwnerInquiry | null = null;
+  let inquiryProblem = "";
   let sharedLines: number[] = [];
   let houses: OwnerHouses = { pool: [], site: [] };
   let choices: PoolChoice[] = [];
@@ -75,8 +76,11 @@ export default async function OwnerPage({
     // key would leave a form input uncontrolled. The stored value always wins.
     values = { ...emptyOwnerLead(), ...lead };
     // Only leads that came through the owner form have one. A failed read is not worth
-    // losing the page over: the row above is the record.
-    inquiry = await readOwnerInquiry(ownerId).catch(() => null);
+    // losing the page over: the row above is the record. It is named, not passed over.
+    inquiry = await readOwnerInquiry(ownerId).catch((error) => {
+      inquiryProblem = error instanceof Error ? error.message : "The enquiry record could not be read.";
+      return null;
+    });
     // The same soft failure for the pool: the houses are a convenience beside the record.
     const pool = await readProperties().catch(() => []);
     houses = housesOfOwner(ownerId, pool);
@@ -269,6 +273,15 @@ export default async function OwnerPage({
           <p className="mt-2 text-xs text-muted">
             From the enquiry as it arrived on {inquiry.received_on}, kept in owner-inquiries/
             beside the lead file.
+          </p>
+        </section>
+      ) : null}
+
+      {inquiryProblem ? (
+        <section className="mt-8">
+          <h2 className="text-sm font-semibold text-text">Where this lead came from</h2>
+          <p className="mt-3 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+            The enquiry record could not be read: {inquiryProblem}
           </p>
         </section>
       ) : null}
