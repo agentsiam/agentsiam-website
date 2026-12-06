@@ -244,6 +244,23 @@ function shared(a: string, b: string): number {
   return new Set(words(b).filter((word) => left.has(word))).size;
 }
 
+/**
+ * Whether two addresses are the same one. The same text, give or take case and punctuation, is
+ * one address however few distinctive words it has: an address of a house number, a soi and
+ * Chiang Mai has none at all, and two copies of it shared nothing to count. Otherwise the house
+ * numbers and distinctive words have to agree, at least two of them, so that "Chiang Mai,
+ * Thailand" on the end of one copy does not hide the match.
+ */
+function sameAddress(a: string, b: string): boolean {
+  const left = tokens(a);
+  if (left.length > 0 && left.join(" ") === tokens(b).join(" ")) return true;
+  const key = (text: string) =>
+    new Set(tokens(text).filter((word) => isNumber(word) || (word.length >= 3 && !COMMON.has(word))));
+  const one = key(a);
+  const two = key(b);
+  return one.size >= 2 && one.size === two.size && [...one].every((word) => two.has(word));
+}
+
 export type PrecheckMatch = { kind: "property" | "owner" | "registration"; id: string; label: string };
 
 /** What already in our records might be this property, for the person doing the pre-check. */
@@ -254,30 +271,35 @@ export function precheckMatches(
   others: Registration[],
 ): PrecheckMatch[] {
   const matches: PrecheckMatch[] = [];
+  const property = text(row.property_id);
+  const ownerLead = text(row.owner_lead_id);
+  const address = row.property_address ?? "";
   for (const item of pool) {
     const place = [item.name, item.area].join(" ");
     if (
-      (row.property_id && item.property_id === row.property_id) ||
-      shared(row.property_address, place) >= 2 ||
+      (property && text(item.property_id) === property) ||
+      sameAddress(address, place) ||
+      shared(address, place) >= 2 ||
       shared(row.owner_name, item.run_by ?? "") >= 1
     ) {
       matches.push({ kind: "property", id: item.property_id, label: `${item.name}, ${item.area}` });
     }
   }
   for (const lead of owners) {
-    if ((row.owner_lead_id && lead.lead_id === row.owner_lead_id) || shared(row.owner_name, lead.name) >= 1) {
+    if ((ownerLead && text(lead.lead_id) === ownerLead) || shared(row.owner_name, lead.name) >= 1) {
       matches.push({ kind: "owner", id: lead.lead_id, label: `${lead.name}, ${lead.area}` });
     }
   }
   for (const other of others) {
     if (
-      (row.property_id && other.property_id === row.property_id) ||
-      shared(row.property_address, other.property_address) >= 2
+      (property && text(other.property_id) === property) ||
+      sameAddress(address, other.property_address ?? "") ||
+      shared(address, other.property_address ?? "") >= 2
     ) {
       matches.push({
         kind: "registration",
         id: other.registration_id,
-        label: `${other.partner_id}, ${other.property_address}, ${other.status}`,
+        label: `${other.partner_id}, ${other.property_address}, ${registrationStatus(other)}`,
       });
     }
   }
