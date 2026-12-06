@@ -17,7 +17,7 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
-import { signBy } from "@/lib/admin/registrations";
+import { signBy, unusableDate } from "@/lib/admin/registrations";
 import {
   PARTNER_ID,
   PARTNERS_FILE,
@@ -108,7 +108,7 @@ export default async function PartnerPage({
                   <span>{row.owner_name}</span>
                   <span className="text-muted">{row.property_address}</span>
                   <StagePill stage={row.status} />
-                  <span className="text-xs text-muted">sign by {signBy(row) ?? "no date"}</span>
+                  <span className="text-xs text-muted">sign by {signBy(row) ?? unusableDate(row.registered_date)}</span>
                 </li>
               ))}
             </ul>

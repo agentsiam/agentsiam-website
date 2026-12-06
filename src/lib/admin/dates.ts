@@ -9,11 +9,28 @@
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/**
+ * The day as a count of days since 1970, or null when it is not `YYYY-MM-DD` or is not a day
+ * the calendar has. Date.UTC quietly rolls 2026-02-31 into March and 2026-13-01 into the next
+ * year, so the parts are checked against what it made of them: a cell typed by hand can hold
+ * either, and a page has to read it as "not a date" rather than as some other day.
+ */
 function epochDay(iso: string): number | null {
   const match = ISO_DAY.exec(iso.trim());
   if (!match) return null;
-  const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return Number.isNaN(time) ? null : Math.round(time / 86_400_000);
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const time = Date.UTC(year, month - 1, day);
+  if (Number.isNaN(time)) return null;
+  const made = new Date(time);
+  if (made.getUTCFullYear() !== year || made.getUTCMonth() !== month - 1 || made.getUTCDate() !== day) {
+    return null;
+  }
+  return Math.round(time / 86_400_000);
+}
+
+/** Whether a value is `YYYY-MM-DD` and a day the calendar has: 2026-02-28 is, 2026-02-31 is not. */
+export function isRealDay(value: string): boolean {
+  return epochDay(value) !== null;
 }
 
 function fromEpochDay(day: number): string {
@@ -38,7 +55,7 @@ export function addDaysIso(iso: string, days: number): string {
  * one month is the last day of February rather than a day in March. */
 export function addMonthsIso(iso: string, months: number): string {
   const match = ISO_DAY.exec(iso.trim());
-  if (!match) throw new Error(`Not an ISO date: ${iso}`);
+  if (!match || epochDay(iso) === null) throw new Error(`Not an ISO date: ${iso}`);
   const year = Number(match[1]);
   const month = Number(match[2]) - 1 + months;
   const target = new Date(Date.UTC(year, month, 1));
@@ -67,10 +84,11 @@ export function relativeDay(iso: string, today: string): string {
   return days > 0 ? `in ${days} days` : `${-days} days ago`;
 }
 
-/** An ISO day as the house prose format, DD/MM/YYYY. Anything else comes back unchanged. */
+/** An ISO day as the house prose format, DD/MM/YYYY. Anything else, an impossible day such as
+ * 2026-13-01 included, comes back unchanged, so it cannot pass for a real one. */
 export function proseDate(iso: string): string {
   const match = ISO_DAY.exec(iso.trim());
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : iso;
+  return match && epochDay(iso) !== null ? `${match[3]}/${match[2]}/${match[1]}` : iso;
 }
 
 /** The quick dates offered beside a next action date, worked out from today. */

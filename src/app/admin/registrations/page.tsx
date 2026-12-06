@@ -3,7 +3,7 @@ import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { adminRegistrationPath } from "@/lib/admin/routes";
 import { REGISTRATION } from "@/lib/admin/records";
-import { commissionEnds, signBy } from "@/lib/admin/registrations";
+import { commissionEnds, signBy, unusableDate } from "@/lib/admin/registrations";
 import { readRegistrations, storeProblem } from "@/lib/admin/store";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import type { Registration } from "@/lib/admin/types";
@@ -54,7 +54,7 @@ export default async function RegistrationsPage({
           render: (row) => {
             const registration = byId.get(row.registration_id)!;
             const date = signBy(registration);
-            if (!date) return <span className="text-muted">no date</span>;
+            if (!date) return <span className="text-muted">{unusableDate(registration.registered_date)}</span>;
             const open = registration.status === "pending" || registration.status === "accepted";
             return open && date < today ? (
               <span className="font-semibold text-deep-red">{date}, passed: mark it lapsed</span>

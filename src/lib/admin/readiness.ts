@@ -1,5 +1,5 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { daysBetween } from "./dates";
+import { daysBetween, isRealDay } from "./dates";
 import { OWNER, RENTER, type RecordSpec } from "./records";
 import type { Lead, OwnerLead } from "./types";
 
@@ -42,14 +42,16 @@ export function dueWords(due: Due, date: string, today = todayInBangkok()): stri
   return days > 0 ? `in ${days} days` : "";
 }
 
-/** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. */
+/** A date cell as ISO `YYYY-MM-DD`, from either ISO or DD/MM/YYYY, or null. Null too for a day
+ * the calendar does not have, such as 2026-02-31: read as a date it sorted and counted as some
+ * other day, "5 days overdue" on a lead nobody had dated. Not a date is what it is. */
 export function isoDay(value: string | undefined): string | null {
   const text = (value ?? "").trim();
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (iso) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return isRealDay(text) ? text : null;
   const dmy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text);
-  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
-  return null;
+  if (!dmy) return null;
+  const iso = `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+  return isRealDay(iso) ? iso : null;
 }
 
 export function dueOf(row: { stage: string; next_action_date: string }, today = todayInBangkok()): Due {

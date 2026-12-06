@@ -1,3 +1,4 @@
+import { addDaysIso, addMonthsIso, isRealDay } from "./dates";
 import { HOLDING_STATUSES, type OwnerLead, type Partner, type PoolProperty, type Registration } from "./types";
 
 /**
@@ -36,7 +37,7 @@ export function registrationProblem(
   // The owner signs within 90 days of registration or the registration lapses, and the
   // commission runs from the day they sign, so a signed registration carries both.
   if (row.status === "signed") {
-    if (!ISO.test(row.signed_date)) {
+    if (!isRealDay(text(row.signed_date))) {
       return "A signed registration needs the day the owner signed, as YYYY-MM-DD: the commission runs from it.";
     }
     if (!row.client_id.trim()) {
@@ -60,35 +61,35 @@ export function registrationProblem(
   return null;
 }
 
-/** ISO day plus a number of days or months, for the two dates worked out from the record. */
-function addDays(iso: string, days: number): string {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
+/** A cell as the rules read it: trimmed, and empty where the column is missing. */
+const text = (value: string | undefined) => (value ?? "").trim();
 
-/** The same day of the month, or the month's last day where that day does not exist, so a
- * signature on 29 February ends on 28 February rather than running into March. */
-function addMonths(iso: string, months: number): string {
-  const date = new Date(`${iso}T00:00:00Z`);
-  const day = date.getUTCDate();
-  date.setUTCDate(1);
-  date.setUTCMonth(date.getUTCMonth() + months);
-  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
-  date.setUTCDate(Math.min(day, lastDay));
-  return date.toISOString().slice(0, 10);
-}
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * The two dates worked out from the record use only a day the calendar has. A cell typed by
+ * hand can hold 2026-13-01, and worked out from that the date arithmetic threw and took
+ * /admin/registrations, the registration's page and the partner's page down with it, until
+ * the cell was fixed by hand. A date that is not a real day gives no answer, and the page says
+ * so with `unusableDate`.
+ */
 
 /** The last day the owner can sign: 90 days from registration. */
 export function signBy(row: Registration): string | null {
-  return ISO.test(row.registered_date) ? addDays(row.registered_date, 90) : null;
+  const day = text(row.registered_date);
+  return isRealDay(day) ? addDaysIso(day, 90) : null;
 }
 
-/** The day commission stops: twelve months from signature, on its anniversary. */
+/** The day commission stops: twelve months from signature, on its anniversary, held to the
+ * month's last day, so a signature on 29 February ends on 28 February. */
 export function commissionEnds(row: Registration): string | null {
-  return ISO.test(row.signed_date) ? addMonths(row.signed_date, 12) : null;
+  const day = text(row.signed_date);
+  return isRealDay(day) ? addMonthsIso(day, 12) : null;
+}
+
+/** What a page prints where a stored date cannot be used: "no date" for a blank cell, and the
+ * value itself, said to be no date, for anything else. */
+export function unusableDate(value: string | undefined): string {
+  const day = text(value);
+  return day ? `${day}, not a valid date` : "no date";
 }
 
 /** Words that say nothing about which property or person this is: every pool row and lead
