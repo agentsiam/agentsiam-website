@@ -28,11 +28,33 @@ export async function currentSession(): Promise<AdminSession | null> {
   return readSession(store.get(ADMIN_COOKIE)?.value);
 }
 
-/** Only a path inside the admin is ever followed after sign-in, so a crafted `next` cannot
- * turn the sign-in form into an open redirect. */
+/** Where a path really goes is read the way a browser reads it, against a placeholder origin
+ * nothing can share. */
+const PLACEHOLDER = "http://admin.invalid";
+
+/**
+ * Only a path inside the admin is ever followed after sign-in, so a crafted `next` cannot
+ * turn the sign-in form into an open redirect, or into a way off the admin on this site.
+ *
+ * The path is resolved before it is judged. `/admin/../` starts with /admin and is the home
+ * page once a browser has read it, and the dot segments can be percent-encoded too, which
+ * the browser decodes as well; an encoded slash or backslash is refused outright, because
+ * what a server makes of one is its own business. Anything with a control character or a
+ * backslash goes to the admin's front page: a line break in a redirect is a server error at
+ * best and a forged header at worst.
+ */
 export function safeNext(value: string | undefined): string {
   if (!value) return ADMIN_ROOT;
-  if (!value.startsWith(ADMIN_ROOT)) return ADMIN_ROOT;
-  if (value.startsWith("//")) return ADMIN_ROOT;
-  return value;
+  if (/[\u0000-\u001f\u007f\\]/.test(value)) return ADMIN_ROOT;
+  let url: URL;
+  try {
+    url = new URL(value, PLACEHOLDER);
+  } catch {
+    return ADMIN_ROOT;
+  }
+  if (url.origin !== PLACEHOLDER) return ADMIN_ROOT;
+  const path = url.pathname;
+  if (path !== ADMIN_ROOT && !path.startsWith(`${ADMIN_ROOT}/`)) return ADMIN_ROOT;
+  if (/%(?:2f|5c|2e)/i.test(path)) return ADMIN_ROOT;
+  return `${path}${url.search}`;
 }
