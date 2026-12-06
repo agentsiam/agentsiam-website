@@ -77,6 +77,11 @@ function refuse(error: string, status: number, extra: Record<string, unknown> = 
   return NextResponse.json({ error, ...extra }, { status });
 }
 
+/** "an owner lead", "a renter lead". */
+function indefinite(word: string): string {
+  return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
+}
+
 function gate(request: Request): { who: string } | NextResponse {
   if (!AGENT_ACCESS_CONFIGURED) return refuse("Agent access is not configured.", 503);
   const agent = agentOf(request);
@@ -167,7 +172,7 @@ export async function GET(request: Request) {
   try {
     const rows = await rowsOf(which.kind);
     if (!id) return NextResponse.json({ kind: which.kind, leads: rows });
-    if (!idPattern(which.kind).test(id)) return refuse(`${id} is not a ${which.spec.one} ID.`, 400);
+    if (!idPattern(which.kind).test(id)) return refuse(`${id} is not ${indefinite(which.spec.one)} ID.`, 400);
     const lead = rows.find((row) => row[which.spec.idColumn] === id);
     if (!lead) return refuse(`${id} is not in ${which.spec.file}.`, 404);
     const inquiry =
@@ -298,8 +303,11 @@ export async function PATCH(request: Request) {
   const which = kindOf(body.kind);
   if (!which) return refuse(KIND_REFUSAL, 400);
   const isProperty = which.kind === "property";
-  const id = typeof body.id === "string" ? body.id.trim() : "";
-  if (!idPattern(which.kind).test(id)) return refuse(`${id || "No id"} is not a ${which.spec.one} ID.`, 400);
+  if (typeof body.id !== "string" || !body.id.trim()) {
+    return refuse(`id must be the ${which.spec.one}'s ID as text, such as ${which.spec.idPrefix}-0003.`, 400);
+  }
+  const id = body.id.trim();
+  if (!idPattern(which.kind).test(id)) return refuse(`${id} is not ${indefinite(which.spec.one)} ID.`, 400);
   if (isProperty) {
     const refusal = propertyRefusal(body);
     if (refusal) return refuse(refusal, 400);

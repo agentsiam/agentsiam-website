@@ -86,16 +86,17 @@ export const CLIENT_TEMPLATE = `${CRM}/clients/_template.md`;
 
 /** Lead IDs are `G-####` and nothing else. This is the only thing standing between a
  * crafted URL and an arbitrary path in the document store, so it is strict rather than
- * tolerant. */
-export const LEAD_ID = /^G-\d{4}$/;
+ * tolerant. Digits only, and at least four: `nextId` goes on to G-10000 after G-9999, and a
+ * pattern of exactly four would leave that lead in the file and unreachable. */
+export const LEAD_ID = /^G-\d{4,}$/;
 
 /** Owner leads and pool properties, the same shape and the same rule: assigned once, never
  * reused, so a deleted row does not hand its id to the next one. */
-export const OWNER_ID = /^L-\d{4}$/;
-export const PROPERTY_ID = /^P-\d{4}$/;
-export const CLIENT_ID = /^C-\d{4}$/;
-export const PARTNER_ID = /^PT-\d{4}$/;
-export const REGISTRATION_ID = /^RG-\d{4}$/;
+export const OWNER_ID = /^L-\d{4,}$/;
+export const PROPERTY_ID = /^P-\d{4,}$/;
+export const CLIENT_ID = /^C-\d{4,}$/;
+export const PARTNER_ID = /^PT-\d{4,}$/;
+export const REGISTRATION_ID = /^RG-\d{4,}$/;
 
 export function shortlistFile(leadId: string): string {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);

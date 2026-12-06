@@ -58,6 +58,10 @@ export const runtime = "nodejs";
  * store's retry, they passed against a file the retry then no longer wrote to.
  */
 
+function indefinite(word: string): string {
+  return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
+}
+
 /** A registration whose status is blank is checked as pending. A registration starts pending,
  * so a blank one is a pending one that nobody filled in, and it holds its property like one.
  * Stray spaces from a hand edit do not change which status it is either. */
@@ -102,6 +106,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: cleaned.error }, { status: 400 });
   }
 
+  // Left out, the save adds a record. Anything sent must be the id as text: a number here
+  // used to read as no id at all and added a new row where a change was meant.
+  if (body.id !== undefined && body.id !== null && typeof body.id !== "string") {
+    return NextResponse.json(
+      { error: `id must be text, such as ${spec.idPrefix}-0003, or left out to add ${indefinite(spec.one)}.` },
+      { status: 400 },
+    );
+  }
   const id = typeof body.id === "string" ? body.id.trim() : "";
   const historyEntry = typeof body.historyEntry === "string" ? body.historyEntry : "";
   // Null rather than "" when it was not sent: a client saved from a form that did not show
@@ -120,8 +132,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsedInquiry.error }, { status: 400 });
   }
 
-  if (id && !new RegExp(`^${spec.idPrefix}-\\d{4}$`).test(id)) {
-    return NextResponse.json({ error: `${id} is not a ${spec.one} ID.` }, { status: 400 });
+  if (id && !new RegExp(`^${spec.idPrefix}-\\d{4,}$`).test(id)) {
+    return NextResponse.json({ error: `${id} is not ${indefinite(spec.one)} ID.` }, { status: 400 });
   }
 
   let expect: Record<string, string> | undefined;
