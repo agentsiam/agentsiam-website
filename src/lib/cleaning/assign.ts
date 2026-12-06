@@ -9,7 +9,7 @@ import { sameClean } from "./accept";
 import { plainLine } from "./english";
 import { ASSIGN_KEY, getJson, readNote, set, withLock } from "./store";
 import { dayWordsOf } from "./thai-date";
-import { applyWhen, readWhenMoves } from "./when";
+import { applyWhen, readWhenMoves, type WhenMove } from "./when";
 
 /**
  * A clean moved from the person it was published to, to somebody else.
@@ -113,11 +113,26 @@ export async function readAssignments(): Promise<Map<string, Assignment>> {
   );
 }
 
+/**
+ * The later of the day a clean was published for and the day it was moved to.
+ *
+ * What a row is pruned on, the same rule src/lib/cleaning/when.ts keeps for its own record.
+ * Pruning on the published date alone threw away a move made on a clean that had been pushed
+ * forward past it: giving it to somebody else answered "ok" and stored nothing, and a move
+ * already standing vanished on the next write of anything else.
+ */
+function lastDay(slug: string, whens: Map<string, WhenMove>): string {
+  const published = slug.slice(0, 10);
+  const moved = whens.get(slug)?.date;
+  return moved && moved > published ? moved : published;
+}
+
 async function write(moves: Map<string, Assignment>, today: string): Promise<void> {
-  // Pruned by the date in the slug, which is where a visit's date already is. A move for a
-  // clean that has happened is a row nobody will read again.
+  // Read as strictly as the record itself, under the same lock as the write: a failed read
+  // here would prune every move on a clean pushed forward in time.
+  const whens = await readWhenMoves();
   const kept = [...moves.values()]
-    .filter((move) => move.from !== move.to && move.slug.slice(0, 10) >= today)
+    .filter((move) => move.from !== move.to && lastDay(move.slug, whens) >= today)
     .map((move) => [move.slug, move.from, move.to, move.line, move.at] as Stored);
   await set(ASSIGN_KEY, JSON.stringify({ moved: kept }), ASSIGN_TTL);
 }

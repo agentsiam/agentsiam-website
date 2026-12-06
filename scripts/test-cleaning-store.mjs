@@ -582,6 +582,23 @@ put("cleaning:assign", { moved: [[X, "aun", "aun", aunsPart, "2026-12-01T00:00:0
 check("is read as no move", (await readAssignments()).size, 0);
 check("so she has her clean", (await holdsJob("aun")).length, 1);
 
+console.log("\na clean pushed forward past the day it was published for");
+seedJob();
+const PAST = visit("2026-12-05", "12.00", "lotus", "เสาร์ 5 ธค");
+put("cleaning:note:aun", documentFor("aun", "อัน", "cleaning", [PAST]));
+await moveWhen({ slug: slug(PAST), date: "2026-12-08", time: "11.00", shape: agreedShape(PAST), label: "" }, TODAY);
+const pushed = await shapeOf("aun", slug(PAST));
+// Pruned on the published date, this answered "ok" and stored nothing.
+check("can be given to Da", await moveVisit({ slug: slug(PAST), from: "aun", to: "da", line: pushed }, TODAY), "ok");
+check("and the move is kept", (await readAssignments()).size, 1);
+await moveVisit({ slug: X, from: "ting", to: "pa", line: tingsPart }, TODAY);
+check("through the next write of anything else", (await readAssignments()).size, 2);
+check(
+  "so Da has it, on the day it moved to",
+  (await scheduleFor("da")).visits.find((one) => slugOf(one) === slug(PAST))?.date,
+  "2026-12-08",
+);
+
 console.log("\nher answer and Paul giving the clean away, at the same moment");
 for (const order of ["her answer first", "Paul's move first"]) {
   seedJob();
