@@ -61,10 +61,14 @@ function Field({
   field,
   value,
   onChange,
+  blank = "none",
 }: {
   field: FieldSpec;
   value: string;
   onChange: (next: string) => void;
+  /** What a read-only field with no value says. Only a new record's ID is assigned on save;
+   * an empty UTM or ICP field is one the enquiry never filled in. */
+  blank?: string;
 }) {
   const id = `field-${field.key}`;
   const common = { id, className: INPUT, value, required: field.required };
@@ -76,7 +80,7 @@ function Field({
     return (
       <div className={span || undefined}>
         <Caption label={field.label} hint={field.hint} />
-        <p className="mt-1 text-sm text-text">{value || "assigned on save"}</p>
+        <p className={`mt-1 text-sm ${value ? "text-text" : "text-muted"}`}>{value || blank}</p>
       </div>
     );
   }
@@ -449,6 +453,7 @@ export function RowForm({
                 field={field}
                 value={form[field.key] ?? ""}
                 onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
+                blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
               />
             ))}
           </div>
