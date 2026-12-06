@@ -1,4 +1,5 @@
 import { addDaysIso, addMonthsIso, isRealDay } from "./dates";
+import { stageOf } from "./readiness";
 import { HOLDING_STATUSES, type OwnerLead, type Partner, type PoolProperty, type Registration } from "./types";
 
 /**
@@ -7,7 +8,23 @@ import { HOLDING_STATUSES, type OwnerLead, type Partner, type PoolProperty, type
  * and the CRM README's "Partners and referral registrations".
  */
 
+/** A cell as the rules read it: trimmed, and empty where the column is missing. */
+const text = (value: string | undefined) => (value ?? "").trim();
+
+/**
+ * A registration's status as the rules read it: trimmed and in lower case, like a lead's stage,
+ * and pending when blank. The save route writes pending for a new registration that names no
+ * status, and a blank status has released nothing, so it cannot be what lets a second partner
+ * register a property the first still holds.
+ */
+export function registrationStatus(row: Pick<Registration, "status">): string {
+  return stageOf(row.status) || "pending";
+}
+
 const HOLDING = new Set<string>(HOLDING_STATUSES);
+const holds = (row: Registration) => HOLDING.has(registrationStatus(row));
+const accepted = (row: Registration | undefined) =>
+  row !== undefined && ["accepted", "signed"].includes(registrationStatus(row));
 
 /** Why this registration may not be saved as it stands, or null. `row` is the registration
  * as it would be after the save; `before` is the registration as it stands now, undefined for
@@ -18,51 +35,47 @@ export function registrationProblem(
   others: Registration[],
   partners: Partner[],
 ): string | null {
-  const partner = partners.find((item) => item.partner_id === row.partner_id);
-  if (!partner) return `There is no partner ${row.partner_id}. Add the partner first.`;
+  const partnerId = text(row.partner_id);
+  const partner = partners.find((item) => text(item.partner_id) === partnerId);
+  if (!partner) return `There is no partner ${partnerId}. Add the partner first.`;
 
   // The partner agreement has to exist when a registration is accepted, and one that goes
   // straight to signed is accepted in the same step. Checked at that moment only: one
   // accepted earlier stays editable whatever has happened to the partner since.
-  const held = (status: string | undefined) => status === "accepted" || status === "signed";
-  if (held(row.status) && !held(before?.status)) {
-    if (!partner.agreement_signed_date.trim()) {
-      return `${partner.partner_id} has not signed the partner agreement, and no registration is accepted before it is.`;
+  if (accepted(row) && !accepted(before)) {
+    if (!text(partner.agreement_signed_date)) {
+      return `${partnerId} has not signed the partner agreement, and no registration is accepted before it is.`;
     }
-    if (partner.status !== "active") {
-      return `${partner.partner_id} is ${partner.status || "not active"}, so no registration of theirs is accepted. Make the partner active first if they are working with us again.`;
+    if (stageOf(partner.status) !== "active") {
+      return `${partnerId} is ${text(partner.status) || "not active"}, so no registration of theirs is accepted. Make the partner active first if they are working with us again.`;
     }
   }
 
   // The owner signs within 90 days of registration or the registration lapses, and the
   // commission runs from the day they sign, so a signed registration carries both.
-  if (row.status === "signed") {
-    if (!isRealDay(text(row.signed_date))) {
+  if (registrationStatus(row) === "signed") {
+    const signed = text(row.signed_date);
+    if (!isRealDay(signed)) {
       return "A signed registration needs the day the owner signed, as YYYY-MM-DD: the commission runs from it.";
     }
-    if (!row.client_id.trim()) {
+    if (!text(row.client_id)) {
       return "A signed registration names the client record the owner became, its C-####.";
     }
     const last = signBy(row);
-    if (last && row.signed_date > last) {
-      return `The owner signed on ${row.signed_date}, after ${last}, the last day of the 90 from registration. The registration has lapsed, and that property earns no commission.`;
+    if (last && signed > last) {
+      return `The owner signed on ${signed}, after ${last}, the last day of the 90 from registration. The registration has lapsed, and that property earns no commission.`;
     }
   }
 
-  const property = row.property_id.trim();
-  if (property && HOLDING.has(row.status)) {
-    const holder = others.find(
-      (item) => item.property_id.trim() === property && HOLDING.has(item.status),
-    );
+  const property = text(row.property_id);
+  if (property && holds(row)) {
+    const holder = others.find((item) => text(item.property_id) === property && holds(item));
     if (holder) {
-      return `${property} is already registered by ${holder.partner_id} in ${holder.registration_id}, ${holder.status}. One partner per property.`;
+      return `${property} is already registered by ${holder.partner_id} in ${holder.registration_id}, ${registrationStatus(holder)}. One partner per property.`;
     }
   }
   return null;
 }
-
-/** A cell as the rules read it: trimmed, and empty where the column is missing. */
-const text = (value: string | undefined) => (value ?? "").trim();
 
 /**
  * The two dates worked out from the record use only a day the calendar has. A cell typed by
