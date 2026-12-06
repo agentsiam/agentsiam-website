@@ -40,10 +40,14 @@ export function foldForSearch(text: string): string {
     .trim();
 }
 
+/** An ID without its hyphen, the way it is often typed: "L0003" for L-0003. */
+const unhyphened = (text: string) => text.replace(/-/g, "");
+
 /**
  * The entries that match, best first: an exact ID, then an ID or a name that starts with what
  * was typed, then a word in the name that does, then anything containing it. Every word typed
- * has to match somewhere, so "pun eng" finds "Tanat Pun, engaged". Ties keep the index's order.
+ * has to match somewhere, so "pun eng" finds "Tanat Pun, engaged". An ID matches with or
+ * without its hyphen, so "L0003" finds L-0003. Ties keep the index's order.
  */
 export function rankEntries(entries: SearchEntry[], query: string, limit = 12): SearchEntry[] {
   const q = foldForSearch(query);
@@ -53,11 +57,11 @@ export function rankEntries(entries: SearchEntry[], query: string, limit = 12): 
   entries.forEach((entry, index) => {
     const id = entry.id.toLowerCase();
     const label = foldForSearch(entry.label);
-    const haystack = `${id} ${label} ${foldForSearch(entry.sub)} ${foldForSearch(KIND_WORD[entry.kind])}`;
+    const haystack = `${id} ${unhyphened(id)} ${label} ${foldForSearch(entry.sub)} ${foldForSearch(KIND_WORD[entry.kind])}`;
     if (!words.every((word) => haystack.includes(word))) return;
     let score = 0;
-    if (id && id === q) score = 100;
-    else if (id && (id.startsWith(q) || id.replace("-", "").startsWith(q.replace("-", "")))) score = 80;
+    if (id && (id === q || unhyphened(id) === unhyphened(q))) score = 100;
+    else if (id && (id.startsWith(q) || unhyphened(id).startsWith(unhyphened(q)))) score = 80;
     else if (label.startsWith(q)) score = 60;
     else if (label.split(" ").some((word) => word.startsWith(words[0]))) score = 40;
     else if (label.includes(words[0])) score = 20;
