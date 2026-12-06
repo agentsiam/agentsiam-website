@@ -7,7 +7,7 @@ import {
 } from "./document";
 import { sameClean } from "./accept";
 import { plainLine } from "./english";
-import { ASSIGN_KEY, getJson, readNote, set } from "./store";
+import { ASSIGN_KEY, getJson, readNote, set, withLock } from "./store";
 import { dayWordsOf } from "./thai-date";
 import { applyWhen, readWhenMoves } from "./when";
 
@@ -105,22 +105,30 @@ async function write(moves: Map<string, Assignment>, today: string): Promise<voi
   await set(ASSIGN_KEY, JSON.stringify({ moved: kept }), ASSIGN_TTL);
 }
 
+/** The lock every change to this record is made under, so two of Paul's moves made at once
+ * are both kept rather than the second writing back a record without the first. */
+const ASSIGN_LOCK = "assign";
+
 /** Give one clean to somebody else, or move it again. One entry per clean, so the last word
  * wins and a clean is never on two schedules. */
 export async function moveVisit(
   move: Omit<Assignment, "at">,
   today: string,
 ): Promise<void> {
-  const moves = await readAssignments();
-  moves.set(move.slug, { ...move, at: new Date().toISOString() });
-  await write(moves, today);
+  await withLock(ASSIGN_LOCK, async () => {
+    const moves = await readAssignments();
+    moves.set(move.slug, { ...move, at: new Date().toISOString() });
+    await write(moves, today);
+  });
 }
 
 /** Give it back to the person it was published to. */
 export async function clearMove(slug: string, today: string): Promise<void> {
-  const moves = await readAssignments();
-  moves.delete(slug);
-  await write(moves, today);
+  await withLock(ASSIGN_LOCK, async () => {
+    const moves = await readAssignments();
+    moves.delete(slug);
+    await write(moves, today);
+  });
 }
 
 /** Whether this move still stands against the clean as it is published now, by the same test

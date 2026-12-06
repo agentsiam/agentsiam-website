@@ -249,6 +249,22 @@ async function readLocalState(): Promise<LocalState> {
   return live;
 }
 
+/**
+ * The fixture's operations, one at a time.
+ *
+ * Each one reads the whole file and writes the whole file, so two at once in one process
+ * would each write back a file missing the other's change, and a lock taken here would not
+ * be one. Queued, every operation sees the last one's write, which is what makes
+ * `setIfAbsent` below as atomic on this disk as `SET NX` is in the real store.
+ */
+let localQueue: Promise<unknown> = Promise.resolve();
+
+function local<T>(work: () => Promise<T>): Promise<T> {
+  const next = localQueue.then(work, work);
+  localQueue = next.catch(() => undefined);
+  return next;
+}
+
 async function writeLocalState(state: LocalState): Promise<void> {
   const path = localStatePath();
   const temporary = `${path}.tmp`;
@@ -311,8 +327,7 @@ function requireStore(): StoreMode {
 
 export async function get(key: string): Promise<string | null> {
   if (requireStore() === "redis") return redis<string | null>(["GET", key]);
-  const state = await readLocalState();
-  return state[key]?.value ?? null;
+  return local(async () => (await readLocalState())[key]?.value ?? null);
 }
 
 export async function set(key: string, value: string, ttlSeconds?: number): Promise<void> {
@@ -320,9 +335,11 @@ export async function set(key: string, value: string, ttlSeconds?: number): Prom
     await redis(ttlSeconds ? ["SET", key, value, "EX", ttlSeconds] : ["SET", key, value]);
     return;
   }
-  const state = await readLocalState();
-  state[key] = ttlSeconds ? { value, expires: Date.now() + ttlSeconds * 1000 } : { value };
-  await writeLocalState(state);
+  await local(async () => {
+    const state = await readLocalState();
+    state[key] = ttlSeconds ? { value, expires: Date.now() + ttlSeconds * 1000 } : { value };
+    await writeLocalState(state);
+  });
 }
 
 /**
@@ -343,14 +360,55 @@ export async function getJson(key: string): Promise<unknown> {
   }
 }
 
+/**
+ * Write a key only if it does not exist yet, and say whether it was written. `SET NX`.
+ *
+ * What a lock is built from: two requests asking at the same moment get one yes between them,
+ * because the store decides, not either of them.
+ */
+export async function setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+  if (requireStore() === "redis") {
+    return (await redis<string | null>(["SET", key, value, "NX", "EX", ttlSeconds])) === "OK";
+  }
+  return local(async () => {
+    const state = await readLocalState();
+    if (state[key]) return false;
+    state[key] = { value, expires: Date.now() + ttlSeconds * 1000 };
+    await writeLocalState(state);
+    return true;
+  });
+}
+
+/**
+ * Write a key only if it still exists, and say whether it was written. `SET XX`.
+ *
+ * For a record that something else may delete while this request is holding a copy of it: a
+ * phone Paul revokes between the read and the write of its last-seen time stays revoked,
+ * because the write finds no record and writes nothing.
+ */
+export async function setIfPresent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+  if (requireStore() === "redis") {
+    return (await redis<string | null>(["SET", key, value, "XX", "EX", ttlSeconds])) === "OK";
+  }
+  return local(async () => {
+    const state = await readLocalState();
+    if (!state[key]) return false;
+    state[key] = { value, expires: Date.now() + ttlSeconds * 1000 };
+    await writeLocalState(state);
+    return true;
+  });
+}
+
 export async function del(key: string): Promise<void> {
   if (requireStore() === "redis") {
     await redis(["DEL", key]);
     return;
   }
-  const state = await readLocalState();
-  delete state[key];
-  await writeLocalState(state);
+  await local(async () => {
+    const state = await readLocalState();
+    delete state[key];
+    await writeLocalState(state);
+  });
 }
 
 /** Add one, and set the window on the first failure of a run. Returns the count. */
@@ -360,15 +418,66 @@ export async function incr(key: string, ttlSeconds: number): Promise<number> {
     if (count === 1) await redis(["EXPIRE", key, ttlSeconds]);
     return count;
   }
-  const state = await readLocalState();
-  const entry = state[key];
-  const count = entry ? Number(entry.value) + 1 : 1;
-  state[key] = {
-    value: String(count),
-    expires: entry?.expires ?? Date.now() + ttlSeconds * 1000,
-  };
-  await writeLocalState(state);
-  return count;
+  return local(async () => {
+    const state = await readLocalState();
+    const entry = state[key];
+    const count = entry ? Number(entry.value) + 1 : 1;
+    state[key] = {
+      value: String(count),
+      expires: entry?.expires ?? Date.now() + ttlSeconds * 1000,
+    };
+    await writeLocalState(state);
+    return count;
+  });
+}
+
+/** How long a lock is held at most. Every section that takes one is a few reads and a write,
+ * well under a second; this is for a function frozen in the middle of one, so that the next
+ * request is not shut out for longer than this. */
+const LOCK_SECONDS = 10;
+
+/** How long a request waits for somebody else's section before it gives up and says so. */
+const LOCK_WAIT_MS = 5000;
+
+const LOCK_PREFIX = "cleaning:lock:";
+
+/**
+ * Run a read, change and write of one record with nobody else changing it at the same time.
+ *
+ * **Every record this app reads and writes back whole goes through this.** Two requests that
+ * each read a record, change their own part and write it back leave only the second change:
+ * on 06/12/2026 six answers tapped at once left a record holding one or two of them, and a
+ * thread five short of its cap ended up five past it. Each such record has a lock named for
+ * it, and the section runs only while this request holds it.
+ *
+ * The lock is a key written with `SET NX` and an expiry, released only by the request that
+ * holds it. Waiting is a short sleep and another try, up to a few seconds; after that the
+ * request fails with a store error, which every caller already answers as "try again", rather
+ * than writing without the lock.
+ *
+ * What it does not cover: a section that outlives LOCK_SECONDS can overlap the next one.
+ * Nothing here comes near that, and the release checks the holder so a late finisher never
+ * releases somebody else's lock.
+ */
+export async function withLock<T>(name: string, work: () => Promise<T>): Promise<T> {
+  const key = `${LOCK_PREFIX}${name}`;
+  const token = crypto.randomUUID();
+  const deadline = Date.now() + LOCK_WAIT_MS;
+  while (!(await setIfAbsent(key, token, LOCK_SECONDS))) {
+    if (Date.now() >= deadline) {
+      throw new CleaningStoreError(`${name} is being changed by another request. Try again.`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 40 + Math.random() * 80));
+  }
+  try {
+    return await work();
+  } finally {
+    try {
+      if ((await get(key)) === token) await del(key);
+    } catch {
+      // Left to its expiry, which is seconds away.
+    }
+  }
 }
 
 /** Every key under a prefix. Only Paul's screen calls this, to list who exists without
@@ -391,7 +500,7 @@ export async function keysUnder(prefix: string): Promise<string[]> {
     } while (cursor !== "0");
     return [...new Set(found)];
   }
-  const state = await readLocalState();
+  const state = await local(readLocalState);
   const fromState = Object.keys(state).filter((key) => key.startsWith(prefix));
   // The documents live in the fixture file rather than in the state file, so the note keys
   // are synthesised from it. Same answer as a SCAN against the real store.

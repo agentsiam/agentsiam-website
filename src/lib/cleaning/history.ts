@@ -1,6 +1,6 @@
 import { plainLine } from "./english";
 import { addDays, propertyFromSlug, visitSlug, type Visit } from "./document";
-import { getJson, historyKey, set } from "./store";
+import { getJson, historyKey, set, withLock } from "./store";
 
 /**
  * The cleans she has already done, kept by this app because the document stops at today.
@@ -82,6 +82,17 @@ export async function pastVisits(person: string): Promise<PastVisit[]> {
  * it answers with what is behind her and nothing else.
  */
 export async function recordHistory(
+  person: string,
+  visits: Visit[],
+  houseOf: (visit: Visit) => string,
+  today: string,
+): Promise<void> {
+  // Under her own lock, because two of her phones opening the app at once each read the
+  // ledger, add their rows and write it all back, and the second would drop the first's.
+  await withLock(`history:${person}`, () => fold(person, visits, houseOf, today));
+}
+
+async function fold(
   person: string,
   visits: Visit[],
   houseOf: (visit: Visit) => string,

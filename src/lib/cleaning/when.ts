@@ -46,7 +46,7 @@
 
 import { sameClean } from "./accept";
 import { visitSlug, type Visit } from "./document";
-import { WHEN_KEY, getJson, set } from "./store";
+import { WHEN_KEY, getJson, set, withLock } from "./store";
 
 /** One move of a clean's own date and hour. `shape` is what the clean read when it was
  * moved, so a clean that has changed since drops the move instead of holding it. */
@@ -167,25 +167,32 @@ async function write(moves: Map<string, WhenMove>, today: string): Promise<void>
   await set(WHEN_KEY, JSON.stringify({ moved: kept }), WHEN_TTL);
 }
 
+/** The lock every change to this record is made under, for the reason assign.ts gives. */
+const WHEN_LOCK = "when";
+
 /** Move one clean's date and hour, or move it again. One entry per clean, so the last word
  * wins and a clean is never at two hours. */
 export async function moveWhen(move: Omit<WhenMove, "at">, today: string): Promise<void> {
-  const moves = await readWhenMoves();
-  // Cleaned here as well as at the screen that typed it, so no caller can leave a line break
-  // in a day's words and no row can hold one.
-  moves.set(move.slug, {
-    ...move,
-    label: cleanDayLabel(move.label),
-    at: new Date().toISOString(),
+  await withLock(WHEN_LOCK, async () => {
+    const moves = await readWhenMoves();
+    // Cleaned here as well as at the screen that typed it, so no caller can leave a line
+    // break in a day's words and no row can hold one.
+    moves.set(move.slug, {
+      ...move,
+      label: cleanDayLabel(move.label),
+      at: new Date().toISOString(),
+    });
+    await write(moves, today);
   });
-  await write(moves, today);
 }
 
 /** Put it back at the hour the skill published it at. */
 export async function clearWhen(slug: string, today: string): Promise<void> {
-  const moves = await readWhenMoves();
-  moves.delete(slug);
-  await write(moves, today);
+  await withLock(WHEN_LOCK, async () => {
+    const moves = await readWhenMoves();
+    moves.delete(slug);
+    await write(moves, today);
+  });
 }
 
 /**

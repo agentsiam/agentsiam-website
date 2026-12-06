@@ -72,8 +72,8 @@ try {
  * The store, in memory.
  * -------------------------------------------------------------------------- */
 
-/** key -> { value, expires }, expires in epoch ms or null. Strings only, which is all the
- * app stores. */
+/** Each key's value and when it expires, in epoch ms or null for never. Strings only, which
+ * is all the app stores. */
 const data = new Map();
 /** Every command run, as "NAME key", so a check can ask what was written after a failure. */
 const log = [];
@@ -82,6 +82,10 @@ const log = [];
 let faults = [];
 /** The most a command waits before it runs, in ms. Above zero, two requests interleave. */
 let latency = 0;
+/** Something to do just before or just after one chosen command runs, which is how a check
+ * lands another request in the middle of this one: { when, name, key, act }, each used once.
+ * The command waits for whatever `act` returns. */
+let hooks = [];
 
 function alive(key) {
   const entry = data.get(key);
@@ -165,13 +169,25 @@ async function one(command) {
     return { error: "ERR injected failure" };
   }
   if (latency > 0) await new Promise((resolve) => setTimeout(resolve, Math.random() * latency));
+  await hook("before", name, key);
+  let result;
   try {
-    const result = run(command);
-    log.push(`${name} ${key}`);
-    return { result };
+    result = run(command);
   } catch (error) {
     return { error: String(error.message) };
   }
+  log.push(`${name} ${key}`);
+  await hook("after", name, key);
+  return { result };
+}
+
+async function hook(when, name, key) {
+  const at = hooks.findIndex(
+    (h) => h.when === when && h.name === name && (h.key === undefined || h.key === key),
+  );
+  if (at < 0) return;
+  const [found] = hooks.splice(at, 1);
+  await found.act();
 }
 
 function answer(status, body) {
@@ -202,12 +218,19 @@ function fail(name, key, kind = "error") {
   faults.push({ name, key, kind });
 }
 
+function around(when, name, key, act) {
+  hooks.push({ when, name, key, act });
+}
+
 function reset() {
   data.clear();
   log.length = 0;
   faults = [];
+  hooks = [];
   latency = 0;
 }
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function put(key, value) {
   data.set(key, { value: typeof value === "string" ? value : JSON.stringify(value), expires: null });
@@ -233,9 +256,16 @@ const { clearMove, moveVisit, readAssignments, scheduleFor } = require(join(out,
 const { agreedShape, answerVisit, clearAnswer } = require(join(out, "accept.js"));
 const { clearWhen, moveWhen, readWhenMoves } = require(join(out, "when.js"));
 const { pastVisits, recordHistory } = require(join(out, "history.js"));
-const { createEnrolToken, listDevices, resolveDevice, setPin, spendEnrolToken } = require(
-  join(out, "devices.js"),
-);
+const {
+  createEnrolToken,
+  listDevices,
+  resolveDevice,
+  revokeDevice,
+  setDeviceLabel,
+  setPin,
+  spendEnrolToken,
+} = require(join(out, "devices.js"));
+const { MAX_COMMENTS, addComment } = require(join(out, "comments.js"));
 const { sinceLastSeen } = require(join(out, "seen.js"));
 const { CleaningStoreError, get } = require(join(out, "store.js"));
 
@@ -336,6 +366,7 @@ check(
 );
 check("and nothing is written after the failed read", wroteAfterFailure("cleaning:assign"), false);
 check("the three moves are untouched", stored("cleaning:assign"), threeMoves);
+check("and the lock it was made under is let go", stored("cleaning:lock:assign"), null);
 fail("GET", "cleaning:assign");
 check("putting one back fails the same way", await outcome(clearMove(slug(AUN[0]), TODAY)), "store error");
 check("and still nothing is lost", stored("cleaning:assign"), threeMoves);
@@ -456,6 +487,159 @@ check(
   (await resolveDevice("da", phone))?.person,
   "da",
 );
+
+/* -------------------------------------------------------------------------- *
+ * Requests that arrive together each keep their change.
+ * -------------------------------------------------------------------------- */
+
+console.log("\nsix answers tapped at once");
+seed();
+const SIX = [5, 6, 7, 8, 9, 10].map((day) =>
+  visit(`2026-12-${String(day + 10).padStart(2, "0")}`, "12.00", "lotus", `วัน ${day + 10}`),
+);
+latency = 20;
+const tapped = await Promise.all(SIX.map((one) => answerVisit("mai", SIX, slug(one), "yes")));
+latency = 0;
+check("every one is told it was taken", tapped.every((one) => one === true), true);
+// Each read the record, added its own row and wrote it all back: the record kept one or two.
+check("and the record keeps all six", JSON.parse(stored("cleaning:accept:mai")).taken.length, 6);
+
+console.log("\nPaul giving cleans away, four at once");
+seed();
+const shapes = await Promise.all(AUN.map((one) => shapeOf("aun", slug(one))));
+latency = 20;
+await Promise.all(
+  AUN.map((one, at) => moveVisit({ slug: slug(one), from: "aun", to: "da", line: shapes[at] }, TODAY)),
+);
+latency = 0;
+check("all four moves are kept", (await readAssignments()).size, 4);
+check("and all four are on da's schedule", (await scheduleFor("da")).visits.length, DA.length + 4);
+
+console.log("\nPaul moving cleans in time, four at once");
+seed();
+latency = 20;
+await Promise.all(
+  AUN.map((one, at) =>
+    moveWhen({ slug: slug(one), date: one.date, time: `1${at}.30`, shape: agreedShape(one), label: "" }, TODAY),
+  ),
+);
+latency = 0;
+check("all four moves are kept", (await readWhenMoves()).size, 4);
+
+console.log("\nher ledger, written from two phones at once");
+seed();
+await recordHistory("aun", [visit("2026-12-01", "12.00", "lotus", "อังคาร 1 ธค")], () => "Lotus House", "2026-12-01");
+let otherPhone = null;
+// Her second phone opens the app just after the first one has read the ledger.
+around("after", "GET", "cleaning:history:aun", () => {
+  otherPhone = recordHistory(
+    "aun",
+    [visit("2026-12-03", "12.00", "lotus", "พฤหัส 3 ธค")],
+    () => "Lotus House",
+    "2026-12-03",
+  );
+  return sleep(60);
+});
+await recordHistory("aun", [visit("2026-12-02", "12.00", "lotus", "พุธ 2 ธค")], () => "Lotus House", "2026-12-02");
+await otherPhone;
+check("the ledger holds all three days", (await pastVisits("aun")).length, 3);
+
+console.log("\na thread five short of its cap, and fifteen comments at once");
+seed();
+const THREAD = "2026-12-20-1200-lotus";
+for (let at = 0; at < MAX_COMMENTS - 5; at += 1) {
+  const written = new Date(Date.UTC(2026, 11, 1, 0, 0, at)).toISOString();
+  put(`cleaning:comment:${THREAD}:${Date.parse(written)}-seed${at}`, {
+    at: written,
+    by: "team",
+    name: "ดา",
+    body: `comment ${at}`,
+    images: [],
+    to: null,
+  });
+}
+latency = 20;
+const sent = await Promise.all(
+  Array.from({ length: 15 }, (_, at) =>
+    addComment(THREAD, { by: "agentsiam", name: "AgentSiam", body: `at once ${at}`, to: null }),
+  ),
+);
+latency = 0;
+check("five are stored", sent.filter((one) => one === "ok").length, 5);
+check("ten are told the thread is full", sent.filter((one) => one === "full").length, 10);
+// Counted apart from the write, the same fifteen left threads of 62 and 65.
+check(
+  "and the thread stops at the cap",
+  [...data.keys()].filter((key) => key.startsWith(`cleaning:comment:${THREAD}:`)).length,
+  MAX_COMMENTS,
+);
+
+console.log("\nfour phones enrolled at once");
+seed();
+await setPin("da", "4821");
+const shared = await createEnrolToken("da");
+latency = 20;
+const enrolled = await Promise.all(
+  ["one", "two", "three", "four"].map((agent) => spendEnrolToken(shared, "4821", agent)),
+);
+latency = 0;
+check("all four are enrolled", enrolled.filter((one) => one.state === "ok").length, 4);
+// Each read the index, added its own phone and wrote it back, so the last write won and the
+// other phones opened the app from no screen Paul could revoke them on.
+check("and Paul's screen lists all four", (await listDevices("da")).length, 4);
+
+console.log("\nthe list tidying up while a phone is being enrolled");
+seed();
+await setPin("da", "4821");
+const tidyLink = await createEnrolToken("da");
+await spendEnrolToken(tidyLink, "4821", "first");
+let listing = null;
+// The list is opened between the enrolment's write of the index and its write of the record,
+// the moment the new id is in the index and has no record yet, so it reads as a dead one.
+around("after", "SET", "cleaning:devices:da", () => {
+  listing = listDevices("da");
+  return sleep(60);
+});
+const secondPhone = (await spendEnrolToken(tidyLink, "4821", "second")).device;
+await listing;
+check(
+  "the new phone is still in the index after the tidy-up",
+  JSON.parse(stored("cleaning:devices:da")).includes(secondPhone),
+  true,
+);
+check("and both phones are listed", (await listDevices("da")).length, 2);
+
+console.log("\na phone revoked while its last-seen time is being written");
+seed();
+await setPin("da", "4821");
+const revoked = (await spendEnrolToken(await createEnrolToken("da"), "4821", "lost")).device;
+const lost = JSON.parse(stored(`cleaning:device:${revoked}`));
+put(`cleaning:device:${revoked}`, { ...lost, lastSeenAt: "2026-12-01T00:00:00.000Z" });
+// Paul's revoke lands between the visit's read of the record and its write.
+around("before", "SET", `cleaning:device:${revoked}`, () => revokeDevice("da", revoked));
+check("the visit that was already let in is answered", (await resolveDevice("da", revoked))?.person, "da");
+check("but the record is not written back", stored(`cleaning:device:${revoked}`), null);
+check("so the phone stays revoked", await resolveDevice("da", revoked), null);
+
+console.log("\na phone revoked while Paul is naming it");
+seed();
+await setPin("da", "4821");
+const named = (await spendEnrolToken(await createEnrolToken("da"), "4821", "named")).device;
+around("before", "SET", `cleaning:device:${named}`, () => revokeDevice("da", named));
+check("the name is not saved", await setDeviceLabel("da", named, "kitchen phone"), false);
+check("and the phone stays revoked", await resolveDevice("da", named), null);
+
+console.log("\na lock nobody lets go of");
+seed();
+put("cleaning:lock:assign", "a request that never finished");
+const stuck = Date.now();
+check(
+  "a move waits, then fails with a store error rather than writing without it",
+  await outcome(moveVisit({ slug: slug(AUN[0]), from: "aun", to: "da", line: "x" }, TODAY)),
+  "store error",
+);
+check("after waiting a few seconds", Date.now() - stuck >= 4000, true);
+check("and nothing was moved", stored("cleaning:assign"), null);
 
 rmSync(out, { recursive: true, force: true });
 
