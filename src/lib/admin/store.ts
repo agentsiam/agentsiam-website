@@ -1440,6 +1440,12 @@ export type ClientRecord = {
   body: string;
 };
 
+/** The client ID a file's name starts with: C-0003 from `C-0003-somchai.md`, C-10000 from
+ * `C-10000-malee.md`. Empty when the name does not start with one. */
+function clientIdFromFileName(name: string): string {
+  return /^C-\d{4,}(?=-|\.md$)/.exec(name)?.[0] ?? "";
+}
+
 async function readClientFile(name: string): Promise<ClientRecord | null> {
   const stored = await readStored(`${CLIENTS_DIR}/${name}`);
   if (!stored) return null;
@@ -1452,7 +1458,7 @@ async function readClientFile(name: string): Promise<ClientRecord | null> {
   const values: Record<string, string> = {};
   for (const field of CLIENT_KEYS) values[field] = readValue(document.frontmatter, field);
   return {
-    client_id: values.client_id || name.slice(0, 6),
+    client_id: values.client_id || clientIdFromFileName(name) || name.slice(0, 6),
     file: name,
     values,
     body: document.body,
@@ -1481,10 +1487,23 @@ const CLIENT_KEYS = [
   "properties",
 ];
 
-export async function readClients(): Promise<ClientRecord[]> {
+/**
+ * Every client file, read, and the names of the ones that could not be: a file without a
+ * frontmatter block the admin can find, or one gone between the listing and the read. The
+ * client list names those rather than leaving them out without a word, and a new client is
+ * never given the ID one of them holds.
+ */
+export async function readClientFiles(): Promise<{ clients: ClientRecord[]; unreadable: string[] }> {
   const names = (await listStored(CLIENTS_DIR)).filter(isClientFile).sort();
   const records = await Promise.all(names.map((name) => readClientFile(name)));
-  return records.filter((record): record is ClientRecord => record !== null);
+  return {
+    clients: records.filter((record): record is ClientRecord => record !== null),
+    unreadable: names.filter((_, index) => records[index] === null),
+  };
+}
+
+export async function readClients(): Promise<ClientRecord[]> {
+  return (await readClientFiles()).clients;
 }
 
 export async function readClient(clientId: string): Promise<ClientRecord | null> {
@@ -1570,7 +1589,12 @@ export async function addClient(
   if (!template) {
     throw new StoreError(`${CLIENT_TEMPLATE} is not in the document store, so a client cannot be started from it.`);
   }
-  const existing = (await readClients()).map((client) => client.client_id);
+  // A file the admin cannot read still holds the ID its name starts with.
+  const { clients, unreadable } = await readClientFiles();
+  const existing = [
+    ...clients.map((client) => client.client_id),
+    ...unreadable.map(clientIdFromFileName).filter(Boolean),
+  ];
   const clientId = nextId(existing, "C");
 
   const document = splitDocument(template.text);
