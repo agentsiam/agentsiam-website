@@ -70,7 +70,7 @@ function Row({ item, today, showMove = true }: { item: WorkItem; today: string; 
       </div>
       {showMove ? (
         <div className="sm:justify-self-end">
-          <QuickReschedule kind={item.kind} id={item.id} />
+          <QuickReschedule kind={item.kind} id={item.id} saved={item.nextDateRaw} />
         </div>
       ) : null}
     </li>

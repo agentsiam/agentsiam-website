@@ -38,6 +38,9 @@ export type WorkItem = {
   stage: string;
   nextAction: string;
   nextDate: string;
+  /** The next action date as the file holds it, for a save to be checked against: `nextDate`
+   * is read into ISO, and a cell written 05/12/2026 is not the text 2026-12-05. */
+  nextDateRaw: string;
   due: Due;
   noStep: boolean;
   /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
@@ -66,6 +69,7 @@ function item(
     stage: row.stage,
     nextAction: row.next_action,
     nextDate: isoDay(row.next_action_date) ?? "",
+    nextDateRaw: row.next_action_date,
     due: dueOf(asLead, today),
     noStep: lacksNextStep(asLead, today),
     closed,
