@@ -31,6 +31,7 @@ import { englishLine } from "@/lib/cleaning/english";
 import { ADMIN_CLEANING, adminCleaningPersonPath } from "@/lib/cleaning/routes";
 import { readNote, storeProblem } from "@/lib/cleaning/store";
 import { dayWordsOf } from "@/lib/cleaning/thai-date";
+import { applyWhen, readWhenMoves, type WhenMove } from "@/lib/cleaning/when";
 
 /**
  * Paul's board: the next two weeks of cleans, one card per job, everyone on it and how each of
@@ -53,7 +54,11 @@ import { dayWordsOf } from "@/lib/cleaning/thai-date";
  * **The "turned down" and "moved" lists still read the published documents**, exactly as they
  * did before, because they are the one place that has to show what the skill said before
  * anybody moved anything. The skill does not read the app's moves: that is open in the product
- * system, and these two lists say so in their own words until it is fixed.
+ * system, and these two lists say so in their own words until it is fixed. **Each clean is read
+ * at the hour it stands at now**, though, because that is the clean she answered about. Read at
+ * its published hour, as it was until 06/12/2026, a refusal of a clean Paul had moved in time
+ * matched nothing and was missing from the list: on its day card only, inside the fortnight,
+ * and nowhere at all beyond it.
  *
  * Never a door code. Whether a person has her own code for a house is read, as before, only
  * to warn before a clean is given to somebody who would see the job and not the number.
@@ -178,6 +183,9 @@ export default async function AdminCleaningBoardPage() {
 
   const moves = await readAssignments().catch(
     nothing("the cleans given to somebody else", new Map<string, Assignment>()),
+  );
+  const whens = await readWhenMoves().catch(
+    nothing("the cleans moved to another hour", new Map<string, WhenMove>()),
   );
 
   /** Who could take this clean: everyone with a schedule to merge it into, her own name first,
@@ -311,10 +319,11 @@ export default async function AdminCleaningBoardPage() {
     at: string;
   }> = [];
   for (const [person, document] of published) {
-    const { declinedAt } = await acceptState(person, document.visits).catch(
+    const visits = applyWhen(document.visits, whens, dayWordsOf(document) ?? undefined);
+    const { declinedAt } = await acceptState(person, visits).catch(
       nothing(`${person}'s answers`, { declinedAt: new Map<string, string>() }),
     );
-    for (const visit of document.visits) {
+    for (const visit of visits) {
       if (visit.date < today) continue;
       const slug = visitSlug(visit);
       const house = propertyOf(document, visit)?.name ?? null;
