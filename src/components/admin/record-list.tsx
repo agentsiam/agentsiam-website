@@ -70,7 +70,7 @@ export function RecordList({
             href={pathFor(NEW_RECORD)}
             className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
           >
-            Add a {spec.one}
+            Add {/^[aeiou]/i.test(spec.one) ? "an" : "a"} {spec.one}
           </Link>
         </div>
       </div>
