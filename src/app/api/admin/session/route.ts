@@ -5,11 +5,14 @@ import {
   ADMIN_COOKIE,
   ADMIN_COOKIE_MAX_AGE,
   issueSession,
+  readSession,
   whoSignedIn,
 } from "@/lib/admin/session";
 import {
   clearWrongPassphrases,
   countWrongPassphrase,
+  endSession,
+  SESSION_STORE_READY,
   signInAddress,
   signInBlocked,
 } from "@/lib/admin/session-store";
@@ -20,10 +23,11 @@ export const runtime = "nodejs";
 /**
  * Signing in and out of the renter shortlist admin.
  *
- * POST takes a passphrase and sets the cookie. DELETE clears it. There is nothing to
- * register, nothing to reset and no account: the two passphrases live in the Vercel
- * project's environment variables, and rotating one means editing a variable and
- * redeploying.
+ * POST takes a passphrase and sets the cookie. DELETE ends the session: it records the
+ * session as ended in the store, so a copy of the cookie stops working as well, and clears the
+ * cookie. There is nothing to register, nothing to reset and no account: the passphrases live
+ * in the Vercel project's environment variables, and rotating one means editing a variable and
+ * redeploying, which also ends every session issued against the old one.
  *
  * Ten wrong passphrases from one address in ten minutes, then a wait. Counted in the shared
  * store, so the limit holds across instances, and only wrong passphrases count: a colleague
@@ -80,6 +84,16 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const store = await cookies();
+  const session = await readSession(store.get(ADMIN_COOKIE)?.value);
   store.delete(ADMIN_COOKIE);
-  return NextResponse.json({ ok: true });
+  if (!session || !SESSION_STORE_READY) return NextResponse.json({ ok: true });
+  if (await endSession(session.sid, session.expires)) return NextResponse.json({ ok: true });
+  // Signed out here, since the cookie is gone, but a copy of it elsewhere would still work.
+  return NextResponse.json(
+    {
+      error:
+        "Signed out in this browser, but the store did not answer, so a copy of this session elsewhere stays signed in until it expires. Sign in and out again in a minute.",
+    },
+    { status: 503 },
+  );
 }

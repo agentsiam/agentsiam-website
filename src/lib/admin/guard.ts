@@ -12,6 +12,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, readSession, type AdminSession } from "./session";
+import { sessionEnded } from "./session-store";
 import { ADMIN_ROOT, ADMIN_SIGN_IN } from "./routes";
 
 /** The session, or a redirect to sign-in. For pages. */
@@ -22,10 +23,14 @@ export async function requireSession(nextPath?: string): Promise<AdminSession> {
   redirect(target ? `${ADMIN_SIGN_IN}?next=${encodeURIComponent(target)}` : ADMIN_SIGN_IN);
 }
 
-/** The session, or null. For route handlers, which answer 401 rather than redirect. */
+/** The session, or null. For route handlers, which answer 401 rather than redirect. A
+ * correctly signed cookie for a session that was signed out is null too, wherever it is used
+ * from: this is where the store is asked, because the proxy cannot ask it. */
 export async function currentSession(): Promise<AdminSession | null> {
   const store = await cookies();
-  return readSession(store.get(ADMIN_COOKIE)?.value);
+  const session = await readSession(store.get(ADMIN_COOKIE)?.value);
+  if (!session) return null;
+  return (await sessionEnded(session.sid)) ? null : session;
 }
 
 /** Where a path really goes is read the way a browser reads it, against a placeholder origin

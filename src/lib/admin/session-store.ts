@@ -1,22 +1,25 @@
 /**
  * The admin's sign-in state that has to be shared between server instances: the count of wrong
- * passphrases per address.
+ * passphrases per address, and the sessions that were signed out before their cookie expired.
  *
  * Kept in the site's Upstash store, the one the conversations and the drafts use, over its REST
  * API with plain fetch. A serverless platform runs many instances, so anything held in module
- * scope is one instance's view: a limit kept there is ten tries per instance, not ten tries.
+ * scope is one instance's view: a limit kept there is ten tries per instance, not ten tries, and
+ * a sign-out recorded there is forgotten by every other instance.
  *
- * Node side only. The proxy never reads this.
+ * Node side only, like guard.ts. The proxy never reads this: it checks a cookie's signature and
+ * stops there, and every page and route checks the store through currentSession.
  *
  * When the store is not configured, or does not answer within two seconds, the limit falls back
- * to this instance's own count. Failing open is a choice: the store being down should not lock
- * the team out of the CRM. A store that is down is logged.
+ * to this instance's own count, and a session is taken as not signed out. Failing open is a
+ * choice: the store being down should not lock the team out of the CRM, and the signed cookie
+ * is still the first lock. A store that is down is logged.
  */
 
 const KV_URL = (process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "").replace(/\/+$/, "");
 const KV_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "";
 
-/** Whether the limit can be shared. */
+/** Whether sign-outs can be recorded and the limit shared. */
 export const SESSION_STORE_READY = Boolean(KV_URL && KV_TOKEN);
 
 const KV_TIMEOUT_MS = 2000;
@@ -40,7 +43,7 @@ async function kv<T>(path: string, body: Command | Command[]): Promise<T> {
   return json as T;
 }
 
-/** One command. The command name only goes into an error, never a key. */
+/** One command. The command name only goes into an error: a key here carries a session id. */
 async function command<T>(cmd: Command): Promise<T> {
   const json = await kv<{ result?: T; error?: string }>("", cmd);
   if (json.error) throw new Error(`store ${cmd[0]}: ${json.error}`);
@@ -57,10 +60,12 @@ async function transaction(cmds: Command[]): Promise<unknown[]> {
   });
 }
 
-let warned = false;
+/** Logged at most once a minute per instance, so an outage shows in the logs without filling
+ * them on every request. */
+let lastWarned = 0;
 function storeDown(what: string, error: unknown): void {
-  if (warned) return;
-  warned = true;
+  if (Date.now() - lastWarned < 60_000) return;
+  lastWarned = Date.now();
   console.error(`[admin] ${what}: the store did not answer (${error instanceof Error ? error.message : "no answer"}).`);
 }
 
@@ -158,5 +163,44 @@ export async function clearWrongPassphrases(address: string): Promise<void> {
     await command(["DEL", key]);
   } catch (error) {
     storeDown("sign-in limit", error);
+  }
+}
+
+/* -------------------------------------------------------------------------- *
+ * Signed-out sessions.
+ * -------------------------------------------------------------------------- */
+
+const revokedKey = (sid: string) => `admin:session:ended:${sid}`;
+
+/**
+ * Record that a session has ended, until the moment its cookie would have expired anyway, so a
+ * copy of the cookie stops working too. True when it was recorded.
+ */
+export async function endSession(sid: string, expires: number): Promise<boolean> {
+  if (!SESSION_STORE_READY) return false;
+  const seconds = Math.max(1, Math.ceil((expires - Date.now()) / 1000));
+  try {
+    await command(["SET", revokedKey(sid), "1", "EX", seconds]);
+    return true;
+  } catch (error) {
+    storeDown("sign-out", error);
+    return false;
+  }
+}
+
+/**
+ * Whether a session was signed out. One read of the store per call, which is one per admin
+ * page and one per admin API request. The admin is a handful of colleagues, so the cost is a
+ * few milliseconds and a handful of commands a page, and a sign-out takes effect on the very
+ * next request everywhere. A cache per instance would save the read and leave a copied cookie
+ * working on a warm instance for as long as the cache held.
+ */
+export async function sessionEnded(sid: string): Promise<boolean> {
+  if (!SESSION_STORE_READY) return false;
+  try {
+    return (await command<string | null>(["GET", revokedKey(sid)])) !== null;
+  } catch (error) {
+    storeDown("session check", error);
+    return false;
   }
 }
