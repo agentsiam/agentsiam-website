@@ -17,6 +17,7 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
+import { isCommand, isSlash } from "@/components/admin/keys";
 import { KIND_WORD, rankEntries, type SearchEntry } from "@/lib/admin/search";
 
 /**
@@ -112,13 +113,13 @@ export function CommandPalette() {
   });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
+      if (isCommand(event, "k")) {
         event.preventDefault();
         if (isOpen.current) handlers.current.hide();
         else handlers.current.show();
         return;
       }
-      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey && !isTyping(event.target)) {
+      if (isSlash(event) && !event.metaKey && !event.ctrlKey && !event.altKey && !isTyping(event.target)) {
         event.preventDefault();
         handlers.current.show();
       }

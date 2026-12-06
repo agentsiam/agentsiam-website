@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
+import { isCommand } from "@/components/admin/keys";
 import { DateChips } from "@/components/admin/reschedule";
 import { StagePath } from "@/components/admin/stage-path";
 import {
@@ -293,7 +294,7 @@ export function RowForm({
   // Cmd+S or Ctrl+S saves, as in every editor, rather than saving the page as HTML.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "s") {
+      if (isCommand(event, "s")) {
         event.preventDefault();
         formRef.current?.requestSubmit();
       }
