@@ -13,8 +13,8 @@ export const runtime = "nodejs";
 /**
  * Checks a PIN and, when it is right, says so for the next few minutes.
  *
- * The device cookie is checked here again rather than trusted from the edge, because the
- * edge reads a signature and revocation is a store lookup: a phone Paul has revoked still
+ * The device cookie is checked here again rather than trusted from the proxy, because the
+ * proxy reads a signature and revocation is a store lookup: a phone Paul has revoked still
  * carries a correctly signed cookie, and this is one of the places that notices.
  *
  * **The failure counter is in the shared store**, per person and per phone. The

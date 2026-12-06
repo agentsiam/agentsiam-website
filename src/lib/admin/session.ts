@@ -6,10 +6,10 @@
  * variables, is exchanged for a signed cookie that lasts thirty days. The cookie carries the
  * name it was issued to, so every save in the admin records which colleague made it.
  *
- * This module runs in both runtimes, so it uses Web Crypto and nothing from node:. The
- * proxy at src/proxy.ts imports it on the edge; the route handlers import it on Node.
- * Never import the store from here: that one reaches for the filesystem and would break
- * the edge bundle.
+ * This module uses Web Crypto and nothing from node:, so it would run on either runtime. The
+ * proxy at src/proxy.ts imports it as well as the route handlers; since Next 16 the proxy runs
+ * on Node too. Keep the store out of it all the same, so the proxy's first gate stays a cookie
+ * read and nothing more.
  *
  * Fail closed, deliberately. Without ADMIN_COOKIE_SECRET nothing can be signed, so nobody
  * can sign in and every admin URL stays shut. An unconfigured admin is an inaccessible
@@ -45,8 +45,9 @@ const NAME_PATTERN = /^[\p{L}][\p{L} .'-]{0,39}$/u;
  * nobody, and a name outside NAME_PATTERN is skipped. ADMIN_PEOPLE_ERROR says which, so the
  * sign-in page can tell whoever set it up.
  *
- * The reference is a literal process.env.ADMIN_PEOPLE, because Next inlines process.env references
- * into the edge bundle at build time and a dynamic lookup resolves to undefined there.
+ * The reference is a literal process.env.ADMIN_PEOPLE. It had to be while the proxy ran on the
+ * edge, where Next inlined process.env references at build time and a dynamic lookup resolved
+ * to undefined; on Node either works, and the literal is kept.
  *
  * Trimmed at both ends, here and on the way in. Whitespace around a passphrase is never
  * part of it: a value pasted into the Vercel field can arrive with a newline, a phone

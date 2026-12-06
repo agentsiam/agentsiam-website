@@ -1073,8 +1073,8 @@ stamp a visit puts on the record, and revoking one browser leaves the other and 
 **Revocation is deleting the device record**, which stops that cookie resolving on the next
 request and reprograms no lock. That is what the brief asks for: per-person door codes exist so
 that a lost phone costs one lock slot, and an app session is a second thing that can be lost.
-A cookie's signature is checked at the edge in `src/proxy.ts`, and the device record is checked
-again inside every page and every route, because the edge does not reach the store and a
+A cookie's signature is checked first in `src/proxy.ts`, and the device record is checked
+again inside every page and every route, because the proxy makes no store lookup and a
 revoked cookie is still correctly signed. **There is no recovery flow and that is the feature.**
 A lost phone is re-enrolled with a new link. Nothing mails or texts a way back in.
 

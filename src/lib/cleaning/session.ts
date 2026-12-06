@@ -15,8 +15,8 @@
  * different readers, so it is a different cookie, a different secret and a different
  * module, and a change to one cannot widen the other.
  *
- * Runs in both runtimes, so Web Crypto and nothing from node:. src/proxy.ts imports it on
- * the edge, where it checks a signature and nothing else. **A valid signature is not
+ * Web Crypto and nothing from node:, so it would run on either runtime. src/proxy.ts imports
+ * it to check a signature and nothing else. **A valid signature is not
  * access.** The device record has to exist in the store as well, and that check is made
  * inside every page and every route, which is what makes Paul deleting a device actually
  * revoke it.

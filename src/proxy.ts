@@ -45,10 +45,10 @@ const PREFIXED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 /**
  * The cleaning team's app: the first gate in front of three phones and a door code.
  *
- * It reads the cookie's signature and nothing else, which is all an edge check should do.
+ * It reads the cookie's signature and nothing else, which is all a first gate should do.
  * Every page and every /api/cleaning route then checks again for itself, and that second
- * check is the one that counts: revocation is a store lookup, the edge does not reach the
- * store, and a cookie Paul has revoked still carries a valid signature.
+ * check is the one that counts: revocation is a store lookup, this gate makes none, and a
+ * cookie Paul has revoked still carries a valid signature.
  *
  * Two paths answer without a cookie, and only two. The enrolment link, because it is how a
  * phone gets a cookie in the first place, and the page that says to ask Paul for a new
@@ -146,7 +146,7 @@ function refuseCrossSite() {
 }
 
 /**
- * The admin's first gate. It reads the cookie and nothing else, which is all an edge check
+ * The admin's first gate. It reads the cookie and nothing else, which is all a first gate
  * should do, so every admin page and every /api/admin route verifies the session again for
  * itself. This one exists so a signed-out visitor never reaches a page at all, and so the
  * locale rewrite below never touches /admin: without this branch, /admin would be rewritten

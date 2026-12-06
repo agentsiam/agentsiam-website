@@ -1,12 +1,12 @@
 /**
  * The check every cleaning-app page and route handler makes for itself.
  *
- * src/proxy.ts already turns a phone with no signed cookie away at the edge, but an edge
- * check reads a cookie and cannot be the only thing between a URL and a door code. Next's
- * own guidance is that the proxy is an optimistic filter and the real check belongs where
- * the data is read, and here there is a second reason: revocation is a store lookup, and
- * the edge does not reach the store. A cookie Paul has revoked still has a valid
- * signature. This is the check that notices.
+ * src/proxy.ts already turns a phone with no signed cookie away before any page runs, but
+ * that check reads a cookie and cannot be the only thing between a URL and a door code.
+ * Next's own guidance is that the proxy is an optimistic filter and the real check belongs
+ * where the data is read, and here there is a second reason: revocation is a store lookup,
+ * and the proxy makes none. A cookie Paul has revoked still has a valid signature. This is
+ * the check that notices.
  *
  * Node side only: it reaches for next/headers and the store.
  */

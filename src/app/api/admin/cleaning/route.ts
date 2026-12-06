@@ -42,7 +42,7 @@ export const runtime = "nodejs";
  * job attached is a thread nobody can act on.
  *
  * The session is checked here as well as in src/proxy.ts, for the same reason every other
- * admin route checks it: an edge check reads a cookie and cannot be the only thing standing
+ * admin route checks it: the proxy reads a cookie and cannot be the only thing standing
  * in front of a route that mints an enrolment link.
  */
 export async function POST(request: Request) {

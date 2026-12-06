@@ -1,8 +1,8 @@
 /**
  * The check every admin page and every admin route handler makes for itself.
  *
- * src/proxy.ts already turns a signed-out visitor away at the edge, but an edge check reads
- * a cookie and cannot be the only thing standing between a URL and the document store.
+ * src/proxy.ts already turns a signed-out visitor away before any page runs, but that check
+ * reads a cookie and cannot be the only thing standing between a URL and the document store.
  * Next's own guidance is that the proxy is an optimistic filter and the real check belongs
  * where the data is read. So both exist, and this is the one that counts.
  *
