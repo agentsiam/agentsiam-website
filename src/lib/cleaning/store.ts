@@ -200,6 +200,28 @@ async function redis<T = unknown>(command: Command): Promise<T> {
   return json?.result as T;
 }
 
+/**
+ * Several commands in one round trip, each answered on its own.
+ *
+ * Not a transaction: the store runs them in order, and another request may run between two
+ * of them. What it saves is a round trip on the one path that uses it, a counter that is
+ * given its window and checked for one every time it is raised.
+ */
+async function pipeline(commands: Command[]): Promise<unknown[]> {
+  const names = commands.map((command) => command[0]).join(",");
+  const answers = await request("/pipeline", commands, names);
+  if (!Array.isArray(answers) || answers.length !== commands.length) {
+    throw new CleaningStoreError(`redis ${names}: the store answered the wrong number of commands.`);
+  }
+  return answers.map((answer, at) => {
+    const one = answer as { result?: unknown; error?: string } | null;
+    if (!one || one.error) {
+      throw new CleaningStoreError(`redis ${commands[at][0]}: ${one?.error ?? "no answer"}`);
+    }
+    return one.result;
+  });
+}
+
 /* -------------------------------------------------------------------------- *
  * The local fixture.
  * -------------------------------------------------------------------------- */
@@ -411,12 +433,29 @@ export async function del(key: string): Promise<void> {
   });
 }
 
-/** Add one, and set the window on the first failure of a run. Returns the count. */
+/**
+ * Add one and return the count, inside a window that always ends.
+ *
+ * **The count comes first and the check after**, in every caller. The store's INCR hands each
+ * request its own number, so two requests at once cannot both be told they are the fourth;
+ * a count read first and compared later is the same number for every request that read it.
+ *
+ * **The counter is created with its window.** It used to be created bare and given its window
+ * by a second command when the count came back as one, so an EXPIRE that failed on that call
+ * left a counter with no end: a comment limit, or a phone's PIN lockout, that never lifted.
+ * The window is now set in the same round trip as the count, by a write that only creates,
+ * and the time left is read back with it. A counter found with none, whatever left it that
+ * way, including that old bug, is given its window there and then.
+ */
 export async function incr(key: string, ttlSeconds: number): Promise<number> {
   if (requireStore() === "redis") {
-    const count = await redis<number>(["INCR", key]);
-    if (count === 1) await redis(["EXPIRE", key, ttlSeconds]);
-    return count;
+    const [, count, ttl] = await pipeline([
+      ["SET", key, "0", "NX", "EX", ttlSeconds],
+      ["INCR", key],
+      ["TTL", key],
+    ]);
+    if (typeof ttl !== "number" || ttl < 0) await redis(["EXPIRE", key, ttlSeconds]);
+    return Number(count);
   }
   return local(async () => {
     const state = await readLocalState();

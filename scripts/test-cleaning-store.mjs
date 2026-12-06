@@ -267,7 +267,8 @@ const {
 } = require(join(out, "devices.js"));
 const { MAX_COMMENTS, addComment } = require(join(out, "comments.js"));
 const { sinceLastSeen } = require(join(out, "seen.js"));
-const { CleaningStoreError, get } = require(join(out, "store.js"));
+const { CleaningStoreError, get, incr } = require(join(out, "store.js"));
+
 
 let failures = 0;
 let ran = 0;
@@ -628,6 +629,26 @@ const named = (await spendEnrolToken(await createEnrolToken("da"), "4821", "name
 around("before", "SET", `cleaning:device:${named}`, () => revokeDevice("da", named));
 check("the name is not saved", await setDeviceLabel("da", named, "kitchen phone"), false);
 check("and the phone stays revoked", await resolveDevice("da", named), null);
+
+console.log("\na counter always has a window");
+for (const failing of ["EXPIRE", "SET"]) {
+  seed();
+  fail(failing, "cleaning:commentrate:aun");
+  await outcome(incr("cleaning:commentrate:aun", 60));
+  faults = [];
+  await incr("cleaning:commentrate:aun", 60);
+  check(
+    `when the first count's ${failing} fails, the next count leaves it a window`,
+    data.get("cleaning:commentrate:aun")?.expires !== null,
+    true,
+  );
+}
+seed();
+// What the old code could leave behind: a counter past the limit with no window at all.
+put("cleaning:commentrate:ting", "12");
+check("a counter found with no window is counted on", await incr("cleaning:commentrate:ting", 60), 13);
+const healed = data.get("cleaning:commentrate:ting")?.expires ?? null;
+check("and given its window", healed !== null && healed - Date.now() <= 60_000, true);
 
 console.log("\na lock nobody lets go of");
 seed();
