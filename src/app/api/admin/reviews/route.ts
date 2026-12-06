@@ -17,12 +17,13 @@ export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await request.json()) as Record<string, unknown>;
-  } catch {
+  // JSON that parses to null, a number or a list is malformed too: reading a field off null
+  // threw, and the person saw an empty server error.
+  const parsed: unknown = await request.json().catch(() => null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  const body = parsed as Record<string, unknown>;
 
   const id = typeof body.id === "string" ? body.id : "";
   const action = body.action;

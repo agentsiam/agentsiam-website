@@ -41,12 +41,13 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { passphrase?: unknown };
-  try {
-    body = (await request.json()) as { passphrase?: unknown };
-  } catch {
+  // JSON that parses to null, a number or a list is malformed too: reading a field off null
+  // threw, and the person saw an empty server error.
+  const parsed: unknown = await request.json().catch(() => null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  const body = parsed as { passphrase?: unknown };
 
   const passphrase = typeof body.passphrase === "string" ? body.passphrase : "";
   const who = whoSignedIn(passphrase);

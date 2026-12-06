@@ -45,7 +45,12 @@ export async function POST(request: Request) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
   if (!DRAFTS_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  // JSON that parses to null, a number or a list is no draft: reading a field off null threw.
+  const parsed: unknown = await request.json().catch(() => null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return NextResponse.json({ error: "Send a JSON object: { channel, to, text, author, note? }." }, { status: 400 });
+  }
+  const body = parsed as Record<string, unknown>;
   const result = await createDraft({
     channel: body.channel,
     to: body.to,

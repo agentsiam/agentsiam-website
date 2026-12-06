@@ -20,7 +20,13 @@ export async function POST(request: Request) {
   const refusal = decisionRefusal(session.who);
   if (refusal) return NextResponse.json({ error: refusal }, { status: 403 });
 
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  // JSON that parses to null, a number or a list is no request either: reading a field off
+  // null threw, and the person saw an empty server error.
+  const parsed: unknown = await request.json().catch(() => null);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return NextResponse.json({ error: "Send a JSON object: { id, action }." }, { status: 400 });
+  }
+  const body = parsed as Record<string, unknown>;
   const id = typeof body.id === "string" ? body.id : "";
   if (body.action === "discard") {
     const result = await discardDraft(id, session.who);
