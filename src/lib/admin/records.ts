@@ -503,12 +503,24 @@ export const PROPERTY: RecordSpec = {
       label: "Nightly from, THB",
       kind: "number",
       hint: "The lowest nightly rate, a bare number. Used to rank",
+      pattern: {
+        source: "\\d{1,9}",
+        says:
+          "It is the lowest nightly rate in digits only, such as 4900, because the pool is " +
+          "ranked by it. The rate in words goes in Nightly rate, THB.",
+      },
     },
     {
       key: "monthly_short_let_thb",
       label: "Monthly, shortest let, THB",
       kind: "number",
       hint: "The monthly rate for the shortest let offered, a bare number. Used to rank",
+      pattern: {
+        source: "\\d{1,9}",
+        says:
+          "It is the monthly rate for the shortest let in digits only, such as 16000, because " +
+          "the pool is ranked by it. The rates in words go in Monthly rate, THB.",
+      },
     },
     { key: "g2_terms_agreed", label: "G2 terms agreed", kind: "select", options: YES_NO_UNKNOWN },
     {
@@ -813,22 +825,73 @@ export function leadRowProblem(
 }
 
 /**
- * Keep only what this record may be sent, and refuse a value outside a fixed list.
+ * A real day, written YYYY-MM-DD, in a year this CRM can mean. The shape alone let 2026-02-31,
+ * 2026-12-99 and 0000-00-00 in, and a Buddhist-era year such as 2569 is the right day in the
+ * wrong calendar. Each made the work queue count days overdue wrongly, and one in a
+ * registration took three pages down (CRM stress test, 06/12/2026).
+ */
+export function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  if (year < 2000 || year > 2100) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * The longest value a field takes: a line of text, or a block of it. Generous against
+ * everything in the files on 06/12/2026, where the longest line is a 546-character next action
+ * and the longest block a 3,076-character note, and short enough that a save cannot swell a
+ * file towards the size the store reads in one go.
+ */
+const MAX_LINE = 2_000;
+const MAX_BLOCK = 10_000;
+
+/** What a value that is neither text nor a number is, in words, for a refusal. */
+function notText(raw: unknown): string {
+  if (Array.isArray(raw)) return "a list";
+  if (typeof raw === "boolean") return "true or false";
+  if (typeof raw === "number") return "a number that is not finite";
+  return typeof raw === "object" ? "an object" : `a ${typeof raw}`;
+}
+
+/**
+ * Keep only what this record may be sent, and refuse a value it should not hold.
  *
  * Returns the changes to write, or the reason it will not be written. Unknown keys are
  * dropped rather than refused, because a browser that posts a stale field after a column is
- * renamed should not block the rest of the save; a value outside a fixed list is refused,
- * because that one would put a word into the file that nothing downstream understands.
+ * renamed should not block the rest of the save. Refused: a value outside a fixed list,
+ * because that one would put a word into the file that nothing downstream understands; a
+ * value that is not text or a number, which was written as "[object Object]"; a value over
+ * the length limit; a date that is not a real day; and a value that misses its field's shape.
+ * A number written with thousands separators, 16,000 or 16 000, is written as 16000.
+ *
+ * `adding` is for a new row: every required field must then be given, and a new owner or
+ * renter lead starts at `new` unless a stage is given, as one added through the agent API
+ * does. Without it an empty lead with no stage could be added (stress test, 06/12/2026).
  */
 export function cleanChanges(
   spec: RecordSpec,
   input: Record<string, unknown>,
+  options: { adding?: boolean } = {},
 ): { changes: Record<string, string> } | { error: string } {
   const changes: Record<string, string> = {};
   for (const field of writableFields(spec)) {
-    if (!(field.key in input)) continue;
+    if (!Object.hasOwn(input, field.key)) continue;
     const raw = input[field.key];
-    const value = typeof raw === "string" ? raw.trim() : raw === undefined || raw === null ? "" : String(raw);
+    if (raw !== null && raw !== undefined && typeof raw !== "string" && !(typeof raw === "number" && Number.isFinite(raw))) {
+      return { error: `${field.label} is written as text, not as ${notText(raw)}.` };
+    }
+    let value = typeof raw === "string" ? raw.trim() : raw === undefined || raw === null ? "" : String(raw);
+    const max = field.kind === "textarea" ? MAX_BLOCK : MAX_LINE;
+    if (value.length > max) {
+      return {
+        error: `${field.label} is ${value.length.toLocaleString("en-GB")} characters long, and takes at most ${max.toLocaleString("en-GB")}.`,
+      };
+    }
+    if (field.kind === "number" && /^\d{1,3}(?:[, ]\d{3})+$/.test(value)) {
+      value = value.replace(/[, ]/g, "");
+    }
     if (field.kind === "multiselect" && field.options) {
       const options = field.options;
       const chosen = splitMulti(value);
@@ -852,13 +915,25 @@ export function cleanChanges(
     }
     // Every date in the CSV files is ISO, and the work queue reads nothing else as a date: a
     // next action dated 5/12/2026 would never come due.
-    if (field.kind === "date" && value !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return { error: `${field.label} cannot be "${value}". A date is written YYYY-MM-DD, such as 2026-12-05.` };
+    if (field.kind === "date" && value !== "" && !isCalendarDate(value)) {
+      return {
+        error: `${field.label} cannot be "${value}". A date is a real day written YYYY-MM-DD, such as 2026-12-05, with the year as 2026 rather than 2569.`,
+      };
     }
     if (field.pattern && value !== "" && !new RegExp(`^(?:${field.pattern.source})$`).test(value)) {
       return { error: `${field.label} cannot be "${value}". ${field.pattern.says}` };
     }
     changes[field.key] = value;
+  }
+  if (options.adding) {
+    const missing = writableFields(spec).filter((field) => field.required && !changes[field.key]);
+    if (missing.length > 0) {
+      const labels = missing.map((field) => field.label);
+      const named = labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : labels[0];
+      const record = spec.one.charAt(0).toUpperCase() + spec.one.slice(1);
+      return { error: `${record} not added: ${named} cannot be empty.` };
+    }
+    if ((spec.kind === "owner" || spec.kind === "renter") && !changes.stage) changes.stage = "new";
   }
   return { changes };
 }

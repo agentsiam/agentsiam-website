@@ -75,7 +75,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No changes were sent." }, { status: 400 });
   }
 
-  const cleaned = cleanChanges(spec, body.changes as Record<string, unknown>);
+  const cleaned = cleanChanges(spec, body.changes as Record<string, unknown>, {
+    adding: !(typeof body.id === "string" && body.id.trim()),
+  });
   if ("error" in cleaned) {
     return NextResponse.json({ error: cleaned.error }, { status: 400 });
   }

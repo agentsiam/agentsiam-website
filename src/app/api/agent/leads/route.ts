@@ -208,7 +208,7 @@ export async function POST(request: Request) {
   if (unknown.length > 0) {
     return refuse(`${which.spec.one} has no writable column ${unknown.join(", ")}.`, 400);
   }
-  const cleaned = cleanChanges(which.spec, input);
+  const cleaned = cleanChanges(which.spec, input, { adding: true });
   if ("error" in cleaned) return refuse(cleaned.error, 400);
   const name = cleaned.changes.name ?? "";
   if (!name) return refuse(isProperty ? "A new property needs a name." : "A new lead needs a name.", 400);
