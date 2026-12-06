@@ -125,6 +125,19 @@ function alreadyThere(propertyId: string, twin: Candidate): string {
 class SameHouseError extends Error {}
 
 /**
+ * Why an edit to a candidate that has left the shortlist is not saved. The form names the
+ * candidate it opened; when that id is gone, somebody removed it while the form was open, and
+ * the save used to put it back as a new candidate under another id.
+ */
+function removedMeanwhile(id: string, leadId: string): string {
+  return (
+    `${id} is no longer on the shortlist of ${leadId}: it was removed while this form was open, ` +
+    `so the edit was not saved. Reload the lead page to see the shortlist as it is now, and add ` +
+    `the house again if it belongs there.`
+  );
+}
+
+/**
  * Thrown from inside the shortlist write when the candidate to remove is not on the file as
  * it is at that moment, so the write stops before anything is written.
  */
@@ -310,7 +323,7 @@ export async function POST(request: Request) {
 
   // Asked before anything is written, so a refused second copy leaves the pool untouched.
   // Asked again inside the shortlist write, against the file as it is then.
-  if (poolRow) {
+  if (poolRow || candidate.id) {
     let current;
     try {
       current = await readShortlist(leadId);
@@ -324,8 +337,12 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
-    const twin = sameHouse(current.candidates, poolRow.property_id, candidate.id);
-    if (twin) {
+    // Refused before the pool is touched, and asked again inside the shortlist write.
+    if (candidate.id && !current.candidates.some((entry) => entry.id === candidate.id)) {
+      return NextResponse.json({ error: removedMeanwhile(candidate.id, leadId) }, { status: 409 });
+    }
+    const twin = poolRow ? sameHouse(current.candidates, poolRow.property_id, candidate.id) : null;
+    if (poolRow && twin) {
       return NextResponse.json({ error: alreadyThere(poolRow.property_id, twin) }, { status: 409 });
     }
   }
@@ -361,6 +378,7 @@ export async function POST(request: Request) {
         const existing = candidate.id
           ? candidates.findIndex((entry) => entry.id === candidate.id)
           : -1;
+        if (candidate.id && existing < 0) throw new NotOnShortlist();
 
         if (existing >= 0) {
           candidates[existing] = {
@@ -396,6 +414,9 @@ export async function POST(request: Request) {
       saved.candidates[saved.candidates.length - 1];
     return NextResponse.json({ ok: true, candidate: stored });
   } catch (error) {
+    if (error instanceof NotOnShortlist) {
+      return NextResponse.json({ error: removedMeanwhile(candidate.id, leadId) }, { status: 409 });
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "The save did not land." },
       { status: error instanceof SameHouseError ? 409 : 502 },
