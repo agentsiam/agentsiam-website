@@ -19,6 +19,8 @@
  * a fact about what the renter has not said yet, and nothing here fills it in.
  */
 
+import { PETS, SMOKING } from "@/lib/stay-request";
+
 /** Keys that name a handle rather than a channel. `contact_channels` (kinds only) is
  * allowed. */
 const HANDLE_KEYS = new Set([
@@ -91,9 +93,61 @@ function findHandle(value: unknown, path: string): string | null {
 
 export type ManualInquiry = Record<string, unknown>;
 
+/** The counts, which are whole numbers. `budget_amount` is a number too but need not be whole. */
+const COUNT_KEYS = new Set(["nights", "adults", "children", "pets_count"]);
+
+/** Two answers the owner message translates word for word, so a word outside the form's list
+ * has nothing to be translated to and printed as "undefined". */
+const FIXED_WORDS: Record<string, readonly string[]> = { pets: PETS, smoking: SMOKING };
+
+/**
+ * Why a field of the enquiry has the wrong kind of value, or null. Each field of `BLANK`
+ * holds what its blank is: text, a number, or a list of text. Null is allowed anywhere, as
+ * "not known yet". The lead page and the owner messages read these fields as those types, so
+ * a number where text belongs, such as `bedrooms_minimum: 4`, took the lead page down. A
+ * field the shape does not name is kept as sent and not checked.
+ */
+function shapeProblem(fields: Record<string, unknown>): string | null {
+  for (const [key, blank] of Object.entries(BLANK)) {
+    if (!(key in fields)) continue;
+    const value = fields[key];
+    if (value === null) continue;
+    if (Array.isArray(blank)) {
+      if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+        return `${key} must be a list of text, such as ["fast wifi", "a desk"], or [] when nothing is known`;
+      }
+    } else if (blank === null) {
+      const whole = COUNT_KEYS.has(key);
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || (whole && !Number.isInteger(value))) {
+        return `${key} must be ${whole ? "a whole number" : "a number"} of zero or more, written without quotes, or null when it is not known`;
+      }
+    } else if (typeof value !== "string") {
+      return `${key} must be text in quotes, or "" when it is not known`;
+    }
+  }
+  for (const [key, words] of Object.entries(FIXED_WORDS)) {
+    const value = fields[key];
+    if (typeof value === "string" && value !== "" && !words.includes(value)) {
+      return `${key} cannot be "${value}". It is one of: ${words.join(", ")}, or "" when it is not known`;
+    }
+  }
+  return null;
+}
+
+/** Null where text or a list belongs is unknown too, and is written as the blank the readers
+ * expect rather than as null, which they would fail on. */
+function blanksForNulls(fields: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...fields };
+  for (const [key, blank] of Object.entries(BLANK)) {
+    if (key in out && out[key] === null && blank !== null) out[key] = Array.isArray(blank) ? [] : blank;
+  }
+  return out;
+}
+
 /**
  * The reason a set of changes to an existing enquiry would be refused, or null. Same handle
- * rule as a whole enquiry; nothing is filled in, because a change names only what changed.
+ * rule and the same value types as a whole enquiry; nothing is filled in, because a change
+ * names only what changed.
  */
 export function inquiryChangesProblem(changes: unknown): string | null {
   if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
@@ -105,7 +159,15 @@ export function inquiryChangesProblem(changes: unknown): string | null {
   const row = ROW_KEYS.find((key) => key in changes);
   if (row) return `inquiryChanges cannot carry ${row}: it is a column of the lead row, so change it there.`;
   const handle = findHandle(changes, "");
-  return handle ? `inquiryChanges was refused: ${handle}. Contact handles stay out of the CRM.` : null;
+  if (handle) return `inquiryChanges was refused: ${handle}. Contact handles stay out of the CRM.`;
+  const shape = shapeProblem(changes as Record<string, unknown>);
+  return shape ? `inquiryChanges was refused: ${shape}.` : null;
+}
+
+/** The changes as they are written, once `inquiryChangesProblem` has passed them: a null
+ * where text or a list belongs written as that blank. */
+export function cleanInquiryChanges(changes: Record<string, unknown>): Record<string, unknown> {
+  return blanksForNulls(changes);
 }
 
 /**
@@ -154,21 +216,32 @@ const BLANK: Record<string, unknown> = {
  * on the phone may have nothing beyond its row. `lead_id` in the paste is ignored, because
  * the store assigns the id and a prepared one may already be taken, and so are
  * `contact_keys` and `repeat_of`, which a hand-entered lead never has the handles to compute.
+ *
+ * Taken as JSON text, which is what the admin's box sends, or as the object itself, which is
+ * what an agent's tool tends to send. An object used to be dropped without a word, and the
+ * lead was added with no enquiry. Anything else is refused.
  */
 export function parseManualInquiry(
-  text: string,
+  sent: unknown,
 ): { inquiry: ManualInquiry | null } | { error: string } {
-  const trimmed = text.trim();
-  if (!trimmed) return { inquiry: null };
+  if (sent === undefined || sent === null) return { inquiry: null };
 
   let parsed: unknown;
-  try {
-    parsed = JSON.parse(trimmed);
-  } catch {
-    return { error: "The structured enquiry is not valid JSON, so nothing was saved." };
+  if (typeof sent === "string") {
+    const trimmed = sent.trim();
+    if (!trimmed) return { inquiry: null };
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      return { error: "The structured enquiry is not valid JSON, so nothing was saved." };
+    }
+  } else {
+    parsed = sent;
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { error: "The structured enquiry must be one JSON object, so nothing was saved." };
+    return {
+      error: "The structured enquiry must be one JSON object, or that object as JSON text, so nothing was saved.",
+    };
   }
 
   const handle = findHandle(parsed, "");
@@ -184,19 +257,12 @@ export function parseManualInquiry(
     };
   }
 
-  const inquiry: ManualInquiry = { ...BLANK, ...(parsed as ManualInquiry) };
-  for (const [key, blank] of Object.entries(BLANK)) {
-    // A null where text or a list belongs is unknown too, and is written as the blank the
-    // readers expect rather than as null.
-    if (inquiry[key] === null && blank !== null) inquiry[key] = blank;
+  const shape = shapeProblem(parsed as ManualInquiry);
+  if (shape) {
+    return { error: `The structured enquiry was refused: ${shape}. Nothing was saved.` };
   }
-  const channels = inquiry.contact_channels;
-  if (
-    channels !== undefined &&
-    !(Array.isArray(channels) && channels.every((item) => typeof item === "string"))
-  ) {
-    return { error: "contact_channels must be a list of channel kinds, so nothing was saved." };
-  }
+
+  const inquiry: ManualInquiry = blanksForNulls({ ...BLANK, ...(parsed as ManualInquiry) });
   delete inquiry.lead_id;
   for (const key of COMPUTED_KEYS) delete inquiry[key];
   return { inquiry };

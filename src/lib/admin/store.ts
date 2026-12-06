@@ -33,7 +33,7 @@ import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { promisify } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { appendCsvRow, csvColumn, nextId, parseCsvObjects, updateCsvRow } from "./csv";
+import { appendCsvRow, csvColumn, linesOfId, nextId, parseCsvObjects, updateCsvRow } from "./csv";
 import type { BlockedList } from "./blocked";
 import type { GuestReviewFile } from "@/lib/guest-reviews/types";
 import {
@@ -65,7 +65,7 @@ import type {
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
 import { handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
-import { OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
+import { CLIENT, OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
 
 const REPO = process.env.CRM_REPO ?? "agentsiam/agentsiam-consulting";
 const BRANCH = process.env.CRM_BRANCH ?? "main";
@@ -86,16 +86,17 @@ export const CLIENT_TEMPLATE = `${CRM}/clients/_template.md`;
 
 /** Lead IDs are `G-####` and nothing else. This is the only thing standing between a
  * crafted URL and an arbitrary path in the document store, so it is strict rather than
- * tolerant. */
-export const LEAD_ID = /^G-\d{4}$/;
+ * tolerant. Digits only, and at least four: `nextId` goes on to G-10000 after G-9999, and a
+ * pattern of exactly four would leave that lead in the file and unreachable. */
+export const LEAD_ID = /^G-\d{4,}$/;
 
 /** Owner leads and pool properties, the same shape and the same rule: assigned once, never
  * reused, so a deleted row does not hand its id to the next one. */
-export const OWNER_ID = /^L-\d{4}$/;
-export const PROPERTY_ID = /^P-\d{4}$/;
-export const CLIENT_ID = /^C-\d{4}$/;
-export const PARTNER_ID = /^PT-\d{4}$/;
-export const REGISTRATION_ID = /^RG-\d{4}$/;
+export const OWNER_ID = /^L-\d{4,}$/;
+export const PROPERTY_ID = /^P-\d{4,}$/;
+export const CLIENT_ID = /^C-\d{4,}$/;
+export const PARTNER_ID = /^PT-\d{4,}$/;
+export const REGISTRATION_ID = /^RG-\d{4,}$/;
 
 export function shortlistFile(leadId: string): string {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
@@ -115,6 +116,23 @@ export function inquiryFile(leadId: string): string {
 }
 
 export class StoreError extends Error {}
+
+/** A save refused by a rule it is held to inside the write attempt, such as one partner per
+ * property. The request's fault, unlike a store that cannot be reached. */
+export class RefusedError extends StoreError {}
+
+/**
+ * A save made against values someone else has changed since the page was opened. `changed`
+ * names those fields by column, so the page can keep the person's edits on screen and say
+ * which fields moved under them.
+ */
+export class StaleError extends StoreError {
+  changed: string[];
+  constructor(message: string, changed: string[]) {
+    super(message);
+    this.changed = changed;
+  }
+}
 
 export type StoreMode = "github" | "local" | "none";
 
@@ -188,13 +206,42 @@ async function readStored(path: string): Promise<Stored | null> {
   }
 
   const body = (await response.json()) as { content?: string; encoding?: string; sha?: string };
-  if (body.encoding !== "base64" || typeof body.content !== "string") {
+  if (body.encoding === "base64" && typeof body.content === "string") {
+    return {
+      text: Buffer.from(body.content, "base64").toString("utf8"),
+      sha: body.sha ?? null,
+    };
+  }
+  // Over one megabyte, the contents API still answers with the file's sha but leaves the
+  // content out, with encoding "none". GitHub's documented way to those bytes is the Git
+  // blobs API, which serves blobs up to 100 MB. It is asked by that same sha, so the text
+  // read is exactly the version the write will be checked against.
+  if (body.encoding === "none" && typeof body.sha === "string" && body.sha) {
+    return { text: await readBlob(path, body.sha), sha: body.sha };
+  }
+  throw new StoreError(`GitHub returned ${path} in an encoding this cannot read.`);
+}
+
+/** A file's bytes by its blob sha, for a file too large for the contents API to include. */
+async function readBlob(path: string, sha: string): Promise<string> {
+  const response = await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${encodeURIComponent(sha)}`, {
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new StoreError(
+      `GitHub answered ${response.status} reading ${path}, which is over one megabyte and so is read as a blob. ${await shortBody(response)}`,
+    );
+  }
+  const blob = (await response.json()) as { content?: string; encoding?: string };
+  if (blob.encoding !== "base64" || typeof blob.content !== "string") {
     throw new StoreError(`GitHub returned ${path} in an encoding this cannot read.`);
   }
-  return {
-    text: Buffer.from(body.content, "base64").toString("utf8"),
-    sha: body.sha ?? null,
-  };
+  return Buffer.from(blob.content, "base64").toString("utf8");
 }
 
 /** Set once the repository has answered for this process. A token that can see it keeps
@@ -243,13 +290,33 @@ async function failUnlessRepoIsReachable(path: string): Promise<void> {
   );
 }
 
+/**
+ * User text inside a commit message: one line, no control characters, and short. A name, a
+ * page address or a candidate typed with a line break would otherwise start the message's
+ * body, where a line such as "Co-authored-by: ..." typed into a public form reads to git and
+ * GitHub as a trailer, and a value of any length would make the subject unreadable.
+ */
+export function inMessage(value: string, max = 80): string {
+  const line = value
+    .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return line.length > max ? `${line.slice(0, max - 3).trimEnd()}...` : line;
+}
+
+/** The longest commit message written, as one line. Every message here is a subject only. */
+const MESSAGE_MAX = 250;
+
 async function writeStored(
   path: string,
   text: string,
-  message: string,
+  rawMessage: string,
   sha: string | null,
 ): Promise<void> {
   const mode = requireStore();
+  // Every caller builds its message as one line, and some put user text in it. Made one line
+  // here as well, so no message from any route can carry a line break into the history.
+  const message = inMessage(rawMessage, MESSAGE_MAX);
 
   if (mode === "local") {
     const full = localPath(path);
@@ -318,16 +385,26 @@ async function updateJson<T>(
   change: (current: T) => T,
   message: string,
 ): Promise<T> {
+  return (await changeJson(path, fallback, change, message)).next;
+}
+
+/** `updateJson`, saying as well whether anything was written. */
+async function changeJson<T>(
+  path: string,
+  fallback: () => T,
+  change: (current: T) => T,
+  message: string,
+): Promise<{ next: T; wrote: boolean }> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const stored = await readStored(path);
-    const current = stored ? (JSON.parse(stored.text) as T) : fallback();
+    const current = stored ? (parseJson(path, stored.text) as T) : fallback();
     const next = change(current);
     const text = `${JSON.stringify(next, null, 2)}\n`;
-    if (stored && stored.text === text) return next;
+    if (stored && stored.text === text) return { next, wrote: false };
     try {
       await writeStored(path, text, message, stored?.sha ?? null);
-      return next;
+      return { next, wrote: true };
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
       lastError = error;
@@ -336,6 +413,28 @@ async function updateJson<T>(
   throw lastError instanceof Error
     ? lastError
     : new StoreError(`Could not write ${path} after three attempts.`);
+}
+
+/** A JSON file from the store, or a StoreError that names it. These files are edited by
+ * hand as well, and a bare SyntaxError reached the agent API as a server error that said
+ * nothing about which file to mend. */
+function parseJson(path: string, text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "it does not parse";
+    throw new StoreError(`${path} is not valid JSON (${reason}), so it cannot be read. Fix it in the document store, then try again.`);
+  }
+}
+
+/** A JSON file that must hold one object, such as an enquiry record. A list or a bare value
+ * parses, and then failed in whatever read its fields first. */
+function parseJsonObject(path: string, text: string): Record<string, unknown> {
+  const value = parseJson(path, text);
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new StoreError(`${path} does not hold one JSON object, so it cannot be read. Fix it in the document store, then try again.`);
+  }
+  return value as Record<string, unknown>;
 }
 
 export async function readLeads(): Promise<Lead[]> {
@@ -431,7 +530,7 @@ async function updateCsv(
   /** The commit message, or a function of the file as it was read, so the message can say
    * what this save changed from. Worked out inside the retry, against the text it changes. */
   message: string | ((before: string) => string),
-): Promise<void> {
+): Promise<boolean> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const stored = await readStored(path);
@@ -439,10 +538,12 @@ async function updateCsv(
       throw new StoreError(`${path} is not in the document store, so there is nothing to change.`);
     }
     const text = change(stored.text);
-    if (text === stored.text) return;
+    // Nothing to write, which the caller is told: a save that changes nothing must not
+    // answer as if it had saved.
+    if (text === stored.text) return false;
     try {
       await writeStored(path, text, typeof message === "function" ? message(stored.text) : message, stored.sha);
-      return;
+      return true;
     } catch (error) {
       if (!(error instanceof ConflictError)) throw error;
       lastError = error;
@@ -451,6 +552,74 @@ async function updateCsv(
   throw lastError instanceof Error
     ? lastError
     : new StoreError(`Could not write ${path} after three attempts.`);
+}
+
+/**
+ * What a save to one row is held to. Both are checked inside each write attempt, against the
+ * file that attempt read, so a retry after someone else's write checks again against theirs.
+ */
+export type RowSaveOptions = {
+  /** The values the save was made against, by column: what each changed field held when the
+   * form or board was opened. Any that no longer matches refuses the whole save. */
+  expect?: Record<string, string>;
+  /** A rule over the whole file once this save is in it: the reason it is refused, or null.
+   * Given every row as the attempt read it. */
+  check?: (rows: Record<string, string>[]) => string | null;
+};
+
+/** "Owner lead", from the spec's "owner lead". */
+function recordName(spec: RecordSpec): string {
+  return spec.one.charAt(0).toUpperCase() + spec.one.slice(1);
+}
+
+/** Fields of the row that no longer hold what the save expected. Compared trimmed, because
+ * a stray space from a hand edit is not someone else's change. A key the row does not have
+ * is ignored. */
+function staleFields(row: Record<string, string>, expect: Record<string, string> | undefined): string[] {
+  if (!expect) return [];
+  return Object.entries(expect)
+    .filter(([key, value]) => key in row && (row[key] ?? "").trim() !== value.trim())
+    .map(([key]) => key);
+}
+
+function staleError(spec: RecordSpec, id: string, changed: string[], labels: Record<string, string> = {}): StaleError {
+  const named = changed.map(
+    (key) => labels[key] ?? spec.fields.find((field) => field.key === key)?.label ?? key.replace(/_/g, " "),
+  );
+  return new StaleError(
+    `${recordName(spec)} ${id} was changed by someone else since you opened it: ${named.join(", ")}. ` +
+      `Reload to see the new values.`,
+    changed,
+  );
+}
+
+/**
+ * The change to one row, as a text transform for `updateCsv`: the row found, held to the
+ * save's `expect` and `check`, then written. `changesFor` is given the row as this attempt
+ * read it, for a change worked out from it, such as a history line.
+ */
+function changeRow(
+  path: string,
+  spec: RecordSpec,
+  id: string,
+  options: RowSaveOptions,
+  changesFor: (row: Record<string, string> | undefined) => Record<string, string>,
+): (text: string) => string {
+  return (text) => {
+    const rows = parseCsvObjects(text);
+    const matching = rows.filter((row) => row[spec.idColumn] === id);
+    // None or two are refused by updateCsvRow, with the lines named; only one is held to
+    // anything here.
+    if (matching.length === 1) {
+      const changed = staleFields(matching[0], options.expect);
+      if (changed.length > 0) throw staleError(spec, id, changed);
+      const refused = options.check?.(rows) ?? null;
+      if (refused) throw new RefusedError(refused);
+    }
+    return updateCsvRow(text, spec.idColumn, id, changesFor(matching.length === 1 ? matching[0] : undefined), {
+      file: path,
+    });
+  };
 }
 
 /**
@@ -476,7 +645,8 @@ function editMessage(
 /**
  * Add a row and give it the next id in the file. The id is worked out inside the retry, so
  * a conflict with someone else's new row produces the id after theirs rather than a
- * duplicate.
+ * duplicate. `check`, when given, is a rule the new row is held to against every row this
+ * attempt read, so a row someone else added in the meantime is checked against too.
  */
 async function appendWithId(
   path: string,
@@ -484,6 +654,7 @@ async function appendWithId(
   prefix: string,
   values: Record<string, string>,
   message: (id: string) => string,
+  check?: (rows: Record<string, string>[]) => string | null,
 ): Promise<string> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -491,8 +662,10 @@ async function appendWithId(
     if (!stored) {
       throw new StoreError(`${path} is not in the document store, so nothing can be added to it.`);
     }
+    const refused = check?.(parseCsvObjects(stored.text)) ?? null;
+    if (refused) throw new RefusedError(refused);
     const id = nextId(csvColumn(stored.text, idColumn), prefix);
-    const text = appendCsvRow(stored.text, { ...values, [idColumn]: id });
+    const text = appendCsvRow(stored.text, { ...values, [idColumn]: id }, { file: path, idColumn });
     try {
       await writeStored(path, text, message(id), stored.sha);
       return id;
@@ -514,17 +687,30 @@ async function readRows(path: string, what: string): Promise<Record<string, stri
   return parseCsvObjects(stored.text);
 }
 
-/** Change cells in a renter lead's row in renter-leads.csv. */
+/**
+ * The lines of a record's file whose row carries this id, counted from 1 as an editor counts
+ * them. More than one means the file was edited by hand and gave two rows one id. A reader
+ * that took the first would show one row's cells under the other's name, so whoever reads
+ * a row by id asks this first and says which lines to put right.
+ */
+export async function linesWithId(spec: RecordSpec, id: string): Promise<number[]> {
+  const stored = await readStored(spec.file);
+  return stored ? linesOfId(stored.text, spec.idColumn, id) : [];
+}
+
+/** Change cells in a renter lead's row in renter-leads.csv. False when the row already held
+ * every value, so nothing was written. */
 export async function updateLead(
   leadId: string,
   changes: Partial<Lead>,
   who: string,
-): Promise<void> {
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
-  await updateCsv(
+  return updateCsv(
     LEADS_FILE,
-    (text) => updateCsvRow(text, "lead_id", leadId, changes as Record<string, string>),
-    editMessage(`Renter lead ${leadId} edited in the admin by ${who}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
+    changeRow(LEADS_FILE, RENTER, leadId, options, () => changes as Record<string, string>),
+    editMessage(`Renter lead ${leadId} edited in the admin by ${inMessage(who)}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
   );
 }
 
@@ -534,7 +720,7 @@ export async function addLead(values: Partial<Lead>, who: string): Promise<strin
     "lead_id",
     "G",
     values as Record<string, string>,
-    (id) => `Renter lead ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -557,7 +743,7 @@ export async function addLeadFromRequestForm(
     "G",
     values as Record<string, string>,
     (id) =>
-      `Renter lead ${id}, ${values.name || "no name yet"}, from the request form on ${fromPage}`,
+      `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the request form on ${inMessage(fromPage)}`,
   );
 }
 
@@ -574,7 +760,7 @@ export async function writeInquiry(inquiry: Inquiry): Promise<void> {
     inquiryFile(inquiry.lead_id),
     () => inquiry,
     () => inquiry,
-    `Renter inquiry ${inquiry.lead_id}, ${inquiry.routing}, from the request form on ${inquiry.from_page}`,
+    `Renter inquiry ${inquiry.lead_id}, ${inMessage(inquiry.routing)}, from the request form on ${inMessage(inquiry.from_page)}`,
   );
 }
 
@@ -593,33 +779,43 @@ export async function writeManualInquiry(
     inquiryFile(leadId),
     () => record,
     () => record,
-    `Renter inquiry ${leadId}, entered in the admin by ${who}`,
+    `Renter inquiry ${leadId}, entered in the admin by ${inMessage(who)}`,
   );
 }
 
 /**
  * Fields changed in a renter lead's enquiry, merged over what is there, or over a bare
  * record when the lead was entered without one. Top-level fields only: a list or an object
- * sent here replaces the one in the file rather than merging into it.
+ * sent here replaces the one in the file rather than merging into it. False when the file
+ * already held every value, so nothing was written.
  */
 export async function updateInquiryFields(
   leadId: string,
   changes: Record<string, unknown>,
   who: string,
-): Promise<void> {
-  await updateJson<Record<string, unknown>>(
+): Promise<boolean> {
+  const { wrote } = await changeJson<Record<string, unknown>>(
     inquiryFile(leadId),
     () => ({ lead_id: leadId }),
-    (current) => ({ ...current, ...changes, lead_id: leadId }),
-    `Renter inquiry ${leadId} edited by ${who}`,
+    (current) => {
+      // A record that is valid JSON but not an object, such as a list, cannot take fields.
+      if (!current || typeof current !== "object" || Array.isArray(current)) {
+        throw new StoreError(`${inquiryFile(leadId)} does not hold one JSON object, so no field can be changed in it. Fix it in the document store, then try again.`);
+      }
+      return { ...current, ...changes, lead_id: leadId };
+    },
+    `Renter inquiry ${leadId} edited by ${inMessage(who)}`,
   );
+  return wrote;
 }
 
-/** Null when the lead was entered by hand without a structured enquiry. */
+/** Null when the lead was entered by hand without a structured enquiry. A file that is not
+ * valid JSON is a StoreError naming it, never a bare SyntaxError. */
 export async function readInquiry(leadId: string): Promise<Inquiry | null> {
-  const stored = await readStored(inquiryFile(leadId));
+  const path = inquiryFile(leadId);
+  const stored = await readStored(path);
   if (!stored) return null;
-  return JSON.parse(stored.text) as Inquiry;
+  return parseJsonObject(path, stored.text) as unknown as Inquiry;
 }
 
 /** The CRM README, read for its stage table: see stage-guide.ts. */
@@ -690,20 +886,22 @@ export async function updateOwnerLead(
   changes: Partial<OwnerLead>,
   who: string,
   historyEntry = "",
-): Promise<void> {
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!OWNER_ID.test(leadId)) throw new StoreError(`Not an owner lead ID: ${leadId}`);
-  await updateCsv(
+  return updateCsv(
     OWNERS_FILE,
-    (text) => {
+    changeRow(OWNERS_FILE, OWNER, leadId, options, (row) => {
       const next = { ...changes } as Record<string, string>;
       if (historyEntry.trim()) {
-        const row = parseCsvObjects(text).find((candidate) => candidate.lead_id === leadId);
-        next.history = appendHistory(row?.history ?? "", `${historyEntry.trim()} (${who})`);
+        // Over the history this attempt read, or over the one this save sets when it sets
+        // one too, so neither a retry nor the save itself loses a line.
+        next.history = appendHistory(next.history ?? row?.history ?? "", historyLine(historyEntry, who));
       }
-      return updateCsvRow(text, "lead_id", leadId, next);
-    },
+      return next;
+    }),
     editMessage(
-      `Owner lead ${leadId} edited in the admin by ${who}`,
+      `Owner lead ${leadId} edited in the admin by ${inMessage(who)}`,
       OWNER,
       "lead_id",
       leadId,
@@ -713,13 +911,18 @@ export async function updateOwnerLead(
   );
 }
 
+/** A history entry as it is written, with who added it after it. */
+export function historyLine(entry: string, who: string): string {
+  return `${entry.trim()} (${who})`;
+}
+
 export async function addOwnerLead(values: Partial<OwnerLead>, who: string): Promise<string> {
   return appendWithId(
     OWNERS_FILE,
     "lead_id",
     "L",
     values as Record<string, string>,
-    (id) => `Owner lead ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Owner lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -737,7 +940,7 @@ export async function addOwnerLeadFromForm(
     "lead_id",
     "L",
     values as Record<string, string>,
-    (id) => `Owner lead ${id}, ${values.name || "no name yet"}, from the owner form on ${fromPage}`,
+    (id) => `Owner lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the owner form on ${inMessage(fromPage)}`,
   );
 }
 
@@ -794,15 +997,17 @@ export async function writeOwnerInquiry(inquiry: OwnerInquiry): Promise<void> {
     ownerInquiryFile(inquiry.lead_id),
     () => inquiry,
     () => inquiry,
-    `Owner inquiry ${inquiry.lead_id}, from the owner form on ${inquiry.form_page}`,
+    `Owner inquiry ${inquiry.lead_id}, from the owner form on ${inMessage(inquiry.form_page)}`,
   );
 }
 
-/** Null when the lead was entered by hand and so has no enquiry record. */
+/** Null when the lead was entered by hand and so has no enquiry record. A file that is not
+ * valid JSON is a StoreError naming it, never a bare SyntaxError. */
 export async function readOwnerInquiry(leadId: string): Promise<OwnerInquiry | null> {
-  const stored = await readStored(ownerInquiryFile(leadId));
+  const path = ownerInquiryFile(leadId);
+  const stored = await readStored(path);
   if (!stored) return null;
-  return JSON.parse(stored.text) as OwnerInquiry;
+  return parseJsonObject(path, stored.text) as unknown as OwnerInquiry;
 }
 
 /* ---------------------------------------------------------------------------------------
@@ -823,12 +1028,13 @@ export async function updateProperty(
   propertyId: string,
   changes: Partial<PoolProperty>,
   who: string,
-): Promise<void> {
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
-  await updateCsv(
+  return updateCsv(
     POOL_FILE,
-    (text) => updateCsvRow(text, "property_id", propertyId, changes as Record<string, string>),
-    editMessage(`Property ${propertyId} edited in the admin by ${who}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
+    changeRow(POOL_FILE, PROPERTY, propertyId, options, () => changes as Record<string, string>),
+    editMessage(`Property ${propertyId} edited in the admin by ${inMessage(who)}`, PROPERTY, "property_id", propertyId, changes as Record<string, string>),
   );
 }
 
@@ -838,7 +1044,7 @@ export async function addProperty(values: Partial<PoolProperty>, who: string): P
     "property_id",
     "P",
     values as Record<string, string>,
-    (id) => `Property ${id}, ${values.name || "no name yet"}, added to the pool in the admin by ${who}`,
+    (id) => `Property ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added to the pool in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -851,12 +1057,17 @@ export async function readPartner(partnerId: string): Promise<Partner | null> {
   return (await readPartners()).find((row) => row.partner_id === partnerId) ?? null;
 }
 
-export async function updatePartner(partnerId: string, changes: Partial<Partner>, who: string): Promise<void> {
+export async function updatePartner(
+  partnerId: string,
+  changes: Partial<Partner>,
+  who: string,
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!PARTNER_ID.test(partnerId)) throw new StoreError(`Not a partner ID: ${partnerId}`);
-  await updateCsv(
+  return updateCsv(
     PARTNERS_FILE,
-    (text) => updateCsvRow(text, "partner_id", partnerId, changes as Record<string, string>),
-    editMessage(`Partner ${partnerId} edited in the admin by ${who}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
+    changeRow(PARTNERS_FILE, PARTNER, partnerId, options, () => changes as Record<string, string>),
+    editMessage(`Partner ${partnerId} edited in the admin by ${inMessage(who)}`, PARTNER, "partner_id", partnerId, changes as Record<string, string>),
   );
 }
 
@@ -866,7 +1077,7 @@ export async function addPartner(values: Partial<Partner>, who: string): Promise
     "partner_id",
     "PT",
     values as Record<string, string>,
-    (id) => `Partner ${id}, ${values.name || "no name yet"}, added in the admin by ${who}`,
+    (id) => `Partner ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -879,17 +1090,24 @@ export async function readRegistration(registrationId: string): Promise<Registra
   return (await readRegistrations()).find((row) => row.registration_id === registrationId) ?? null;
 }
 
+/**
+ * Change a registration. The programme's rules, one partner per property among them, are
+ * `options.check`, run inside each write attempt against the registrations that attempt read:
+ * two partners registering one property in the same second cannot both land, because the
+ * second attempt to write sees the first.
+ */
 export async function updateRegistration(
   registrationId: string,
   changes: Partial<Registration>,
   who: string,
-): Promise<void> {
+  options: RowSaveOptions = {},
+): Promise<boolean> {
   if (!REGISTRATION_ID.test(registrationId)) throw new StoreError(`Not a registration ID: ${registrationId}`);
-  await updateCsv(
+  return updateCsv(
     REGISTRATIONS_FILE,
-    (text) => updateCsvRow(text, "registration_id", registrationId, changes as Record<string, string>),
+    changeRow(REGISTRATIONS_FILE, REGISTRATION, registrationId, options, () => changes as Record<string, string>),
     editMessage(
-      `Registration ${registrationId} edited in the admin by ${who}`,
+      `Registration ${registrationId} edited in the admin by ${inMessage(who)}`,
       REGISTRATION,
       "registration_id",
       registrationId,
@@ -898,13 +1116,22 @@ export async function updateRegistration(
   );
 }
 
-export async function addRegistration(values: Partial<Registration>, who: string): Promise<string> {
+/** Add a registration, held to `check` against the registrations each write attempt read. */
+export async function addRegistration(
+  values: Partial<Registration>,
+  who: string,
+  check?: (rows: Registration[]) => string | null,
+): Promise<string> {
   return appendWithId(
     REGISTRATIONS_FILE,
     "registration_id",
     "RG",
     values as Record<string, string>,
-    (id) => `Registration ${id}, ${values.partner_id || "no partner"} for ${values.owner_name || "no owner name"}, added in the admin by ${who}`,
+    (id) =>
+      `Registration ${id}, ${inMessage(values.partner_id ?? "") || "no partner"} for ${inMessage(values.owner_name ?? "") || "no owner name"}, added in the admin by ${inMessage(who)}`,
+    check
+      ? (rows) => check(rows.filter((row) => REGISTRATION_ID.test(row.registration_id ?? "")) as unknown as Registration[])
+      : undefined,
   );
 }
 
@@ -1278,7 +1505,8 @@ export async function updateClient(
   changes: Record<string, string>,
   body: string | null,
   who: string,
-): Promise<void> {
+  options: Pick<RowSaveOptions, "expect"> = {},
+): Promise<boolean> {
   const client = await readClient(clientId);
   if (!client) throw new StoreError(`No client ${clientId}.`);
   const path = `${CLIENTS_DIR}/${client.file}`;
@@ -1286,14 +1514,35 @@ export async function updateClient(
   if (!stored) throw new StoreError(`${path} is not in the document store.`);
 
   const document = splitDocument(stored.text);
+  // Held to what the page opened with, against this read: the sha below then refuses a
+  // write over anything changed after it. `body` is the prose, compared with line endings
+  // made LF, because a browser may send CRLF for what the file holds as LF.
+  if (options.expect) {
+    const changed: string[] = [];
+    for (const [key, value] of Object.entries(options.expect)) {
+      if (key === "body") {
+        if (proseOf(document.body) !== proseOf(value)) changed.push(key);
+      } else if (CLIENT_KEYS.includes(key) && readValue(document.frontmatter, key).trim() !== value.trim()) {
+        changed.push(key);
+      }
+    }
+    if (changed.length > 0) throw staleError(CLIENT, clientId, changed, { body: "The record itself" });
+  }
+
   let frontmatter = document.frontmatter;
   for (const [key, value] of Object.entries(changes)) {
     if (key === "client_id") continue;
     frontmatter = setValue(frontmatter, key, value);
   }
   const text = joinDocument({ frontmatter, body: body === null ? document.body : body });
-  if (text === stored.text) return;
-  await writeStored(path, text, `Client ${clientId} edited in the admin by ${who}`, stored.sha);
+  if (text === stored.text) return false;
+  await writeStored(path, text, `Client ${clientId} edited in the admin by ${inMessage(who)}`, stored.sha);
+  return true;
+}
+
+/** Prose as compared for a stale save: LF line endings, trimmed. */
+function proseOf(text: string): string {
+  return text.replace(/\r\n?/g, "\n").trim();
 }
 
 /** A file name from a client's name: `C-0003-somchai.md`. */
@@ -1335,7 +1584,7 @@ export async function addClient(
   await writeStored(
     `${CLIENTS_DIR}/${file}`,
     joinDocument({ frontmatter, body }),
-    `Client ${clientId}, ${name || "no name yet"}, added in the admin by ${who}`,
+    `Client ${clientId}, ${inMessage(name) || "no name yet"}, added in the admin by ${inMessage(who)}`,
     null,
   );
   return clientId;

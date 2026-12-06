@@ -39,7 +39,16 @@ export async function POST(request: Request) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
   if (!STORE_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
-  const m = (await request.json()) as { id?: string; waId?: string; type?: string; body?: string; sentBy?: string };
+  // A body that is not JSON, or is JSON but not one object, such as `null`, failed as a server
+  // error. It is read as an empty object instead, which the check below refuses by name.
+  const sent: unknown = await request.json().catch(() => ({}));
+  const m = (sent && typeof sent === "object" && !Array.isArray(sent) ? sent : {}) as {
+    id?: string;
+    waId?: string;
+    type?: string;
+    body?: string;
+    sentBy?: string;
+  };
   if (!m.id || !m.waId || typeof m.body !== "string") {
     return NextResponse.json({ error: "id, waId and body are required." }, { status: 400 });
   }

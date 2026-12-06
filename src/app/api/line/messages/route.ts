@@ -66,7 +66,10 @@ export async function POST(request: Request) {
   }
   if (!STORE_READY || !LINE_API_READY) return NextResponse.json({ error: "Not configured." }, { status: 503 });
 
-  const m = (await request.json().catch(() => ({}))) as {
+  // `null` parses as JSON as well, and reading a field of it failed as a server error. Anything
+  // but one object is read as an empty one, which the check below refuses by name.
+  const received: unknown = await request.json().catch(() => ({}));
+  const m = (received && typeof received === "object" && !Array.isArray(received) ? received : {}) as {
     userId?: string;
     text?: string;
     sentBy?: string;

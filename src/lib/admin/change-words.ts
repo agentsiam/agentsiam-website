@@ -32,6 +32,25 @@ function labelOf(spec: RecordSpec, key: string): string {
   return /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
 }
 
+/**
+ * Whether a field's old and new values go into the message. Only where this record gives the
+ * field a fixed shape, a list to choose from or a date: a pool property's status is free text
+ * ("available, not yet contacted"), and free text is named, not repeated, whatever the
+ * column is called in another file.
+ */
+function saidInFull(spec: RecordSpec, key: string): boolean {
+  if (!SAID_IN_FULL.has(key)) return false;
+  const field = spec.fields.find((entry) => entry.key === key);
+  return field !== undefined && (field.kind === "select" || field.kind === "date");
+}
+
+/** A value as said in a commit: one line and short. A value read back from a file edited by
+ * hand may hold anything. */
+function said(value: string): string {
+  const line = value.replace(/\s+/g, " ").trim();
+  return line.length > 40 ? `${line.slice(0, 37).trimEnd()}...` : line;
+}
+
 export function describeRowChange(
   spec: RecordSpec,
   before: Record<string, string> | undefined,
@@ -43,7 +62,9 @@ export function describeRowChange(
     const was = (before?.[key] ?? "").trim();
     const now = (value ?? "").trim();
     if (was === now) continue;
-    parts.push(SAID_IN_FULL.has(key) ? `${labelOf(spec, key)} ${was || "blank"} to ${now || "blank"}` : labelOf(spec, key));
+    parts.push(
+      saidInFull(spec, key) ? `${labelOf(spec, key)} ${said(was) || "blank"} to ${said(now) || "blank"}` : labelOf(spec, key),
+    );
   }
   if (historyEntry.trim()) parts.push("a line added to the history");
   return parts.join("; ");

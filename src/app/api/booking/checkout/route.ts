@@ -69,6 +69,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Malformed request.", code: "malformed" }, { status: 400 });
   }
+  // `null` and a list are valid JSON too, and the first field read on them failed as a server
+  // error. They are as malformed as text that does not parse.
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Malformed request.", code: "malformed" }, { status: 400 });
+  }
 
   if (clean(body.company, "firstName")) {
     return NextResponse.json({ ok: true });

@@ -73,6 +73,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Malformed request.", code: "malformed" }, { status: 400 });
   }
+  // `null` and a list are valid JSON too, and the first field read on them failed as a server
+  // error. They are as malformed as text that does not parse.
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Malformed request.", code: "malformed" }, { status: 400 });
+  }
 
   // Honeypot, same trick as /api/contact: invisible to people, irresistible to bots.
   // Answer 200 so the bot does not learn to retry with the field cleared.
