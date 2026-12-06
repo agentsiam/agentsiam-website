@@ -19,18 +19,37 @@
 
 export class FrontmatterError extends Error {}
 
-export type Document = { frontmatter: string; body: string };
+/**
+ * A client file split at its frontmatter. `fences` keeps the two fence lines exactly as the
+ * file had them, a byte order mark and Windows line endings included, so the file is written
+ * back as it was read. A document built without it is written with plain `---` lines, in the
+ * line ending its frontmatter uses.
+ */
+export type Document = {
+  frontmatter: string;
+  body: string;
+  fences?: { open: string; close: string };
+};
 
-const FENCE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
+// The opening fence may follow a byte order mark, which some Windows editors write first: a
+// file that has one is still a client file, not one that silently drops out of the list.
+const FENCE = /^(\ufeff?---[ \t]*\r?\n)([\s\S]*?)(\r?\n---[ \t]*(?:\r?\n|$))/;
 
 export function splitDocument(text: string): Document {
   const match = FENCE.exec(text);
   if (!match) throw new FrontmatterError("This file has no frontmatter block.");
-  return { frontmatter: match[1], body: text.slice(match[0].length) };
+  return {
+    frontmatter: match[2],
+    body: text.slice(match[0].length),
+    fences: { open: match[1], close: match[3] },
+  };
 }
 
 export function joinDocument(document: Document): string {
-  return `---\n${document.frontmatter}\n---\n${document.body}`;
+  const eol = document.frontmatter.includes("\r\n") ? "\r\n" : "\n";
+  const open = document.fences?.open ?? `---${eol}`;
+  const close = document.fences?.close ?? `${eol}---${eol}`;
+  return `${open}${document.frontmatter}${close}${document.body}`;
 }
 
 /**
@@ -43,8 +62,15 @@ export function joinDocument(document: Document): string {
 export function readValue(frontmatter: string, key: string): string {
   const index = lineFor(frontmatter, key);
   if (index === -1) return "";
-  const line = frontmatter.split("\n")[index];
+  const line = withoutReturn(frontmatter.split("\n")[index]);
   return scalar(line.slice(line.indexOf(":") + 1));
+}
+
+/** A line of a file saved with Windows line endings ends in a carriage return once the block
+ * is split at line feeds. Left on, it hid the end of the line from the comment rule, and the
+ * template's guidance comments read as values. */
+function withoutReturn(line: string): string {
+  return line.endsWith("\r") ? line.slice(0, -1) : line;
 }
 
 function scalar(raw: string): string {
@@ -149,13 +175,20 @@ function lineFor(frontmatter: string, key: string): number {
  * Set a key, keeping the rest of the block as it was. The guidance comment after a value is
  * dropped once a real value is written: it is there to say what the choices are, and a
  * filled-in record has already chosen.
+ *
+ * A line keeps the ending the file gives it, so one edit does not leave a Windows file with
+ * one Unix line in it.
  */
 export function setValue(frontmatter: string, key: string, value: string): string {
   const lines = frontmatter.split("\n");
+  const windows = lines.length > 1 && lines.slice(0, -1).every((line) => line.endsWith("\r"));
   const index = lineFor(frontmatter, key);
   const written = value === "" ? `${key}:` : `${key}: ${yamlScalar(value)}`;
-  if (index === -1) return [...lines, written].join("\n");
-  lines[index] = written;
+  if (index === -1) {
+    if (windows) lines[lines.length - 1] += "\r";
+    return [...lines, written].join("\n");
+  }
+  lines[index] = lines[index].endsWith("\r") ? `${written}\r` : written;
   return lines.join("\n");
 }
 
