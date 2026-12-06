@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INPUT, Label } from "@/components/admin/fields";
 import { DateChips } from "@/components/admin/reschedule";
 import { StagePath } from "@/components/admin/stage-path";
@@ -24,6 +24,9 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  * Every rule is enforced in /api/admin/rows. This form shows what the row holds and what
  * the choices are; it does not decide what is allowed, so the two cannot drift. The one rule
  * it says out loud before a save, the stage rule, it says by calling the route's own check.
+ *
+ * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
+ * admin or by closing the tab.
  */
 
 type Values = Record<string, string>;
@@ -186,6 +189,11 @@ export function RowForm({
   const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // Set when the page is about to be left on purpose: after a save, or after the person said
+  // to leave without saving. The unsaved-changes guard stands down for that one navigation.
+  const leaving = useRef(false);
 
   const hasHistory = spec.kind === "owner";
   const groups = groupFields(spec);
@@ -212,12 +220,71 @@ export function RowForm({
     return diff;
   }
 
+  // Measured against what the page was opened with, for a new row as for an existing one: a
+  // blank form left blank is not a change.
+  const dirty =
+    Object.entries(form).some(([key, value]) => value !== (values[key] ?? "")) ||
+    historyEntry.trim() !== "" ||
+    (hasBody && prose !== (body ?? "")) ||
+    inquiry.trim() !== "";
   // The route refuses a lost lead without a reason and a nurtured one without a date. Saying so
   // as the stage is picked saves a round trip to be told.
   const stageProblem = isLead && !isNew ? leadRowProblem(form, changed()) : null;
 
+  // A refusal is written at the top of the form, and a save from the keyboard or the sticky
+  // bar can come from far below it: bring it into view rather than leave it unseen.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [error]);
+
+  // Cmd+S or Ctrl+S saves, as in every editor, rather than saving the page as HTML.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        formRef.current?.requestSubmit();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Leaving with changes not saved asks first. Closing or reloading the tab gets the browser's
+  // own question; a link inside the admin gets this one, because moving between pages here
+  // does not unload the document and the browser would let the changes go without a word.
+  useEffect(() => {
+    if (!dirty) return;
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (leaving.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    function onClick(event: MouseEvent) {
+      if (leaving.current || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
+      const to = new URL(link.href, window.location.href);
+      if (to.origin !== window.location.origin) return;
+      if (to.pathname === window.location.pathname && to.search === window.location.search) return;
+      if (window.confirm("This record has changes that are not saved. Leave without saving them?")) {
+        leaving.current = true;
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty]);
+
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -236,6 +303,7 @@ export function RowForm({
       if (response.ok) {
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
+        leaving.current = true;
         window.location.assign(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo));
         return;
       }
@@ -248,9 +316,9 @@ export function RowForm({
   }
 
   return (
-    <form onSubmit={save} className="mt-6 space-y-6">
+    <form ref={formRef} onSubmit={save} className="mt-6 space-y-6">
       {error ? (
-        <p className="rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+        <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {error}
         </p>
       ) : null}
@@ -366,6 +434,9 @@ export function RowForm({
         <a href={backTo} className="text-sm text-primary hover:underline">
           Cancel
         </a>
+        <span className="ml-auto hidden text-xs text-muted sm:inline">
+          {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
+        </span>
       </div>
     </form>
   );
