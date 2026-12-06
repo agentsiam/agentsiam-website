@@ -187,7 +187,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
   });
   const priceBook = await readPriceBook().catch(() => null);
   const fee = priceBook ? introductionFee(priceBook) : null;
-  const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4}/g)].map((hit) => hit[0]);
+  const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4,}/g)].map((hit) => hit[0]);
   const earlier = await Promise.all(
     earlierIds.map(async (id) => ({
       leadId: id,

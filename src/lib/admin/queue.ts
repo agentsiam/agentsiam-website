@@ -25,13 +25,14 @@ export type Queue = {
   of: number;
 };
 
-const QUEUE_ID = /^(G|L|PT)-\d{4}$/;
+// Four digits or more: after 9999 an ID grows a digit rather than wrapping.
+const QUEUE_ID = /^(G|L|PT)-\d{4,}$/;
 
 /** A record's own page, for the three kinds a queue can hold. */
 export function recordHref(id: string): string | null {
-  if (/^G-\d{4}$/.test(id)) return adminLeadPath(id);
-  if (/^L-\d{4}$/.test(id)) return adminOwnerPath(id);
-  if (/^PT-\d{4}$/.test(id)) return adminPartnerPath(id);
+  if (/^G-\d{4,}$/.test(id)) return adminLeadPath(id);
+  if (/^L-\d{4,}$/.test(id)) return adminOwnerPath(id);
+  if (/^PT-\d{4,}$/.test(id)) return adminPartnerPath(id);
   return null;
 }
 
@@ -42,7 +43,7 @@ export function recordHref(id: string): string | null {
  * shortlist, because a next step is what the queue is for.
  */
 function queueHref(id: string): string | null {
-  if (/^G-\d{4}$/.test(id)) return adminLeadEditPath(id);
+  if (/^G-\d{4,}$/.test(id)) return adminLeadEditPath(id);
   return recordHref(id);
 }
 
