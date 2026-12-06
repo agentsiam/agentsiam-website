@@ -23,11 +23,13 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
+import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import {
   OWNER_ID,
   OWNERS_FILE,
   readActivity,
   readClients,
+  linesWithId,
   readOwnerInquiry,
   readOwnerLead,
   readProperties,
@@ -61,11 +63,14 @@ export default async function OwnerPage({
 
   let values = emptyOwnerLead();
   let inquiry: OwnerInquiry | null = null;
+  let sharedLines: number[] = [];
   let houses: OwnerHouses = { pool: [], site: [] };
   let choices: PoolChoice[] = [];
   if (!isNew) {
     const lead = await readOwnerLead(ownerId);
     if (!lead) notFound();
+    // A hand edit can give two rows one ID. The page shows the first row, so it says so.
+    sharedLines = await linesWithId(OWNER, ownerId).catch(() => []);
     // Rows written before the newer columns existed come back without them, and an absent
     // key would leave a form input uncontrolled. The stored value always wins.
     values = { ...emptyOwnerLead(), ...lead };
@@ -171,6 +176,7 @@ export default async function OwnerPage({
       >
         {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
       </h1>
+      {!isNew ? <SharedIdNotice id={ownerId} file={OWNER.file} lines={sharedLines} /> : null}
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
       {!isNew ? (
         <Highlights

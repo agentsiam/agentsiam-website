@@ -16,6 +16,7 @@ import {
   coverPhoto,
   LEAD_ID,
   LEADS_FILE,
+  linesWithId,
   listPoolPhotos,
   readActivity,
   readBlocked,
@@ -35,6 +36,8 @@ import {
   termsMessage,
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
+import { RENTER } from "@/lib/admin/records";
+import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import {
   OwnerDeliveryRow,
   StepChips,
@@ -171,6 +174,8 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
 
   const lead = await readLead(leadId);
   if (!lead) notFound();
+  // A hand edit can give two rows one ID. The page shows the first row, so it says so.
+  const sharedLines = await linesWithId(RENTER, leadId).catch(() => [] as number[]);
 
   const shortlist = await readShortlist(leadId);
   const activity = await readActivity(LEADS_FILE, leadId);
@@ -325,6 +330,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           Edit this lead
         </Link>
       </div>
+      <SharedIdNotice id={leadId} file={RENTER.file} lines={sharedLines} />
       <LineLink userId={lead.line_user_id} />
       <GapsPanel gaps={renterGaps(lead)} row={lead} />
 
