@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
-import { findVisit } from "@/lib/cleaning/document";
+import { findVisit, todayInBangkok } from "@/lib/cleaning/document";
 import { holderForRoute, pinGiven, storeUnavailable } from "@/lib/cleaning/guard";
+import { amongPastCleans } from "@/lib/cleaning/history";
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { incr } from "@/lib/cleaning/store";
 
@@ -25,7 +26,10 @@ const RATE_WINDOW_SECONDS = 60;
  *      phone that has not been through it cannot write any more than it can read.
  *   3. **The job is in her own published document.** Her document holds her jobs and
  *      nobody else's, so it is the only list worth checking a slug against. Without this a
- *      slug is a guessable string and another person's thread is one request away.
+ *      slug is a guessable string and another person's thread is one request away. Or it is
+ *      one of her past cleans in the ledger, behind her: the run drops a clean from her
+ *      document the morning after, and the payslip thread is on that clean. Until 06/12/2026
+ *      her job page opened such a clean with its thread and this refused what she wrote.
  *   4. She is not writing faster than a person writes.
  *
  * It stores her name from that same document rather than anything the client sent, so a
@@ -65,9 +69,11 @@ export async function POST(request: Request) {
   try {
     const document = await scheduleFor(holder.person);
     const visit = document ? findVisit(document.visits, slug) : null;
+    const hers =
+      visit !== null || (await amongPastCleans(holder.person, slug, todayInBangkok()));
     // Not "forbidden": from here it is indistinguishable from a job that has dropped off a
     // republished schedule, and the screen behaves the same way for both.
-    if (!document || !visit) return NextResponse.json({ ok: false }, { status: 404 });
+    if (!document || !hers) return NextResponse.json({ ok: false }, { status: 404 });
 
     const used = await incr(`cleaning:commentrate:${holder.person}`, RATE_WINDOW_SECONDS);
     if (used > PER_MINUTE) return NextResponse.json({ ok: false }, { status: 429 });

@@ -67,7 +67,7 @@ try {
 }
 
 const require = createRequire(join(out, "test.cjs"));
-const { asVisit, before, forgetAhead, pastVisits, recordHistory } = require(
+const { amongPastCleans, asVisit, before, forgetAhead, pastVisits, recordHistory } = require(
   join(out, "history.js"),
 );
 const { visitSlug } = require(join(out, "document.js"));
@@ -149,6 +149,13 @@ await forgetAhead("aun", visitSlug(yesterday), TODAY);
 check("a clean already behind her is not touched", (await pastVisits("aun")).some((one) => one.date === "2026-11-18"), true);
 await forgetAhead("nobody", visitSlug(nextWeek), TODAY);
 check("and a person with no ledger is left with none", (await pastVisits("nobody")).length, 0);
+
+console.log("\na past clean is one a comment can be written on, and nothing else is");
+await recordHistory("pa", [yesterday, nextWeek], house, TODAY);
+check("yesterday's clean is among her past cleans", await amongPastCleans("pa", visitSlug(yesterday), TODAY), true);
+check("next week's is not, though the ledger holds it", await amongPastCleans("pa", visitSlug(nextWeek), TODAY), false);
+check("nor is a clean she never had", await amongPastCleans("pa", "2026-11-17-1200-one", TODAY), false);
+check("nor anything of somebody with no ledger", await amongPastCleans("nobody", visitSlug(yesterday), TODAY), false);
 
 console.log("\nninety days and no more");
 await recordHistory("da", [visit("2026-06-01", "12.00", "จันทร์ 1 มิย")], house, TODAY);

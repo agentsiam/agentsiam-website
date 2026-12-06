@@ -132,6 +132,22 @@ export function before(past: PastVisit[], today: string): PastVisit[] {
 }
 
 /**
+ * Whether a clean is one of hers that is behind her, out of the ledger.
+ *
+ * What a route asks where a screen offers something on a past clean: her job page and Paul's
+ * page about her both open a clean the run has dropped from her document, and the thread on it
+ * is where the payslip goes. Asked of the same entries those screens show, so a route cannot
+ * refuse what a screen offers, or allow what no screen shows.
+ */
+export async function amongPastCleans(
+  person: string,
+  slug: string,
+  today: string,
+): Promise<boolean> {
+  return before(await pastVisits(person), today).some((one) => one.slug === slug);
+}
+
+/**
  * Take one clean out of her ledger the moment it leaves her, if it is still ahead of her.
  *
  * `fold` does the same the next time she opens the app, by the same rule: a clean that left

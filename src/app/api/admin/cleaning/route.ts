@@ -3,7 +3,7 @@ import { currentSession } from "@/lib/admin/guard";
 import { agreedShape, clearAnswer } from "@/lib/cleaning/accept";
 import { clearMove, moveKey, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
-import { forgetAhead } from "@/lib/cleaning/history";
+import { amongPastCleans, forgetAhead } from "@/lib/cleaning/history";
 import {
   PIN_SHAPE,
   createEnrolToken,
@@ -12,13 +12,7 @@ import {
   setDeviceLabel,
   setPin,
 } from "@/lib/cleaning/devices";
-import {
-  addDays,
-  findVisit,
-  parseDocument,
-  todayInBangkok,
-  type Visit,
-} from "@/lib/cleaning/document";
+import { addDays, findVisit, todayInBangkok, type Visit } from "@/lib/cleaning/document";
 import {
   MOVE_AHEAD_DAYS,
   calendarDate,
@@ -30,7 +24,7 @@ import {
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { cleaningEnrolPath } from "@/lib/cleaning/routes";
 import { PERSON_KEY } from "@/lib/cleaning/session";
-import { CleaningStoreError, readNote, storeProblem } from "@/lib/cleaning/store";
+import { CleaningStoreError, storeProblem } from "@/lib/cleaning/store";
 
 export const runtime = "nodejs";
 
@@ -295,10 +289,17 @@ export async function POST(request: Request) {
           { status: 400 },
         );
       }
-      // Her own document decides which jobs exist, exactly as it does on her phone. Paul
-      // cannot start a thread on a job she does not have.
-      const document = parseDocument(await readNote(person));
-      if (!document || !findVisit(document.visits, slug)) {
+      // Her own schedule decides which jobs exist, exactly as it does on her phone. Paul
+      // cannot start a thread on a job she does not have. Her schedule as she sees it, moves
+      // included, and her past cleans out of the ledger, because those are the cleans his
+      // page about her offers a comment on: until 06/12/2026 this read her published document
+      // alone, so a clean given to her, and a past clean the run had dropped, which is where
+      // the payslip goes, were both refused.
+      const hers = await scheduleFor(person);
+      const known =
+        (hers !== null && findVisit(hers.visits, slug) !== null) ||
+        (await amongPastCleans(person, slug, todayInBangkok()));
+      if (!hers || !known) {
         return NextResponse.json({ error: "That person has no such job." }, { status: 404 });
       }
       const result = await addComment(slug, {
