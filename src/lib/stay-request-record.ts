@@ -174,12 +174,17 @@ export function notificationRows(
 ): [string, string][] {
   const rows: [string, string][] = [];
 
-  if (recordProblem) {
-    rows.push(["NOT RECORDED", recordProblem]);
-  } else {
+  // A row that was written is the lead, even when its structured record was not.
+  if (inquiry.lead_id) {
     rows.push(["Lead", inquiry.lead_id]);
+    if (recordProblem) rows.push(["Record incomplete", recordProblem]);
+  } else {
+    rows.push(["NOT RECORDED", recordProblem ?? "no lead row was written"]);
   }
-  rows.push(["Repeat of", repeatProblem ?? (inquiry.repeat_of || "none found")]);
+  // A repeat one check found is named even when the other could not run, and a check that
+  // could not run is named whatever was found.
+  const found = inquiry.repeat_of || "none found";
+  rows.push(["Repeat of", repeatProblem ? `${found}; not fully checked: ${repeatProblem}` : found]);
 
   rows.push(["Routed as", inquiry.routing]);
   if (inquiry.property_name) rows.push(["Property asked about", inquiry.property_name]);

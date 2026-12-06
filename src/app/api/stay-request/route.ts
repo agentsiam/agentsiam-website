@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { getDictionary } from "@/i18n";
 import { isLocale, LOCALES } from "@/i18n/config";
-import { withoutHandles } from "@/lib/admin/contact-keys";
+import { lineIdAsWritten, withoutHandles } from "@/lib/admin/contact-keys";
 import { isCalendarDate } from "@/lib/admin/records";
-import { addLeadFromRequestForm, readRecentInquiries, writeInquiry } from "@/lib/admin/store";
-import type { Inquiry } from "@/lib/admin/types";
+import { addLeadFromRequestForm, readLeads, readRecentInquiries, writeInquiry } from "@/lib/admin/store";
+import type { Inquiry, Lead } from "@/lib/admin/types";
 import { today } from "@/lib/admin/types";
 import { AREAS } from "@/lib/areas";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
@@ -32,7 +32,11 @@ import {
   contactKeys,
   findRepeats,
   matchingConfigured,
+  normaliseEmail,
+  normaliseLine,
   repeatsAsWritten,
+  type ContactKind,
+  type RepeatMatch,
 } from "@/lib/lead-match";
 import { leadRowFrom, notificationRows, type Reachable } from "@/lib/stay-request-record";
 
@@ -130,6 +134,41 @@ function count(value: unknown, min: number, max: number, fallback: number): numb
   }
   const parsed = typeof value === "number" ? value : Number(String(value).trim());
   return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : null;
+}
+
+/**
+ * Earlier renter rows with the same email address or LINE ID in their own fields. The
+ * fingerprint check reads the structured records, so it cannot see a row whose record was
+ * never written, which is the request a renter sends again when the first one seemed to fail,
+ * nor a lead added by hand from an email. Phone and WhatsApp numbers are not kept in the rows
+ * and are compared by fingerprint only.
+ */
+function rowRepeats(rows: Lead[], email: string, line: string, since: string): RepeatMatch[] {
+  const mine = { email: normaliseEmail(email), line: normaliseLine(lineIdAsWritten(line)) };
+  if (!mine.email && !mine.line) return [];
+  const found: RepeatMatch[] = [];
+  for (const row of rows) {
+    if ((row.received_date ?? "") < since) continue;
+    const on: ContactKind[] = [];
+    if (mine.email && normaliseEmail(row.email ?? "") === mine.email) on.push("email");
+    if (mine.line && normaliseLine(row.line_id ?? "") === mine.line) on.push("line");
+    if (on.length > 0) found.push({ lead_id: row.lead_id, matched_on: on });
+  }
+  return found;
+}
+
+/** The repeats both checks found, each lead once with every handle it matched on. */
+function mergeRepeats(lists: RepeatMatch[][]): RepeatMatch[] {
+  const kinds = new Map<string, Set<ContactKind>>();
+  for (const match of lists.flat()) {
+    const seen = kinds.get(match.lead_id) ?? new Set<ContactKind>();
+    for (const kind of match.matched_on) seen.add(kind);
+    kinds.set(match.lead_id, seen);
+  }
+  const order: ContactKind[] = ["email", "phone", "line"];
+  return [...kinds]
+    .map(([lead_id, seen]) => ({ lead_id, matched_on: order.filter((kind) => seen.has(kind)) }))
+    .sort((a, b) => a.lead_id.localeCompare(b.lead_id));
 }
 
 /**
@@ -296,28 +335,34 @@ export async function POST(request: Request) {
     consent_text: getDictionary(wroteIn).srConsentOwner,
   };
 
-  /* The repeat check, before the row is written so the row can carry it. Matched on the
-   * handles through their keyed fingerprints (src/lib/lead-match.ts). It never blocks a
-   * request: a repeat is recorded and emailed like any other, flagged, and a check that
-   * cannot run says so in the email rather than passing as "no repeat". */
-  let repeatProblem: string | null = null;
+  /* The repeat check, before the row is written so the row can carry it. It never blocks a
+   * request: a repeat is recorded and emailed like any other, flagged, and a part that cannot
+   * run says so in the email rather than passing as "no repeat". Two parts: the keyed
+   * fingerprints of every handle in the structured records (src/lib/lead-match.ts), and the
+   * Email and LINE ID fields of the lead rows, which catch a row that has no record. */
+  const since = new Date(Date.now() - REPEAT_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const repeats: RepeatMatch[][] = [];
+  const unchecked: string[] = [];
   if (!matchingConfigured()) {
-    repeatProblem = "not run: LEAD_MATCH_KEY is not set";
+    unchecked.push("fingerprints not compared, LEAD_MATCH_KEY is not set");
     console.error("[stay-request] repeat check off, LEAD_MATCH_KEY is not set");
   } else {
     inquiry.contact_keys = contactKeys(reachable);
     try {
-      const since = new Date(Date.now() - REPEAT_WINDOW_DAYS * 86_400_000)
-        .toISOString()
-        .slice(0, 10);
-      inquiry.repeat_of = repeatsAsWritten(
-        findRepeats(inquiry.contact_keys, await readRecentInquiries(since)),
-      );
+      repeats.push(findRepeats(inquiry.contact_keys, await readRecentInquiries(since)));
     } catch (error) {
-      repeatProblem = `not run: ${error instanceof Error ? error.message : "unknown error"}`;
+      unchecked.push(`fingerprints not compared, ${error instanceof Error ? error.message : "unknown error"}`);
       console.error("[stay-request] repeat check failed", error);
     }
   }
+  try {
+    repeats.push(rowRepeats(await readLeads(), emailOk ? reachable.email : "", reachable.line, since));
+  } catch (error) {
+    unchecked.push(`lead rows not compared, ${error instanceof Error ? error.message : "unknown error"}`);
+    console.error("[stay-request] repeat check on the lead rows failed", error);
+  }
+  if (repeats.length > 0) inquiry.repeat_of = repeatsAsWritten(mergeRepeats(repeats));
+  const repeatProblem = unchecked.length > 0 ? unchecked.join("; ") : null;
 
   /* The record first, and the whole record: the row a person reads, then the structured
    * file a filter can read. A failure in either is carried into the email rather than
@@ -347,11 +392,11 @@ export async function POST(request: Request) {
   }
 
   const dates = `${checkIn} to ${checkOut}`;
-  const subject = recordProblem
+  const subject = !inquiry.lead_id
     ? `NOT RECORDED, stay request: ${name}, ${dates}`
     : `Stay request ${inquiry.lead_id}${
         inquiry.repeat_of ? ` (repeat of ${inquiry.repeat_of.replace(/ \(.*?\)/g, "")})` : ""
-      }: ${name}, ${dates}, ${route.routing}`;
+      }: ${name}, ${dates}, ${route.routing}${recordProblem ? ", record incomplete" : ""}`;
 
   let sent = false;
   if (MAIL_CONFIGURED) {
@@ -370,8 +415,11 @@ export async function POST(request: Request) {
     console.error("[stay-request] no mail transport configured, nobody was notified");
   }
 
-  // Nothing kept it and nobody was told: the only honest answer is that it did not go.
-  if (recordProblem && !sent) {
+  // Nothing kept it and nobody was told: the only honest answer is that it did not go. A row
+  // that was written is kept even when its structured record or the email failed, because it
+  // is in the work queue as a new lead due today. Telling that renter it failed sent them back
+  // to send it again, as a second lead (CRM stress test, 06/12/2026).
+  if (!inquiry.lead_id && !sent) {
     return NextResponse.json(
       { error: `Sending failed. Please email us at ${CONTACT_EMAIL}.` },
       { status: 502 },
