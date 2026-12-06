@@ -29,9 +29,32 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  *
  * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
  * admin or by closing the tab.
+ *
+ * A save is measured against the form's baseline: the values it was opened with, field by
+ * field. The page can be drawn again under an open form, as linking a pool property does, and
+ * the new values then replace what is on screen for every field nobody has touched, while a
+ * field that has been edited keeps the edit and its baseline. The save sends that baseline as
+ * `expect`, and the route refuses it if the file has moved on since, rather than putting the
+ * old value back over a colleague's.
  */
 
 type Values = Record<string, string>;
+
+/**
+ * The form after the page was drawn again with `next`: an untouched field shows the new value
+ * and takes it as its baseline; an edited one keeps both the edit and the baseline it was
+ * edited from.
+ */
+function redrawn(form: Values, base: Values, next: Values): { form: Values; base: Values } {
+  const nextForm: Values = { ...form };
+  const nextBase: Values = { ...base };
+  for (const key of new Set([...Object.keys(next), ...Object.keys(form)])) {
+    if ((form[key] ?? "") !== (base[key] ?? "")) continue;
+    nextForm[key] = next[key] ?? "";
+    nextBase[key] = next[key] ?? "";
+  }
+  return { form: nextForm, base: nextBase };
+}
 
 function Field({
   field,
@@ -185,8 +208,25 @@ export function RowForm({
   stageGuide?: StageGuideRow[];
 }) {
   const [form, setForm] = useState<Values>(values);
+  // What each field held when the form was opened, or when the page last gave it a value
+  // nobody had touched: what a save is measured against and what it sends as `expect`.
+  const [base, setBase] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
   const [prose, setProse] = useState(body ?? "");
+  const [baseProse, setBaseProse] = useState(body ?? "");
+  // The page's own values as last drawn. A refresh hands the form new ones, and they are taken
+  // in here, during the render, rather than in an effect that would first draw the old ones.
+  const [drawn, setDrawn] = useState({ values, body });
+  if (drawn.values !== values || drawn.body !== body) {
+    setDrawn({ values, body });
+    const next = redrawn(form, base, values);
+    setForm(next.form);
+    setBase(next.base);
+    if (prose === baseProse) {
+      setProse(body ?? "");
+      setBaseProse(body ?? "");
+    }
+  }
   const [inquiry, setInquiry] = useState("");
   const takesInquiry = inquiryBox && isNew && spec.kind === "renter";
   const [error, setError] = useState("");
@@ -217,17 +257,28 @@ export function RowForm({
     if (isNew) return form;
     const diff: Values = {};
     for (const [key, value] of Object.entries(form)) {
-      if (value !== (values[key] ?? "")) diff[key] = value;
+      if (value !== (base[key] ?? "")) diff[key] = value;
     }
     return diff;
   }
 
-  // Measured against what the page was opened with, for a new row as for an existing one: a
-  // blank form left blank is not a change.
+  const proseEdited = hasBody && !isNew && prose !== baseProse;
+
+  /** For each field this save changes, what it held before the edit; the prose too when it
+   * was edited. The route compares them with the file and refuses the save if any moved. */
+  function expected(changes: Values): Values {
+    const expect: Values = {};
+    for (const key of Object.keys(changes)) expect[key] = base[key] ?? "";
+    if (proseEdited) expect.body = baseProse;
+    return expect;
+  }
+
+  // Measured against the baseline, for a new row as for an existing one: a blank form left
+  // blank is not a change.
   const dirty =
-    Object.entries(form).some(([key, value]) => value !== (values[key] ?? "")) ||
+    Object.entries(form).some(([key, value]) => value !== (base[key] ?? "")) ||
     historyEntry.trim() !== "" ||
-    (hasBody && prose !== (body ?? "")) ||
+    proseEdited ||
     inquiry.trim() !== "";
   // The route refuses a lost lead without a reason and a nurtured one without a date. Saying so
   // as the stage is picked saves a round trip to be told.
@@ -296,6 +347,7 @@ export function RowForm({
     if (busy) return;
     setBusy(true);
     setError("");
+    const changes = changed();
     try {
       const response = await fetch("/api/admin/rows", {
         method: "POST",
@@ -303,9 +355,13 @@ export function RowForm({
         body: JSON.stringify({
           kind: spec.kind,
           id: isNew ? undefined : form[spec.idColumn],
-          changes: changed(),
+          changes,
+          // A new row has nothing to have changed under it.
+          expect: isNew ? undefined : expected(changes),
           historyEntry: hasHistory ? historyEntry : undefined,
-          body: hasBody && !isNew ? prose : undefined,
+          // Only prose that was edited is sent, so a save of the fields above cannot put back
+          // prose someone else has changed in the file since this page was opened.
+          body: proseEdited ? prose : undefined,
           inquiry: takesInquiry && inquiry.trim() ? inquiry : undefined,
         }),
       });
@@ -316,6 +372,8 @@ export function RowForm({
         window.location.assign(landing(id));
         return;
       }
+      // A refusal leaves every edit on screen, a stale save included: the route answers 409
+      // and names the fields someone else changed, and the person decides what to keep.
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       setError(body.error ?? "The save did not land.");
     } catch {
@@ -356,7 +414,7 @@ export function RowForm({
             <StagePath
               stages={stageField.options ?? []}
               value={form.stage ?? ""}
-              saved={values.stage ?? ""}
+              saved={base.stage ?? ""}
               guide={stageGuide}
               onPick={(stage) => setForm((current) => ({ ...current, stage }))}
             />
