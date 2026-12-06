@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ADMIN_BLOCKED,
   ADMIN_CLIENTS,
@@ -25,18 +25,55 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  * clients) and the follow-ups the agent has drafted for them, then the day-to-day operations.
  * The page you are on is marked, which the old row of identical blue links never did.
  *
+ * A number beside a tab is work waiting there: on Today, what is overdue or due today, red
+ * while anything is overdue; on the others, what is waiting to be decided. The counts are read
+ * from /api/admin/counts after the page has loaded, so a slow store never holds the page up,
+ * and read again on moving between sections at most once every thirty seconds.
+ *
  * On a phone the same tabs scroll sideways under the logo rather than folding into a menu:
  * ten short labels, and one swipe shows them all, where a menu would hide them behind a tap.
  */
 
-type Section = { href: string; label: string; match: (path: string) => boolean };
+type Counts = {
+  overdue: number;
+  today: number;
+  noStep: number;
+  reviews: number | null;
+  registrations: number | null;
+  drafts: number | null;
+};
+
+type Badge = { value: number; tone: "red" | "gold"; says: string };
+
+type Section = {
+  href: string;
+  label: string;
+  match: (path: string) => boolean;
+  badge?: (counts: Counts) => Badge | null;
+};
 
 const startsWith = (prefix: string) => (path: string) =>
   path === prefix || path.startsWith(`${prefix}/`);
 
+const waitingBadge = (value: number | null, says: string): Badge | null =>
+  value ? { value, tone: "gold", says } : null;
+
 const GROUPS: Section[][] = [
   [
-    { href: ADMIN_TODAY, label: "Today", match: startsWith(ADMIN_TODAY) },
+    {
+      href: ADMIN_TODAY,
+      label: "Today",
+      match: startsWith(ADMIN_TODAY),
+      badge: (counts) => {
+        const value = counts.overdue + counts.today;
+        if (!value) return null;
+        return {
+          value,
+          tone: counts.overdue ? "red" : "gold",
+          says: `${counts.overdue} overdue, ${counts.today} due today`,
+        };
+      },
+    },
     {
       href: ADMIN_ROOT,
       label: "Renter leads",
@@ -49,19 +86,65 @@ const GROUPS: Section[][] = [
       href: ADMIN_PARTNERS,
       label: "Partners",
       match: (path) => startsWith(ADMIN_PARTNERS)(path) || startsWith(ADMIN_REGISTRATIONS)(path),
+      badge: (counts) => waitingBadge(counts.registrations, "registrations to pre-check"),
     },
-    { href: ADMIN_DRAFTS, label: "Follow-ups", match: startsWith(ADMIN_DRAFTS) },
+    {
+      href: ADMIN_DRAFTS,
+      label: "Follow-ups",
+      match: startsWith(ADMIN_DRAFTS),
+      badge: (counts) => waitingBadge(counts.drafts, "drafts waiting"),
+    },
   ],
   [
-    { href: ADMIN_REVIEWS, label: "Guest reviews", match: startsWith(ADMIN_REVIEWS) },
+    {
+      href: ADMIN_REVIEWS,
+      label: "Guest reviews",
+      match: startsWith(ADMIN_REVIEWS),
+      badge: (counts) => waitingBadge(counts.reviews, "reviews to decide"),
+    },
     { href: ADMIN_CLEANING, label: "Cleaning", match: startsWith(ADMIN_CLEANING) },
     { href: ADMIN_BLOCKED, label: "Blocked operators", match: startsWith(ADMIN_BLOCKED) },
   ],
 ];
 
+const BADGE_TONE: Record<Badge["tone"], string> = {
+  red: "bg-wash-red text-deep-red",
+  gold: "bg-wash-gold text-deep-gold",
+};
+
+/** Kept outside the component, so moving between sections does not ask again within 30 seconds. */
+let lastRead = 0;
+let lastCounts: Counts | null = null;
+const listeners = new Set<(counts: Counts) => void>();
+
+async function readCounts(): Promise<void> {
+  if (Date.now() - lastRead < 30_000) {
+    if (lastCounts) listeners.forEach((listener) => listener(lastCounts as Counts));
+    return;
+  }
+  lastRead = Date.now();
+  try {
+    const response = await fetch("/api/admin/counts", { cache: "no-store" });
+    if (!response.ok) return;
+    lastCounts = (await response.json()) as Counts;
+    listeners.forEach((listener) => listener(lastCounts as Counts));
+  } catch {
+    // A count that cannot be read is left off. The pages themselves say what is due.
+  }
+}
+
 export function AdminNav({ className = "" }: { className?: string }) {
   const path = usePathname() ?? "";
   const ref = useRef<HTMLElement>(null);
+  const [counts, setCounts] = useState<Counts | null>(lastCounts);
+
+  useEffect(() => {
+    listeners.add(setCounts);
+    void readCounts();
+    return () => {
+      listeners.delete(setCounts);
+    };
+  }, [path]);
 
   // On a phone the row scrolls sideways, so the current tab can start off-screen. Bring it
   // into view without moving the page vertically.
@@ -83,16 +166,26 @@ export function AdminNav({ className = "" }: { className?: string }) {
             <ul className="flex items-center gap-1">
               {group.map((section) => {
                 const active = section.match(path);
+                const badge = counts && section.badge ? section.badge(counts) : null;
                 return (
                   <li key={section.href}>
                     <Link
                       href={section.href}
                       aria-current={active ? "page" : undefined}
-                      className={`block whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                      title={badge ? badge.says : undefined}
+                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
                         active ? "bg-ink text-bg" : "text-muted hover:bg-surface-2 hover:text-text"
                       }`}
                     >
                       {section.label}
+                      {badge ? (
+                        <span
+                          className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 ${BADGE_TONE[badge.tone]}`}
+                        >
+                          {badge.value}
+                          <span className="sr-only">, {badge.says}</span>
+                        </span>
+                      ) : null}
                     </Link>
                   </li>
                 );
