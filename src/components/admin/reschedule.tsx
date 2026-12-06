@@ -1,0 +1,100 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { bangkokToday, proseDate, RESCHEDULE_CHOICES } from "@/lib/admin/dates";
+
+/**
+ * Moving a next action date, the commonest edit in the CRM, without opening the record.
+ *
+ * Two forms of the same four choices. `DateChips` fills a date input in a form that is saved
+ * as a whole; `QuickReschedule` saves at once, one commit per click, through the same route
+ * and the same stage rule as every other save. The dates are worked out on the click from the
+ * day it is in Chiang Mai, so a page left open overnight still means tomorrow by "Tomorrow".
+ */
+
+const CHIP =
+  "rounded-full border border-hairline bg-bg px-2.5 py-0.5 text-xs font-medium text-text transition-colors duration-150 hover:bg-surface-2 disabled:opacity-50";
+
+export function DateChips({ onPick }: { onPick: (iso: string) => void }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Quick dates">
+      {RESCHEDULE_CHOICES.map((choice) => (
+        <button
+          key={choice.label}
+          type="button"
+          className={CHIP}
+          onClick={() => onPick(choice.from(bangkokToday()))}
+        >
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function QuickReschedule({
+  kind,
+  id,
+  choices = 3,
+}: {
+  kind: "renter" | "owner" | "partner";
+  id: string;
+  /** How many of the four choices to offer, from the nearest. */
+  choices?: number;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [moved, setMoved] = useState("");
+
+  async function move(iso: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/admin/rows", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, id, changes: { next_action_date: iso } }),
+      });
+      if (response.ok) {
+        setMoved(proseDate(iso));
+        router.refresh();
+      } else {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        setError(body.error ?? "The date did not save.");
+      }
+    } catch {
+      setError("The date could not be sent. Check the connection and try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-xs text-muted">Move to</span>
+      {RESCHEDULE_CHOICES.slice(0, choices).map((choice) => (
+        <button
+          key={choice.label}
+          type="button"
+          disabled={busy}
+          className={CHIP}
+          onClick={() => move(choice.from(bangkokToday()))}
+          aria-label={`Move ${id} to ${choice.label.toLowerCase()}`}
+        >
+          {choice.label}
+        </button>
+      ))}
+      {moved && !error ? (
+        <span role="status" className="text-xs text-deep-green">
+          Moved to {moved}
+        </span>
+      ) : null}
+      {error ? (
+        <span role="alert" className="text-xs text-deep-red">
+          {error}
+        </span>
+      ) : null}
+    </div>
+  );
+}

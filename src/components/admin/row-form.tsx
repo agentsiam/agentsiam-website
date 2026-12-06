@@ -142,6 +142,7 @@ export function RowForm({
   newRowBase,
   inquiryBox = false,
   slots = {},
+  afterSave,
 }: {
   spec: RecordSpec;
   values: Values;
@@ -160,6 +161,9 @@ export function RowForm({
   /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
    * so it must not be a form itself. */
   slots?: Record<string, ReactNode>;
+  /** Where a saved existing row goes instead of `backTo`: the next record when this one was
+   * opened from Today's "Work through". The button then says so. */
+  afterSave?: string;
 }) {
   const [form, setForm] = useState<Values>(values);
   const [historyEntry, setHistoryEntry] = useState("");
@@ -212,7 +216,7 @@ export function RowForm({
       if (response.ok) {
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
-        window.location.assign(isNew ? `${newRowBase}/${id}` : backTo);
+        window.location.assign(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo));
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -323,7 +327,7 @@ export function RowForm({
           disabled={busy}
           className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
-          {busy ? "Saving" : isNew ? `Add ${spec.one}` : "Save"}
+          {busy ? "Saving" : isNew ? `Add ${spec.one}` : afterSave ? "Save and next" : "Save"}
         </button>
         <a href={backTo} className="text-sm text-primary hover:underline">
           Cancel

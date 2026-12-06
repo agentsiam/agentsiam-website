@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { LineLink } from "@/components/admin/line-link";
 import { Problem } from "@/components/admin/problem";
+import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
-import { adminLeadPath } from "@/lib/admin/routes";
+import { nextInQueue, readQueue } from "@/lib/admin/queue";
+import { ADMIN_TODAY, adminLeadPath } from "@/lib/admin/routes";
 import { RENTER } from "@/lib/admin/records";
 import { LEAD_ID, readLead, storeProblem } from "@/lib/admin/store";
 
@@ -16,10 +19,17 @@ import { LEAD_ID, readLead, storeProblem } from "@/lib/admin/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditLeadPage({ params }: { params: Promise<{ leadId: string }> }) {
+export default async function EditLeadPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ leadId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
   const { leadId } = await params;
   if (!LEAD_ID.test(leadId)) notFound();
+  const queue = readQueue(await searchParams);
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
@@ -29,6 +39,7 @@ export default async function EditLeadPage({ params }: { params: Promise<{ leadI
 
   return (
     <>
+      {queue ? <QueueBar queue={queue} /> : null}
       <h1
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
@@ -36,7 +47,11 @@ export default async function EditLeadPage({ params }: { params: Promise<{ leadI
         {lead.lead_id} {lead.name}
       </h1>
       <p className="mt-2 text-sm text-muted">
-        The lead&apos;s own row in {RENTER.file}. Its shortlist is on the lead page.
+        The lead&apos;s own row in {RENTER.file}. Its shortlist is on the{" "}
+        <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
+          lead page
+        </Link>
+        .
       </p>
       <LineLink userId={lead.line_user_id} />
 
@@ -44,8 +59,9 @@ export default async function EditLeadPage({ params }: { params: Promise<{ leadI
         spec={RENTER}
         values={lead as unknown as Record<string, string>}
         isNew={false}
-        backTo={adminLeadPath(leadId)}
+        backTo={queue ? ADMIN_TODAY : adminLeadPath(leadId)}
         newRowBase="/admin/leads"
+        afterSave={queue ? nextInQueue(queue) : undefined}
       />
     </>
   );

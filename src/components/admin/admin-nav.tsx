@@ -13,19 +13,20 @@ import {
   ADMIN_PROPERTIES,
   ADMIN_REVIEWS,
   ADMIN_ROOT,
+  ADMIN_TODAY,
 } from "@/lib/admin/routes";
 import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
 
 /**
  * The admin's sections, as pill tabs with the current one filled in ink.
  *
- * Two groups with a hairline between them: the sales records first, in the order a lead
- * moves through them (renter, owner, the houses we can offer, signed clients) and the
- * follow-ups the agent has drafted for them, then the day-to-day operations. The page you
- * are on is marked, which the old row of identical blue links never did.
+ * Two groups with a hairline between them: the sales records first, opening with Today, then
+ * in the order a lead moves through them (renter, owner, the houses we can offer, signed
+ * clients) and the follow-ups the agent has drafted for them, then the day-to-day operations.
+ * The page you are on is marked, which the old row of identical blue links never did.
  *
  * On a phone the same tabs scroll sideways under the logo rather than folding into a menu:
- * eight short labels, and one swipe shows them all, where a menu would hide them behind a tap.
+ * ten short labels, and one swipe shows them all, where a menu would hide them behind a tap.
  */
 
 type Section = { href: string; label: string; match: (path: string) => boolean };
@@ -35,6 +36,7 @@ const startsWith = (prefix: string) => (path: string) =>
 
 const GROUPS: Section[][] = [
   [
+    { href: ADMIN_TODAY, label: "Today", match: startsWith(ADMIN_TODAY) },
     {
       href: ADMIN_ROOT,
       label: "Renter leads",

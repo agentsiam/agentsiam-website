@@ -4,10 +4,12 @@ import { requireSession } from "@/lib/admin/guard";
 import { LineLink } from "@/components/admin/line-link";
 import { LinkProperty, type PoolChoice } from "@/components/admin/link-property";
 import { Problem } from "@/components/admin/problem";
+import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { GapsPanel } from "@/components/admin/readiness";
 import { ownerGaps } from "@/lib/admin/readiness";
-import { ADMIN_OWNERS, ADMIN_PROPERTIES, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
+import { nextInQueue, readQueue } from "@/lib/admin/queue";
+import { ADMIN_OWNERS, ADMIN_PROPERTIES, ADMIN_TODAY, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import {
   OWNER_ID,
@@ -23,11 +25,18 @@ import { emptyOwnerLead, historyEntries, type OwnerInquiry } from "@/lib/admin/t
 
 export const dynamic = "force-dynamic";
 
-export default async function OwnerPage({ params }: { params: Promise<{ ownerId: string }> }) {
+export default async function OwnerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ ownerId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
   const { ownerId } = await params;
 
   const isNew = ownerId === NEW_RECORD;
+  const queue = isNew ? null : readQueue(await searchParams);
   if (!isNew && !OWNER_ID.test(ownerId)) notFound();
 
   const problem = storeProblem();
@@ -123,6 +132,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
 
   return (
     <>
+      {queue ? <QueueBar queue={queue} /> : null}
       <h1
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
@@ -137,8 +147,9 @@ export default async function OwnerPage({ params }: { params: Promise<{ ownerId:
         spec={OWNER}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
-        backTo={ADMIN_OWNERS}
+        backTo={queue ? ADMIN_TODAY : ADMIN_OWNERS}
         newRowBase={ADMIN_OWNERS}
+        afterSave={queue ? nextInQueue(queue) : undefined}
       />
 
       {inquiry ? (

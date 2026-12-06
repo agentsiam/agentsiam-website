@@ -2,10 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
+import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { StagePill } from "@/components/admin/stage-pill";
 import { emptyRow } from "@/lib/admin/empty";
-import { ADMIN_PARTNERS, ADMIN_REGISTRATIONS, adminOwnerPath, adminRegistrationPath, NEW_RECORD } from "@/lib/admin/routes";
+import { nextInQueue, readQueue } from "@/lib/admin/queue";
+import {
+  ADMIN_PARTNERS,
+  ADMIN_REGISTRATIONS,
+  ADMIN_TODAY,
+  adminOwnerPath,
+  adminRegistrationPath,
+  NEW_RECORD,
+} from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
 import { signBy } from "@/lib/admin/registrations";
 import { PARTNER_ID, readPartner, readRegistrations, storeProblem } from "@/lib/admin/store";
@@ -15,10 +24,17 @@ import type { Registration } from "@/lib/admin/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function PartnerPage({ params }: { params: Promise<{ partnerId: string }> }) {
+export default async function PartnerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ partnerId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
   const { partnerId } = await params;
   const isNew = partnerId === NEW_RECORD;
+  const queue = isNew ? null : readQueue(await searchParams);
   if (!isNew && !PARTNER_ID.test(partnerId)) notFound();
 
   const problem = storeProblem();
@@ -36,6 +52,7 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
 
   return (
     <>
+      {queue ? <QueueBar queue={queue} /> : null}
       <h1
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
@@ -90,7 +107,14 @@ export default async function PartnerPage({ params }: { params: Promise<{ partne
         </section>
       ) : null}
 
-      <RowForm spec={PARTNER} values={values} isNew={isNew} backTo={ADMIN_PARTNERS} newRowBase={ADMIN_PARTNERS} />
+      <RowForm
+        spec={PARTNER}
+        values={values}
+        isNew={isNew}
+        backTo={queue ? ADMIN_TODAY : ADMIN_PARTNERS}
+        newRowBase={ADMIN_PARTNERS}
+        afterSave={queue ? nextInQueue(queue) : undefined}
+      />
     </>
   );
 }

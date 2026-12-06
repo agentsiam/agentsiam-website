@@ -18,6 +18,9 @@ export const ADMIN_REGISTRATIONS = "/admin/registrations";
 export const ADMIN_REVIEWS = "/admin/reviews";
 export const ADMIN_DRAFTS = "/admin/drafts";
 
+/** Everything due across the lead files, in the order to work it. */
+export const ADMIN_TODAY = "/admin/today";
+
 export function adminLeadPath(leadId: string): string {
   return `/admin/leads/${leadId}`;
 }
