@@ -28,6 +28,7 @@ import arisecharoenmueang_6 from "@/photos/arisecharoenmueang/07-living-room-tv.
 import arisecharoenmueang_7 from "@/photos/arisecharoenmueang/08-dining-table-detail.jpg";
 import arisecharoenmueang_8 from "@/photos/arisecharoenmueang/09-bathroom-shower.jpg";
 import arisecharoenmueang_9 from "@/photos/arisecharoenmueang/10-bathroom-basin.jpg";
+import arisecharoenmueang_10 from "@/photos/arisecharoenmueang/11-pool.jpg";
 import atriumvilla_0 from "@/photos/atriumvilla/01-cover-double-height-living-room.jpeg";
 import atriumvilla_1 from "@/photos/atriumvilla/02-123ff2ca.jpeg";
 import atriumvilla_2 from "@/photos/atriumvilla/03-421cd200.jpeg";
@@ -436,6 +437,7 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: arisecharoenmueang_7, file: "08-dining-table-detail.jpg", alt: "The kitchen island set for two with plates, bowls and cups" },
     { src: arisecharoenmueang_8, file: "09-bathroom-shower.jpg", alt: "Glass-walled shower with a rain head and patterned floor tiles" },
     { src: arisecharoenmueang_9, file: "10-bathroom-basin.jpg", alt: "Bathroom basin and mirror on a marble-look counter" },
+    { src: arisecharoenmueang_10, file: "11-pool.jpg", alt: "The building's shared saltwater pool on its garden deck, seen from above" },
   ],
   "atriumvilla": [
     { src: atriumvilla_0, file: "01-cover-double-height-living-room.jpeg", alt: "The double-height living room, with a white sofa, the dining table and the marble kitchen island beyond" },
