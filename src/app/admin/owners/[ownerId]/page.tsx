@@ -12,15 +12,25 @@ import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { isoDay, ownerGaps } from "@/lib/admin/readiness";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
-import { ADMIN_OWNERS, ADMIN_PROPERTIES, ADMIN_TODAY, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
+import {
+  ADMIN_CLIENTS,
+  ADMIN_OWNERS,
+  ADMIN_PROPERTIES,
+  ADMIN_TODAY,
+  adminClientPath,
+  adminPropertyPath,
+  NEW_RECORD,
+} from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import {
   OWNER_ID,
+  readClients,
   readOwnerInquiry,
   readOwnerLead,
   readProperties,
   readStageGuide,
   storeProblem,
+  type ClientRecord,
 } from "@/lib/admin/store";
 import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
 import { emptyOwnerLead, historyEntries, type OwnerInquiry } from "@/lib/admin/types";
@@ -71,6 +81,13 @@ export default async function OwnerPage({
   const houseCount = houses.pool.length + houses.site.length;
   const stageGuide = await readStageGuide();
 
+  // A won lead's exit criteria is a client record. Which one it became, if any: read only for
+  // a won lead, and a failed read only loses the panel.
+  const won = !isNew && values.stage.trim() === "won";
+  const clients: ClientRecord[] = won
+    ? (await readClients().catch(() => [])).filter((client) => (client.values.source_lead_id ?? "").trim() === ownerId)
+    : [];
+  const wonExit = stageGuide.find((row) => row.stage === "won")?.exit;
 
   const attribution = inquiry
     ? ([
@@ -184,6 +201,35 @@ export default async function OwnerPage({
             },
           ]}
         />
+      ) : null}
+      {won ? (
+        clients.length > 0 ? (
+          <p className="mt-4 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
+            Won, and a client now:{" "}
+            {clients.map((client, index) => (
+              <span key={client.client_id}>
+                {index > 0 ? ", " : ""}
+                <Link href={adminClientPath(client.client_id)} className="font-semibold underline">
+                  {client.client_id} {client.values.name ?? ""}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+        ) : (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-sand bg-wash-gold p-4 text-sm text-deep-gold">
+            <p>
+              Won, and no client record names this lead yet.
+              {wonExit ? ` The CRM README's exit criteria for won: ${wonExit}.` : ""}
+            </p>
+            <Link
+              href={`${ADMIN_CLIENTS}/${NEW_RECORD}?lead=${ownerId}`}
+              className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
+            >
+              Create the client record
+            </Link>
+          </div>
+        )
       ) : null}
       {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount)} row={values} /> : null}
 

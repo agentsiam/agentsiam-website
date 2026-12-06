@@ -4,7 +4,7 @@ import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { ADMIN_CLIENTS, NEW_RECORD } from "@/lib/admin/routes";
 import { CLIENT } from "@/lib/admin/records";
-import { CLIENT_ID, readClient, storeProblem } from "@/lib/admin/store";
+import { CLIENT_ID, OWNER_ID, readClient, readOwnerLead, storeProblem } from "@/lib/admin/store";
 
 /**
  * One client: the frontmatter as a form, the record itself as the markdown it is.
@@ -20,9 +20,18 @@ import { CLIENT_ID, readClient, storeProblem } from "@/lib/admin/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function ClientPage({ params }: { params: Promise<{ clientId: string }> }) {
+export default async function ClientPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ clientId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
   const { clientId } = await params;
+  // A won owner lead's "Create the client record" arrives with the lead, so the new record
+  // starts with its owner lead and name rather than with both typed again.
+  const lead = (await searchParams).lead;
 
   const isNew = clientId === NEW_RECORD;
   if (!isNew && !CLIENT_ID.test(clientId)) notFound();
@@ -37,6 +46,9 @@ export default async function ClientPage({ params }: { params: Promise<{ clientI
     if (!client) notFound();
     values = { ...client.values, client_id: client.client_id };
     body = client.body;
+  } else if (typeof lead === "string" && OWNER_ID.test(lead)) {
+    const owner = await readOwnerLead(lead).catch(() => null);
+    if (owner) values = { ...values, source_lead_id: owner.lead_id, name: owner.name };
   }
 
   return (
