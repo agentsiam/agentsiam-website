@@ -29,6 +29,12 @@ import arisecharoenmueang_7 from "@/photos/arisecharoenmueang/08-dining-table-de
 import arisecharoenmueang_8 from "@/photos/arisecharoenmueang/09-bathroom-shower.jpg";
 import arisecharoenmueang_9 from "@/photos/arisecharoenmueang/10-bathroom-basin.jpg";
 import arisecharoenmueang_10 from "@/photos/arisecharoenmueang/11-pool.jpg";
+import arisecharoenmueang_11 from "@/photos/arisecharoenmueang/12-garden.jpg";
+import arisecharoenmueang_12 from "@/photos/arisecharoenmueang/13-lobby.jpg";
+import arisecharoenmueang_13 from "@/photos/arisecharoenmueang/14-library.jpg";
+import arisecharoenmueang_14 from "@/photos/arisecharoenmueang/15-lounge.jpg";
+import arisecharoenmueang_15 from "@/photos/arisecharoenmueang/16-gym.jpg";
+import arisecharoenmueang_16 from "@/photos/arisecharoenmueang/17-gym-treadmills.jpg";
 import atriumvilla_0 from "@/photos/atriumvilla/01-cover-double-height-living-room.jpeg";
 import atriumvilla_1 from "@/photos/atriumvilla/02-123ff2ca.jpeg";
 import atriumvilla_2 from "@/photos/atriumvilla/03-421cd200.jpeg";
@@ -438,6 +444,12 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: arisecharoenmueang_8, file: "09-bathroom-shower.jpg", alt: "Glass-walled shower with a rain head and patterned floor tiles" },
     { src: arisecharoenmueang_9, file: "10-bathroom-basin.jpg", alt: "Bathroom basin and mirror on a marble-look counter" },
     { src: arisecharoenmueang_10, file: "11-pool.jpg", alt: "The building's shared saltwater pool on its garden deck, seen from above" },
+    { src: arisecharoenmueang_11, file: "12-garden.jpg", alt: "Garden path among young trees, with the Arise tower behind" },
+    { src: arisecharoenmueang_12, file: "13-lobby.jpg", alt: "Lobby with a tree under a round skylight and a rain curtain falling around it" },
+    { src: arisecharoenmueang_13, file: "14-library.jpg", alt: "Library room with bookshelves and blue chairs at wooden tables" },
+    { src: arisecharoenmueang_14, file: "15-lounge.jpg", alt: "Lounge with sofas and armchairs beside bookshelves" },
+    { src: arisecharoenmueang_15, file: "16-gym.jpg", alt: "Gym with benches, dumbbells and mirrored walls" },
+    { src: arisecharoenmueang_16, file: "17-gym-treadmills.jpg", alt: "Row of treadmills facing floor-to-ceiling windows over the pool" },
   ],
   "atriumvilla": [
     { src: atriumvilla_0, file: "01-cover-double-height-living-room.jpeg", alt: "The double-height living room, with a white sofa, the dining table and the marble kitchen island beyond" },
