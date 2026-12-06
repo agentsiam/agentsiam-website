@@ -198,6 +198,19 @@ export type Inquiry = {
 };
 
 /**
+ * A link a guest can open: http or https, to a host with a dot in its name. A placeholder
+ * such as "tbd" or "photos to follow" is not one.
+ */
+export function isWebLink(link: string): boolean {
+  try {
+    const url = new URL(link.trim());
+    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
+/**
  * What "ready to send" needs, as four named checks.
  *
  * The brief says availability, total price, licence status and photos must all be filled
@@ -207,14 +220,19 @@ export type Inquiry = {
  * four values the document store recognises, and whether an unknown licence is good enough
  * to send is a judgement for whoever presses send, not for this function.
  *
+ * Filled in means usable by the guest: a price of 0 is a placeholder, not a price, and every
+ * photo has to be a link the guest can open. Both used to pass.
+ *
  * The list is returned rather than a boolean so the screen can say which one is missing.
  */
 export function missingForReady(candidate: Candidate): string[] {
   const missing: string[] = [];
   if (candidate.available !== "yes") missing.push("available for the exact dates");
   if (candidate.total_price_thb === null) missing.push("total price");
+  else if (!(candidate.total_price_thb > 0)) missing.push("a total price above 0");
   if (!candidate.licence) missing.push("short-stay licence");
   if (candidate.photo_links.length === 0) missing.push("photos");
+  else if (!candidate.photo_links.every(isWebLink)) missing.push("photos as web links");
   return missing;
 }
 
