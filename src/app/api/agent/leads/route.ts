@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
 import { CsvError } from "@/lib/admin/csv";
-import { inquiryChangesProblem, parseManualInquiry } from "@/lib/admin/manual-inquiry";
+import { cleanInquiryChanges, inquiryChangesProblem, parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import {
   cleanChanges,
   leadRowProblem,
@@ -59,8 +59,9 @@ export const dynamic = "force-dynamic";
  * POST   { kind, changes, inquiry?, notADuplicate?, dryRun? }               add a row
  * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
  *
- * `inquiry` (a new renter lead, JSON text) and `inquiryChanges` (an existing renter lead,
- * an object of top-level fields) carry the structured enquiry; both refuse contact handles.
+ * `inquiry` (a new renter lead, the enquiry as one object or as that object in JSON text) and
+ * `inquiryChanges` (an existing renter lead, an object of top-level fields) carry the
+ * structured enquiry; both refuse contact handles and values of the wrong type.
  * `historyEntry` is the owner pipeline's dated history line.
  *
  * A pool property is a row in property-pool.csv, `P-####` in `property_id`. The answers keep
@@ -219,11 +220,10 @@ export async function POST(request: Request) {
   const stageRule = isProperty ? null : leadRowProblem(cleaned.changes, cleaned.changes);
   if (stageRule) return refuse(stageRule, 400);
 
-  const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
-  if (inquiryText.trim() && which.kind !== "renter") {
+  if (carries(body.inquiry) && which.kind !== "renter") {
     return refuse("A structured enquiry is only taken for a renter lead.", 400);
   }
-  const parsed = parseManualInquiry(inquiryText);
+  const parsed = parseManualInquiry(body.inquiry);
   if ("error" in parsed) return refuse(parsed.error, 400);
 
   try {
@@ -329,7 +329,8 @@ export async function PATCH(request: Request) {
   if (historyEntry && which.kind !== "owner") {
     return refuse("A renter lead has no history column; put it in next_action instead.", 400);
   }
-  const inquiryChanges = body.inquiryChanges;
+  // Null is a tool sending the key with nothing in it, as for the other fields.
+  const inquiryChanges = body.inquiryChanges ?? undefined;
   if (inquiryChanges !== undefined) {
     if (which.kind !== "renter") return refuse("inquiryChanges is only for a renter lead.", 400);
     const problem = inquiryChangesProblem(inquiryChanges);
@@ -353,7 +354,8 @@ export async function PATCH(request: Request) {
       const stageRule = leadRowProblem({ ...current, ...changed }, changed);
       if (stageRule) return refuse(stageRule, 400);
     }
-    const inquiryPatch = (inquiryChanges ?? null) as Record<string, unknown> | null;
+    const inquiryPatch =
+      inquiryChanges === undefined ? null : cleanInquiryChanges(inquiryChanges as Record<string, unknown>);
     const hasInquiry = inquiryPatch !== null && Object.keys(inquiryPatch).length > 0;
     if (Object.keys(changed).length === 0 && !historyEntry && !hasInquiry) {
       return refuse("Nothing would change, so nothing was saved.", 400);

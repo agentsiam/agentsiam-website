@@ -43,10 +43,10 @@ export const runtime = "nodejs";
  * row and answers with the id it was given. The store's own retry handles two people saving
  * at once; nothing here needs to know about that.
  *
- * A new renter lead may carry `inquiry`, the structured enquiry as JSON text, for a lead that
- * arrived by email or phone rather than through the request form. It is checked before
- * anything is written, so a refused enquiry leaves no row behind, and written to
- * `inquiries/<id>.json` once the row has its id.
+ * A new renter lead may carry `inquiry`, the structured enquiry as JSON text or as the object
+ * itself, for a lead that arrived by email or phone rather than through the request form. It
+ * is checked before anything is written, so a refused enquiry leaves no row behind, and
+ * written to `inquiries/<id>.json` once the row has its id.
  *
  * A change may carry `expect`, the values the page opened with for each field it changes, and
  * `body` among them for a client whose prose was edited. The store compares them with the
@@ -60,6 +60,13 @@ export const runtime = "nodejs";
 
 function indefinite(word: string): string {
   return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
+}
+
+/** Whether a body field was sent with something in it. A key sent as null, or as an empty
+ * string, has not asked for anything. */
+function carries(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  return typeof value !== "string" || value.trim() !== "";
 }
 
 /** A registration whose status is blank is checked as pending. A registration starts pending,
@@ -120,14 +127,13 @@ export async function POST(request: Request) {
   // the prose must keep the prose, while one that sent an empty box meant to empty it.
   const prose = typeof body.body === "string" ? body.body : null;
 
-  const inquiryText = typeof body.inquiry === "string" ? body.inquiry : "";
-  if (inquiryText.trim() && (id || spec.kind !== "renter")) {
+  if (carries(body.inquiry) && (id || spec.kind !== "renter")) {
     return NextResponse.json(
       { error: "A structured enquiry is only taken when adding a renter lead." },
       { status: 400 },
     );
   }
-  const parsedInquiry = parseManualInquiry(inquiryText);
+  const parsedInquiry = parseManualInquiry(body.inquiry);
   if ("error" in parsedInquiry) {
     return NextResponse.json({ error: parsedInquiry.error }, { status: 400 });
   }
