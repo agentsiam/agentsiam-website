@@ -895,13 +895,33 @@ export async function addRegistration(values: Partial<Registration>, who: string
 }
 
 /**
- * The pool row a shortlist candidate is, creating it if the pool has never seen this
- * building, and recording that it was put to this lead.
+ * The pool row a candidate is, found without writing anything, or null when the pool has
+ * never seen this building.
  *
- * Three ways to find the row, in order. The `property_id` the candidate already carries.
- * Failing that, a row whose name matches once punctuation and case stop mattering, which is
- * what keeps a second save from making a second row and what lets the pool rows that
- * predate the link be adopted rather than duplicated. Failing both, a new row.
+ * Two ways to find it, in order. The `property_id` the candidate already carries. Failing
+ * that, a row whose name matches once punctuation and case stop mattering, which is what
+ * keeps a second save from making a second row and what lets the pool rows that predate the
+ * link be adopted rather than duplicated. A name `normalisedName` cannot tell from another,
+ * one with no letters in it, matches nothing, so two buildings never share a row because
+ * both names were empty to the comparison.
+ */
+export function poolRowFor(
+  candidate: Pick<Candidate, "property_id" | "property_name">,
+  properties: PoolProperty[],
+): PoolProperty | null {
+  if (candidate.property_id) {
+    const byId = properties.find((property) => property.property_id === candidate.property_id);
+    if (byId) return byId;
+  }
+  const wanted = normalisedName(candidate.property_name);
+  if (!wanted) return null;
+  return properties.find((property) => normalisedName(property.name) === wanted) ?? null;
+}
+
+/**
+ * The pool row a shortlist candidate is, creating it if the pool has never seen this
+ * building, and recording that it was put to this lead. `poolRowFor` finds the row; failing
+ * that, a new one is added.
  *
  * `offered_to` is added to and never taken away. It records that a property was put to a
  * lead, which stays true after the lead closes and after the candidate is removed from the
@@ -916,13 +936,7 @@ export async function linkCandidateToPool(
   who: string,
 ): Promise<string> {
   const properties = await readProperties();
-  const wanted = normalisedName(candidate.property_name);
-
-  const existing =
-    (candidate.property_id
-      ? properties.find((property) => property.property_id === candidate.property_id)
-      : undefined) ??
-    properties.find((property) => normalisedName(property.name) === wanted);
+  const existing = poolRowFor(candidate, properties);
 
   const facts = poolFactsFromCandidate(candidate);
 

@@ -635,9 +635,19 @@ export function emptyOwnerLead(): OwnerLead {
  * Deliberately crude. It is used to notice that a property is already in the pool, and the
  * cost of missing a match is a duplicate row somebody merges by hand, while the cost of a
  * clever match that is wrong is two different houses sharing a record.
+ *
+ * Letters and digits of every script are kept, with Thai vowel and tone marks, because a Thai
+ * name stripped to the Latin alphabet is empty or just its house number, and two different
+ * buildings then shared one pool row. A name with no letter at all, "99" or "-", says
+ * nothing about which building it is, so it comes back as "" and every caller treats "" as
+ * matching nothing.
  */
 export function normalisedName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const key = name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+  return /\p{L}/u.test(key) ? key : "";
 }
 
 /**
