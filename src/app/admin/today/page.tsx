@@ -7,6 +7,7 @@ import { proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
 import { startQueue } from "@/lib/admin/queue";
 import { ADMIN_DRAFTS, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
+import { DRAFTS_READY } from "@/lib/drafts";
 import { storeProblem } from "@/lib/admin/store";
 import {
   awaitingLineReply,
@@ -221,7 +222,16 @@ export default async function TodayPage({
         <h2>Waiting on you</h2>
         <ul className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
           <Waiting href={ADMIN_REVIEWS} count={waiting.reviews} what="guest reviews to publish or decline" />
-          <Waiting href={ADMIN_DRAFTS} count={waiting.drafts} what="follow-ups the sales agent drafted" unread="No draft store on this deployment." />
+          <Waiting
+            href={ADMIN_DRAFTS}
+            count={waiting.drafts}
+            what="follow-ups the sales agent drafted"
+            unread={
+              DRAFTS_READY
+                ? "The draft store did not answer. Reload in a minute, or open the follow-ups page to see the error."
+                : "No draft store on this deployment."
+            }
+          />
           <Waiting
             href={`${ADMIN_REGISTRATIONS}?status=pending`}
             count={waiting.registrations}
