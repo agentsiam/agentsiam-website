@@ -15,9 +15,18 @@ import type { Lead, OwnerLead } from "./types";
 
 const CLOSED = new Set(["won", "lost", "booked"]);
 
+/**
+ * A stage or status as every rule compares it: trimmed and in lower case. The files are edited
+ * by hand as well as here, and "won " or "Lost" typed in a cell means what "won" and "lost" mean.
+ * Compared raw, the same row counted as closed in one place and as open and overdue in another.
+ */
+export function stageOf(value: string | undefined): string {
+  return (value ?? "").trim().toLowerCase();
+}
+
 /** Won, lost or booked: a lead that needs nothing more. */
 export function isClosed(stage: string): boolean {
-  return CLOSED.has(stage.trim());
+  return CLOSED.has(stageOf(stage));
 }
 
 export type Due = "overdue" | "today" | "upcoming" | "none";
@@ -55,7 +64,7 @@ export function isoDay(value: string | undefined): string | null {
 }
 
 export function dueOf(row: { stage: string; next_action_date: string }, today = todayInBangkok()): Due {
-  if (CLOSED.has(row.stage)) return "none";
+  if (isClosed(row.stage)) return "none";
   const day = isoDay(row.next_action_date);
   if (!day) return "none";
   return day < today ? "overdue" : day === today ? "today" : "upcoming";
@@ -70,7 +79,7 @@ export function byDue<T extends { stage: string; next_action_date: string }>(
   today = todayInBangkok(),
 ): T[] {
   return [...rows].sort((a, b) => {
-    const closed = Number(CLOSED.has(a.stage)) - Number(CLOSED.has(b.stage));
+    const closed = Number(isClosed(a.stage)) - Number(isClosed(b.stage));
     if (closed) return closed;
     const due = DUE_ORDER[dueOf(a, today)] - DUE_ORDER[dueOf(b, today)];
     if (due) return due;
@@ -97,7 +106,7 @@ function gaps(
   row: Record<string, string | undefined>,
   steps: { step: string; keys: string[]; extra?: string[] }[],
 ): Gaps {
-  if (CLOSED.has(row.stage ?? "")) return { step: null, missing: [] };
+  if (isClosed(row.stage ?? "")) return { step: null, missing: [] };
   for (const { step, keys, extra = [] } of steps) {
     const missing = [...keys.filter((key) => blank(row, key)).map((key) => label(spec, key)), ...extra];
     if (missing.length) return { step, missing };

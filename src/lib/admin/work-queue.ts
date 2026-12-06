@@ -2,7 +2,7 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { getConversation, STORE_READY } from "@/lib/line-store";
 import { daysBetween } from "./dates";
-import { dueOf, isClosed, isoDay, lacksNextStep, type Due } from "./readiness";
+import { dueOf, isClosed, isoDay, lacksNextStep, stageOf, type Due } from "./readiness";
 import { recordHref } from "./queue";
 import {
   readGuestReviews,
@@ -105,7 +105,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { lineUserId: partner.line_user_id, closed: partner.status === "inactive" },
+        { lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),
@@ -161,10 +161,10 @@ export type Waiting = {
 export async function readWaiting(): Promise<Waiting> {
   const [reviews, registrations, drafts] = await Promise.all([
     readGuestReviews()
-      .then((file) => file.reviews.filter((review) => review.status === "pending").length)
+      .then((file) => file.reviews.filter((review) => stageOf(review.status) === "pending").length)
       .catch(() => null),
     readRegistrations()
-      .then((rows) => rows.filter((row) => row.status === "pending").length)
+      .then((rows) => rows.filter((row) => stageOf(row.status) === "pending").length)
       .catch(() => null),
     DRAFTS_READY
       ? listDrafts()
