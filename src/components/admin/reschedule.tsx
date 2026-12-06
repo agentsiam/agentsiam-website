@@ -38,11 +38,15 @@ export function QuickReschedule({
   kind,
   id,
   choices = 3,
+  saved,
 }: {
   kind: "renter" | "owner" | "partner";
   id: string;
   /** How many of the four choices to offer, from the nearest. */
   choices?: number;
+  /** The next action date as stored when the page was drawn. Given, it is sent as `expect`,
+   * so a page left open cannot put its choice over a date someone else has since set. */
+  saved?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -56,11 +60,19 @@ export function QuickReschedule({
       const response = await fetch("/api/admin/rows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, id, changes: { next_action_date: iso } }),
+        body: JSON.stringify({
+          kind,
+          id,
+          changes: { next_action_date: iso },
+          expect: saved === undefined ? undefined : { next_action_date: saved },
+        }),
       });
       if (response.ok) {
         setMoved(proseDate(iso));
         recount();
+        router.refresh();
+      } else if (response.status === 409) {
+        setError(`Not moved: someone changed ${id} after this page was opened. The page now shows it as it is.`);
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };

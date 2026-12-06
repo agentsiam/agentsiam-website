@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { DueFlag } from "@/components/admin/readiness";
-import { StageMove } from "@/components/admin/stage-move";
+import { BoardNotice, StageMove } from "@/components/admin/stage-move";
 import { StagePill } from "@/components/admin/stage-pill";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween } from "@/lib/admin/dates";
@@ -56,7 +56,13 @@ function Card({ lead, today }: { lead: OwnerLead; today: string }) {
       </div>
       {lead.next_action ? <p className="mt-1 line-clamp-3 text-xs text-text">{lead.next_action}</p> : null}
       <p className="mt-1.5 text-xs text-muted">{lastContact(lead, today)}</p>
-      <StageMove id={lead.lead_id} stage={lead.stage.trim()} stages={OWNER_STAGES} nextDate={isoDay(lead.next_action_date) ?? ""} />
+      <StageMove
+        id={lead.lead_id}
+        stage={lead.stage.trim()}
+        stages={OWNER_STAGES}
+        nextDate={isoDay(lead.next_action_date) ?? ""}
+        cells={{ stage: lead.stage, next_action_date: lead.next_action_date, lost_reason: lead.lost_reason }}
+      />
     </li>
   );
 }
@@ -144,6 +150,7 @@ export default async function OwnerBoardPage() {
           })}
         </ol>
       </div>
+      <BoardNotice />
     </>
   );
 }

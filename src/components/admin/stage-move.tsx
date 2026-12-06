@@ -1,9 +1,58 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { recount } from "@/components/admin/admin-nav";
 import { DateChips } from "@/components/admin/reschedule";
 import { proseDate } from "@/lib/admin/dates";
+
+/** The cells a move can change, as the board read them when it was drawn. */
+export type BoardCells = { stage: string; next_action_date: string; lost_reason: string };
+
+// A move draws the board again, and the card is drawn in its new column as a new control, so
+// the control that had focus is gone and focus would drop to the top of the page. The move is
+// remembered here, and the card's control takes focus once it is drawn with the lead as it
+// now is. It is forgotten after a while, so a later refresh cannot pull focus to it.
+let refocus: { id: string; from: string; at: number } | null = null;
+// A refusal said on a card that is then drawn in another column would leave with the old
+// control; it is carried to the new one.
+const carried = new Map<string, string>();
+const announcers = new Set<(text: string) => void>();
+
+function cellsKey(cells: BoardCells): string {
+  return [cells.stage, cells.next_action_date, cells.lost_reason].join("\n");
+}
+
+function announce(text: string) {
+  announcers.forEach((listener) => listener(text));
+}
+
+/**
+ * The board's own live region: what a move did, said for a screen reader and shown for a few
+ * seconds. It sits on the board rather than on a card, because the card a move was made on is
+ * drawn again in another column and anything it was saying goes with it.
+ */
+export function BoardNotice() {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    let timer = 0;
+    const listener = (next: string) => {
+      setText(next);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setText(""), 6000);
+    };
+    announcers.add(listener);
+    return () => {
+      announcers.delete(listener);
+      window.clearTimeout(timer);
+    };
+  }, []);
+  return (
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
+      {text ? <p className="max-w-md rounded-box bg-ink px-4 py-2 text-center text-sm font-semibold text-bg shadow-lg">{text}</p> : null}
+    </div>
+  );
+}
 
 /**
  * Moving an owner lead to another stage from the board, without opening it.
@@ -13,25 +62,49 @@ import { proseDate } from "@/lib/admin/dates";
  * as the CRM README does: lost asks why, and nurture asks when to pick the lead up again,
  * offering the date the row already holds. The route checks both again, so a refusal from it
  * is shown here as it is written.
+ *
+ * Each move is sent with what the card showed for the cells it changes, as `expect`. A board
+ * is drawn once and can sit open for an hour: without it a move from a stale board wrote over
+ * a lead a colleague had since marked lost, or put the board's old date over a newer one. The
+ * route refuses such a move with 409, and the board is drawn again to show the lead as it is.
  */
 export function StageMove({
   id,
   stage,
   stages,
   nextDate,
+  cells,
 }: {
   id: string;
   stage: string;
   stages: readonly string[];
   nextDate: string;
+  /** The row's cells as stored, untrimmed, for `expect`. */
+  cells: BoardCells;
 }) {
   const router = useRouter();
   const field = useId();
+  const select = useRef<HTMLSelectElement>(null);
   const [target, setTarget] = useState("");
   const [reason, setReason] = useState("");
   const [date, setDate] = useState(nextDate);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => carried.get(id) ?? "");
+  // A refusal is announced by the board's notice, so the card does not say it twice.
+  const [quiet, setQuiet] = useState(() => carried.has(id));
+  const key = cellsKey(cells);
+
+  useEffect(() => {
+    carried.delete(id);
+    if (!refocus || refocus.id !== id) return;
+    if (Date.now() - refocus.at > 15000) {
+      refocus = null;
+      return;
+    }
+    if (refocus.from === key) return;
+    refocus = null;
+    select.current?.focus();
+  }, [id, key]);
 
   async function move(event: React.FormEvent) {
     event.preventDefault();
@@ -39,17 +112,37 @@ export function StageMove({
     const changes: Record<string, string> = { stage: target };
     if (target === "lost") changes.lost_reason = reason.trim();
     if (target === "nurture") changes.next_action_date = date;
+    const expect: Record<string, string> = {};
+    for (const column of Object.keys(changes)) expect[column] = cells[column as keyof BoardCells];
     setBusy(true);
     setError("");
+    setQuiet(false);
     try {
       const response = await fetch("/api/admin/rows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "owner", id, changes }),
+        body: JSON.stringify({ kind: "owner", id, changes, expect }),
       });
       if (response.ok) {
         setTarget("");
         setReason("");
+        refocus = { id, from: key, at: Date.now() };
+        announce(
+          target === "nurture"
+            ? `Moved ${id} to nurture, to pick up again on ${proseDate(date)}.`
+            : `Moved ${id} to ${target}.`,
+        );
+        recount();
+        router.refresh();
+      } else if (response.status === 409) {
+        const text = `${id} was not moved: someone changed it after this board was opened. The board now shows it as it is.`;
+        setTarget("");
+        setError(text);
+        setQuiet(true);
+        carried.set(id, text);
+        refocus = { id, from: key, at: Date.now() };
+        announce(text);
+        recount();
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -71,6 +164,7 @@ export function StageMove({
           Move {id} to stage
         </label>
         <select
+          ref={select}
           id={field}
           value={target}
           disabled={busy}
@@ -95,6 +189,9 @@ export function StageMove({
           className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-bg transition-opacity duration-150 hover:opacity-90 disabled:opacity-40"
         >
           {busy ? "Moving" : "Move"}
+          {/* Named for its lead: a board read by a screen reader is a list of buttons, and fifty
+              all called "Move" cannot be told apart. */}
+          <span className="sr-only"> {id}</span>
         </button>
       </div>
       {target === "lost" ? (
@@ -126,7 +223,7 @@ export function StageMove({
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-deep-red">
+        <p role={quiet ? undefined : "alert"} className="mt-2 text-xs text-deep-red">
           {error}
         </p>
       ) : null}
