@@ -284,7 +284,9 @@ export default async function OwnerPage({
         </section>
       ) : null}
 
-      {activity ? <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} /> : null}
+      {activity ? (
+        <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      ) : null}
     </>
   );
 }

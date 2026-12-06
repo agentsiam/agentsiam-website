@@ -530,7 +530,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         </div>
       ) : null}
 
-      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} />
+      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
 
       <p className="mt-8 text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">

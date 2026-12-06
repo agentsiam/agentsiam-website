@@ -21,10 +21,23 @@ function when(iso: string): string {
   });
 }
 
-/** The commit's first line without the record's own name at the front, which the page says. */
+/** The kinds of record the admin's own commits name before the ID. */
+const KIND = /^(Owner lead|Renter lead|Property|Partner|Registration|Client)$/;
+
+/**
+ * The commit's first line without the record's kind and ID at the front, which the page
+ * already says: "Owner lead L-0003 edited in the admin by Paul" reads "Edited in the admin by
+ * Paul". A line that puts anything else before the ID is shown whole. Cutting every line at
+ * the ID dropped the verb of one written by hand, "Chased L-0003: no reply", and left ": no
+ * reply".
+ */
 function said(subject: string, id: string): string {
   const at = subject.indexOf(id);
-  const rest = at >= 0 && at < 30 ? subject.slice(at + id.length).replace(/^[\s,]+/, "") : subject;
+  if (at < 0) return subject;
+  const before = subject.slice(0, at).trim();
+  if (before !== "" && !KIND.test(before)) return subject;
+  const rest = subject.slice(at + id.length).replace(/^[\s,:;.-]+/, "");
+  if (!rest) return subject;
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
@@ -32,10 +45,13 @@ export function ActivityPanel({
   id,
   entries,
   problem,
+  more = false,
 }: {
   id: string;
   entries: Activity[];
   problem: string | null;
+  /** The file has older commits than were searched. */
+  more?: boolean;
 }) {
   return (
     <section className="mt-8">
@@ -46,7 +62,9 @@ export function ActivityPanel({
         <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">{problem}</p>
       ) : entries.length === 0 ? (
         <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">
-          No commit in the document store names {id} yet.
+          {more
+            ? `None of the file's latest commits names ${id}. Older ones were not searched.`
+            : `No commit in the document store names ${id} yet.`}
         </p>
       ) : (
         <ol className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
@@ -68,8 +86,9 @@ export function ActivityPanel({
       )}
       <p className="mt-2 text-xs text-muted">
         The commits to the record&apos;s file that name {id}, newest first
-        {entries.length > SHOWN ? `, the latest ${SHOWN} of ${entries.length}` : ""}. A change made by hand without
-        naming it is in the file&apos;s history but not here.
+        {entries.length > SHOWN ? `, the latest ${SHOWN} of ${entries.length}` : ""}.{" "}
+        {more ? "Only the file's latest commits were searched, up to a thousand; older ones are in its own history. " : ""}
+        A change made by hand without naming it is in the file&apos;s history but not here.
       </p>
     </section>
   );
