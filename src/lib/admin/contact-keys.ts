@@ -72,6 +72,18 @@ export function handleKeys(text: string): string[] {
 }
 
 /**
+ * Free text with each email address and phone number in it replaced by a note that one was
+ * there. For a renter's own words, which are kept where a property owner may be shown them:
+ * the handles stay in the email the words arrived in. Read the way handleKeys reads, so a
+ * date, a time or a number under eight digits, such as a budget, is left as written.
+ */
+export function withoutHandles(text: string): string {
+  return text
+    .replace(new RegExp(EMAIL_IN_TEXT.source, "gi"), "[email address removed]")
+    .replace(PHONE_IN_TEXT, (run) => (phoneKey(run) ? "[phone number removed]" : run));
+}
+
+/**
  * A lead's email addresses and phone numbers as keys: the Email field and whatever the Contact
  * cell holds, which is free text worked by hand.
  */

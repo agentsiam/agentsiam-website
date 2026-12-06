@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDictionary } from "@/i18n";
 import { isLocale, LOCALES } from "@/i18n/config";
+import { withoutHandles } from "@/lib/admin/contact-keys";
 import { isCalendarDate } from "@/lib/admin/records";
 import { addLeadFromRequestForm, readRecentInquiries, writeInquiry } from "@/lib/admin/store";
 import type { Inquiry } from "@/lib/admin/types";
@@ -268,7 +269,9 @@ export async function POST(request: Request) {
     date_flexibility: choice(body.flexibility, DATE_FLEXIBILITY, "exact"),
     adults,
     children,
-    children_ages: children > 0 ? clean(body.childrenAges, "childrenAges") : "",
+    // Their own words lose any email address or phone number before they are stored, here and
+    // below: the inquiry record can be shown to an owner, and the handles stay in the email.
+    children_ages: children > 0 ? withoutHandles(clean(body.childrenAges, "childrenAges")) : "",
     budget_amount: budgetAmount === 0 ? null : budgetAmount,
     budget_unit: choice(body.budgetUnit, BUDGET_UNITS, "per month"),
     budget_currency: choice(body.budgetCurrency, CURRENCIES, "THB"),
@@ -282,10 +285,10 @@ export async function POST(request: Request) {
     vehicle: optionalChoice(body.vehicle, YES_NO),
     pets,
     pets_count: pets === "" || pets === "none" ? null : petsCount,
-    pets_species: pets === "other" ? clean(body.petsSpecies, "petsSpecies") : "",
+    pets_species: pets === "other" ? withoutHandles(clean(body.petsSpecies, "petsSpecies")) : "",
     smoking: optionalChoice(body.smoking, SMOKING),
-    notes: message,
-    found_via: foundVia,
+    notes: withoutHandles(message),
+    found_via: withoutHandles(foundVia),
     consent_to_pass_to_owner: body.consentOwner === true || body.consentOwner === "yes" ? "yes" : "no",
     // The words they actually read, taken from the dictionary of the page they read them on
     // rather than from the request, so the consent record cannot be rewritten by whoever

@@ -45,4 +45,7 @@ const withIds = [
 ];
 eq(m.ownerDuplicates(withIds, { name: "Nobody", contact: "", line: "", lineId: "somchai_99" }).map((x) => [x.id, x.why]), [["L-0004", "the same LINE ID"]], "a LINE ID matches the LINE ID field only");
 eq(m.ownerDuplicates(withIds, { name: "Nobody", contact: "", line: "", email: "PLOY@example.com" }).map((x) => x.id), ["L-0004"], "the Email field is compared, in any case");
+// A renter's own words lose their handles before they are stored (stay form, 06/12/2026).
+eq(m.withoutHandles("Call me on 089 111 2222 or write to Other.Renter@Example.com please"), "Call me on [phone number removed] or write to [email address removed] please", "handles leave the message");
+eq(m.withoutHandles("+66 (0)81 234 5678, from 2027-01-10 for 2 adults, budget 40000 THB"), "[phone number removed], from 2027-01-10 for 2 adults, budget 40000 THB", "a date and a budget stay");
 if (!process.exitCode) console.log("contact keys: all checks pass");
