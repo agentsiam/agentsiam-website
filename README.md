@@ -1092,8 +1092,11 @@ Thursday is gone from it by Friday morning, and with it the way back to its thre
 is written when she opens the app, out of the schedule she is being shown, and it is read by her
 past-jobs fold, by the day screen, by the job screen and by Paul's own screen, which otherwise
 had no row to put the payslip on. **It is a ledger and never a schedule**: nothing ahead of her
-is ever drawn from it, a clean that left her schedule before it happened is dropped from it, and
-ninety days is as far back as it goes. `src/lib/cleaning/history.ts` carries the reasoning and
+is ever drawn from it, a clean that left her schedule before it happened is dropped from it,
+when Paul gives it to somebody else as well as when she next opens the app, and ninety days is
+as far back as it goes. Her job screen opens a clean from the ledger only once its day has
+passed, and her past cleans take comments, from her and from Paul, which is where the payslip
+goes. `src/lib/cleaning/history.ts` carries the reasoning and
 `npm run test:cleaning-history` holds it to those rules.
 
 **The calendar runs three months back and three forward at the least**, both floors
@@ -1138,7 +1141,8 @@ that a schedule holding fewer jobs than the LINE Note in her other hand is a sec
 watched Aun turn three down and still see all three, and said plainly that a clean she has
 rejected is not her schedule. So it is gone from the list, the next-visit card, the month grid's
 counts, the day behind a tapped date and the job screen behind a kept link, through one filter,
-`hidingDeclined`, applied once per screen rather than as a condition on every row.
+`hidingDeclined`, applied once per screen rather than as a condition on every row. Its door
+codes go with it: `/api/cleaning/codes` answers 404 for a clean she turned down.
 
 **It is then on Paul's screen and nowhere else.** `/admin/cleaning` carries every declined clean
 still ahead of it at the top, in red, with who turned it down and when, because a clean that is
@@ -1165,9 +1169,11 @@ the last holder instead would hand the clean back to the first one the next time
 
 **And he gives it to another cleaner from that block.** Paul, 18/11/2026: the cleaners are
 freelancers, so turning a clean down is an option they have, and the admin reschedules it for
-somebody else. `cleaning:assign` holds one row per moved clean, the app lays it over the
-published documents on every render, and `scheduleFor` in `src/lib/cleaning/assign.ts` is the
-one function that applies it. Everything that reads a schedule goes through that function, her
+somebody else. `cleaning:assign` holds one row per moved part of a clean, keyed by its slug and
+the person it was published to, so the cleaning and the laundry run on one job are given away
+separately, and a move that would leave one person holding two parts of one job is refused with
+a sentence saying so. The app lays the rows over the published documents on every render, and
+`scheduleFor` in `src/lib/cleaning/assign.ts` is the one function that applies it. Everything that reads a schedule goes through that function, her
 five screens and the four routes that write about a visit, or a route would refuse the
 acceptance of a clean she can see. The move survives the next run of the skill, and the ten
 after it.
@@ -1176,7 +1182,10 @@ after it.
 second override and `src/lib/cleaning/when.ts` owns it, laid over the document by the same
 `scheduleFor` before anything else reads it. The two are separate records because they are
 separate facts: who does a clean reaches one person, when it happens reaches everybody on the
-job, so a moved hour moves the laundry run with the cleaning.
+job, so a moved hour moves the laundry run with the cleaning. The new date has to be a day on
+the calendar, from today to a year ahead, which keeps every move inside the four hundred days
+the record is kept; a stored move with a day or an hour the calendar does not have is read as
+no move.
 
 Four rules, and three of them fall out of one decision. **A moved clean keeps the slug it was
 published under**, because a slug is the date, the hour and the house, and it is the identity
@@ -1220,8 +1229,10 @@ and the time instead, which are two other published fields of the same visit. **
 travels and the door codes do not**: an access block carries that person's own code for that
 house, and per-person codes exist so a lost phone costs one lock slot, so the new cleaner sees a
 code only where her own document already has one, and the admin says so before the move. **It
-arrives as new work**, so she accepts or declines it like anything else, and she can turn it
-down too.
+arrives as new work**, whatever she answered about that clean before, so she accepts or
+declines it like anything else, and she can turn it down too. A clean given back to her arrives
+the same way. The person it leaves loses her answer to it and, while the clean is still ahead,
+its row in her ledger.
 
 **The admin warns off a field and not a sentence.** Each access block carries `own_code`, true
 when a code of hers is in its lines and false when the block is the property's shared gate
@@ -1267,7 +1278,8 @@ schedule she loaded and serves it when the network does not answer. The worker i
 the root rather than from inside `/cleaning` because a worker's maximum scope is the directory
 it is served from. It deletes its cache the first time a navigation comes back redirected to
 the "ask Paul" page, which is how a revoked phone loses its saved copy once it next has
-signal. It refuses to save the PIN gate, which `/cleaning` answers with to a phone that has
+signal. An error from the server is not that: it is answered from the saved copy, the way no
+signal is, and wipes nothing. It refuses to save the PIN gate, which `/cleaning` answers with to a phone that has
 not given it, because one load of the gate would otherwise overwrite the saved schedule with
 a form whose submit cannot reach the network. **It saves no answer that arrived having been
 redirected**, which is the same failure from the other direction: since `/cleaning` redirects to
@@ -1334,6 +1346,28 @@ and `BLOB_READ_WRITE_TOKEN` for the photographs on a comment thread. Without the
 app fails shut: no link opens and no cookie resolves. Without the last, everything works
 except a photograph: an upload answers 503 and says `unconfigured`, and so does the route
 that reads one back, because a private store cannot be read without it either.
+
+**A store that does not answer is said to be one.** Until 06/12/2026 a read that failed came
+back as an empty record, so a blip read as a revoked phone, a schedule with nothing in it or a
+wrong PIN, and the next write went over the real record with the empty one. A failed read is now
+an error and nothing writes after one. Her screens render `src/app/cleaning/error.tsx`, which
+shows the app's sentence for a schedule it cannot show and tries again every ten seconds; a
+phone that has opened the app before is answered from its saved copy instead. Her routes answer
+503, Paul's actions say "The store did not answer, so nothing was changed. Try again.", and the
+board names any read that failed. `npm run test:cleaning-store` drives a store that fails,
+stalls and races.
+
+**A record the app writes back whole is changed by one request at a time.** Answers, moves and
+comment threads are read, changed and written back as one value, so two requests at once each
+wrote back a copy missing the other's change: six answers tapped at once kept one or two. Each
+such change now holds a lock in the store, `cleaning:lock:<name>`, for at most ten seconds, and
+a request that has waited five seconds answers that the record is being changed by another
+request and to try again.
+
+**Tries are counted before they are checked.** Twenty PIN tries sent at once used to have
+nineteen wrong ones checked against a limit of five. The count now comes first, for PINs and
+enrolment links alike, and every counter in the store is created with its window, or given one
+if it has none, so a lockout always lifts.
 
 **The door codes are not on a screen of their own and there is no screen that lists them.**
 A house's codes appear inside the schedule, and on that job, on the day she is at that
@@ -1587,6 +1621,9 @@ flow, end to end, with nothing live anywhere near it.
   it. **A cleaner who has no published document of her own cannot receive one**, because a moved
   clean is merged into a document and there is nothing to merge it into; the admin refuses that
   move rather than losing the clean.
+- **Three controls on the cleaning screens have no name a screen reader can say (06/12/2026).**
+  The list and calendar tabs are icons alone, and the camera button is named with the message
+  box's placeholder. Naming them needs Thai words Paul has reviewed.
 - **A moved clean can land without a door code (18/11/2026).** Codes are per person and per
   house: they live in the access block of each person's own document, so a clean moved to
   somebody who has none for that house arrives with no code behind it. The admin warns before
