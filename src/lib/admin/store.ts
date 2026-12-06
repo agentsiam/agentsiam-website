@@ -1108,9 +1108,19 @@ async function listStored(path: string): Promise<string[]> {
 
 const POOL_PHOTOS = `${CRM}/property-pool-photos`;
 
-/** A photo file name this will serve: an image extension, and nothing that could climb out
- * of the folder. Files that are not photos, a README or a note, are simply not listed. */
-const PHOTO_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp)$/i;
+/**
+ * A photo file name this will serve: an image extension, and nothing that could climb out of
+ * the folder or hide in it, so no slash or backslash, no control character and no leading dot.
+ * Files that are not photos, a README or a note, are simply not listed. The rule used to take
+ * only ASCII letters, digits, dots, dashes and underscores, and only JPEG, PNG and WebP, so a
+ * photo named with a space or in Thai, or saved by an iPhone as HEIC, was silently left out.
+ */
+const PHOTO_NAME = /^(?!\.)[^/\\\p{Cc}]{1,200}\.(?:jpe?g|png|webp|gif|avif|heic|heif)$/iu;
+
+/** HEIC and HEIF, the iPhone's own formats, which the resizer here cannot read. */
+export function isHeic(name: string): boolean {
+  return /\.hei[cf]$/i.test(name);
+}
 
 /** The photos kept for one pool property, by file name, in name order. Empty when the
  * property has no folder. The README names them by room, so name order groups the rooms. */
@@ -1127,12 +1137,15 @@ export async function listPoolPhotos(propertyId: string): Promise<string[]> {
  * names fall back to the first.
  */
 export function coverPhoto(names: string[]): string | null {
+  // A HEIC photo cannot be made into a thumbnail, and most browsers cannot show it, so it is
+  // never the one picture a house is chosen by.
+  const shown = names.filter((name) => !isHeic(name));
   const preferred = ["living", "exterior", "view", "pool", "garden", "bedroom"];
   for (const room of preferred) {
-    const hit = names.find((name) => name.toLowerCase().includes(room));
+    const hit = shown.find((name) => name.toLowerCase().includes(room));
     if (hit) return hit;
   }
-  return names[0] ?? null;
+  return shown[0] ?? null;
 }
 
 /** One pool photo's bytes, or null when it is not there. Raw from the contents API: the
@@ -1151,8 +1164,11 @@ export async function readPoolPhoto(propertyId: string, name: string): Promise<B
     }
   }
 
+  // Each part of the path encoded on its own: encodeURI leaves "#" and "?" as they are, and a
+  // photo name may hold either.
+  const encoded = path.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(
-    `https://api.github.com/repos/${REPO}/contents/${encodeURI(path)}?ref=${encodeURIComponent(BRANCH)}`,
+    `https://api.github.com/repos/${REPO}/contents/${encoded}?ref=${encodeURIComponent(BRANCH)}`,
     {
       headers: {
         Authorization: `Bearer ${TOKEN}`,

@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { currentSession } from "@/lib/admin/guard";
-import { readPoolPhoto } from "@/lib/admin/store";
+import { isHeic, readPoolPhoto } from "@/lib/admin/store";
 
 export const runtime = "nodejs";
 
@@ -30,12 +30,36 @@ export async function GET(request: Request) {
   const original = await readPoolPhoto(property, name).catch(() => null);
   if (!original) return new Response("No such photo.", { status: 404 });
 
-  // rotate() first applies the phone's orientation flag, or a portrait shot lies on its side.
-  const resized = await sharp(original)
-    .rotate()
-    .resize({ width, withoutEnlargement: true })
-    .jpeg({ quality: 78, mozjpeg: true })
-    .toBuffer();
+  // The resizer here reads no HEIC or HEIF, so those go out as they were saved, at any width
+  // asked for: Safari and Preview show them, and other browsers download them.
+  if (isHeic(name)) {
+    return new Response(new Uint8Array(original), {
+      headers: {
+        "Content-Type": /\.heif$/i.test(name) ? "image/heif" : "image/heic",
+        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(name)}`,
+        "Cache-Control": "private, max-age=86400",
+      },
+    });
+  }
+
+  // A file that is not the image its name says, or a damaged one, made the whole request a
+  // server error. It is one photo that cannot be shown, so the answer says which one and
+  // where to replace it, and the reason goes to the log.
+  let resized: Buffer;
+  try {
+    // rotate() first applies the phone's orientation flag, or a portrait shot lies on its side.
+    resized = await sharp(original)
+      .rotate()
+      .resize({ width, withoutEnlargement: true })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toBuffer();
+  } catch (error) {
+    console.error(`pool-photo: ${property}/${name} could not be read as an image.`, error);
+    return new Response(
+      `${name} could not be read as an image. Replace it in property-pool-photos/${property}/ in the document store.`,
+      { status: 422, headers: { "Content-Type": "text/plain; charset=utf-8" } },
+    );
+  }
 
   return new Response(new Uint8Array(resized), {
     headers: {
