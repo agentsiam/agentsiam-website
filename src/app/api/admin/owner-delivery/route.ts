@@ -40,6 +40,12 @@ function failed(error: unknown, fallback: string) {
   return bad(error instanceof Error ? error.message : fallback, 502);
 }
 
+/**
+ * Thrown from inside the shortlist write when the candidate is not on the file as it is at
+ * that moment, so the write stops before anything is written.
+ */
+class NotOnShortlist extends Error {}
+
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return bad("Not signed in.", 401);
@@ -140,29 +146,40 @@ export async function POST(request: Request) {
     if (!id) return bad("Which candidate?");
     const now = today();
     try {
-      let found = false;
+      // A candidate that is not there stops the write before it happens. The answer used to
+      // come after the write, so a lead with no shortlist file got one, and a shortlist got
+      // a new date in a commit that recorded nothing.
       await updateShortlist(
         leadId,
-        (current) => ({
-          lead_id: leadId,
-          updated_on: now,
-          candidates: current.candidates.map((entry) => {
-            if (entry.id !== id) return entry;
-            found = true;
-            return {
-              ...entry,
-              asked_on: now,
-              status: entry.status === "to contact" ? "contacted" : entry.status,
-              updated_by: session.who,
-              updated_on: now,
-            };
-          }),
-        }),
+        (current) => {
+          if (!current.candidates.some((entry) => entry.id === id)) throw new NotOnShortlist();
+          return {
+            lead_id: leadId,
+            updated_on: now,
+            candidates: current.candidates.map((entry) =>
+              entry.id !== id
+                ? entry
+                : {
+                    ...entry,
+                    asked_on: now,
+                    status: entry.status === "to contact" ? "contacted" : entry.status,
+                    updated_by: session.who,
+                    updated_on: now,
+                  },
+            ),
+          };
+        },
         `Shortlist ${leadId}: owner of ${id} asked (${session.who} via the admin)`,
       );
-      if (!found) return bad(`No candidate ${id} on ${leadId}.`, 404);
       return NextResponse.json({ ok: true, asked_on: now });
     } catch (error) {
+      if (error instanceof NotOnShortlist) {
+        return bad(
+          `No candidate ${id} on ${leadId}, so nothing was recorded. Reload the lead page to see ` +
+            `its shortlist as it is now.`,
+          404,
+        );
+      }
       return failed(error, "The date was not recorded.");
     }
   }

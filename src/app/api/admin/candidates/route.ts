@@ -124,6 +124,12 @@ function alreadyThere(propertyId: string, twin: Candidate): string {
 /** Thrown from inside the shortlist write when another save put the same house there first. */
 class SameHouseError extends Error {}
 
+/**
+ * Thrown from inside the shortlist write when the candidate to remove is not on the file as
+ * it is at that moment, so the write stops before anything is written.
+ */
+class NotOnShortlist extends Error {}
+
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
@@ -408,18 +414,45 @@ export async function DELETE(request: Request) {
   const id = typeof body.id === "string" ? body.id : "";
   if (!LEAD_ID.test(leadId) || !id) return badRequest("Which candidate, on which lead?");
 
+  // A removal that removes nothing writes nothing. Before this check, removing from a lead
+  // that does not exist answered "ok" and created a shortlist file for it, and removing a
+  // candidate that was already gone re-dated the file in a commit that changed nothing else.
+  let lead;
+  try {
+    lead = await readLead(leadId);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "The leads list is not readable." },
+      { status: 502 },
+    );
+  }
+  if (!lead) return NextResponse.json({ error: `No lead ${leadId}.` }, { status: 404 });
+
   try {
     await updateShortlist(
       leadId,
-      (current) => ({
-        lead_id: leadId,
-        updated_on: today(),
-        candidates: current.candidates.filter((entry) => entry.id !== id),
-      }),
+      (current) => {
+        if (!current.candidates.some((entry) => entry.id === id)) throw new NotOnShortlist();
+        return {
+          lead_id: leadId,
+          updated_on: today(),
+          candidates: current.candidates.filter((entry) => entry.id !== id),
+        };
+      },
       `Shortlist ${leadId}: remove ${id} (${session.who} via the admin)`,
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
+    if (error instanceof NotOnShortlist) {
+      return NextResponse.json(
+        {
+          error:
+            `No candidate ${id} on ${leadId}, so nothing was removed. Reload the lead page to ` +
+            `see its shortlist as it is now.`,
+        },
+        { status: 404 },
+      );
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "The removal did not land." },
       { status: 502 },
