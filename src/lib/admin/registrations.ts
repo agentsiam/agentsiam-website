@@ -190,21 +190,50 @@ export function unusableDate(value: string | undefined): string {
 }
 
 /** Words that say nothing about which property or person this is: every pool row and lead
- * is full of them. */
+ * is full of them. The Thai ones are the same words as Thai speakers write them: the titles
+ * before a name, and the parts of an address. */
 const COMMON = new Set(
   (
     "the and for with near opposite behind owner owners agent agents manager host co-host cohost " +
     "confirm unknown name real known yet per post posted says page group facebook airbnb line " +
     "chiang mai mueang amphoe tambon road soi moo village house home villa pool condo townhouse " +
-    "apartment residence resort building floor bed beds bedroom bedrooms thailand khun k."
-  ).split(" "),
+    "apartment residence resort building floor bed beds bedroom bedrooms thailand khun mrs miss " +
+    "คุณ นาย นาง นางสาว " +
+    "บ้าน หมู่บ้าน หมู่ ซอย " +
+    "ถนน ตำบล อำเภอ จังหวัด " +
+    "เมือง เชียงใหม่"
+  )
+    .normalize("NFKC")
+    .split(" "),
 );
 
-function words(text: string): string[] {
+/** The titles a Thai name is often written with and no space after it, longest first so that
+ * the title for Miss is not read as the one for Mrs. */
+const THAI_TITLES = ["นางสาว", "คุณ", "นาย", "นาง"].map((title) => title.normalize("NFKC"));
+
+/**
+ * Every word and number in a text, in lower case. A word runs over letters, numbers and the
+ * marks that sit on letters: Thai writes most vowels and every tone mark as such a mark, and a
+ * split at each one cut a Thai name into pieces too short to compare. NFKC folds the two ways
+ * a Thai keyboard can type the same vowel into one, and a title written onto a Thai name is
+ * taken off it.
+ */
+function tokens(text: string): string[] {
   return text
+    .normalize("NFKC")
     .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length >= 3 && !COMMON.has(word) && !/^\d+$/.test(word));
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
+    .filter(Boolean)
+    .map((word) => {
+      const title = THAI_TITLES.find((item) => word.startsWith(item) && word.length > item.length + 1);
+      return title ? word.slice(title.length) : word;
+    });
+}
+
+const isNumber = (word: string) => /^\p{N}+$/u.test(word);
+
+function words(text: string): string[] {
+  return tokens(text).filter((word) => word.length >= 3 && !COMMON.has(word) && !isNumber(word));
 }
 
 /** How many distinctive words two texts share. Loose on purpose: the pre-check is a person's
