@@ -6,8 +6,10 @@ import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
 import { ViewTabs } from "@/components/admin/view-tabs";
 import { todayInBangkok } from "@/lib/cleaning/document";
+import { proseDates } from "@/lib/admin/dates";
 import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
+import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
 import { byDue, renterGaps } from "@/lib/admin/readiness";
 
 /**
@@ -36,8 +38,10 @@ export default async function AdminHome({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession();
-  const view = readView((await searchParams)[VIEW_PARAM]);
+  const session = await requireSession();
+  const params = await searchParams;
+  const view = readView(params[VIEW_PARAM]);
+  const mine = readMine(params[MINE_PARAM]);
   const today = todayInBangkok();
 
   const problem = storeProblem();
@@ -47,7 +51,7 @@ export default async function AdminHome({
   let leads: Lead[];
   let shortlists: Shortlist[];
   try {
-    all = byDue(await readLeads());
+    all = byDue(await readLeads()).filter((lead) => !mine || lead.owner === session.who);
     leads = all.filter((lead) => inView(lead, view, today));
     shortlists = await Promise.all(leads.map((lead) => readShortlist(lead.lead_id)));
   } catch (error) {
@@ -81,7 +85,8 @@ export default async function AdminHome({
         first, then by date. Open one to build its shortlist or edit its row. Add one here when the enquiry came by
         email, phone or a forward rather than the form on the site.
       </p>
-      <ViewTabs current={view} counts={viewCounts(all, today)} params={{}} />
+      <MineSwitch mine={mine} who={session.who} params={view === "all" ? {} : { [VIEW_PARAM]: view }} />
+      <ViewTabs current={view} counts={viewCounts(all, today)} params={mine ? { [MINE_PARAM]: "1" } : {}} />
 
       {leads.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
@@ -125,7 +130,7 @@ export default async function AdminHome({
                     <div className="text-text">{lead.name}</div>
                     <div className="text-xs text-muted">{lead.area_wanted}</div>
                   </td>
-                  <td className="px-3 py-3 align-top">{lead.dates_requested}</td>
+                  <td className="px-3 py-3 align-top">{proseDates(lead.dates_requested)}</td>
                   <td className="px-3 py-3 align-top">{lead.nights}</td>
                   <td className="px-3 py-3 align-top">{lead.guests}</td>
                   <td className="px-3 py-3 align-top">
@@ -134,7 +139,9 @@ export default async function AdminHome({
                   <td className="px-3 py-3 align-top">
                     <DueFlag row={lead} />
                   </td>
-                  <td className="px-3 py-3 align-top">{lead.owner}</td>
+                  <td className="px-3 py-3 align-top">
+                    <OwnerTag owner={lead.owner} />
+                  </td>
                   <td className="px-3 py-3 align-top">
                     {candidates.length === 0 ? (
                       <span className="text-muted">none yet</span>

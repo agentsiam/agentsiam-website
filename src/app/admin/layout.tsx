@@ -81,7 +81,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
             <Link href={ADMIN_ROOT} className="flex shrink-0 items-center gap-2.5 text-ink">
               <Logo className="h-[15px] w-auto" />
-              <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold tracking-wide text-deep-gold">
+              <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold tracking-wide text-deep-gold">
                 Admin
               </span>
             </Link>

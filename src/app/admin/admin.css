@@ -32,6 +32,33 @@
  * 114 pixels at every width, the bar about 62. The selector stays within the admin, whose
  * layout is the only one with this body.
  */
+/*
+ * Small print stays readable. Hints, dates, owners and "more" were 12 pixels, and stage and
+ * kind labels 11, which on a phone read as a grey blur. 0.82rem is the design system's own
+ * small size. Table header labels keep 0.6875rem: they are the design system's uppercase
+ * field label, spaced out to be read at that size. Unlayered, so it wins over the utility.
+ */
+.admin-shell main .text-xs {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/*
+ * On a phone every control a thumb uses is at least 44 pixels tall. Drop-downs measured 25
+ * and the stage buttons 28. Checkboxes are reached through their label, which is larger.
+ */
+@media (max-width: 639px) {
+  .admin-shell main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .admin-shell main button {
+    min-height: 2.75rem;
+  }
+
+  /* Safari draws a drop-down at its own height and ignores a minimum; a height it keeps. */
+  .admin-shell main select:not([multiple]) {
+    height: 2.75rem;
+  }
+}
+
 html:has(> body.admin-shell) {
   scroll-padding-top: 8rem;
   scroll-padding-bottom: 6rem;

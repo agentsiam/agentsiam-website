@@ -42,7 +42,7 @@ function Card({ lead, today }: { lead: OwnerLead; today: string }) {
         {lead.qualification ? (
           <span
             title="Grade"
-            className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-text"
+            className="rounded-full bg-surface-2 px-2 py-0.5 text-[0.76rem] font-semibold text-text"
           >
             Grade {lead.qualification}
           </span>
@@ -125,15 +125,15 @@ export default async function OwnerBoardPage() {
                     <span className="text-muted">{inStage.length}</span>
                   </h2>
                   {overdue > 0 ? (
-                    <span className="text-[11px] font-semibold text-deep-red">{overdue} overdue</span>
+                    <span className="text-[0.76rem] font-semibold text-deep-red">{overdue} overdue</span>
                   ) : null}
                 </div>
                 {words ? (
-                  <p className="mt-1.5 text-[11px] leading-snug text-muted" title={`Exit criteria: ${words.exit}`}>
+                  <p className="mt-1.5 text-[0.76rem] leading-snug text-muted" title={`Exit criteria: ${words.exit}`}>
                     {words.means}
                   </p>
                 ) : !known.has(stage) ? (
-                  <p className="mt-1.5 text-[11px] leading-snug text-deep-gold">Not a stage the CRM README lists.</p>
+                  <p className="mt-1.5 text-[0.76rem] leading-snug text-deep-gold">Not a stage the CRM README lists.</p>
                 ) : null}
                 {inStage.length === 0 ? (
                   <p className="mt-3 text-xs text-muted">None.</p>

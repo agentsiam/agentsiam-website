@@ -10,7 +10,7 @@ import { ActivityPanel } from "@/components/admin/activity-panel";
 import { ContactPanel } from "@/components/admin/contact-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
-import { agoWords, proseDate } from "@/lib/admin/dates";
+import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
 import { isoDay, ownerGaps } from "@/lib/admin/readiness";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
@@ -222,8 +222,8 @@ export default async function OwnerPage({
               label: "Latest in the history",
               wide: true,
               value: latest ? (
-                <span className="line-clamp-2" title={latest}>
-                  {latest}
+                <span className="line-clamp-2" title={proseDates(latest)}>
+                  {proseDates(latest)}
                 </span>
               ) : (
                 <span className="text-muted">nothing yet</span>
@@ -279,7 +279,7 @@ export default async function OwnerPage({
                   <ol className="mt-3 space-y-2">
                     {history.slice(-3).map((entry, index) => (
                       <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                        {entry}
+                        {proseDates(entry)}
                       </li>
                     ))}
                   </ol>
@@ -315,7 +315,7 @@ export default async function OwnerPage({
             ))}
           </dl>
           <p className="mt-2 text-xs text-muted">
-            From the enquiry as it arrived on {inquiry.received_on}, kept in owner-inquiries/
+            From the enquiry as it arrived on {proseDates(inquiry.received_on)}, kept in owner-inquiries/
             beside the lead file.
           </p>
         </section>
@@ -338,7 +338,7 @@ export default async function OwnerPage({
           <ol className="mt-3 space-y-2 rounded-panel border border-hairline bg-bg p-5 text-sm">
             {history.map((entry, index) => (
               <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                {entry}
+                {proseDates(entry)}
               </li>
             ))}
           </ol>

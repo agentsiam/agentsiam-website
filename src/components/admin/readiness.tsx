@@ -1,5 +1,6 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { dueOf, dueWords, lacksNextStep, type Due, type Gaps } from "@/lib/admin/readiness";
+import { proseDates } from "@/lib/admin/dates";
 
 /**
  * Whether a lead's next action is due, and what it is still missing, in the design
@@ -20,7 +21,7 @@ const PILL = "inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs 
 export function DueFlag({ row, today = todayInBangkok() }: { row: NextStepRow; today?: string }) {
   const due = dueOf(row, today);
   const words = dueWords(due, row.next_action_date, today);
-  const date = row.next_action_date;
+  const date = proseDates(row.next_action_date ?? "");
   const noAction = !(row.next_action ?? "").trim();
 
   if (due === "overdue" || due === "today") {

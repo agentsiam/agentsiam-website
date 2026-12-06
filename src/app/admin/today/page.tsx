@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { QuickReschedule } from "@/components/admin/reschedule";
+import { NextAction } from "@/components/admin/next-action";
+import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
@@ -41,22 +43,6 @@ const KIND_TONE: Record<WorkItem["kind"], string> = {
   partner: "bg-surface-2 text-muted",
 };
 
-/** Past this many characters a next action shows its first line, with the rest a tap away: a
- * full one ran to six lines, and fourteen of them took two screens. */
-const SHORT = 110;
-
-function NextAction({ text }: { text: string }) {
-  if (text.length <= SHORT) return <p className="text-text">{text}</p>;
-  return (
-    <details className="group">
-      <summary className="cursor-pointer list-none text-text [&::-webkit-details-marker]:hidden">
-        <span className="line-clamp-1 group-open:line-clamp-none">{text}</span>
-        <span className="text-xs text-primary group-open:hidden">more</span>
-      </summary>
-    </details>
-  );
-}
-
 function arrived(item: WorkItem, today: string): string {
   if (!item.received) return "Arrival date not recorded.";
   const days = daysBetween(item.received, today) ?? 0;
@@ -79,7 +65,7 @@ function Row({
   return (
     <li className="grid gap-2 border-b border-hairline px-4 py-3 last:border-0 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
       <div className="min-w-0">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${KIND_TONE[item.kind]}`}>
+        <span className={`inline-block rounded-full px-2 py-0.5 text-[0.76rem] font-semibold ${KIND_TONE[item.kind]}`}>
           {KIND_LABEL[item.kind]}
         </span>
         <div className="mt-1">
@@ -90,7 +76,11 @@ function Row({
         </div>
         <div className="text-xs text-muted">
           {item.stage || "no stage"}
-          {item.owner ? `, ${item.owner}` : ""}
+          {item.kind === "partner" ? null : (
+            <>
+              , <OwnerTag owner={item.owner} />
+            </>
+          )}
         </div>
       </div>
       <div className="min-w-0 text-sm">
@@ -162,15 +152,20 @@ export default async function TodayPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession(ADMIN_TODAY);
+  const session = await requireSession(ADMIN_TODAY);
   const params = await searchParams;
   const worked = Number(params.worked);
+  const mine = readMine(params[MINE_PARAM]);
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
 
   const today = todayInBangkok();
-  const { items, problems } = await readWorkItems(today);
+  const read = await readWorkItems(today);
+  const problems = read.problems;
+  // Mine keeps what the person signed in owns. Partners have no owner, so they stay in
+  // Everyone only.
+  const items = mine ? read.items.filter((item) => item.owner === session.who) : read.items;
   const buckets = bucketsOf(items, today);
   const order = workOrder(buckets);
   const start = startQueue(order.map((item) => item.id));
@@ -179,6 +174,14 @@ export default async function TodayPage({
   const nextLater = items
     .filter((item) => !item.closed && item.due === "upcoming" && !item.noStep)
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
+
+  const counts = [
+    { href: "#new", label: "New, not answered", value: buckets.fresh.length, tone: "text-deep-red" },
+    { href: "#overdue", label: "Overdue", value: buckets.overdue.length + buckets.stale.length, tone: "text-deep-red" },
+    { href: "#due-today", label: "Due today", value: buckets.today.length, tone: "text-deep-gold" },
+    { href: "#no-next-step", label: "No next step", value: buckets.noStep.length, tone: "text-deep-gold" },
+    { href: "#this-week", label: "In the next 7 days", value: buckets.upcoming.length, tone: "text-text" },
+  ];
 
   const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", weekday: "long" }).format(new Date());
 
@@ -200,10 +203,14 @@ export default async function TodayPage({
         ) : null}
       </div>
       <p className="mt-2 text-sm text-muted">
-        {weekday} {proseDate(today)} in Chiang Mai. Renter leads, owner leads and partners with a next step, in the
-        order to work them.{" "}
-        {start ? "Work through opens each in turn: save it, or skip it, and the next one opens." : ""}
+        {weekday} {proseDate(today)} in Chiang Mai.{" "}
+        <span className="hidden sm:inline">
+          Renter leads, owner leads and partners with a next step, in the order to work them.{" "}
+          {start ? "Work through opens each in turn: save it, or skip it, and the next one opens." : ""}
+        </span>
       </p>
+
+      <MineSwitch mine={mine} who={session.who} params={{}} />
 
       {Number.isInteger(worked) && worked > 0 ? (
         <p role="status" className="mt-4 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
@@ -218,12 +225,24 @@ export default async function TodayPage({
         </p>
       ))}
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <Count href="#new" label="New, not answered" value={buckets.fresh.length} tone="text-deep-red" />
-        <Count href="#overdue" label="Overdue" value={buckets.overdue.length + buckets.stale.length} tone="text-deep-red" />
-        <Count href="#due-today" label="Due today" value={buckets.today.length} tone="text-deep-gold" />
-        <Count href="#no-next-step" label="No next step" value={buckets.noStep.length} tone="text-deep-gold" />
-        <Count href="#this-week" label="In the next 7 days" value={buckets.upcoming.length} tone="text-text" />
+      {/* On a phone the counts are one line of chips, so the first lead is on the first screen;
+          the five tiles filled most of it. */}
+      <nav aria-label="Sections" className="-mx-4 mt-3 flex gap-2 overflow-x-auto overscroll-x-contain px-4 sm:hidden">
+        {counts.map((count) => (
+          <a
+            key={count.href}
+            href={count.href}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-bg px-3 text-sm text-text"
+          >
+            <span className={`font-semibold ${count.value > 0 ? count.tone : "text-muted"}`}>{count.value}</span>
+            {count.label}
+          </a>
+        ))}
+      </nav>
+      <div className="mt-6 hidden grid-cols-5 gap-3 sm:grid">
+        {counts.map((count) => (
+          <Count key={count.href} {...count} />
+        ))}
       </div>
 
       {order.length === 0 ? (

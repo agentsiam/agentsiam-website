@@ -25,7 +25,7 @@ export function DateChips({ onPick }: { onPick: (iso: string) => void }) {
         <button
           key={choice.label}
           type="button"
-          className={CHIP}
+          className={`${CHIP} min-h-8`}
           onClick={() => onPick(choice.from(bangkokToday()))}
         >
           {choice.label}
@@ -53,6 +53,9 @@ export function QuickReschedule({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [moved, setMoved] = useState("");
+  // On a phone the choices open from one button, so a row carries one thumb-sized target
+  // instead of three small ones.
+  const [open, setOpen] = useState(false);
 
   async function move(iso: string) {
     setBusy(true);
@@ -91,21 +94,41 @@ export function QuickReschedule({
     setBusy(false);
   }
 
+  const buttons = (size: string) =>
+    RESCHEDULE_CHOICES.slice(0, choices).map((choice) => (
+      <button
+        key={choice.label}
+        type="button"
+        disabled={busy}
+        className={`${CHIP} ${size}`}
+        onClick={() => {
+          setOpen(false);
+          move(choice.from(bangkokToday()));
+        }}
+        aria-label={`Move ${id} to ${choice.label.toLowerCase()}`}
+      >
+        {choice.label}
+      </button>
+    ));
+
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-xs text-muted">Move to</span>
-      {RESCHEDULE_CHOICES.slice(0, choices).map((choice) => (
+      <div className="flex flex-wrap items-center gap-2 sm:hidden">
         <button
-          key={choice.label}
           type="button"
           disabled={busy}
-          className={CHIP}
-          onClick={() => move(choice.from(bangkokToday()))}
-          aria-label={`Move ${id} to ${choice.label.toLowerCase()}`}
+          className={`${CHIP} min-h-11 px-4`}
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
         >
-          {choice.label}
+          Move date
         </button>
-      ))}
+        {open ? buttons("min-h-11 px-4") : null}
+      </div>
+      <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
+        <span className="text-xs text-muted">Move to</span>
+        {buttons("min-h-8")}
+      </div>
       {moved && !error ? (
         <span role="status" className="text-xs text-deep-green">
           {moved}

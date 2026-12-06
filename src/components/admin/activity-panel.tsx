@@ -1,3 +1,4 @@
+import { proseDates } from "@/lib/admin/dates";
 import type { Activity } from "@/lib/admin/store";
 
 /**
@@ -31,7 +32,8 @@ const KIND = /^(Owner lead|Renter lead|Property|Partner|Registration|Client)$/;
  * the ID dropped the verb of one written by hand, "Chased L-0003: no reply", and left ": no
  * reply".
  */
-function said(subject: string, id: string): string {
+function said(raw: string, id: string): string {
+  const subject = proseDates(raw);
   const at = subject.indexOf(id);
   if (at < 0) return subject;
   const before = subject.slice(0, at).trim();

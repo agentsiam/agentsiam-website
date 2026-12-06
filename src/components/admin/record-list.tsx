@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { proseDates } from "@/lib/admin/dates";
 import { NEW_RECORD } from "@/lib/admin/routes";
 import type { RecordSpec } from "@/lib/admin/records";
+import { PhoneFold } from "./phone-fold";
 import { StagePill } from "./stage-pill";
 
 /** A row's value in a filtered column as the list shows it. Filtering on `icp` matches the
@@ -35,6 +37,11 @@ export function RecordList({
   tabs,
   headerLinks,
   keep = {},
+  switcher,
+  rowView,
+  layout,
+  cellFor = {},
+  optionLabel = (_key, value) => value,
 }: {
   spec: RecordSpec;
   rows: Record<string, string>[];
@@ -53,6 +60,17 @@ export function RecordList({
   headerLinks?: ReactNode;
   /** Query parameters the filter form must carry, so filtering keeps the view. */
   keep?: Record<string, string>;
+  /** Drawn under the tabs: who the list is narrowed to. */
+  switcher?: ReactNode;
+  /** One row as a work list item. Given, the list is drawn as rows, with the table a toggle
+   * away: a wide table pushed its last columns off the screen. */
+  rowView?: (row: Record<string, string>) => ReactNode;
+  /** Whether the table is asked for, and the links that switch between the two. */
+  layout?: { table: boolean; rowsHref: string; tableHref: string };
+  /** A column drawn its own way instead of as its text, by key. */
+  cellFor?: Record<string, (row: Record<string, string>) => ReactNode>;
+  /** How a filter's value is offered, when the stored value is a code, such as an area slug. */
+  optionLabel?: (key: string, value: string) => string;
 }) {
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   const filters = spec.filters ?? [];
@@ -83,52 +101,55 @@ export function RecordList({
         {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length} in{" "}
         {spec.file}. {blurb}
       </p>
+      {switcher}
       {tabs}
 
       {filters.length > 0 ? (
-        <form method="get" className="mt-4 flex flex-wrap items-end gap-3 text-sm">
-          {Object.entries(keep).map(([name, value]) => (
-            <input key={name} type="hidden" name={name} value={value} />
-          ))}
-          {filters.map(({ key, label }) => {
-            // The value in force is always offered. Taken only from the rows in this view, it
-            // could be missing, and the select then read "Any" while the list was filtered.
-            const values = Array.from(
-              new Set([...allRows.map((row) => shownValue(spec, row, key)), active[key] ?? ""].filter((value) => value !== "")),
-            ).sort();
-            return (
-              <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-muted">
-                {label}
-                <select
-                  name={key}
-                  defaultValue={active[key] ?? ""}
-                  className="rounded-box border border-hairline bg-bg px-2 py-1.5 text-sm font-normal text-text"
-                >
-                  <option value="">Any</option>
-                  {values.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            );
-          })}
-          <button
-            type="submit"
-            className="rounded-full border border-hairline bg-bg px-4 py-1.5 font-semibold transition-colors duration-150 hover:bg-surface-2"
-          >
-            Filter
-          </button>
-          {filtering ? (
-            <Link
-              href={`?${new URLSearchParams(keep).toString()}`}
-              className="py-1.5 text-primary hover:underline"
+        <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering}>
+          <form method="get" className="mt-3 flex flex-wrap items-end gap-3 text-sm sm:mt-0">
+            {Object.entries(keep).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
+            {filters.map(({ key, label }) => {
+              // The value in force is always offered. Taken only from the rows in this view, it
+              // could be missing, and the select then read "Any" while the list was filtered.
+              const values = Array.from(
+                new Set([...allRows.map((row) => shownValue(spec, row, key)), active[key] ?? ""].filter((value) => value !== "")),
+              ).sort();
+              return (
+                <label key={key} className="flex flex-col gap-1 text-xs font-semibold text-muted">
+                  {label}
+                  <select
+                    name={key}
+                    defaultValue={active[key] ?? ""}
+                    className="rounded-box border border-hairline bg-bg px-2 py-1.5 text-sm font-normal text-text"
+                  >
+                    <option value="">Any</option>
+                    {values.map((value) => (
+                      <option key={value} value={value}>
+                        {optionLabel(key, value)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            })}
+            <button
+              type="submit"
+              className="rounded-full border border-hairline bg-bg px-4 py-1.5 font-semibold transition-colors duration-150 hover:bg-surface-2"
             >
-              Clear
-            </Link>
-          ) : null}
-        </form>
+              Filter
+            </button>
+            {filtering ? (
+              <Link
+                href={`?${new URLSearchParams(keep).toString()}`}
+                className="py-1.5 text-primary hover:underline"
+              >
+                Clear
+              </Link>
+            ) : null}
+          </form>
+        </PhoneFold>
       ) : null}
 
       {rows.length === 0 ? (
@@ -137,60 +158,87 @@ export function RecordList({
             ? "Nothing matches this view."
             : "Nothing in that file yet."}
         </p>
+      ) : rowView && layout && !layout.table ? (
+        <>
+          <p className="mt-6 text-xs text-muted">
+            <Link href={layout.tableHref} className="text-primary hover:underline">
+              Full table
+            </Link>{" "}
+            shows every column.
+          </p>
+          <ul className="mt-2 rounded-panel border border-hairline bg-bg">
+            {rows.map((row) => (
+              <li key={row[spec.idColumn]} className="border-b border-hairline px-4 py-3 last:border-0">
+                {rowView(row)}
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
-        <div className="mt-6 overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
-                <th className="px-3 py-2">ID</th>
-                {spec.listColumns.map((column) => (
-                  <th key={column.key} className="px-3 py-2">
-                    {column.label}
-                  </th>
-                ))}
-                {extraColumns.map((column) => (
-                  <th key={column.label} className="px-3 py-2">
-                    {column.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row[spec.idColumn]} className="border-b border-hairline last:border-0">
-                  <td className="whitespace-nowrap px-3 py-3 align-top">
-                    <Link
-                      href={pathFor(row[spec.idColumn])}
-                      className="font-semibold text-primary hover:underline"
-                    >
-                      {row[spec.idColumn]}
-                    </Link>
-                  </td>
+        <>
+          {layout ? (
+            <p className="mt-6 text-xs text-muted">
+              <Link href={layout.rowsHref} className="text-primary hover:underline">
+                Back to the work list
+              </Link>
+            </p>
+          ) : null}
+          <div className={`${layout ? "mt-2" : "mt-6"} overflow-x-auto overscroll-x-contain rounded-panel border border-hairline bg-bg`}>
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
+                  <th className="px-3 py-2">ID</th>
                   {spec.listColumns.map((column) => (
-                    <td key={column.key} className="px-3 py-3 align-top">
-                      {column.key === "stage" ? (
-                        <StagePill stage={row[column.key]} />
-                      ) : row[column.key] ? (
-                        row[column.key]
-                      ) : column.fallback && row[column.fallback] ? (
-                        <span className="text-muted" title="Suggested by the form, not yet confirmed">
-                          {row[column.fallback]} (suggested)
-                        </span>
-                      ) : (
-                        <span className="text-muted">not set</span>
-                      )}
-                    </td>
+                    <th key={column.key} className="px-3 py-2">
+                      {column.label}
+                    </th>
                   ))}
                   {extraColumns.map((column) => (
-                    <td key={column.label} className="px-3 py-3 align-top">
-                      {column.render(row)}
-                    </td>
+                    <th key={column.label} className="px-3 py-2">
+                      {column.label}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row[spec.idColumn]} className="border-b border-hairline last:border-0">
+                    <td className="whitespace-nowrap px-3 py-3 align-top">
+                      <Link
+                        href={pathFor(row[spec.idColumn])}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        {row[spec.idColumn]}
+                      </Link>
+                    </td>
+                    {spec.listColumns.map((column) => (
+                      <td key={column.key} className="px-3 py-3 align-top">
+                        {cellFor[column.key] ? (
+                          cellFor[column.key](row)
+                        ) : column.key === "stage" ? (
+                          <StagePill stage={row[column.key]} />
+                        ) : row[column.key] ? (
+                          proseDates(row[column.key])
+                        ) : column.fallback && row[column.fallback] ? (
+                          <span className="text-muted" title="Suggested by the form, not yet confirmed">
+                            {row[column.fallback]} (suggested)
+                          </span>
+                        ) : (
+                          <span className="text-muted">not set</span>
+                        )}
+                      </td>
+                    ))}
+                    {extraColumns.map((column) => (
+                      <td key={column.label} className="px-3 py-3 align-top">
+                        {column.render(row)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </>
   );

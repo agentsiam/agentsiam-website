@@ -272,7 +272,7 @@ export const OWNER: RecordSpec = {
       title: "Next step",
       hint: NEXT_STEP_HINT,
       next: true,
-      keys: ["stage", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
+      keys: ["stage", "assigned_to", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
     {
       title: "Source",
@@ -313,6 +313,7 @@ export const OWNER: RecordSpec = {
     { key: "entry_ask", label: "Asked for" },
     { key: "origin", label: "Source" },
     { key: "source", label: "Channel" },
+    { key: "assigned_to", label: "Assigned to" },
   ],
   fields: [
     { key: "lead_id", label: "Lead ID", kind: "text", readOnly: true },
@@ -395,6 +396,13 @@ export const OWNER: RecordSpec = {
       hint: "The services we aim to sell them, from service-model.md",
     },
     { key: "est_monthly_revenue_thb", label: "Est. monthly revenue, THB", kind: "number" },
+    {
+      key: "assigned_to",
+      label: "Assigned to",
+      kind: "select",
+      options: PEOPLE,
+      hint: "The AS Admin person working this lead",
+    },
     { key: "next_action", label: "Next action", kind: "text", wide: true },
     { key: "next_action_date", label: "Next action date", kind: "date" },
     { key: "last_contact_date", label: "Last contact", kind: "date" },
@@ -464,10 +472,13 @@ export const PROPERTY: RecordSpec = {
     { key: "area", label: "Area" },
     { key: "property_type", label: "Type" },
     { key: "bedrooms", label: "Beds" },
-    { key: "short_stay_licence", label: "Licence" },
     { key: "status", label: "Status" },
     { key: "owner_lead_id", label: "Owner lead" },
     { key: "offered_to", label: "Offered to" },
+  ],
+  filters: [
+    { key: "area_key", label: "Area" },
+    { key: "bedrooms", label: "Beds" },
   ],
   fields: [
     { key: "property_id", label: "Property ID", kind: "text", readOnly: true },

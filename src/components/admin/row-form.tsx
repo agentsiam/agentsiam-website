@@ -462,7 +462,7 @@ export function RowForm({
               <h2 className="flex items-center gap-2 text-base font-semibold text-text">
                 {group.title}
                 {group.next ? (
-                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold text-deep-gold">
+                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold text-deep-gold">
                     Do this next
                   </span>
                 ) : null}

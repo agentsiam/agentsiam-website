@@ -81,7 +81,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       ),
     ),
     ...owners.map((lead) =>
-      item("owner", { ...lead, id: lead.lead_id }, { lineUserId: lead.line_user_id }, today),
+      item("owner", { ...lead, id: lead.lead_id }, { owner: lead.assigned_to, lineUserId: lead.line_user_id }, today),
     ),
     ...partners.map((partner) =>
       item(

@@ -199,7 +199,7 @@ export function AdminNav({ className = "" }: { className?: string }) {
                       {section.label}
                       {badge ? (
                         <span
-                          className={`min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold leading-5 ${BADGE_TONE[badge.tone]}`}
+                          className={`min-w-5 rounded-full px-1.5 text-center text-[0.76rem] font-semibold leading-5 ${BADGE_TONE[badge.tone]}`}
                         >
                           {badge.value}
                           <span className="sr-only">, {badge.says}</span>

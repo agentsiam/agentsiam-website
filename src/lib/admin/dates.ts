@@ -102,6 +102,13 @@ export function proseDate(iso: string): string {
   return match && epochDay(iso) !== null ? `${match[3]}/${match[2]}/${match[1]}` : iso;
 }
 
+/** Every real ISO day inside a line of text written as DD/MM/YYYY, the rest left as it is: a
+ * cell such as "2026-12-29 to 2027-01-05 (a few days either way)" reads in the house format
+ * on screen while the file keeps ISO. */
+export function proseDates(text: string): string {
+  return text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) => proseDate(day));
+}
+
 /** The quick dates offered beside a next action date, worked out from today. */
 export const RESCHEDULE_CHOICES: { label: string; from: (today: string) => string }[] = [
   { label: "Tomorrow", from: (today) => addDaysIso(today, 1) },

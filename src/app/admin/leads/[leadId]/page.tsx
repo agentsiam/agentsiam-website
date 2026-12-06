@@ -35,6 +35,7 @@ import {
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import { RENTER } from "@/lib/admin/records";
+import { proseDates } from "@/lib/admin/dates";
 import { NextStepEditor } from "@/components/admin/next-step-editor";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
@@ -202,7 +203,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
 
   const optionsOf = (key: string) => RENTER.fields.find((field) => field.key === key)?.options ?? [];
   const need: Array<[string, string]> = [
-    ["Dates", lead.dates_requested],
+    ["Dates", proseDates(lead.dates_requested)],
     ["Nights", lead.nights],
     ["Guests", lead.guests],
     ["Area wanted", lead.area_wanted],
@@ -232,7 +233,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
       <section className="mt-5 rounded-panel border border-sand bg-bg p-5 text-sm shadow-[inset_4px_0_0_var(--color-sand)]">
         <h2 className="flex items-center gap-2 text-base font-semibold text-text">
           Next step
-          <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] font-semibold text-deep-gold">
+          <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold text-deep-gold">
             Do this next
           </span>
         </h2>

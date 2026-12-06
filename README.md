@@ -563,6 +563,20 @@ follow-ups the sales agent drafted, partner registrations to pre-check, and open
 newest LINE message is theirs. A reply typed in the LINE Official Account app is not recorded
 by the site, and the page says so.
 
+**Readable on a phone, Paul's choice of 07/12/2026.** Small print in the admin is 0.82rem, the
+design system's small size, and no text is under 12 pixels; table header labels keep the design
+system's uppercase field label. Every date the admin shows is DD/MM/YYYY (`proseDates` in
+`src/lib/admin/dates.ts`), the files keep ISO, and date inputs stay the browser's own. On a
+phone every drop-down, field and button is at least 44 pixels tall, Today's counts are one line
+of chips, a row's date moves from one "Move date" button, and a list's filters open from a
+"Filters" button. Every colour already met the 4.5 to 1 contrast level for small text, so none
+changed. Today and both lead lists show who owns each lead, "Unassigned" in red, with a Mine
+or Everyone switch on the name signed in; an owner lead's owner is `assigned_to`, set in its
+Next step. The owner lead list is a work list like Today, with the old table one link away.
+The pool list shows a house's short name and matching area, filters by area and beds, and
+leaves the licence, the full name and address to the house page, which shows six photos with
+the rest one tap away.
+
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
