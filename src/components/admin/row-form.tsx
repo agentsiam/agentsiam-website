@@ -322,6 +322,13 @@ export function RowForm({
   async function save(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
+    // In a queue, a record looked at and left as it was goes on to the next one. The route
+    // refuses a save that changes nothing, so "Save and next" used to stop dead on a record
+    // that needed nothing. Nothing is posted, so the next page does not say it was saved.
+    if (afterSave && !isNew && !dirty) {
+      window.location.assign(afterSave);
+      return;
+    }
     setBusy(true);
     setError("");
     const changes = changed();
@@ -478,7 +485,7 @@ export function RowForm({
           disabled={busy}
           className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
-          {busy ? "Saving" : isNew ? `Add ${spec.one}` : afterSave ? "Save and next" : "Save"}
+          {busy ? "Saving" : isNew ? `Add ${spec.one}` : afterSave ? (dirty ? "Save and next" : "Next") : "Save"}
         </button>
         <a href={backTo} className="text-sm text-primary hover:underline">
           Cancel

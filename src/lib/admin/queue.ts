@@ -13,6 +13,11 @@ import { adminLeadEditPath, adminLeadPath, adminOwnerPath, adminPartnerPath, ADM
 export const QUEUE_PARAM = "queue";
 export const QUEUE_SIZE_PARAM = "of";
 
+/** The most records one queue holds. The whole queue rides in the address, and a longer one
+ * is refused when it is read back, so a queue is started with at most this many: above it,
+ * the first record used to open with no queue at all and the work stopped there unsaid. */
+export const QUEUE_LIMIT = 500;
+
 export type Queue = {
   /** The IDs still to come, in order. */
   rest: string[];
@@ -46,9 +51,10 @@ function withQueue(href: string, rest: string[], of: number): string {
   return `${href}?${query.toString()}`;
 }
 
-/** The first record of a new queue, carrying the rest. Null when there is nothing to work. */
+/** The first record of a new queue, carrying the rest. Null when there is nothing to work. Only
+ * the first `QUEUE_LIMIT` are queued, and the page that offers the queue has to say so. */
 export function startQueue(ids: string[]): string | null {
-  const valid = ids.filter((id) => QUEUE_ID.test(id));
+  const valid = ids.filter((id) => QUEUE_ID.test(id)).slice(0, QUEUE_LIMIT);
   const first = valid[0];
   const href = first ? queueHref(first) : null;
   if (!href) return null;
@@ -66,7 +72,7 @@ export function nextInQueue(queue: Queue): string {
 export function readQueue(params: Record<string, string | string[] | undefined>): Queue | null {
   const raw = params[QUEUE_PARAM];
   const size = Number(params[QUEUE_SIZE_PARAM]);
-  if (typeof raw !== "string" || !Number.isInteger(size) || size < 1 || size > 500) return null;
+  if (typeof raw !== "string" || !Number.isInteger(size) || size < 1 || size > QUEUE_LIMIT) return null;
   const rest = raw.split(",").filter((id) => QUEUE_ID.test(id));
   if (rest.length >= size) return null;
   return { rest, of: size };
