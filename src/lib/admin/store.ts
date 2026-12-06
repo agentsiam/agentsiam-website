@@ -398,7 +398,7 @@ async function changeJson<T>(
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const stored = await readStored(path);
-    const current = stored ? (JSON.parse(stored.text) as T) : fallback();
+    const current = stored ? (parseJson(path, stored.text) as T) : fallback();
     const next = change(current);
     const text = `${JSON.stringify(next, null, 2)}\n`;
     if (stored && stored.text === text) return { next, wrote: false };
@@ -413,6 +413,28 @@ async function changeJson<T>(
   throw lastError instanceof Error
     ? lastError
     : new StoreError(`Could not write ${path} after three attempts.`);
+}
+
+/** A JSON file from the store, or a StoreError that names it. These files are edited by
+ * hand as well, and a bare SyntaxError reached the agent API as a server error that said
+ * nothing about which file to mend. */
+function parseJson(path: string, text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "it does not parse";
+    throw new StoreError(`${path} is not valid JSON (${reason}), so it cannot be read. Fix it in the document store, then try again.`);
+  }
+}
+
+/** A JSON file that must hold one object, such as an enquiry record. A list or a bare value
+ * parses, and then failed in whatever read its fields first. */
+function parseJsonObject(path: string, text: string): Record<string, unknown> {
+  const value = parseJson(path, text);
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new StoreError(`${path} does not hold one JSON object, so it cannot be read. Fix it in the document store, then try again.`);
+  }
+  return value as Record<string, unknown>;
 }
 
 export async function readLeads(): Promise<Lead[]> {
@@ -764,17 +786,25 @@ export async function updateInquiryFields(
   const { wrote } = await changeJson<Record<string, unknown>>(
     inquiryFile(leadId),
     () => ({ lead_id: leadId }),
-    (current) => ({ ...current, ...changes, lead_id: leadId }),
+    (current) => {
+      // A record that is valid JSON but not an object, such as a list, cannot take fields.
+      if (!current || typeof current !== "object" || Array.isArray(current)) {
+        throw new StoreError(`${inquiryFile(leadId)} does not hold one JSON object, so no field can be changed in it. Fix it in the document store, then try again.`);
+      }
+      return { ...current, ...changes, lead_id: leadId };
+    },
     `Renter inquiry ${leadId} edited by ${inMessage(who)}`,
   );
   return wrote;
 }
 
-/** Null when the lead was entered by hand without a structured enquiry. */
+/** Null when the lead was entered by hand without a structured enquiry. A file that is not
+ * valid JSON is a StoreError naming it, never a bare SyntaxError. */
 export async function readInquiry(leadId: string): Promise<Inquiry | null> {
-  const stored = await readStored(inquiryFile(leadId));
+  const path = inquiryFile(leadId);
+  const stored = await readStored(path);
   if (!stored) return null;
-  return JSON.parse(stored.text) as Inquiry;
+  return parseJsonObject(path, stored.text) as unknown as Inquiry;
 }
 
 /** The CRM README, read for its stage table: see stage-guide.ts. */
@@ -941,11 +971,13 @@ export async function writeOwnerInquiry(inquiry: OwnerInquiry): Promise<void> {
   );
 }
 
-/** Null when the lead was entered by hand and so has no enquiry record. */
+/** Null when the lead was entered by hand and so has no enquiry record. A file that is not
+ * valid JSON is a StoreError naming it, never a bare SyntaxError. */
 export async function readOwnerInquiry(leadId: string): Promise<OwnerInquiry | null> {
-  const stored = await readStored(ownerInquiryFile(leadId));
+  const path = ownerInquiryFile(leadId);
+  const stored = await readStored(path);
   if (!stored) return null;
-  return JSON.parse(stored.text) as OwnerInquiry;
+  return parseJsonObject(path, stored.text) as unknown as OwnerInquiry;
 }
 
 /* ---------------------------------------------------------------------------------------

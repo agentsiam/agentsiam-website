@@ -64,6 +64,9 @@ export const dynamic = "force-dynamic";
  * structured enquiry; both refuse contact handles and values of the wrong type.
  * `historyEntry` is the owner pipeline's dated history line.
  *
+ * An enquiry file that cannot be read does not hold back its lead: the lead comes with
+ * `inquiry: null` and `inquiryProblem` saying which file to mend.
+ *
  * A pool property is a row in property-pool.csv, `P-####` in `property_id`. The answers keep
  * the lead shape, `leads` and `lead`, so the agent's tools read all three tables one way; a
  * property's `inquiry` is always null. Its name is matched for duplicates with spaces ignored
@@ -176,13 +179,24 @@ export async function GET(request: Request) {
     if (!idPattern(which.kind).test(id)) return refuse(`${id} is not ${indefinite(which.spec.one)} ID.`, 400);
     const lead = rows.find((row) => row[which.spec.idColumn] === id);
     if (!lead) return refuse(`${id} is not in ${which.spec.file}.`, 404);
-    const inquiry =
-      which.kind === "renter"
-        ? await readInquiry(id)
-        : which.kind === "owner"
-          ? await readOwnerInquiry(id)
-          : null;
-    return NextResponse.json({ kind: which.kind, lead, inquiry });
+    // An enquiry file mended by hand can stop parsing. The lead is still worth answering
+    // with; refusing it whole answered with a server error that named nothing.
+    let inquiry: unknown = null;
+    let inquiryProblem: string | null = null;
+    try {
+      inquiry =
+        which.kind === "renter"
+          ? await readInquiry(id)
+          : which.kind === "owner"
+            ? await readOwnerInquiry(id)
+            : null;
+    } catch (error) {
+      if (!(error instanceof StoreError)) throw error;
+      inquiryProblem = error.message;
+    }
+    return NextResponse.json(
+      inquiryProblem ? { kind: which.kind, lead, inquiry, inquiryProblem } : { kind: which.kind, lead, inquiry },
+    );
   } catch (error) {
     return storeFailure(error);
   }
