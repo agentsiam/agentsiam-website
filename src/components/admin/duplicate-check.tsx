@@ -29,11 +29,17 @@ export function DuplicateCheck({ name, contact, line }: { name: string; contact:
           body: JSON.stringify({ name, contact, line }),
           signal: controller.signal,
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          setMatches([]);
+          return;
+        }
         const body = (await response.json()) as { matches?: DuplicateMatch[] };
         setMatches(body.matches ?? []);
       } catch {
-        // A check that cannot run says nothing. It is a hint, and the save does not wait on it.
+        // A check that cannot run says nothing. It is a hint, and the save does not wait on
+        // it. What an earlier check found goes too: it was about what was typed before, and
+        // left on screen it reads as a match for what is typed now.
+        if (!controller.signal.aborted) setMatches([]);
       }
     }, 500);
     return () => {

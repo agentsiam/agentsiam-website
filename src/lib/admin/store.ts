@@ -63,7 +63,7 @@ import type {
   Shortlist,
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
-import { handleKeys, handleWords, lineHandle } from "./contact-keys";
+import { handleKeys } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import { OWNER, PARTNER, PROPERTY, REGISTRATION, RENTER, type RecordSpec } from "./records";
 
@@ -742,12 +742,13 @@ export async function addOwnerLeadFromForm(
 }
 
 /**
- * The owner whose row already carries this email, phone or LINE ID, if one does, so a second
- * enquiry from the same person lands on their row rather than opening a second lead.
+ * The owner whose row already carries this email or phone, if one does, so a second enquiry
+ * from the same person lands on their row rather than opening a second lead.
  *
- * Matched inside `contact_info`, which is free text worked by hand as well: an email as a
- * whole address, never as part of a longer one; a phone on its last nine digits; and a LINE
- * ID, which the form's "phone / LINE" box also takes, as a whole word of the cell.
+ * Matched inside `contact_info`, which is free text worked by hand as well: an email as a whole
+ * address, never as part of a longer one, and a phone as the number it is however it is
+ * written. Never on a word of the cell: a word typed in the phone box ("Facebook", "email")
+ * matched any lead whose cell used the same word, and filed a stranger's enquiry onto it.
  */
 export function findOwnerByContact(
   leads: OwnerLead[],
@@ -755,11 +756,9 @@ export function findOwnerByContact(
   phone: string,
 ): OwnerLead | null {
   const wanted = new Set(handleKeys(`${email} ${phone}`));
-  const handle = lineHandle(phone);
+  if (wanted.size === 0) return null;
   for (const lead of leads) {
-    const info = lead.contact_info ?? "";
-    if (handleKeys(info).some((key) => wanted.has(key))) return lead;
-    if (handle && handleWords(info).includes(handle)) return lead;
+    if (handleKeys(lead.contact_info ?? "").some((key) => wanted.has(key))) return lead;
   }
   return null;
 }
