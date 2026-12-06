@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDictionary } from "@/i18n";
 import { isLocale, LOCALES } from "@/i18n/config";
+import { isCalendarDate } from "@/lib/admin/records";
 import { addLeadFromRequestForm, readRecentInquiries, writeInquiry } from "@/lib/admin/store";
 import type { Inquiry } from "@/lib/admin/types";
 import { today } from "@/lib/admin/types";
@@ -115,17 +116,20 @@ function optionalChoice(value: unknown, allowed: readonly string[]): string {
   return allowed.includes(trimmed) ? trimmed : "";
 }
 
-/** A whole number inside a range, or the fallback. A form that posts "many" adults is a
- * hand-rolled POST, not a family. */
-function count(value: unknown, min: number, max: number, fallback: number): number {
-  const parsed = typeof value === "number" ? value : Number(String(value ?? "").trim());
-  if (!Number.isFinite(parsed)) return fallback;
-  const whole = Math.round(parsed);
-  if (whole < min || whole > max) return fallback;
-  return whole;
+/**
+ * A whole number inside a range, or the fallback when the question was left blank. Null for
+ * anything else, a number outside the range or not a number at all, which the request is
+ * refused for. Neither can come from the form, whose boxes stop at the same limits, so it is a
+ * hand-rolled POST or a page from before a limit changed; recording the fallback instead wrote
+ * a group of 25 adults down as 1 (CRM stress test, 06/12/2026).
+ */
+function count(value: unknown, min: number, max: number, fallback: number): number | null {
+  if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+    return fallback;
+  }
+  const parsed = typeof value === "number" ? value : Number(String(value).trim());
+  return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : null;
 }
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Which of the three cases this is, from the property the form was sitting on.
@@ -206,7 +210,8 @@ export async function POST(request: Request) {
     reachable.line ? "LINE" : "",
   ].filter(Boolean);
 
-  const datesOk = ISO_DATE.test(checkIn) && ISO_DATE.test(checkOut) && checkOut > checkIn;
+  // Real days: 2027-02-31 passed a shape check and was recorded with nights as NaN.
+  const datesOk = isCalendarDate(checkIn) && isCalendarDate(checkOut) && checkOut > checkIn;
 
   if (!name || !foundVia || !datesOk || channelKinds.length === 0) {
     return NextResponse.json(
@@ -225,9 +230,21 @@ export async function POST(request: Request) {
 
   const route = routeInquiry(clean(body.property, "property"));
   const area = clean(body.area, "area");
+  const adults = count(body.adults, 1, MAX_ADULTS, 1);
   const children = count(body.children, 0, MAX_CHILDREN, 0);
   const pets = optionalChoice(body.pets, PETS);
+  const petsCount = pets === "" || pets === "none" ? 0 : count(body.petsCount, 1, MAX_PETS, 1);
   const budgetAmount = count(body.budgetAmount, 1, 100_000_000, 0);
+  if (adults === null || children === null || petsCount === null || budgetAmount === null) {
+    return NextResponse.json(
+      {
+        error:
+          `Please check the numbers: 1 to ${MAX_ADULTS} adults, up to ${MAX_CHILDREN} children ` +
+          `and ${MAX_PETS} pets, and a budget in whole numbers.`,
+      },
+      { status: 400 },
+    );
+  }
 
   const mustHaves = Array.isArray(body.mustHaves)
     ? MUST_HAVES.filter((want) => (body.mustHaves as unknown[]).includes(want))
@@ -249,7 +266,7 @@ export async function POST(request: Request) {
     check_out: checkOut,
     nights: nightsBetween(checkIn, checkOut),
     date_flexibility: choice(body.flexibility, DATE_FLEXIBILITY, "exact"),
-    adults: count(body.adults, 1, MAX_ADULTS, 1),
+    adults,
     children,
     children_ages: children > 0 ? clean(body.childrenAges, "childrenAges") : "",
     budget_amount: budgetAmount === 0 ? null : budgetAmount,
@@ -264,7 +281,7 @@ export async function POST(request: Request) {
     party: optionalChoice(body.party, PARTY),
     vehicle: optionalChoice(body.vehicle, YES_NO),
     pets,
-    pets_count: pets === "" || pets === "none" ? null : count(body.petsCount, 1, MAX_PETS, 1),
+    pets_count: pets === "" || pets === "none" ? null : petsCount,
     pets_species: pets === "other" ? clean(body.petsSpecies, "petsSpecies") : "",
     smoking: optionalChoice(body.smoking, SMOKING),
     notes: message,
