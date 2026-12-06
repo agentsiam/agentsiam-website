@@ -26,7 +26,9 @@
  *    area, or when the house's area is not on the list. Out elsewhere.
  *
  * Also out, whatever the steps say: an owner already asked about the same renter on an
- * earlier lead, which the repeat warning exists for.
+ * earlier lead, which the repeat warning exists for. And never suggested at all, not even
+ * to fill a place: a house the caller says is refused, which is a pool row the blocked
+ * check refuses, because a save of that house would be refused too.
  *
  * Sorting compares the four grades in step order, so availability decides first and location
  * last; a tie goes to the cheaper stay. When fewer than five are left, the closest misses fill the places, each labelled with
@@ -365,8 +367,13 @@ export function rankPortfolio(input: {
   earlier: { leadId: string; candidates: Candidate[] }[];
   /** Beds24 calendars by site slug, for the houses that have one. */
   live: Record<string, LiveCalendar>;
+  /** Houses that may not be suggested, by key, with the reason. Graded like the rest, so
+   * the full list can say why, and never given a place in the five, not even as a near
+   * miss. */
+  refused?: ReadonlyMap<string, string>;
 }): Ranking {
   const { requirement, houses, shortlist, earlier, live } = input;
+  const refused = input.refused ?? new Map<string, string>();
   const nights = nightsOf(requirement);
   const budget = budgetOf(input.budget.amount, input.budget.unit, input.budget.currency, nights);
   const datesKnown = Boolean(requirement.checkIn && requirement.checkOut);
@@ -396,9 +403,10 @@ export function rankPortfolio(input: {
         location: locationStep(house, requirement),
       },
       excluded:
-        askedBefore.length > 0
+        refused.get(house.key) ??
+        (askedBefore.length > 0
           ? `already asked for the same renter on ${askedBefore.join(", ")}`
-          : "",
+          : ""),
       onShortlist: candidate,
       nearMiss: false,
       stayTotal: stayPrice(house, nights, calendar).total,
@@ -406,7 +414,7 @@ export function rankPortfolio(input: {
   });
 
   const all = [...graded].sort(compare);
-  const open = all.filter((pick) => pick.onShortlist === null);
+  const open = all.filter((pick) => pick.onShortlist === null && !refused.has(pick.house.key));
   const passing = open.filter((pick) => !isOut(pick));
   const misses = open
     .filter(isOut)

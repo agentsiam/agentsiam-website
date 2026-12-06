@@ -51,7 +51,7 @@ import {
 import { addDays, BEDS24_READY, getCalendar, nightsBetween } from "@/lib/beds24";
 import { areaBySlug } from "@/lib/areas";
 import { LOTUS_HOUSE, type Property } from "@/lib/property";
-import { unmatchableOutlets } from "@/lib/admin/blocked";
+import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
 import { isReadyToSend, missingForReady, type Candidate } from "@/lib/admin/types";
 
 /**
@@ -187,6 +187,34 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
   });
   const priceBook = await readPriceBook().catch(() => null);
   const fee = priceBook ? introductionFee(priceBook) : null;
+  // A pool house the blocked check refuses is never suggested, with the check a save of it
+  // makes, so a blocked operator's house cannot sit in the five with its owner message ready
+  // to copy while adding it is refused. When the list cannot be read nothing in the pool can
+  // be checked, so no pool house is suggested at all, the way no candidate can be saved.
+  const refused = new Map<string, string>();
+  if (blocked) {
+    const named: string[] = [];
+    for (const property of properties) {
+      const match = findBlockedPoolRow(blocked, property);
+      if (!match) continue;
+      refused.set(property.property_id, `refused by the blocked check: ${match.operator}`);
+      named.push(`${property.property_id} (${match.operator})`);
+    }
+    if (named.length > 0) {
+      poolProblem.push(
+        `Not suggested, because the blocked check refuses ${
+          named.length === 1 ? "this pool house" : "these pool houses"
+        }: ${named.join(", ")}.`,
+      );
+    }
+  } else if (properties.length > 0) {
+    for (const property of properties) {
+      refused.set(property.property_id, "the blocked list could not be read");
+    }
+    poolProblem.push(
+      "The blocked operators list could not be read, so no pool house can be checked against it and none is suggested. Reload the page to try again.",
+    );
+  }
   const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4}/g)].map((hit) => hit[0]);
   const earlier = await Promise.all(
     earlierIds.map(async (id) => ({
@@ -211,6 +239,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     shortlist: shortlist.candidates,
     earlier,
     live: await liveCalendars(requirement.checkIn, requirement.checkOut),
+    refused,
   });
   // The first photo of each pool house in the five, as a thumbnail to choose by eye. At most
   // five folder reads, each failing soft to no picture.
