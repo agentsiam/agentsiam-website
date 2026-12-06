@@ -58,7 +58,9 @@ check("an unknown role is refused", "error" in clean(records.CONTACT, { roles: "
 check("an unknown status is refused", "error" in clean(records.CONTACT, { status: "deleted" }));
 check("a phone number is taken", "changes" in clean(records.CONTACT, { phone: "+66 81 234 5678" }));
 check("words in the phone field are refused", "error" in clean(records.CONTACT, { phone: "call me" }));
-check("merged_into takes a contact ID only", "error" in clean(records.CONTACT, { merged_into: "L-0001" }));
+const mergedByHand = clean(records.CONTACT, { merged_into: "CT-0001", notes: "x" });
+check("merged_into is not written by hand, even with a contact ID", !("merged_into" in (mergedByHand.changes ?? {})), JSON.stringify(mergedByHand));
+check("merged_into is read only in the contact spec", records.CONTACT.fields.find((field) => field.key === "merged_into").readOnly === true);
 check("created_on is not written by a save", !("created_on" in (clean(records.CONTACT, { created_on: "2026-01-01" }).changes ?? {})));
 
 console.log("\nopportunity spec");

@@ -444,6 +444,7 @@ export const PROPERTY: RecordSpec = {
     },
     {
       title: "Owner and contact",
+      hint: "Who runs it and the handles found on the listing. A linked owner's own details are on their contact.",
       keys: ["property_id", "name", "run_by", "owner_lead_id", "contact_channel", "contact_handle", "line_id"],
     },
     {
@@ -860,6 +861,9 @@ export const CONTACT: RecordSpec = {
       key: "merged_into",
       label: "Merged into",
       kind: "text",
+      // Written by a merge, which re-points every reference; typed by hand it would point
+      // a contact away without moving its leads, so neither the form nor the agent API writes it.
+      readOnly: true,
       hint: "The contact this one was merged into",
       pattern: CONTACT_ID_PATTERN,
     },

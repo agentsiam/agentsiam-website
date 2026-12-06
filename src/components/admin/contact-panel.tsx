@@ -30,10 +30,12 @@ export function ContactPanel({ contact, title = "Contact" }: { contact: Contact;
           Edit contact details
         </Link>
       </div>
-      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5">
+      {/* Label above value on a phone, side by side from sm up: two columns at 390px squeezed
+          an email address into a third of the width and broke it mid-word. */}
+      <dl className="mt-3 grid grid-cols-1 gap-y-1.5 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">{label}</dt>
             <dd className="min-w-0 text-text wrap-anywhere">{value?.trim() ? value : <span className="text-muted">none</span>}</dd>
           </div>
         ))}
