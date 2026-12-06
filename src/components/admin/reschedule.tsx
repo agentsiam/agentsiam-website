@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { recount } from "@/components/admin/admin-nav";
 import { bangkokToday, proseDate, RESCHEDULE_CHOICES } from "@/lib/admin/dates";
 
 /**
@@ -59,6 +60,7 @@ export function QuickReschedule({
       });
       if (response.ok) {
         setMoved(proseDate(iso));
+        recount();
         router.refresh();
       } else {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
