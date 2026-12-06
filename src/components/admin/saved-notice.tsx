@@ -29,7 +29,11 @@ export function SavedNotice() {
         const url = new URL(window.location.href);
         url.searchParams.delete(SAVED_PARAM);
         url.searchParams.delete(ADDED_PARAM);
-        window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+        // No state of our own. Next.js keeps its router in step with a replaceState from the
+        // page and copies its own history state in, but it treats a call that already carries
+        // that state as one of its own and skips both: passing `window.history.state` here
+        // changed the address and left the notice reading the old one, on screen for good.
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
       },
       valid ? 5000 : 0,
     );
