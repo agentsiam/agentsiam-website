@@ -477,9 +477,19 @@ export function historyEntries(history: string): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-/** A dated line added to the end, because the CRM keeps history newest last. */
+/**
+ * A dated line added to the end, because the CRM keeps history newest last.
+ *
+ * The entry is made one line, and any run of pipes in it is cut to one. ` || ` is what
+ * separates the lines, so an entry carrying it read as a second line with whatever date the
+ * text after it gave itself, and showed as the latest history. Line breaks go too: the cell
+ * is read as dated lines joined by the separator, not as lines of text.
+ */
 export function appendHistory(history: string, entry: string): string {
-  const trimmed = entry.trim();
+  const trimmed = entry
+    .replace(/\s+/g, " ")
+    .replace(/\|{2,}/g, "|")
+    .trim();
   if (!trimmed) return history;
   const line = `${today()}: ${trimmed}`;
   return historyEntries(history).concat(line).join(HISTORY_SEPARATOR);
