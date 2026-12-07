@@ -244,9 +244,10 @@ export default async function HowItWorksPage({
           {t.c2WhyBody}
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {/* The objects carry pink themselves, so their ground is never pink. */}
           {why.map((card, i) => (
             <div key={card.title}>
-              <div className={`${["grad-sand", "grad-vermilion", "grad-pink"][i % 3]} relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
+              <div className={`${["grad-sand", "grad-vermilion", "grad-teal"][i % 3]} relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
                 <Image
                   src={card.art}
                   alt=""
