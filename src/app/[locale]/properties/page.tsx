@@ -350,7 +350,7 @@ export default async function PropertiesPage({
                   <span className="mt-5 px-1 font-display text-[16px] font-bold tracking-[-0.015em] sm:text-[20px]">{stay.title}</span>
                   <span className="mt-1.5 px-1 text-[13.5px] leading-relaxed text-body sm:text-[15px]">{stay.stay}</span>
                   <span className="mt-1 px-1 text-[12.5px] text-muted sm:text-[13.5px]">{stay.range}</span>
-                  <span className="mt-4 inline-flex items-center gap-2.5 px-1 text-[14px] font-semibold text-ink transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
+                  <span className="mt-4 inline-flex items-center gap-2.5 px-1 text-[14px] font-semibold text-text transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
                     {t.psStayCta}
                     <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-ink text-bg">
                       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
