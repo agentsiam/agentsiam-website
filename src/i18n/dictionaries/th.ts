@@ -266,7 +266,7 @@ export const th: Dictionary = {
   cardBedrooms: "{n} ห้องนอน",
   cardBath: "1 ห้องน้ำ",
   cardBaths: "{n} ห้องน้ำ",
-  kmToCentre: "{n} กม. จากใจกลางเมือง",
+  kmToCentre: "{n} กม. จากใจกลางเมือง (เส้นตรง)",
   oneProperty: "ที่พัก 1 แห่ง",
   nProperties: "ที่พัก {n} แห่ง",
   browseByArea: "เลือกดูตามย่าน",

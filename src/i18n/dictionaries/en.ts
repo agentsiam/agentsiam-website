@@ -297,7 +297,7 @@ export const en = {
   cardBedrooms: "{n} bedrooms",
   cardBath: "1 bath",
   cardBaths: "{n} baths",
-  kmToCentre: "{n} km to centre",
+  kmToCentre: "{n} km to centre, straight line",
   oneProperty: "1 place to stay",
   nProperties: "{n} places to stay",
   browseByArea: "Browse by neighbourhood",

@@ -269,7 +269,7 @@ export const zh: Dictionary = {
   cardBedrooms: "{n}间卧室",
   cardBath: "1间浴室",
   cardBaths: "{n}间浴室",
-  kmToCentre: "距市中心{n}公里",
+  kmToCentre: "距市中心直线{n}公里",
   oneProperty: "1处房源",
   nProperties: "{n}处房源",
   browseByArea: "按区域浏览",
