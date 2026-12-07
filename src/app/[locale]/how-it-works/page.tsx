@@ -244,9 +244,9 @@ export default async function HowItWorksPage({
           {t.c2WhyBody}
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {why.map((card) => (
+          {why.map((card, i) => (
             <div key={card.title}>
-              <div className="grad-sand relative flex aspect-square items-center justify-center overflow-hidden rounded-[24px]">
+              <div className={`${["grad-sand", "grad-vermilion", "grad-pink"][i % 3]} relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
                 <Image
                   src={card.art}
                   alt=""
@@ -276,7 +276,7 @@ export default async function HowItWorksPage({
           {t.c2ScopeIntro}
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
-          <div className="rounded-panel border border-hairline px-6.5 py-6">
+          <div className="rounded-panel bg-surface px-6.5 py-6">
             <h3 className="eyebrow v-eyebrow v-yes">{t.c2IncTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {included.map((item) => (
@@ -287,7 +287,7 @@ export default async function HowItWorksPage({
               ))}
             </ul>
           </div>
-          <div className="rounded-panel border border-hairline px-6.5 py-6">
+          <div className="rounded-panel bg-surface px-6.5 py-6">
             <h3 className="eyebrow v-eyebrow v-plus">{t.c2HkTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {housekeeping.map((item) => (
@@ -397,7 +397,7 @@ export default async function HowItWorksPage({
             <a
               key={need.title}
               href={FORM}
-              className="rounded-panel border border-hairline px-6.5 py-5.5 hover:border-ink"
+              className="rounded-panel bg-surface px-6.5 py-5.5 transition-colors hover:bg-sand"
             >
               <h3 className="font-display text-[18px] font-bold tracking-[-0.015em]">
                 {need.title} →
@@ -422,7 +422,7 @@ export default async function HowItWorksPage({
 
       {/* shape: contact-form -- the conversion: the owner form, on the page, with what happens next. */}
       <section id="owner-form" className="mx-auto max-w-(--container-prose) scroll-anchor px-5 pt-16">
-        <div className="rounded-panel border border-hairline px-6 py-9 sm:px-10">
+        <div className="rounded-panel bg-surface px-6 py-9 sm:px-10">
           <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">
             {t.c2CloseTitle}
           </h2>
@@ -436,7 +436,7 @@ export default async function HowItWorksPage({
               homeHref={href("/")}
               privacyHref={href("/privacy-policy")}
             />
-            <aside className="rounded-panel bg-surface p-6">
+            <aside className="rounded-panel bg-white p-6">
               <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
                 {t.whatHappensNext}
               </h3>
