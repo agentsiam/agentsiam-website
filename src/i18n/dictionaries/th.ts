@@ -1596,6 +1596,4 @@ export const th: Dictionary = {
   psSegWinterStay: "ประมาณสองเดือน ช่วงพฤศจิกายนถึงกุมภาพันธ์",
   psSegFamilyTitle: "ลองมาใช้ชีวิตที่นี่กับครอบครัว",
   psSegFamilyStay: "สามถึงสี่เดือน หรือหนึ่งภาคเรียน",
-  psUnitMonth: "เดือน",
-  psUnitMonths: "เดือน",
 };

@@ -1835,10 +1835,6 @@ export const en = {
   // Family segment: families relocating or trying the city, often with children in international school.
   psSegFamilyTitle: "Trying the city as a family",
   psSegFamilyStay: "Three to four months, or a school term",
-  // Under a large numeral on the stay cards: 1 month.
-  psUnitMonth: "month",
-  // Under a large numeral on the stay cards: 2 months.
-  psUnitMonths: "months",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

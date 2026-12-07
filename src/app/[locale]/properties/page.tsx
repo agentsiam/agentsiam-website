@@ -184,10 +184,10 @@ export default async function PropertiesPage({
   // reversed to run shortest stay first. The title names the person, the line under it the
   // stay that segment takes, and the dates are one example of it starting soon.
   const SEGMENT_COPY = {
-    short: { title: t.psSegShortTitle, stay: t.psSegShortStay, unit: t.nights },
-    remote: { title: t.psSegRemoteTitle, stay: t.psSegRemoteStay, unit: t.psUnitMonth },
-    winter: { title: t.psSegWinterTitle, stay: t.psSegWinterStay, unit: t.psUnitMonths },
-    family: { title: t.psSegFamilyTitle, stay: t.psSegFamilyStay, unit: t.psUnitMonths },
+    short: { title: t.psSegShortTitle, stay: t.psSegShortStay },
+    remote: { title: t.psSegRemoteTitle, stay: t.psSegRemoteStay },
+    winter: { title: t.psSegWinterTitle, stay: t.psSegWinterStay },
+    family: { title: t.psSegFamilyTitle, stay: t.psSegFamilyStay },
   };
   const stays = upcomingStays(new Date()).map((stay) => ({
     ...stay,
@@ -526,10 +526,10 @@ function upcomingStays(now: Date) {
       );
 
   return [
-    { key: "short", count: 2, from: iso(friday), to: iso(plusDays(friday, 2)) },
-    { key: "remote", count: 1, from: iso(monday), to: iso(plusMonths(monday, 1)) },
-    { key: "winter", count: 2, from: iso(winterStart), to: iso(plusMonths(winterStart, 2)) },
-    { key: "family", count: 3, from: iso(monday), to: iso(plusMonths(monday, 3)) },
+    { key: "short", from: iso(friday), to: iso(plusDays(friday, 2)) },
+    { key: "remote", from: iso(monday), to: iso(plusMonths(monday, 1)) },
+    { key: "winter", from: iso(winterStart), to: iso(plusMonths(winterStart, 2)) },
+    { key: "family", from: iso(monday), to: iso(plusMonths(monday, 3)) },
   ] as const;
 }
 

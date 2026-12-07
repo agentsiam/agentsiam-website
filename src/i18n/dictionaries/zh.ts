@@ -1596,6 +1596,4 @@ export const zh: Dictionary = {
   psSegWinterStay: "约两个月，11月至次年2月",
   psSegFamilyTitle: "全家来清迈试住",
   psSegFamilyStay: "三到四个月，或一个学期",
-  psUnitMonth: "个月",
-  psUnitMonths: "个月",
 };
