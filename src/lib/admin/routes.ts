@@ -68,12 +68,6 @@ export function adminClientPath(clientId: string): string {
   return `${ADMIN_CLIENTS}/${clientId}`;
 }
 
-/** The renter lead's own row, which is edited on a page of its own rather than inline, so
- * the shortlist stays the thing the lead page is about. */
-export function adminLeadEditPath(leadId: string): string {
-  return `/admin/leads/${leadId}/edit`;
-}
-
 /** The form for a row that does not exist yet. Shares the value of NEW_CANDIDATE because
  * both reserve the same word in a path, and neither `L-0001` nor a property-name slug can
  * ever be "new". */

@@ -5,12 +5,14 @@ import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { GapsPanel } from "@/components/admin/readiness";
 import { renterGaps } from "@/lib/admin/readiness";
-import {
-  adminCandidatePath,
-  adminLeadEditPath,
-  adminLeadPath,
-  NEW_CANDIDATE,
-} from "@/lib/admin/routes";
+import { ADMIN_TODAY, adminCandidatePath, adminLeadPath, NEW_CANDIDATE } from "@/lib/admin/routes";
+import { Highlights } from "@/components/admin/highlights";
+import { ChannelTag } from "@/components/admin/mine-switch";
+import { QueueBar } from "@/components/admin/queue-bar";
+import { RowForm } from "@/components/admin/row-form";
+import { nextInQueue, readQueue } from "@/lib/admin/queue";
+import { isoDay } from "@/lib/admin/readiness";
+import { todayInBangkok } from "@/lib/cleaning/document";
 import {
   LEAD_ID,
   LEADS_FILE,
@@ -23,6 +25,7 @@ import {
   readPriceBook,
   readProperties,
   readShortlist,
+  readStageGuide,
   storeProblem,
 } from "@/lib/admin/store";
 import {
@@ -36,8 +39,7 @@ import {
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import { RENTER } from "@/lib/admin/records";
-import { proseDates } from "@/lib/admin/dates";
-import { NextStepEditor } from "@/components/admin/next-step-editor";
+import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
@@ -47,6 +49,12 @@ import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/
 
 /**
  * One renter lead and the houses offered to it.
+ *
+ * Laid out as an owner lead is: the facts that decide the next call in one row under the name,
+ * main channel first, then the gaps, then the row itself as a form in its sections, Next step,
+ * Contact, What they need and Source. Below that come the houses offered and where the lead
+ * came from. The row used to be edited on a page of its own, which left the lead page with no
+ * contact details and no main channel (Paul, 07/12/2026).
  *
  * The lead's own facts are read from renter-leads.csv and shown as they are written there,
  * including the requirements cell, because that cell is what the candidates have to answer
@@ -76,7 +84,13 @@ function statusTone(candidate: Candidate): string {
   return "bg-surface-2 text-muted";
 }
 
-export default async function LeadPage({ params }: { params: Promise<{ leadId: string }> }) {
+export default async function LeadPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ leadId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
   const { leadId } = await params;
   if (!LEAD_ID.test(leadId)) notFound();
@@ -232,74 +246,96 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     );
   }
 
-  const optionsOf = (key: string) => RENTER.fields.find((field) => field.key === key)?.options ?? [];
-  const need: Array<[string, string]> = [
-    ["Dates", proseDates(lead.dates_requested)],
-    ["Nights", lead.nights],
-    ["Guests", lead.guests],
-    ["Area wanted", lead.area_wanted],
-    ["Budget", lead.budget_thb || "not stated"],
-  ];
+  const stageGuide = await readStageGuide();
+  const queue = readQueue(await searchParams);
+
+  // The one channel we use with them, and the handle to use on it where the row holds one.
+  // Phone and WhatsApp numbers are never on the row: they stay in the mailbox the enquiry
+  // came to, so that is where the page points.
+  const channel = (lead.main_channel ?? "").trim();
+  const reachAt = (() => {
+    const email = (lead.email ?? "").trim();
+    const lineId = (lead.line_id ?? "").trim();
+    if (channel === "email") return email || null;
+    if (channel.startsWith("LINE")) return lineId ? `LINE ID ${lineId}` : lead.line_user_id ? "LINE user ID on the row" : null;
+    if (channel === "WhatsApp" || channel === "phone") return "the number in the mailbox the enquiry came to";
+    return email || (lineId ? `LINE ID ${lineId}` : null);
+  })();
+  const todayHere = todayInBangkok();
+  const receivedDay = isoDay(lead.received_date);
+  const receivedAgo = receivedDay ? agoWords(receivedDay, todayHere) : "";
+  const sent = shortlist.candidates.filter((candidate) => candidate.status === "sent to guest").length;
+
+  const origin: Array<[string, string]> = inquiry
+    ? [
+        ["Received", proseDates(inquiry.received_on ?? "")],
+        ["Form page", inquiry.from_page ?? ""],
+        ["House enquired about", inquiry.property_name || "none, an open requirement"],
+        ["Routing", inquiry.routing ?? ""],
+        ["Found us via", inquiry.found_via ?? ""],
+        ["Channels they offered", (inquiry.contact_channels ?? []).join(", ")],
+        ["Reply in", inquiry.reply_language ?? ""],
+        ["Wrote in", inquiry.wrote_in ?? ""],
+        ["May pass to an owner", inquiry.consent_to_pass_to_owner ?? ""],
+        ["Earlier enquiries", inquiry.repeat_of ?? ""],
+      ]
+    : [];
 
   return (
     <>
-      <div className="flex flex-wrap items-baseline gap-x-3">
-        <h1
-          className="text-xl font-semibold text-text"
-          style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-        >
-          {lead.lead_id} {lead.name}
-        </h1>
-        <Link
-          href={adminLeadEditPath(leadId)}
-          className="text-xs text-primary hover:underline"
-        >
-          Edit this lead
-        </Link>
-      </div>
+      {queue ? <QueueBar queue={queue} /> : null}
+      <h1
+        className="text-xl font-semibold text-text"
+        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
+      >
+        {lead.lead_id} {lead.name}
+      </h1>
       <SharedIdNotice id={leadId} file={RENTER.file} lines={sharedLines} />
       <LineLink userId={lead.line_user_id} />
+      <Highlights
+        items={[
+          { label: "Main channel", value: <ChannelTag channel={channel} /> },
+          {
+            label: "Reach them at",
+            value: reachAt ? (
+              <span className="wrap-anywhere">{reachAt}</span>
+            ) : (
+              <span className="text-muted">{channel ? "not on the row" : "set the main channel first"}</span>
+            ),
+          },
+          {
+            label: "Received",
+            value:
+              receivedDay && receivedAgo ? (
+                <>
+                  {receivedAgo} <span className="text-xs text-muted">{proseDate(receivedDay)}</span>
+                </>
+              ) : (
+                <span className="text-muted">not recorded</span>
+              ),
+          },
+          {
+            label: "Houses offered",
+            value:
+              shortlist.candidates.length === 0 ? (
+                <span className="text-muted">none yet</span>
+              ) : (
+                `${shortlist.candidates.length}, ${sent} sent`
+              ),
+          },
+        ]}
+      />
       <GapsPanel gaps={renterGaps(lead)} row={lead} />
 
-      <section className="mt-5 rounded-panel border border-sand bg-bg p-5 text-sm shadow-[inset_4px_0_0_var(--color-sand)]">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-          Next step
-          <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold text-deep-gold">
-            Do this next
-          </span>
-        </h2>
-        <NextStepEditor
-          // Drawn again from the file when the page refreshes with a change saved elsewhere.
-          key={[lead.stage, lead.owner, lead.next_action, lead.next_action_date, lead.lost_reason].join("\u0001")}
-          id={lead.lead_id}
-          saved={{
-            stage: lead.stage ?? "",
-            owner: lead.owner ?? "",
-            next_action: lead.next_action ?? "",
-            next_action_date: lead.next_action_date ?? "",
-            lost_reason: lead.lost_reason ?? "",
-          }}
-          stages={optionsOf("stage")}
-          people={optionsOf("owner")}
-          lostReasons={optionsOf("lost_reason")}
-        />
-      </section>
-
-      <section className="mt-4 rounded-panel border border-hairline bg-bg p-5 text-sm">
-        <h2 className="text-base font-semibold text-text">What they need</h2>
-        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-3">
-          {need.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-xs font-semibold text-muted">{label}</dt>
-              <dd className="text-text">{value}</dd>
-            </div>
-          ))}
-          <div className="sm:col-span-3">
-            <dt className="text-xs font-semibold text-muted">Requirements, in their words</dt>
-            <dd className="whitespace-pre-line text-text">{lead.requirements}</dd>
-          </div>
-        </dl>
-      </section>
+      <RowForm
+        spec={RENTER}
+        values={lead as unknown as Record<string, string>}
+        isNew={false}
+        backTo={queue ? ADMIN_TODAY : adminLeadPath(leadId)}
+        newRowBase="/admin/leads"
+        afterSave={queue ? nextInQueue(queue) : undefined}
+        stageGuide={stageGuide}
+      />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -429,6 +465,23 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
             ))}
           </ul>
         </div>
+      ) : null}
+
+      {origin.length > 0 ? (
+        <section className="mt-8">
+          <h2 className="text-sm font-semibold text-text">Where this lead came from</h2>
+          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+            {origin.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="text-muted">{label}</dt>
+                <dd className="min-w-0 text-text wrap-anywhere">{value || <span className="text-muted">none</span>}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-xs text-muted">
+            From the enquiry as it arrived, kept in inquiries/ beside the lead file.
+          </p>
+        </section>
       ) : null}
 
       <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
