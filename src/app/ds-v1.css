@@ -240,3 +240,7 @@
 
 .c-w3 .tile-stat { font-size: 36px; }
 .c-w3 .tile-stat.xl { font-size: 48px; }
+
+/* The A circle CTA in the blue and pink pairing: pink pill, blue label. */
+.pill-arrow.pink .pill-body, .pill-arrow.pink .pill-tip { background: var(--color-pink); color: var(--color-as-blue); }
+.pill-arrow.white .pill-body, .pill-arrow.white .pill-tip { background: #fff; color: var(--color-text); }
