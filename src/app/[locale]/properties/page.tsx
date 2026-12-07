@@ -347,7 +347,7 @@ export default async function PropertiesPage({
                   }
                   className="group flex h-full flex-col text-left"
                 >
-                  <span className="grad-sun flex aspect-square items-center justify-center rounded-[28px] sm:rounded-[40px]">
+                  <span className="grad-sun flex aspect-square items-center justify-center rounded-[28px] sm:rounded-panel">
                     <Image
                       src={SEGMENT_OBJECT[stay.key]}
                       alt=""
@@ -387,7 +387,7 @@ export default async function PropertiesPage({
           <ul className="mt-9 grid gap-x-6 gap-y-10 md:grid-cols-3">
             {why.map((item) => (
               <li key={item.title}>
-                <div aria-hidden="true" className="grad-sky flex aspect-[16/11] items-center justify-center rounded-[28px] sm:rounded-[40px]">
+                <div aria-hidden="true" className="grad-sky flex aspect-[16/11] items-center justify-center rounded-[28px] sm:rounded-panel">
                   <Image src={item.object} alt="" sizes="(min-width: 768px) 240px, 60vw" className="h-[78%] w-auto" />
                 </div>
                 <h3 className="mt-5 px-1 font-display text-[19px] font-bold tracking-[-0.015em] sm:text-[20px]">{item.title}</h3>

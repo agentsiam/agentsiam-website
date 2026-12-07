@@ -120,7 +120,13 @@
     ui-monospace, Menlo, monospace;
 
   /* 16px cards and panels, 12px inner boxes, 999px pills. */
-  --radius-panel: 16px;
+  /* The radius scale (design system v1). Every standalone card, panel, band and tile is
+     28px; a card nested inside one is 20px; form fields, inner images and small boxes are
+     12px; chips 8px; every button and pill fully round. A form with a single field and its
+     button side by side, like the newsletter signup, is the one place a field is fully round. Nested corners follow
+     inner = outer - padding, so they run parallel. */
+  --radius-panel: 28px;
+  --radius-inner: 20px;
   --radius-box: 12px;
 
   /* Content max-widths: 1440px for chrome and full-bleed sections, 1080px for prose.
@@ -795,4 +801,15 @@ main:has(.guest-ground) {
 /* The default chip is Surface on white. Inside a guest page that would be white on white. */
 .guest-ground .icon-chip:not(.icon-chip-ink):not(.icon-chip-sand) {
   background: var(--color-guest-ground);
+}
+
+
+/* Date fields on iOS Safari carry a native minimum width that pushed them past the form's
+   edge on a phone; this lets them take the field's width like every other input. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
 }

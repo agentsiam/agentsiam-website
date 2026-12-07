@@ -94,7 +94,7 @@ export function ReviewForm({
   }
 
   const field =
-    "mt-1.5 w-full rounded-[12px] border border-hairline bg-bg px-3.5 py-3 text-[15px] focus:border-primary focus:outline-none";
+    "mt-1.5 w-full rounded-box border border-hairline bg-bg px-3.5 py-3 text-[15px] focus:border-primary focus:outline-none";
 
   return (
     <form onSubmit={submit} className="mt-8 flex flex-col gap-6" noValidate>

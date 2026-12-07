@@ -19,7 +19,7 @@
 .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
 .feature-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 760px) { .feature-grid, .feature-grid.three { grid-template-columns: 1fr; } }
-.feature-card { position: relative; overflow: hidden; border-radius: 24px; padding: 1.5rem;
+.feature-card { position: relative; overflow: hidden; border-radius: 28px; padding: 1.5rem;
   display: flex; flex-direction: column; gap: 1.1rem; min-height: 230px; color: var(--color-text); }
 .feature-card h4 { font-family: var(--font-headline); font-weight: 800; font-size: 21px; line-height: 1.1;
   letter-spacing: -0.01em; text-transform: uppercase; margin: 0; color: var(--color-text); text-wrap: balance; }
@@ -113,7 +113,7 @@
 .photo-band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.72) 50%, rgba(10,10,10,0.25) 100%); }
 .photo-band > * { position: relative; z-index: 1; }
 .photo-band .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.glass-dark { border-radius: 24px; background: rgba(255,255,255,0.10); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); color: #fff; padding: 22px 24px; }
+.glass-dark { border-radius: 20px; background: rgba(255,255,255,0.10); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); color: #fff; padding: 22px 24px; }
 .glass-dark h4 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0 0 8px; color: #fff; }
 .glass-dark p { color: rgba(255,255,255,0.86); font-size: 14px; line-height: 1.55; margin: 0; }
 .promo-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; background: var(--color-black); color: #fff; padding: 16px 24px; }
@@ -272,4 +272,11 @@
 .pill-arrow .pill-body { min-width: 0; }
 @media (max-width: 640px) {
   .pill-arrow .pill-body { height: auto; min-height: 52px; padding: 0.7rem 1.25rem; white-space: normal; line-height: 1.25; }
+}
+
+/* A form card sitting inside another card: 20px corners (inner = outer minus padding), and on a
+   phone it drops its own card so every field runs the outer panel's full width. */
+.rounded-panel form.rounded-panel, .pair form.rounded-panel { border-radius: var(--radius-inner); }
+@media (max-width: 639px) {
+  .rounded-panel form.rounded-panel, .pair form.rounded-panel { border: 0; border-radius: 0; padding: 0; }
 }

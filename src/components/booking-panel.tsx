@@ -183,7 +183,7 @@ function clearStoredPayment(): void {
 }
 
 const field =
-  "rounded-lg border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink aria-[invalid=true]:border-deep-red";
+  "rounded-box border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink aria-[invalid=true]:border-deep-red";
 
 /** Disabled fill, from the muted token rather than a hex. */
 const disabledFill = "disabled:cursor-not-allowed disabled:bg-muted/40";

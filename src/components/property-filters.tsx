@@ -40,7 +40,7 @@ import {
 // 44px minimum on every control. Below that a filter bar is a thing you aim at rather than
 // tap, and this one is the only way into five of the six filters.
 const field =
-  "min-h-11 rounded-lg border-[1.5px] border-hairline bg-bg px-3 py-2.5 text-sm outline-none focus-visible:border-ink";
+  "min-h-11 rounded-box border-[1.5px] border-hairline bg-bg px-3 py-2.5 text-sm outline-none focus-visible:border-ink";
 
 /** One segment of the desktop search pill: a small label over its control. */
 const segment =

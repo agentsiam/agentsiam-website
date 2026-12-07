@@ -27,7 +27,7 @@ import { CONTACT_EMAIL, EMAIL_PATTERN } from "@/lib/site";
  */
 
 const field =
-  "rounded-lg border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink";
+  "rounded-box border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink";
 
 function Chip({
   label,
