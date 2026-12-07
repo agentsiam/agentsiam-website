@@ -105,20 +105,17 @@ export function PropertyTile({
     >
       <div className="relative">
         {photo ? (
-          <div className="a-corner aspect-4/3 !min-h-0 !rounded-box">
-            {/* Design system v1: the A from the wordmark bitten from the corner, on yellow. */}
-            <div className="img">
-              <Image
-                src={photo.src}
-                alt={photo.alt || property.title}
-                lang="en"
-                placeholder="blur"
-                priority={priority}
-                fill
-                sizes={wide ? "(min-width: 640px) 320px, 100vw" : "(min-width: 900px) 380px, 100vw"}
-                className="object-cover"
-              />
-            </div>
+          <div className="relative aspect-4/3 overflow-hidden rounded-box">
+            <Image
+              src={photo.src}
+              alt={photo.alt || property.title}
+              lang="en"
+              placeholder="blur"
+              priority={priority}
+              fill
+              sizes={wide ? "(min-width: 640px) 320px, 100vw" : "(min-width: 900px) 380px, 100vw"}
+              className="object-cover"
+            />
           </div>
         ) : (
           /* aria-hidden: the fill is doing graphic work and the real heading sits below
