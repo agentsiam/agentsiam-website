@@ -273,3 +273,10 @@
 @media (max-width: 640px) {
   .pill-arrow .pill-body { height: auto; min-height: 52px; padding: 0.7rem 1.25rem; white-space: normal; line-height: 1.25; }
 }
+
+/* A form card sitting inside another card: 20px corners (inner = outer minus padding), and on a
+   phone it drops its own card so every field runs the outer panel's full width. */
+.rounded-panel form.rounded-panel, .pair form.rounded-panel { border-radius: var(--radius-inner); }
+@media (max-width: 639px) {
+  .rounded-panel form.rounded-panel, .pair form.rounded-panel { border: 0; border-radius: 0; padding: 0; }
+}
