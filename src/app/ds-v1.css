@@ -1,0 +1,242 @@
+
+/* ---- Design system v1 components (07/12/2026), mirrored from the AgentSiam design system.
+   Classes match the design system so a section can be lifted from it unchanged. ---- */
+/* Glass pill: the liquid-glass label. Translucent white, blurred and saturated behind,
+   a bright top edge, a soft inner sheen and a soft outer drop. One recipe on every ground. */
+.glass-pill {
+  display: inline-block; width: fit-content; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.04em; line-height: 1.4;
+  padding: 0.4em 0.85em; color: var(--color-text);
+  background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.68) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.65);
+  box-shadow: 0 6px 16px rgba(49,33,10,0.22), 0 1px 2px rgba(49,33,10,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -6px 10px -6px rgba(255,255,255,0.4);
+}
+
+/* Feature card: a statement card in a two-column grid, alternating real photography,
+   colour-to-white gradients and ink. Unbounded caps headline, glass pill on top. */
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.feature-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 760px) { .feature-grid, .feature-grid.three { grid-template-columns: 1fr; } }
+.feature-card { position: relative; overflow: hidden; border-radius: 24px; padding: 1.5rem;
+  display: flex; flex-direction: column; gap: 1.1rem; min-height: 230px; color: var(--color-text); }
+.feature-card h4 { font-family: var(--font-headline); font-weight: 800; font-size: 21px; line-height: 1.1;
+  letter-spacing: -0.01em; text-transform: uppercase; margin: 0; color: var(--color-text); text-wrap: balance; }
+.feature-card p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--color-body); }
+.feature-more { display: inline-flex; align-items: center; gap: 0.6em; font-family: var(--font-mono);
+  font-size: 12px; font-weight: 500; margin-top: auto; color: inherit; text-decoration: none; }
+.feature-card.on-photo { background-size: cover; background-position: center; color: #fff; }
+.feature-card.on-photo::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(74,58,38,0.12) 0%, rgba(74,58,38,0.72) 100%); }
+.feature-card.on-photo > * { position: relative; z-index: 1; }
+.feature-card.on-ink { background: var(--color-ink); color: #fff; }
+.feature-card.on-photo h4, .feature-card.on-ink h4 { color: var(--color-gold-on-ink); }
+.feature-card.on-photo p, .feature-card.on-ink p { color: rgba(255,255,255,0.82); }
+.feature-card.on-photo .arrow-circle, .feature-card.on-ink .arrow-circle { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Colour pairings: each ground with the text, highlight, pill and link that go with it.
+   Apply .pair-<name> to a band, panel or card. Inside it: .hl for the highlighted phrase,
+   .pair-pill for the action, .pair-link for the secondary link. */
+.pair { border-radius: 28px; padding: 28px 26px 30px; font-family: var(--font-body); }
+.pair h3 { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 10px; }
+.pair p { font-size: 14.5px; line-height: 1.6; margin: 0 0 18px; max-width: 520px; }
+.pair .pair-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.pair-pill { display: inline-block; border-radius: 999px; padding: 0.8rem 1.5rem; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.pair-link { font-weight: 600; font-size: 0.9375rem; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.pair-link:hover { text-decoration-color: currentColor; }
+.pair .eyebrow { color: inherit; }
+
+/* 1. Brown and yellow: the house pairing. */
+.pair-brown { background: var(--color-ink); color: #fff; }
+.pair-brown .eyebrow, .pair-brown .hl { color: var(--color-sand); }
+.pair-brown .pair-pill { background: var(--color-sand); color: var(--color-text); }
+.pair-brown .pair-link { color: #fff; text-decoration-color: var(--color-sand); }
+
+/* 2. Blue and pink: the one way AS blue carries an area. One per page at most. */
+.pair-blue { background: var(--color-as-blue); color: #fff; }
+.pair-blue .eyebrow, .pair-blue .hl { color: var(--color-pink); }
+.pair-blue .pair-pill { background: var(--color-pink); color: var(--color-as-blue); }
+.pair-blue .pair-link { color: #fff; text-decoration-color: var(--color-pink); }
+
+/* 3. Pink and blue: the soft side of the same pairing. */
+.pair-pink { background: var(--color-pink); color: var(--color-text); }
+.pair-pink .hl { color: var(--color-as-blue); }
+.pair-pink .pair-pill { background: var(--color-as-blue); color: #fff; }
+.pair-pink .pair-link { color: var(--color-text); text-decoration-color: var(--color-text); }
+
+/* 4. Yellow and brown: warm on warm. */
+.pair-sand { background: var(--color-sand); color: var(--color-text); }
+.pair-sand .hl { background: var(--color-surface); border-radius: 6px; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pair-sand .pair-pill { background: var(--color-ink); color: #fff; }
+.pair-sand .pair-link { color: var(--color-text); text-decoration-color: var(--color-ink); }
+
+/* 5. Sky and yellow: the renter pairing. */
+.pair-sky { background: var(--color-sky); color: var(--color-text); }
+.pair-sky .hl { background: var(--color-sand); border-radius: 6px; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pair-sky .pair-pill { background: var(--color-ink); color: #fff; }
+.pair-sky .pair-link { color: var(--color-text); text-decoration-color: var(--color-text); }
+
+/* 6. Green and yellow: the owner pairing. */
+.pair-green { background: var(--color-green); color: var(--color-text); }
+.pair-green .hl { background: var(--color-sand); border-radius: 6px; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pair-green .pair-pill { background: var(--color-ink); color: #fff; }
+.pair-green .pair-link { color: var(--color-text); text-decoration-color: var(--color-text); }
+
+/* 7. Teal and pink: gradient only, never solid. */
+.pair-teal { background: linear-gradient(178deg, #00b4b1 0%, #00b4b1 22%, #ffffff 72%); color: var(--color-text); }
+.pair-teal .hl { background: var(--color-pink); border-radius: 6px; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pair-teal .pair-pill { background: var(--color-ink); color: #fff; }
+.pair-teal .pair-link { color: var(--color-text); text-decoration-color: var(--color-teal); }
+
+/* 8. White: the default ground. */
+.pair-white { background: #fff; color: var(--color-text); border: 1px solid var(--color-hairline); }
+.pair-white .hl { background: var(--color-sand); border-radius: 6px; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pair-white .pair-pill { background: var(--color-ink); color: #fff; }
+.pair-white .pair-link { color: var(--color-text); text-decoration-color: var(--color-teal); }
+
+/* The black stage. Black is allowed in exactly these shapes: a stage for a silver object,
+   a dark-photo panel, a frosted card on a dark photo, and the promotion strip. Headlines
+   in yellow caps, copy in white, actions as a white or yellow pill with an arrow circle. */
+.black-stage { position: relative; overflow: hidden; border-radius: 28px; background: var(--color-black); color: #fff; padding: 40px 36px; }
+.black-stage h3, .photo-band h3 { font-family: var(--font-headline); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; color: var(--color-sand); margin: 0 0 14px; font-size: 30px; }
+.black-stage p, .photo-band p { color: rgba(255,255,255,0.86); font-size: 15px; line-height: 1.6; margin: 0 0 20px; max-width: 520px; }
+.black-stage.split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; }
+@media (max-width: 760px) { .black-stage.split { grid-template-columns: 1fr; } }
+.silver-text { background: linear-gradient(180deg, #f4f6f8 0%, #c9d0d7 45%, #8e98a3 70%, #e9edf1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pill-arrow { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+.pill-arrow .pill-body { display: inline-flex; align-items: center; height: 52px; box-sizing: border-box; border-radius: 999px; padding: 0 1.5rem; font-weight: 600; font-size: 0.9375rem; line-height: 1; }
+.pill-arrow .pill-tip { width: 52px; height: 52px; box-sizing: border-box; flex: none; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.pill-arrow.white .pill-body, .pill-arrow.white .pill-tip { background: #fff; color: var(--color-black); }
+.pill-arrow.yellow .pill-body, .pill-arrow.yellow .pill-tip { background: var(--color-sand); color: var(--color-black); }
+.photo-band { position: relative; overflow: hidden; border-radius: 28px; background-size: cover; background-position: center; color: #fff; padding: 44px 40px; }
+.photo-band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.72) 50%, rgba(10,10,10,0.25) 100%); }
+.photo-band > * { position: relative; z-index: 1; }
+.photo-band .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.glass-dark { border-radius: 24px; background: rgba(255,255,255,0.10); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255,255,255,0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35); color: #fff; padding: 22px 24px; }
+.glass-dark h4 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0 0 8px; color: #fff; }
+.glass-dark p { color: rgba(255,255,255,0.86); font-size: 14px; line-height: 1.55; margin: 0; }
+.promo-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; background: var(--color-black); color: #fff; padding: 16px 24px; }
+.promo-strip .big { font-family: var(--font-headline); font-weight: 800; font-size: 34px; line-height: 1; }
+.promo-strip .tag { font-family: var(--font-headline); font-weight: 800; font-size: 12px; text-transform: uppercase; color: var(--color-sand); letter-spacing: 0.02em; }
+.promo-strip strong { display: block; font-family: var(--font-display); font-size: 16px; }
+.promo-strip span.sub { font-size: 14px; color: rgba(255,255,255,0.82); }
+
+/* Collage: a grid of rounded tiles that alternates photographs and colour-to-white
+   gradients, one statement per tile. 12 columns, 18px gaps, every tile at radius-band. */
+.collage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 132px; gap: 18px; width: 100%; }
+.collage > * { border-radius: 28px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 26px 26px 28px; }
+.c-w3 { grid-column: span 3; } .c-w4 { grid-column: span 4; } .c-w5 { grid-column: span 5; } .c-w6 { grid-column: span 6; } .c-w7 { grid-column: span 7; } .c-w8 { grid-column: span 8; } .c-w9 { grid-column: span 9; }
+.c-h2 { grid-row: span 2; } .c-h3 { grid-row: span 3; }
+@media (max-width: 760px) { .collage { grid-template-columns: 1fr; grid-auto-rows: auto; } .collage > * { grid-column: auto !important; grid-row: auto !important; min-height: 240px; } }
+.tile-photo { background-size: cover; background-position: center; color: #fff; }
+.tile-photo.has-text::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,10,0.05) 30%, rgba(10,10,10,0.72) 100%); }
+.tile-photo > * { position: relative; z-index: 1; }
+.tile-grad { color: var(--color-text); }
+.tile-grad.sand { background: linear-gradient(180deg, #fef76a 0%, #fbf7c9 45%, #f7f9fa 100%); }
+.tile-grad.sky { background: linear-gradient(180deg, #9fc3df 0%, #d6e6f2 50%, #f7f9fa 100%); }
+.tile-grad.pink { background: linear-gradient(180deg, #f7acc6 0%, #fbd9e6 50%, #f7f9fa 100%); }
+.tile-grad.green { background: linear-gradient(180deg, #8fcba7 0%, #d3ecdd 50%, #f7f9fa 100%); }
+.tile-stat { font-family: var(--font-headline); font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; font-size: 64px; display: flex; align-items: center; gap: 14px; margin: 0; }
+.tile-grad .tile-stat { font-size: 44px; }
+.tile-head { font-family: var(--font-headline); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.02; font-size: 26px; margin: 0 0 10px; }
+.tile-photo .tile-head { color: var(--color-sand); }
+.tile-copy { font-size: 14.5px; line-height: 1.55; margin: 8px 0 0; max-width: 440px; }
+.tile-photo .tile-copy { color: rgba(255,255,255,0.9); }
+.tile-grad .tile-copy { color: var(--color-body); }
+
+/* Quote split: a gradient quote panel beside a photograph cut by a curved chevron on yellow. */
+.quote-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; background: #fff; border-radius: calc(28px + 12px); padding: 12px; box-shadow: 0 10px 40px rgba(49,33,10,0.06); }
+@media (max-width: 760px) { .quote-split { grid-template-columns: 1fr; } }
+.quote-split .q { border-radius: 28px; background: linear-gradient(180deg, #fef76a 0%, #fbf7c9 40%, #f7f9fa 100%); padding: 40px 40px 36px; display: flex; flex-direction: column; gap: 16px; }
+.quote-split .q blockquote { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; color: var(--color-text); }
+.quote-split .q p { margin: 0; color: var(--color-body); font-size: 15px; line-height: 1.6; }
+.quote-split .q .who { font-weight: 600; color: var(--color-text); }
+.quote-split .ph { position: relative; border-radius: 28px; background: var(--color-sand); overflow: hidden; min-height: 320px; }
+
+.rating-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; border-radius: 999px; background: rgba(255,255,255,0.7); padding: 6px 12px; font-weight: 600; font-size: 14px; color: var(--color-text); }
+.pill-arrow.ink .pill-body, .pill-arrow.ink .pill-tip { background: var(--color-ink); color: #fff; }
+
+/* The CTA's circle carries the A from the AgentSiam wordmark, never an arrow. The glyph is
+   drawn from the filed wordmark's own A path and takes the circle's text colour. */
+.pill-arrow .pill-tip { font-size: 0; }
+.pill-arrow .pill-tip::before { content: ""; width: 26px; height: 21px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* The A crop. Any photograph takes the shape of the A from the wordmark in the browser,
+   with no image editing: the shape is a CSS mask drawn from the filed A path.
+   .a-crop: the photo runs full width and ends in the right half of the A, from its
+   centre line out: a short flat top, then the A's right leg down to the bottom corner. .a-window: the photo seen through the whole upright A. The parent sets the
+   height; the A keeps its proportions at any size. */
+.a-crop { position: relative; container-type: size; background: var(--color-sand); overflow: hidden; border-radius: 28px; min-height: 280px; }
+.a-crop .img { position: absolute; inset: 0; background-size: cover; background-position: center;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%225.7306%200.9%205.7297%209%22%20preserveAspectRatio%3D%22xMaxYMid%20meet%22%3E%3Cpath%20d%3D%22M5.7306%200.9%20H7.3683%20L11.4603%209.9%20H5.7306%20Z%22/%3E%3C/svg%3E") right center / auto 100% no-repeat, linear-gradient(#000 0 0) left center / calc(100% - 63.7cqh + 1px) 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%225.7306%200.9%205.7297%209%22%20preserveAspectRatio%3D%22xMaxYMid%20meet%22%3E%3Cpath%20d%3D%22M5.7306%200.9%20H7.3683%20L11.4603%209.9%20H5.7306%20Z%22/%3E%3C/svg%3E") right center / auto 100% no-repeat, linear-gradient(#000 0 0) left center / calc(100% - 63.7cqh + 1px) 100% no-repeat; }
+.a-window { position: relative; background: var(--color-sand); border-radius: 28px; overflow: hidden; min-height: 280px; }
+.a-window .img { position: absolute; inset: 9% 8%; background-size: cover; background-position: center;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* .a-knockout: the reverse of the window. The photo fills the tile and a large A is cut
+   out of it, so the ground shows through in the shape of the letter. */
+.a-knockout { position: relative; background: var(--color-sand); border-radius: 28px; overflow: hidden; min-height: 280px; }
+.a-knockout .img { position: absolute; inset: 0; background-size: cover; background-position: center;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") var(--a-pos, 82% 58%) / auto var(--a-size, 62%) no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") var(--a-pos, 82% 58%) / auto var(--a-size, 62%) no-repeat exclude, linear-gradient(#000 0 0); }
+/* .a-corner: a small A bitten out of the photo's bottom-right corner, the ground behind. */
+.a-corner { position: relative; background: var(--color-sand); border-radius: 28px; overflow: hidden; min-height: 240px; }
+.a-corner .img { position: absolute; inset: 0; background-size: cover; background-position: center;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") right 22px bottom 22px / 64px auto no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") right 22px bottom 22px / 64px auto no-repeat exclude, linear-gradient(#000 0 0); }
+/* Grounds behind any A cutout: yellow by default, or brown or pink per the pairings. */
+.a-crop.on-ink, .a-window.on-ink, .a-knockout.on-ink, .a-corner.on-ink { background: var(--color-ink); }
+.a-crop.on-pink, .a-window.on-pink, .a-knockout.on-pink, .a-corner.on-pink { background: var(--color-pink); }
+
+/* ---- Black, extended ---- */
+/* The offer stage: object left, offer right with a + list, a countdown, an email field and
+   the A circle as the submit, and a consent line. */
+.plus-list { list-style: none; padding: 0; margin: 0 0 18px; color: rgba(255,255,255,0.86); font-size: 15px; line-height: 1.7; }
+.plus-list li::before { content: "+ "; color: #fff; }
+.stage-sub { font-family: var(--font-display); font-weight: 700; font-size: 21px; color: #fff; margin: 0 0 12px; }
+.countdown { display: flex; align-items: center; gap: 6px; margin: 0 0 18px; }
+.countdown .n { min-width: 54px; height: 58px; padding: 0 6px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #2b2b2b 0%, #0d0d0d 100%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); }
+.countdown .n b { font-family: var(--font-headline); font-weight: 800; font-size: 28px; line-height: 1; }
+.countdown .sep { color: rgba(255,255,255,0.6); font-weight: 700; }
+.lead-form { display: flex; align-items: center; gap: 8px; max-width: 420px; }
+.lead-form input { flex: 1; height: 44px; border-radius: 10px; border: 0; padding: 0 14px; font: inherit; font-size: 14.5px; color: var(--color-text); background: #fff; }
+.go-circle { flex: none; width: 44px; height: 44px; border-radius: 999px; background: var(--color-sand); color: var(--color-black); display: inline-flex; align-items: center; justify-content: center; border: 0; }
+.go-circle::before { content: ""; width: 22px; height: 18px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200.9%2011.461%209%22%3E%3Cpath%20d%3D%22M2.58028%208.17239V6.16839H8.78428V8.17239H2.58028ZM7.36828%200.90039L11.4603%209.90039H8.80828L5.37628%201.95639H6.09628L2.65228%209.90039H0.000281251L4.09228%200.90039H7.36828Z%22/%3E%3C/svg%3E") center / contain no-repeat; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; max-width: 420px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.78); }
+.consent i { flex: none; width: 18px; height: 18px; border-radius: 4px; background: #fff; position: relative; }
+.consent i::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--color-black); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* The centred photo statement: one headline and a paragraph over a dark photograph. */
+.photo-band.center { text-align: center; padding: 72px 40px; }
+.photo-band.center::before { background: radial-gradient(ellipse at center, rgba(10,10,10,0.72) 0%, rgba(10,10,10,0.55) 60%, rgba(10,10,10,0.4) 100%); }
+.photo-band.center h3 { font-size: 40px; }
+.photo-band.center p { margin: 0 auto; max-width: 760px; }
+/* The proof row: glass cards in a row along the bottom of a dark photo. */
+.proof-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
+@media (max-width: 760px) { .proof-row { grid-template-columns: 1fr 1fr; } }
+.proof-row .glass-dark { min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+.proof-row .glass-dark .pr-mark { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #fff; }
+.proof-row .glass-dark .pr-label { font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 1.3; color: rgba(255,255,255,0.82); }
+/* The progress card: a glass card with a photo, a line of copy and a progress bar. */
+.glass-progress { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; align-items: center; }
+.glass-progress .ph { aspect-ratio: 4 / 3; border-radius: 14px; background-size: cover; background-position: center; }
+.bar { grid-column: 1 / -1; height: 12px; border-radius: 999px; background: rgba(255,255,255,0.85); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; background: var(--color-sand); }
+.bar-note { grid-column: 1 / -1; text-align: center; font-size: 14px; color: rgba(255,255,255,0.86); margin: 0; }
+/* Promo strip countdown: silver figures, no boxes. */
+.promo-strip .countdown { margin: 0; }
+.promo-strip .countdown .n { background: none; border: 0; box-shadow: none; min-width: 0; height: auto; padding: 0; }
+.promo-strip .countdown .n b { font-size: 30px; }
+
+/* ---- Collage, extended ---- */
+.tile-stat.xl { font-size: 92px; }
+.tile-grad .tile-stat.caps, .tile-head.caps { text-transform: uppercase; }
+.tile-head.plain { text-transform: none; font-size: 24px; }
+.tile-grad .tile-head { color: var(--color-text); }
+
+.c-w3 .tile-stat { font-size: 36px; }
+.c-w3 .tile-stat.xl { font-size: 48px; }

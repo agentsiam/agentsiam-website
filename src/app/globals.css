@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./ds-v1.css";
 
 /*
   Design tokens from design_handoff_agentsiam_portal (Claude Design, 13/08/2026), which
@@ -27,6 +28,7 @@
   --color-ink: #4a3a26; /* fills only, warm brown: bands, panels, primary pills, pins, overlays, scrims, the lightbox. Nothing is filled black; #31210a is text only. AS blue (--color-primary) stays small: links, logo badge, hovers. */
   --color-ink-hover: #64513a; /* hover of an ink fill: one step lighter in the same warm brown */
   --color-as-blue: #0100dd; /* AS blue, the house mark: the logo badge and favicon only. Never text, never a link, never a band. */
+  --color-black: #0a0a0a; /* the black stage only: a silver object, a dark photo, a promotion strip. See the design system, How to use black. */
   /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
      text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
      was retired with the palette change of 07/12/2026. */
