@@ -131,8 +131,9 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
     { style: "currency", currency: property.currency, maximumFractionDigits: 0 },
   );
 
-  // The rating as the channel prints it, with the count and a link to the channel's own
-  // reviews page, so a guest can check the figure rather than take it on trust.
+  // The rating as the channel prints it, with the count, the channel's name and the date
+  // it was read. No link to the channel: the site never sends a guest to an OTA, see
+  // narrative-system.md section 7 in agentsiam-consulting.
   const rating = property.rating;
   const ratingText = (key: "ratingReviewsOn" | "ratingReviewsAria") =>
     rating
@@ -428,8 +429,8 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
           ) : null}
 
           {/* shape: proof-block
-              -- Guest reviews, or nothing at all when there are none. The channel's rating
-                 with a link to read its reviews there, then the reviews written on our own
+              -- Guest reviews, or nothing at all when there are none. The channel's rating,
+                 never linked to the channel, then the reviews written on our own
                  form by guests who booked direct. No channel review text is copied here:
                  see GuestReviewList and src/lib/guest-reviews/types.ts. */}
           {directReviews.length > 0 || rating ? (
@@ -443,18 +444,6 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                   <span className="font-semibold" aria-label={ratingText("ratingReviewsAria")}>
                     <span aria-hidden="true">{ratingText("ratingReviewsOn")}</span>
                   </span>
-                  {rating.url ? (
-                    <a
-                      href={rating.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hit font-semibold underline underline-offset-4 hover:text-primary"
-                    >
-                      {t.readAllReviews
-                        .replace("{n}", String(rating.count))
-                        .replace("{source}", rating.source)}
-                    </a>
-                  ) : null}
                 </p>
               ) : null}
               <GuestReviewList reviews={directReviews} t={t} locale={locale as Locale} />

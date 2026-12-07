@@ -162,7 +162,8 @@ export type Property = {
    * Airbnb and limit reuse of platform content to using the platform. Research in
    * as-work/2026-11-28-listing-optimisation/ in the consulting repo.
    */
-  rating?: { value: number; count?: number; source: string; url?: string; givenOn: string };
+  /** No url field on purpose: the site never links to an OTA. narrative-system.md s.7. */
+  rating?: { value: number; count?: number; source: string; givenOn: string };
   /**
    * Enquiry pages only: this house's own answer where the shared villa wording was written
    * for K. Mike's villas and is not true of it. Each is a dictionary key; unset means the
@@ -237,7 +238,6 @@ export const LOTUS_HOUSE = {
     value: 4.88,
     count: 67,
     source: "Airbnb",
-    url: "https://www.airbnb.com/rooms/849156867694556452/reviews",
     givenOn: "2026-11-28",
   },
 } satisfies Property & { beds24: NonNullable<Property["beds24"]> };
