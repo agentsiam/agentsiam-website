@@ -49,7 +49,7 @@ export function BlackPhotoBand({
               <p className="mt-3.5 text-[15px] leading-relaxed text-white/86">{body}</p>
             ) : null}
           </div>
-          <Link href={cta.href} className="pill-arrow white shrink-0">
+          <Link href={cta.href} className="pill-arrow white">
             <span className="pill-body">{cta.label}</span>
             <span className="pill-tip" aria-hidden="true" />
           </Link>

@@ -265,3 +265,11 @@
 .pair-sky .hl, .pair-green .hl, .pair-white .hl { background: var(--color-sand); color: var(--color-text); }
 .pair-teal .hl { background: var(--color-pink); color: var(--color-text); }
 .bg-ink .hl, .bg-black .hl { background: var(--color-sand); color: var(--color-text); border-radius: 8px; padding: 0 0.22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* The A-circle pill never runs past its container: the label may wrap onto a second line
+   and the circle stays beside it, on a phone as on a desktop. */
+.pill-arrow { max-width: 100%; }
+.pill-arrow .pill-body { min-width: 0; }
+@media (max-width: 640px) {
+  .pill-arrow .pill-body { height: auto; min-height: 52px; padding: 0.7rem 1.25rem; white-space: normal; line-height: 1.25; }
+}
