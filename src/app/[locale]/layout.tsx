@@ -17,7 +17,6 @@ import localFont from "next/font/local";
 // because someone asked for something, not because they arrived. That is the test any
 // future tag has to pass. A tag that writes on page view does not pass it, however useful
 // it is.
-import { Analytics } from "@vercel/analytics/next";
 import "../globals.css";
 import "../../fonts/noto-sans-sc.generated.css";
 import { Nav } from "@/components/nav";
@@ -26,6 +25,7 @@ import { Footer } from "@/components/footer";
 import { JsonLd } from "@/components/json-ld";
 import { CrispChat } from "@/components/crisp-chat";
 import { AnalyticsConsent } from "@/components/analytics-consent";
+import { VercelAnalytics } from "@/components/vercel-analytics";
 import { AttributionLanding } from "@/components/attribution-landing";
 import { NotFoundStringsProvider } from "@/components/not-found-strings";
 import { getDictionary } from "@/i18n";
@@ -258,7 +258,7 @@ export default async function RootLayout({
             every other block on the page can point at them instead of repeating them. */}
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />
-        <Analytics />
+        <VercelAnalytics />
         {/* Renders nothing until NEXT_PUBLIC_GA_MEASUREMENT_ID is set. Four strings, not the
             dictionary: this is a client component on every page. */}
         <AnalyticsConsent
