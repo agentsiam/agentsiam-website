@@ -328,7 +328,7 @@ export function LocalGuide({
               know the street. Before this they sat mid-list behind the 7-Eleven. */}
           <section id="guide-favourites" className="mt-10 scroll-anchor">
             <h2 className="font-display text-2xl font-bold tracking-[-0.015em]">
-              <span aria-hidden="true" className="mr-1.5 text-deep-red">★</span>
+              <span aria-hidden="true" className="mr-1.5 text-deep-gold">★</span>
               {t.guidePicks}
             </h2>
             <p className="mt-1 text-[14px] text-muted">{t.guideFavSub}</p>
@@ -336,7 +336,7 @@ export function LocalGuide({
                 rest of the page six screens down; a grid from 640px and in print. */}
             <ul className="mt-5 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 print:grid print:grid-cols-2">
               {favourites.map((p) => (
-                <li key={p.name} className="flex w-[82%] shrink-0 snap-start flex-col rounded-panel border border-hairline border-l-4 border-l-deep-red p-5 sm:w-auto print:w-auto">
+                <li key={p.name} className="flex w-[82%] shrink-0 snap-start flex-col rounded-panel border border-hairline p-5 sm:w-auto print:w-auto">
                   <p className="font-display text-[16.5px] font-bold leading-snug">
                     <span aria-hidden="true" className="mr-1.5">{categoryIcon(p.category)}</span>
                     {p.name}
@@ -565,7 +565,7 @@ export function LocalGuide({
                         {place.name}
                       </h2>
                       {place.highlight ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-deep-red px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-text">
                           <span aria-hidden="true">★</span>
                           {t.guidePicks}
                         </span>
