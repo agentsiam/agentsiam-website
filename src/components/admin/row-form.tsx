@@ -275,7 +275,7 @@ export function RowForm({
   // Set once a save has landed and the page is on its way to the next one.
   const saved = useRef(false);
 
-  const hasHistory = spec.kind === "owner";
+  const hasHistory = spec.kind === "owner" || spec.kind === "renter";
   const groups = groupFields(spec);
   const hasNext = groups.some((group) => group.next);
   const historyBox = (

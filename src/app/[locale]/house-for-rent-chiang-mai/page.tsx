@@ -109,7 +109,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
   const heroPhoto = pickPhoto("heroes", "host-at-the-door");
 
   return (
-    <div>
+    <div className="guest-ground">
       <JsonLd data={breadcrumbSchema(locale, crumbs)} />
       <JsonLd data={faqSchema(COPY.faq.map((item) => ({ q: item.q, a: item.a })))} />
 

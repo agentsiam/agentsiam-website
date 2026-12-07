@@ -133,12 +133,12 @@ export async function POST(request: Request) {
     }
   }
   const historyEntry = typeof body.historyEntry === "string" ? body.historyEntry : "";
-  // Only an owner lead's history takes a dated line. Anywhere else it was accepted and
-  // written nowhere, and the save answered as if it had kept it.
-  if (historyEntry.trim() && spec.kind !== "owner") {
+  // Only a lead's history takes a dated line. Anywhere else it was accepted and written
+  // nowhere, and the save answered as if it had kept it.
+  if (historyEntry.trim() && spec.kind !== "owner" && spec.kind !== "renter") {
     return NextResponse.json(
       {
-        error: `A history line is only added to an owner lead, so nothing was saved. Put it in this ${spec.one}'s own fields instead.`,
+        error: `A history line is only added to an owner or renter lead, so nothing was saved. Put it in this ${spec.one}'s own fields instead.`,
       },
       { status: 400 },
     );
@@ -217,7 +217,7 @@ export async function POST(request: Request) {
     }
   }
 
-  if (!id && spec.kind === "owner" && historyEntry.trim()) {
+  if (!id && (spec.kind === "owner" || spec.kind === "renter") && historyEntry.trim()) {
     cleaned.changes.history = appendHistory(cleaned.changes.history ?? "", historyLine(historyEntry, session.who));
   }
 
@@ -275,7 +275,7 @@ export async function POST(request: Request) {
           : spec.kind === "registration"
             ? await updateRegistration(id, cleaned.changes, session.who, options)
             : spec.kind === "renter"
-              ? await updateLead(id, cleaned.changes, session.who, options)
+              ? await updateLead(id, cleaned.changes, session.who, options, historyEntry)
               : spec.kind === "owner"
                 ? await updateOwnerLead(id, cleaned.changes, session.who, historyEntry, options)
                 : spec.kind === "property"

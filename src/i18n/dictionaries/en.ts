@@ -728,12 +728,8 @@ export const en = {
   // -- property search -----------------------------------------------------
   // Eyebrow above the results count on /properties.
   psEyebrow: "Places to stay",
-  // Sits under the h1 count, before the honest-gap note.
-  psSubhead: "Places in Chiang Mai listed with us, with the real distance to the centre.",
-  // Says why the list is short. Same register as areaEmptyBody on /destinations.
-  psGapNote: "One place is live today and more are being taken on. We add properties one at a time, and only where we can look after them properly.",
-  // Owner link inside the gap note, points at /how-it-works.
-  psGapLink: "Own a place in Chiang Mai? See how it works.",
+  // Sits under the h1 count. Names the two offers the grid holds; each tile says which it is.
+  psSubhead: "Houses we run, and privately owned homes we introduce you to. Each one says which.",
   // Ends the chip row. Clears the filters only, never the city, dates or sort.
   psClearAll: "Clear all",
   // Guest-count chip, and the guests entry in the Filtering by line.
@@ -1810,6 +1806,35 @@ export const en = {
   footFacebook: "AgentSiam on Facebook",
   footWhatsApp: "Chat on WhatsApp",
   footEmail: "Email us",
+  // -- /properties, stay-length cards and why-book row ---------------------
+  // {city} is styled as the accent word. Thai: no space before a continuing phrase, filled with fillCity().
+  psStaysTitle: "Check dates for {city}.",
+  psStaysSub: "Pick the stay closest to yours, and the dates go with you to every house you open.",
+  psStayCta: "See these dates",
+  psWhyTitle: "Why book with AgentSiam",
+  psWhy1Title: "Two ways to stay",
+  // The two guest offers, as homeChoiceFindBody and the house tiles state them.
+  psWhy1Body: "Book the houses we run directly, or ask about a privately owned home and we introduce you to its owner.",
+  psWhy2Title: "A person answers",
+  // From askBody on the house pages.
+  psWhy2Body: "Write to us about any house. A person answers, usually the same day.",
+  psWhy3Title: "No platform in between",
+  // From homeChoiceNightsBody and homeFind3Body.
+  psWhy3Body: "Book direct with us, or rent straight from the owner. An introduction costs you nothing.",
+
+  // -- /properties, the four guest segments from narrative-system.md section 4 ----
+  // Short stay segment: couples, families and groups on holiday, and Thai weekenders.
+  psSegShortTitle: "A holiday or a weekend away",
+  psSegShortStay: "Two to seven nights",
+  // Remote worker segment: remote workers and freelancers, on a DTV or a visa-free month.
+  psSegRemoteTitle: "Working remotely",
+  psSegRemoteStay: "A month to six months",
+  // Winter stayer segment: older visitors escaping a northern winter.
+  psSegWinterTitle: "Away for the winter",
+  psSegWinterStay: "About two months, November to February",
+  // Family segment: families relocating or trying the city, often with children in international school.
+  psSegFamilyTitle: "Trying the city as a family",
+  psSegFamilyStay: "Three to four months, or a school term",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

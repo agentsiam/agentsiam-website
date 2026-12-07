@@ -247,7 +247,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   ];
 
   return (
-    <div>
+    <div className="guest-ground">
       {/* shape: hero
           -- Hero. Ink panel inset from the viewport, carrying a photograph of Chiang Mai
              behind the copy. Until 24/08/2026 this was flat ink with a blue and gold stripe

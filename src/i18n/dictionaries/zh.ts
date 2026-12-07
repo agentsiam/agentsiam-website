@@ -638,9 +638,7 @@ export const zh: Dictionary = {
 
   // -- property search -----------------------------------------------------
   psEyebrow: "可入住的房源",
-  psSubhead: "在我们这里上线的清迈房源，附到市中心的真实距离。",
-  psGapNote: "目前上线的是一处房源，还有几处正在接手中。我们每次只接手一处，并且只接手能认真照管的房源。",
-  psGapLink: "您在清迈有房源吗？看看我们如何合作。",
+  psSubhead: "我们自营的房子，以及我们为您介绍房东的私人房屋。每一处都注明属于哪一种。",
   psClearAll: "全部清除",
   psGuestsN: "{n} 位客人",
   psCtaTitle: "没有找到合适的房源吗？",
@@ -1577,4 +1575,25 @@ export const zh: Dictionary = {
   footFacebook: "AgentSiam 的 Facebook 主页",
   footWhatsApp: "在 WhatsApp 上联系我们",
   footEmail: "给我们发邮件",
+  // -- /properties, stay-length cards and why-book row ---------------------
+  psStaysTitle: "查看{city}的可订日期和价格。",
+  psStaysSub: "选择最接近您行程的一种，您打开的每一处房源都会带上这些日期。",
+  psStayCta: "按这些日期查看",
+  psWhyTitle: "为什么通过AgentSiam预订",
+  psWhy1Title: "两种入住方式",
+  psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，我们会介绍您认识房东。",
+  psWhy2Title: "由真人回复",
+  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人回复，通常当天就有答复。",
+  psWhy3Title: "中间没有平台",
+  psWhy3Body: "直接向我们预订，或直接向房东租住。介绍服务不向您收取任何费用。",
+
+  // -- /properties, the four guest segments from narrative-system.md section 4 ----
+  psSegShortTitle: "度假或周末出游",
+  psSegShortStay: "两到七晚",
+  psSegRemoteTitle: "远程工作",
+  psSegRemoteStay: "一到六个月",
+  psSegWinterTitle: "来这里过冬",
+  psSegWinterStay: "约两个月，11月至次年2月",
+  psSegFamilyTitle: "全家来清迈试住",
+  psSegFamilyStay: "三到四个月，或一个学期",
 };

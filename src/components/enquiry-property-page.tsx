@@ -109,7 +109,7 @@ export function EnquiryPropertyPage({
   ].filter((item): item is { q: string; a: string } => item.a !== null);
 
   return (
-    <div>
+    <div className="guest-ground">
       <JsonLd data={faqSchema(guestFaq)} />
       {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">

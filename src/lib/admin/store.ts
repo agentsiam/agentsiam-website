@@ -743,19 +743,34 @@ export async function linesWithId(spec: RecordSpec, id: string): Promise<number[
   return stored ? linesOfId(stored.text, spec.idColumn, id) : [];
 }
 
-/** Change cells in a renter lead's row in renter-leads.csv. False when the row already held
- * every value, so nothing was written. */
+/** Change cells in a renter lead's row in renter-leads.csv, and optionally add a dated line
+ * to its `history`, the way updateOwnerLead does and for the same reason inside the retry.
+ * False when the row already held every value, so nothing was written. */
 export async function updateLead(
   leadId: string,
   changes: Partial<Lead>,
   who: string,
   options: RowSaveOptions = {},
+  historyEntry = "",
 ): Promise<boolean> {
   if (!LEAD_ID.test(leadId)) throw new StoreError(`Not a lead ID: ${leadId}`);
   return updateCsv(
     LEADS_FILE,
-    changeRow(LEADS_FILE, RENTER, leadId, options, () => changes as Record<string, string>),
-    editMessage(`Renter lead ${leadId} edited in the admin by ${inMessage(who)}`, RENTER, "lead_id", leadId, changes as Record<string, string>),
+    changeRow(LEADS_FILE, RENTER, leadId, options, (row) => {
+      const next = { ...changes } as Record<string, string>;
+      if (historyEntry.trim()) {
+        next.history = appendHistory(next.history ?? row?.history ?? "", historyLine(historyEntry, who));
+      }
+      return next;
+    }),
+    editMessage(
+      `Renter lead ${leadId} edited in the admin by ${inMessage(who)}`,
+      RENTER,
+      "lead_id",
+      leadId,
+      changes as Record<string, string>,
+      historyEntry,
+    ),
   );
 }
 

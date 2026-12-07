@@ -73,7 +73,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
     );
 
   return (
-    <div>
+    <div className="guest-ground">
       {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">
         <nav aria-label={t.breadcrumbLabel} className="eyebrow">

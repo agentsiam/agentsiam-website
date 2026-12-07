@@ -1,4 +1,4 @@
-import { adminLeadEditPath, adminLeadPath, adminOwnerPath, adminPartnerPath, ADMIN_TODAY } from "./routes";
+import { adminLeadPath, adminOwnerPath, adminPartnerPath, ADMIN_TODAY } from "./routes";
 
 /**
  * Working through what is due, one record after another, without going back to a list.
@@ -36,14 +36,9 @@ export function recordHref(id: string): string | null {
   return null;
 }
 
-/**
- * Where a queue opens a record: the page its next step is edited on. For an owner lead or a
- * partner that is the record's own page. A renter lead's row is edited on a page of its own,
- * so the lead page stays about the shortlist, and the queue opens that page rather than the
- * shortlist, because a next step is what the queue is for.
- */
+/** Where a queue opens a record: its own page, where its next step is edited. A renter lead's
+ * page holds its row's form, as an owner lead's does. */
 function queueHref(id: string): string | null {
-  if (/^G-\d{4,}$/.test(id)) return adminLeadEditPath(id);
   return recordHref(id);
 }
 

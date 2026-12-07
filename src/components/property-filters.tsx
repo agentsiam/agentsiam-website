@@ -42,6 +42,21 @@ import {
 const field =
   "min-h-11 rounded-lg border-[1.5px] border-hairline bg-bg px-3 py-2.5 text-sm outline-none focus-visible:border-ink";
 
+/** One segment of the desktop search pill: a small label over its control. */
+const segment =
+  "grid h-full min-w-0 content-center rounded-full px-4 text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.06em] text-muted hover:bg-surface-2 focus-within:ring-[1.5px] focus-within:ring-ink";
+/** The control inside a segment: no box of its own, since the pill is the box. */
+const segmentControl =
+  "h-5 w-full min-w-0 border-0 bg-transparent p-0 text-[14px] font-semibold normal-case leading-5 tracking-normal text-ink outline-none";
+
+/**
+ * Every control in the desktop bar is this one height, the search pill, Filters and Sort
+ * alike, after Airbnb (48px search pill, one height per row) and HomeToGo (search and
+ * Filter the same height). The pill's 4px inset leaves its segments 40px, which holds a
+ * 10px label over a 20px value with room to breathe.
+ */
+const barPill = "flex h-12 shrink-0 items-stretch rounded-full border-[1.5px] border-hairline bg-bg p-1";
+
 /** Everything inside the panel that can take focus, for the sheet's focus trap. */
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -377,68 +392,80 @@ export function PropertyFilters({
           </button>
         </div>
 
-        {/* 900px and up, where there is room for the controls themselves and the bar stays
-            live behind the dropdown. Unchanged. */}
-        <div className="hidden flex-wrap items-end gap-3 min-[900px]:flex">
-          <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            {t.where}
-            <select
-              value={state.city}
-              onChange={(event) => go({ city: event.target.value })}
-              className={`${field} cursor-pointer`}
-            >
-              {CITIES.map((city) => (
-                <option key={city.slug} value={city.slug}>
-                  {t[city.nameKey]}
-                  {city.live ? "" : ` — ${t.launchingSoon}`}
-                </option>
-              ))}
-            </select>
-          </label>
+        {/* 900px and up: one pill, split into segments by hairline dividers, after the
+            search bars in the Plum Guide and HomeToGo references Paul supplied. Where, the
+            two dates and the party are one search, so they read as one object; Filters and
+            Sort are how the results are narrowed and ordered, so they stay as pills of their
+            own beside it. Each segment is a label over a borderless control, and the whole
+            segment is the hit area, ringed while its control has focus. */}
+        <div className="hidden items-center gap-3 min-[900px]:flex">
+          <div className={`${barPill} min-w-0 shrink`}>
+            <label className={`${segment} pl-5`}>
+              {t.where}
+              <select
+                value={state.city}
+                onChange={(event) => go({ city: event.target.value })}
+                className={`${segmentControl} cursor-pointer`}
+              >
+                {CITIES.map((city) => (
+                  <option key={city.slug} value={city.slug}>
+                    {t[city.nameKey]}
+                    {city.live ? "" : ` — ${t.launchingSoon}`}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-          <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            {t.checkIn}
-            <input
-              type="date"
-              value={state.from}
-              onChange={(event) => go({ from: event.target.value })}
-              className={field}
-            />
-          </label>
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
 
-          <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            {t.checkOut}
-            <input
-              type="date"
-              value={state.to}
-              min={state.from || undefined}
-              onChange={(event) => go({ to: event.target.value })}
-              className={field}
-            />
-          </label>
+            <label className={segment}>
+              {t.checkIn}
+              <input
+                type="date"
+                value={state.from}
+                onChange={(event) => go({ from: event.target.value })}
+                className={segmentControl}
+              />
+            </label>
 
-          <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            {t.guests}
-            <select
-              value={state.guests || 0}
-              onChange={(event) => go({ guests: Number(event.target.value) })}
-              className={`${field} cursor-pointer`}
-            >
-              <option value={0}>{t.any}</option>
-              {guestOptions.map((n) => (
-                <option key={n} value={n}>
-                  {n}+
-                </option>
-              ))}
-            </select>
-          </label>
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
+
+            <label className={segment}>
+              {t.checkOut}
+              <input
+                type="date"
+                value={state.to}
+                min={state.from || undefined}
+                onChange={(event) => go({ to: event.target.value })}
+                className={segmentControl}
+              />
+            </label>
+
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
+
+            <label className={`${segment} pr-5`}>
+              {t.guests}
+              <select
+                value={state.guests || 0}
+                onChange={(event) => go({ guests: Number(event.target.value) })}
+                className={`${segmentControl} cursor-pointer`}
+              >
+                <option value={0}>{t.any}</option>
+                {guestOptions.map((n) => (
+                  <option key={n} value={n}>
+                    {n}+
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <button
             type="button"
             onClick={(event) => (open ? close() : openPanel(event.currentTarget))}
             aria-expanded={open}
             aria-controls={panelId}
-            className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-ink px-4 py-2.5 text-[13px] font-semibold hover:bg-ink hover:text-white"
+            className="h-12 shrink-0 cursor-pointer rounded-full border-[1.5px] border-ink px-6 text-[14px] font-semibold hover:bg-ink hover:text-white"
           >
             {t.filters}
             {chips.length ? ` (${chips.length})` : ""}
@@ -446,12 +473,13 @@ export function PropertyFilters({
 
           <span className="flex-1" />
 
-          <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
+          <div className={barPill}>
+          <label className={`${segment} px-5`}>
             {t.sort}
             <select
               value={state.sort}
               onChange={(event) => go({ sort: event.target.value as SearchState["sort"] })}
-              className={`${field} cursor-pointer`}
+              className={`${segmentControl} cursor-pointer`}
             >
               {SORTS.map((sort) => (
                 <option key={sort} value={sort}>
@@ -460,6 +488,7 @@ export function PropertyFilters({
               ))}
             </select>
           </label>
+          </div>
         </div>
 
         {chips.length > 0 ? (
@@ -469,7 +498,7 @@ export function PropertyFilters({
                 <button
                   type="button"
                   onClick={() => remove(chip.key, chip.value)}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-surface px-3.5 py-1.5 text-[12px] hover:bg-surface-2"
+                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-surface-2 px-3.5 py-1.5 text-[12px] hover:bg-border"
                 >
                   {chip.label} <span aria-hidden="true">&nbsp;×</span>
                   <span className="sr-only">{t.removeFilter}</span>

@@ -17,6 +17,9 @@
   --color-bg: #ffffff;
   --color-surface: #f7f9fa; /* off-white panel fill: the base ground */
   --color-surface-2: #eef2f4;
+  /* The guest page ground. Resolved here, at the root, so it keeps Surface's value inside
+     .guest-ground, where --color-surface itself is reassigned to white. */
+  --color-guest-ground: var(--color-surface);
 
   /* text */
   --color-text: #31210a; /* dark brown, 15.5:1 on white */
@@ -328,6 +331,17 @@ button {
      "3-STEP STAIRCASE -- bento-grid, 3x bento-card.on-grad". */
   .grad-blue {
     background: linear-gradient(178deg, #69a2c8 0%, #69a2c8 20%, #ffffff 62%);
+  }
+  /* Guest-page tile wash, sampled from the reference Paul supplied on 07/12/2026 and kept
+     exactly as given: lemon at the top fading to a cool near-white that meets the guest
+     ground. Not a brand token; guest pages only, where objects keep real colours too. */
+  .grad-sun {
+    background: linear-gradient(180deg, #fef762 0%, #f8fafa 100%);
+  }
+  /* The why-book row's wash: the same fall to near-white as .grad-sun, starting from a
+     pale tint of sky, the renter lead, so the row reads apart from the lemon stay cards above. */
+  .grad-sky {
+    background: linear-gradient(180deg, #d6e6f2 0%, #f8fafa 100%);
   }
   .grad-sand {
     background: linear-gradient(178deg, #fef76a 0%, #fef76a 20%, #ffffff 62%);
@@ -762,3 +776,6 @@ a.underline.text-white:hover,
 .v-maybe::before, .li-mark.li-maybe { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .v-no::before, .li-mark.li-no { background-color: var(--color-secondary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .v-plus::before, .li-mark.li-plus { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.5v7M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  /* The guest page ground. Resolved here, at the root, so it keeps Surface's value inside
+     .guest-ground, where --color-surface itself is reassigned to white. */
+  --color-guest-ground: var(--color-surface);

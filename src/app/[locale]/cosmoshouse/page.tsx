@@ -83,7 +83,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
   })).filter((anchor) => anchor.distance);
 
   return (
-    <div>
+    <div className="guest-ground">
 
       {/* shape: hero -- The title, then the gallery when there is photography. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-9">
