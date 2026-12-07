@@ -147,7 +147,10 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
               if the file fails to load. */}
           {heroPhoto ? (
             <div className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
-              <Image
+              {/* Design system v1: the photograph seen through the A, on yellow. */}
+              <div className="a-window h-full !min-h-0 !rounded-none">
+                <div className="img">
+                  <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 lang="en"
@@ -157,6 +160,8 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
                 sizes="(min-width: 900px) 460px, 0px"
                 className="object-cover"
               />
+                </div>
+              </div>
             </div>
           ) : (
             <div
