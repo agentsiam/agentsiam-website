@@ -10,6 +10,7 @@ import {
 import { AREAS } from "@/lib/areas";
 import { ARTICLES, articlePath, HOST_LOCALES, JOURNAL_LOCALES } from "@/lib/editorial";
 import { MANAGEMENT_CITIES } from "@/lib/management-cities";
+import { REMOTE_WORK } from "@/lib/remote-work";
 
 // Single source for the site's canonical URL, share copy and route list.
 // Everything metadata-related (layout.tsx, sitemap.ts, robots.ts, opengraph-image.tsx)
@@ -331,6 +332,14 @@ export const ROUTES: RouteMeta[] = [
   ),
   // Guest-demand page for "house for rent chiang mai".
   { path: "/house-for-rent-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
+  // Guest landing page for remote workers: the months, areas, internet and visa decision,
+  // handing the booking to the request form above. English only until R9's pass.
+  {
+    path: REMOTE_WORK.path,
+    changeFrequency: "monthly",
+    priority: 0.7,
+    publishedIn: REMOTE_WORK.publishedIn,
+  },
   // Owner page for "do I need a licence to rent out my condo short term in Chiang Mai".
   { path: "/short-term-rental-licence-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
   // The two editorial outlets and their articles, all English-only. See src/lib/editorial.ts

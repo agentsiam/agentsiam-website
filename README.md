@@ -1559,6 +1559,13 @@ flow, end to end, with nothing live anywhere near it.
 
 ## Known gaps
 
+- **`/chiang-mai-for-remote-work` is English only and unreviewed (07/12/2026).** The Thai and
+  Chinese wait for one R9 pass. Its visa paragraph uses only what the Royal Thai Embassy in
+  Washington's DTV page states; stay per entry, extension length and the fee in baht are left
+  off because no official page read gave them. The internet figures are plan speeds, not
+  measured tests. Inbound links are the two journal articles, `llms.txt` and the sitemap; the
+  homepage and `/house-for-rent-chiang-mai` do not link to it yet, because both are
+  dictionary pages and the label needs all three languages.
 - **The sales agent cannot yet follow up on LINE, WhatsApp or Messenger (03/12/2026).** A
   sales-support agent, separate from the Buzz agent Ariya, who stays on guests, is to read each
   owner's and renter's conversation and draft follow-ups. It sends nothing itself: Paul or Nils

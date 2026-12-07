@@ -366,6 +366,7 @@ const WHEN_TO_VISIT: Article = {
         "The air quality readings above are instantaneous measurements on the dates given, taken from IQAir and from reporting of IQAir data, not monthly averages, and figures published for the same week differ between outlets because they are snapshots from different hours. Burning season varies year to year in both severity and timing, so last year's dates are a guide and not a prediction. We manage houses in Chiang Mai; we are not an air quality authority. Anyone making a health decision should check the index on the day, follow public-health guidance and seek medical advice if they are in a higher-risk group.",
       related: [
         { label: "Neighbourhoods in Chiang Mai", path: "/destinations" },
+        { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
         { label: "Houses we manage", path: "/properties" },
         { label: "Our local guide for guests", path: "/lotushouse/local-guide" },
       ],
@@ -1172,6 +1173,7 @@ const WHERE_TO_STAY: Article = {
         "These descriptions come from the neighbourhoods as we know them and from our own area pages. We manage houses in Chang Khlan, so we know that area in more detail than the other three. Rents move with the season and the home, so this piece quotes none.",
       related: [
         { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
+        { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
         { label: "When to come to Chiang Mai", path: "/journal/when-to-visit-chiang-mai" },
         { label: "Nimman", path: "/destinations/nimman" },
         { label: "Santitham", path: "/destinations/santitham" },
