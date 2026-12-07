@@ -3,7 +3,7 @@ import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { areaBySlug } from "@/lib/areas";
 import { proseDates } from "@/lib/admin/dates";
-import { ownerFacingName } from "@/lib/admin/owner-delivery";
+import { ownerFacingName, ownerNameOf } from "@/lib/admin/owner-delivery";
 import { adminPropertyPath } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import { readProperties, storeProblem } from "@/lib/admin/store";
@@ -64,8 +64,20 @@ export default async function PropertiesPage({
       blurb="Kept after a lead closes, so the next renter lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."
       optionLabel={(key, value) => (key === "area_key" ? (areaBySlug(value)?.name ?? value) : value)}
       cellFor={{
-        // The name its owner knows it by: what the pool adds in brackets stays on the house page.
-        name: (row) => <Clamp text={ownerFacingName(row.name) || row.name} />,
+        // AgentSiam's name, and under it the owner's name for the house when that is a different
+        // one. What the pool adds in brackets stays on the house page.
+        name: (row) => {
+          const ours = ownerFacingName(row.name) || row.name;
+          const theirs = ownerNameOf(row as unknown as { name: string; owner_property_name?: string });
+          return (
+            <>
+              <Clamp text={ours} />
+              {theirs && theirs !== ours ? (
+                <span className="block text-xs text-muted">Owner calls it {theirs}</span>
+              ) : null}
+            </>
+          );
+        },
         area: (row) => <Clamp text={areaBySlug(row.area_key)?.name ?? row.area} />,
         property_type: (row) => <Clamp text={row.property_type} />,
         bedrooms: (row) => <Clamp text={row.bedrooms} />,

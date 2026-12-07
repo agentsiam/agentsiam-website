@@ -84,7 +84,14 @@ export async function GET() {
       kind: "property" as const,
       id: row.property_id,
       label: row.name,
-      sub: line(row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.status),
+      // The owner's name for it is searchable too, since that is the name an owner or a
+      // repost of their listing will use.
+      sub: line(
+        row.owner_property_name && row.owner_property_name !== row.name ? `owner calls it ${row.owner_property_name}` : "",
+        row.area,
+        row.bedrooms ? `${row.bedrooms} bed` : "",
+        row.status,
+      ),
       href: adminPropertyPath(row.property_id),
     })),
     ...clients.map((row) => ({

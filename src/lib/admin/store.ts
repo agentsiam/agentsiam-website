@@ -1184,7 +1184,7 @@ export async function addRegistration(
  * never seen this building.
  *
  * Two ways to find it, in order. The `property_id` the candidate already carries. Failing
- * that, a row whose name matches once punctuation and case stop mattering, which is what
+ * that, a row whose name, or the owner's name for it, matches once punctuation and case stop mattering, which is what
  * keeps a second save from making a second row and what lets the pool rows that predate the
  * link be adopted rather than duplicated. A name `normalisedName` cannot tell from another,
  * one with no letters in it, matches nothing, so two buildings never share a row because
@@ -1200,7 +1200,15 @@ export function poolRowFor(
   }
   const wanted = normalisedName(candidate.property_name);
   if (!wanted) return null;
-  return properties.find((property) => normalisedName(property.name) === wanted) ?? null;
+  // Either name: a candidate sourced from the owner's post carries the owner's name for the
+  // house, which the pool keeps in `owner_property_name` once the house has one of ours.
+  return (
+    properties.find(
+      (property) =>
+        normalisedName(property.name) === wanted ||
+        normalisedName(property.owner_property_name ?? "") === wanted,
+    ) ?? null
+  );
 }
 
 /**
@@ -1235,6 +1243,9 @@ export async function linkCandidateToPool(
         // nothing about it has said nothing, so a new row starts where every row does.
         short_stay_licence: "unknown",
         ...facts,
+        // A house new to the pool has no name of ours yet, so the name it was found under is
+        // both: what we call it for now, and what its owner calls it.
+        owner_property_name: facts.name ?? "",
         offered_to: leadId,
         first_contact_date: today(),
         // The pool's status is the owner's latest answer about the building, which is not
@@ -1251,7 +1262,12 @@ export async function linkCandidateToPool(
     );
   }
 
-  await mergeIntoPoolRow(existing.property_id, facts, leadId, who);
+  // Neither name is ever taken from a candidate onto a row that exists: `name` may be the one
+  // AgentSiam gave the house, and a candidate typed from the owner's post would put the
+  // owner's back over it.
+  const { name: _found, ...rest } = facts;
+  void _found;
+  await mergeIntoPoolRow(existing.property_id, rest, leadId, who);
   return existing.property_id;
 }
 

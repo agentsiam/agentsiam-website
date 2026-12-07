@@ -392,6 +392,15 @@ function signOff(channel: string): string[] {
  * bracket that is never closed is a note whose end was lost, so everything from it to the
  * end of the name goes too, rather than the note reaching the owner.
  */
+/**
+ * The house's name as its owner knows it: `owner_property_name` when the pool records one,
+ * otherwise `name`, which for a house not yet given an AgentSiam name is the name it was found
+ * under. Brackets go either way, as ownerFacingName says.
+ */
+export function ownerNameOf(row: { name: string; owner_property_name?: string }): string {
+  return ownerFacingName((row.owner_property_name ?? "").trim() || row.name);
+}
+
 export function ownerFacingName(name: string): string {
   return name
     .replace(/\s*\([^)]*\)/g, "")

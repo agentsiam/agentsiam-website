@@ -453,7 +453,7 @@ export const PROPERTY: RecordSpec = {
     {
       title: "Owner and contact",
       hint: "Who runs it and the handles found on the listing. A linked owner's own details are on their contact.",
-      keys: ["property_id", "name", "run_by", "owner_lead_id", "contact_channel", "contact_handle", "line_id"],
+      keys: ["property_id", "name", "owner_property_name", "run_by", "owner_lead_id", "contact_channel", "contact_handle", "line_id"],
     },
     {
       title: "The house",
@@ -482,7 +482,19 @@ export const PROPERTY: RecordSpec = {
   ],
   fields: [
     { key: "property_id", label: "Property ID", kind: "text", readOnly: true },
-    { key: "name", label: "Name", kind: "text", required: true },
+    {
+      key: "name",
+      label: "AgentSiam name",
+      kind: "text",
+      required: true,
+      hint: "The name renters see. Until it has one, the name it was found under",
+    },
+    {
+      key: "owner_property_name",
+      label: "Owner's name for it",
+      kind: "text",
+      hint: "What the owner calls it, such as their Airbnb title. Owner messages use this",
+    },
     { key: "status", label: "Status", kind: "text", hint: "The latest answer, in words", wide: true },
     { key: "run_by", label: "Run by", kind: "text", hint: "Owner, or a manager, or not yet known" },
     {

@@ -536,10 +536,15 @@ export function appendHistory(history: string, entry: string): string {
 
 /** A property AgentSiam does not manage, found while sourcing for a renter lead, kept after
  * the lead closes so the next renter starts from what is already known. Exactly the
- * twenty-nine columns of property-pool.csv. */
+ * thirty columns of property-pool.csv. */
 export type PoolProperty = {
   property_id: string;
+  /** AgentSiam's name for the house, the one renters see. A house not yet given one keeps
+   * the name it was found under. */
   name: string;
+  /** What the owner calls the house, such as their Airbnb title: the name to use with the
+   * owner, and the one a repost of their listing will carry. Blank when not recorded. */
+  owner_property_name: string;
   run_by: string;
   /** The `L-####` owner lead for whoever owns this house, or blank when there is none. One
    * owner can have several houses, so the link sits on the house, and the owner lead page
@@ -608,6 +613,7 @@ export function emptyPoolProperty(): PoolProperty {
   return {
     property_id: "",
     name: "",
+    owner_property_name: "",
     run_by: "",
     owner_lead_id: "",
     contact_channel: "",
