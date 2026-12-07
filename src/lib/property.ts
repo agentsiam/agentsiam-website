@@ -75,15 +75,21 @@ export type Property = {
    */
   bathrooms: number | null;
   /**
-   * Nightly rate floor, for the "from ฿x" on a tile. A guide only: the real number for a
-   * real stay comes from Beds24 via /api/booking/quote, and nothing here is ever shown as
-   * a total.
+   * Nightly rate floor, for the "from THB x per night" on every tile, pin and page. A guide
+   * only: the real number for a real stay comes from Beds24 via /api/booking/quote, and
+   * nothing here is ever shown as a total. Null reads "Price on request".
+   *
+   * The price rule (Nils, 07/12/2026): a figure is all in. Where the pool row's
+   * `fee_paid_by` is renter, the renter's fee is inside it and never shown separately; check
+   * that column before setting one. A house let by the month carries `monthlyPrice` and this
+   * is derived from it: the monthly total over 30, rounded up to the next 10 THB. That is a
+   * display figure for comparing houses, not a nightly rate anyone can book.
    */
   fromPrice: number | null;
   /**
-   * The whole month's rate, all in, for a house let by the month only. Where it is set, a tile
-   * and the map show this "per month" and never the nightly figure; `fromPrice` stays so the
-   * price sort and the admin still compare like with like.
+   * The whole month's rate, all in, for a house let by the month only. Shown on the house's
+   * own page as "THB x for a full month", the real price; tiles and the map show the nightly
+   * `fromPrice` like every other house.
    */
   monthlyPrice?: number;
   /** Filterable amenities, English keys for the same reason as `type`. */
@@ -106,7 +112,13 @@ export type Property = {
    * count and the guest filter does not exclude the house, rather than a number nobody gave.
    */
   maxGuests: number | null;
-  minStay: number;
+  /**
+   * Shortest stay, in nights, from the property profile's `min_nights`. Tiles, pins and the
+   * facts strip show it, and a date search drops the house when the stay is shorter. Null
+   * where the owner has not given one: no line is shown and no search drops the house
+   * (Nils, 07/12/2026), rather than a number nobody gave.
+   */
+  minStay: number | null;
   /**
    * Longest stay bookable online. Not a limit on what we will accept: longer stays are
    * priced by hand and go through enquiry, and this is what stops one request from
@@ -244,8 +256,7 @@ export const COSMOS_HOUSE: Property = {
   currency: "THB",
   maxGuests: 4,
   minStay: 2,
-  // Only the booking flow reads this, and it reads Lotus House's. Matches Lotus House's
-  // until Cosmos House has a Beds24 room of its own.
+  // The profile's min_nights.
   maxStay: 90,
   fill: "bg-primary",
   onFill: "text-white",
@@ -289,9 +300,8 @@ export const MAE_RIM_HOUSE: Property = {
   beds24: null,
   currency: "THB",
   maxGuests: null,
-  // Only the booking flow reads these, and it reads Lotus House's. Matches Cosmos House
-  // until Mae Rim House has a Beds24 room of its own.
-  minStay: 2,
+  // The profile's min_nights is blank: not shown, and no date search drops the house.
+  minStay: null,
   maxStay: 90,
   nearby: [
     { labelKey: "nearRajabhatMaeRim", driveMinutes: 7, km: 4.1 },
@@ -358,8 +368,7 @@ export const COURTYARD_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -406,8 +415,7 @@ export const JASMINE_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -454,8 +462,7 @@ export const SILVER_OAK_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -503,8 +510,7 @@ export const MID_CENTURY_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -552,8 +558,7 @@ export const ATRIUM_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -603,8 +608,7 @@ export const GARDEN_VILLA: Property = {
   fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. They match Cosmos House's
-  // until this villa has a Beds24 room of its own.
+  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
   fill: "bg-primary",
@@ -659,9 +663,9 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
   fromPrice: 14000,
   beds24: null,
   currency: "THB",
-  // Only the booking flow reads these and it reads Lotus House's. The owner has stated no
-  // minimum, so the page answers that question from `enquiryCopy` rather than this number.
-  minStay: 2,
+  // The owner has stated no minimum, so none is shown and no date search drops the house;
+  // the page answers the question from `enquiryCopy`.
+  minStay: null,
   maxStay: 90,
   fill: "bg-primary",
   onFill: "text-white",
@@ -719,17 +723,16 @@ export const GARDEN_PAVILION: Property = {
   type: "house",
   bedrooms: 1,
   bathrooms: 1,
-  // The site price Nils set: the owner's rent plus the renter's fee, over 30.5 nights, rounded
-  // up. All in; the fee is never shown separately. The rent is on pool row P-0007.
-  fromPrice: 950,
-  // Shown instead: the rent plus the renter's fee, for the whole month.
+  // 28,750 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
+  // pool row P-0007, whose fee_paid_by is renter.
+  fromPrice: 960,
+  // The owner's rent plus the renter's fee, for the whole month. The real price.
   monthlyPrice: 28750,
   features: ["pool", "kitchen", "washer"],
   beds24: null,
   currency: "THB",
   maxGuests: 2,
-  // One month minimum. Only the booking flow reads these and it reads Lotus House's; the page
-  // answers the question from `enquiryCopy`.
+  // One month minimum (Nils, 03/12/2026).
   minStay: 30,
   maxStay: 90,
   fill: "bg-primary",
@@ -757,7 +760,11 @@ export const GARDEN_PAVILION: Property = {
   },
 };
 
-/** The other house in the compound. Enquiry only and no price: the rent is not on file. */
+/**
+ * The other house in the compound. Enquiry only and no price: the rent is not on file, so it
+ * reads "Price on request". Its 30 night minimum is its own (Nils, 03/12/2026), on pool row
+ * P-0024, though the spread from Garden Pavilion also carries it.
+ */
 export const THAI_GARDEN_HOUSE: Property = {
   ...GARDEN_PAVILION,
   slug: "thaigardenhouse",
@@ -765,6 +772,9 @@ export const THAI_GARDEN_HOUSE: Property = {
   title: "Thai Garden House",
   taglineKey: "tghTagline",
   fromPrice: null,
+  // Not Garden Pavilion's, which the spread would otherwise carry over: this house has no rent
+  // on file, and its page read Garden Pavilion's month until 07/12/2026.
+  monthlyPrice: undefined,
   features: ["pool"],
   facts: [
     { labelKey: "guests", value: "2" },
@@ -796,16 +806,16 @@ export const ARISE_CHAROEN_MUEANG: Property = {
   type: "apartment",
   bedrooms: 1,
   bathrooms: null,
-  // All in, as Garden Pavilion (Paul, 06/12/2026): the owner's month-to-month rent plus the
-  // renter's 15%, over 30.5 nights, rounded up to the next 50. The rent is on pool row P-0025.
+  // 25,300 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
+  // pool row P-0025, whose fee_paid_by is renter.
   fromPrice: 850,
-  // Shown instead: the rent plus the renter's fee, for the whole month.
+  // The owner's month-to-month rent plus the renter's 15%, for the whole month. The real price.
   monthlyPrice: 25300,
   features: ["pool", "kitchen", "washer"],
   beds24: null,
   currency: "THB",
   maxGuests: null,
-  // One month minimum. Only the booking flow reads these; the page answers from `enquiryCopy`.
+  // One month minimum (Paul, 06/12/2026).
   minStay: 30,
   maxStay: 90,
   fill: "bg-primary",
@@ -946,15 +956,61 @@ export function propertiesInArea(areaSlug: string): Property[] {
   return PROPERTIES.filter((property) => property.areaSlug === areaSlug);
 }
 
-/** The facts strip, resolved against a dictionary. */
+/** "1 night" or "{n} nights", in the dictionary's words. */
+export function nightsLabel(t: Dictionary, n: number): string {
+  return n === 1 ? t.oneNight : t.nightsCount.replace("{n}", String(n));
+}
+
+/**
+ * The price line every tile, pin and page shows: "from THB x per night", or "Price on
+ * request" where there is no figure. `money` formats the number for the reader's locale.
+ */
+export function nightlyPriceLabel(
+  t: Dictionary,
+  property: Pick<Property, "fromPrice" | "currency">,
+  money: Intl.NumberFormat,
+): { from: string; amount: string; per: string } | null {
+  if (property.fromPrice === null) return null;
+  return {
+    from: t.fromPrice,
+    amount: `${property.currency}\u00a0${money.format(property.fromPrice)}`,
+    per: t.perNight,
+  };
+}
+
+/**
+ * The facts strip, resolved against a dictionary, with the minimum stay after the
+ * property's own facts where one is on record.
+ *
+ * Pass `money` on a page that shows no price elsewhere and a price fact is added: the full
+ * month for a house let by the month, the nightly figure otherwise, "Price on request"
+ * where there is neither. Lotus House leaves it out: its price is already in the header.
+ */
 export function propertyFacts(
   t: Dictionary,
   property: Property,
+  { money }: { money?: Intl.NumberFormat } = {},
 ): { label: string; value: string }[] {
-  return property.facts.map((fact) => ({
+  const facts = property.facts.map((fact) => ({
     label: t[fact.labelKey],
     value: fact.valueKey ? t[fact.valueKey] : (fact.value ?? ""),
   }));
+  if (property.minStay !== null) {
+    facts.push({ label: t.minStayLabel, value: nightsLabel(t, property.minStay) });
+  }
+  if (money) {
+    const nightly = nightlyPriceLabel(t, property, money);
+    facts.push({
+      label: t.factPrice,
+      value:
+        property.monthlyPrice !== undefined
+          ? `${property.currency}\u00a0${money.format(property.monthlyPrice)} ${t.forFullMonth}`
+          : nightly
+            ? `${nightly.from} ${nightly.amount} ${nightly.per}`
+            : t.priceOnRequest,
+    });
+  }
+  return facts;
 }
 
 /** The house rules, resolved. The safety line is added by the caller, not here: it is a

@@ -14,13 +14,29 @@ import { fileURLToPath } from "node:url";
 const here = fileURLToPath(new URL(".", import.meta.url));
 export const repo = join(here, "..");
 
+const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif"];
+
 /** Compile `files` (paths from the repo root) and return a require for the output plus a
- * cleanup. `name` labels the temporary folder. */
-export function compile(name, files) {
+ * cleanup. `name` labels the temporary folder. With `images`, a module that imports a
+ * photograph (the photo manifest, and so property.ts and search.ts) compiles and loads:
+ * each image is typed as Next's StaticImageData and loads as `{ src: <path> }`. */
+export function compile(name, files, { images = false } = {}) {
   const cache = join(repo, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   const out = mkdtempSync(join(cache, `${name}-`));
   const config = join(out, "tsconfig.json");
+  const extra = [];
+  if (images) {
+    const declarations = join(out, "images.d.ts");
+    writeFileSync(
+      declarations,
+      IMAGE_EXTENSIONS.map(
+        (ext) =>
+          `declare module "*${ext}" { const image: import("next/image").StaticImageData; export default image; }`,
+      ).join("\n"),
+    );
+    extra.push(declarations);
+  }
   writeFileSync(
     config,
     JSON.stringify({
@@ -38,7 +54,7 @@ export function compile(name, files) {
         paths: { "@/*": ["src/*"] },
         types: ["node"],
       },
-      files: files.map((file) => join(repo, file)),
+      files: [...files.map((file) => join(repo, file)), ...extra],
     }),
   );
   try {
@@ -50,10 +66,22 @@ export function compile(name, files) {
   }
   const js = join(out, "js");
   const resolve = Module._resolveFilename;
+  const isImage = (request) => IMAGE_EXTENSIONS.some((ext) => request.toLowerCase().endsWith(ext));
   Module._resolveFilename = function (request, ...rest) {
+    // Photographs stay in src/, which tsc does not copy, so they resolve there.
+    if (images && request.startsWith("@/") && isImage(request)) {
+      return join(repo, "src", request.slice(2));
+    }
     if (request.startsWith("@/")) request = join(js, request.slice(2));
     return resolve.call(this, request, ...rest);
   };
+  if (images) {
+    for (const ext of IMAGE_EXTENSIONS) {
+      Module._extensions[ext] = (module, filename) => {
+        module.exports = { __esModule: true, default: { src: filename } };
+      };
+    }
+  }
   const require = createRequire(join(js, "index.js"));
   return {
     load: (path) => require(join(js, path)),

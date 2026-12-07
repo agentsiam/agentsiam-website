@@ -479,7 +479,7 @@ export const PROPERTY: RecordSpec = {
     {
       title: "Rates",
       hint: "Plain numbers only.",
-      keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb"],
+      keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb", "min_nights"],
     },
     { title: "Source and notes", keys: ["source", "notes"] },
   ],
@@ -573,6 +573,16 @@ export const PROPERTY: RecordSpec = {
         says:
           "It is the monthly rate for the shortest let in digits only, such as 16000, because " +
           "the pool is ranked by it. The rates in words go in Monthly rate, THB.",
+      },
+    },
+    {
+      key: "min_nights",
+      label: "Minimum nights",
+      kind: "number",
+      hint: "The shortest stay the owner takes, a bare number. Blank if they have not said",
+      pattern: {
+        source: "\\d{1,3}",
+        says: "It is the shortest stay in nights, digits only, such as 30, or blank if the owner has not said.",
       },
     },
     { key: "g2_terms_agreed", label: "G2 terms agreed", kind: "select", options: YES_NO_UNKNOWN },

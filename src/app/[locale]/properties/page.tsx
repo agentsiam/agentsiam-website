@@ -7,7 +7,7 @@ import { ResultsMap } from "@/components/results-map";
 import { fillCity, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { AREAS, cityBySlug, DEFAULT_CITY } from "@/lib/areas";
-import { propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
+import { nightsLabel, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
 import {
   activeFilters,
   distanceToCentre,
@@ -127,8 +127,12 @@ export default async function PropertiesPage({
       // A public point, never the house. See `lat` on Property in src/lib/property.ts.
       lat: property.lat,
       lng: property.lng,
-      price: property.monthlyPrice ?? property.fromPrice,
-      monthly: property.monthlyPrice !== undefined,
+      // Nightly on every pin, a house let by the month included (Nils, 07/12/2026).
+      price: property.fromPrice,
+      minStay:
+        property.minStay !== null
+          ? `${t.minStayLabel} ${nightsLabel(t, property.minStay)}`
+          : null,
       currency: property.currency,
       // What the card over the full-screen map shows when a pin is tapped. Composed here,
       // on the server, so the map is handed finished strings rather than the dictionary:
@@ -156,9 +160,17 @@ export default async function PropertiesPage({
   // The way out of an over-tight filter set, keeping the search itself. The city, the dates
   // and the sort are what the guest is searching for; the filters are how they narrowed it,
   // and only the narrowing should go.
+  // Except where the dates are what empties the list, every house left being one whose
+  // minimum stay is longer: then keeping them would lead straight back to an empty page.
+  const keepDates = relaxable?.key !== "dates";
   const clearFiltersHref =
     href("/properties") +
-    searchToQuery({ city: state.city, from: state.from, to: state.to, sort: state.sort });
+    searchToQuery({
+      city: state.city,
+      from: keepDates ? state.from : "",
+      to: keepDates ? state.to : "",
+      sort: state.sort,
+    });
 
   return (
     <div>
@@ -265,7 +277,7 @@ export default async function PropertiesPage({
             mapCloseLabel={t.psMapClose}
             priceFromLabel={t.fromPrice}
             perNightLabel={t.perNight}
-            perMonthLabel={t.perMonth}
+            priceOnRequestLabel={t.priceOnRequest}
             locale={locale}
           />
         ) : null}

@@ -46,7 +46,13 @@ export function EnquiryPropertyPage({
   const href = (path: string) => localePath(locale, path);
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
-  const facts = propertyFacts(t, property);
+  // For the price fact. Grouping only: the currency code is written in front of the number,
+  // as on the tiles.
+  const money = new Intl.NumberFormat(
+    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
+    { maximumFractionDigits: 0 },
+  );
+  const facts = propertyFacts(t, property, { money });
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 
   // As on the Lotus House page: a feature with no dictionary label is dropped rather than
@@ -95,7 +101,14 @@ export function EnquiryPropertyPage({
     { q: t.gq2, a: answer(own.parkingA, t.villaFaqParkingA) },
     { q: t.gq3, a: answer(own.petsA, t.villaFaqPetsA) },
     { q: t.gq4, a: answer(own.guestsA, t.ga4.replace("{n}", String(property.maxGuests))) },
-    { q: t.gq5, a: answer(own.minStayA, t.ga5.replace("{n}", String(property.minStay))) },
+    {
+      q: t.gq5,
+      // No minimum on record and no answer of the house's own: left off, as the times are.
+      a:
+        property.minStay === null && !own.minStayA
+          ? null
+          : answer(own.minStayA, t.ga5.replace("{n}", String(property.minStay))),
+    },
     { q: t.gq6, a: answer(own.addressA, t.ga6) },
     { q: t.villaFaqExactQ, a: answer(own.exactA, t.villaFaqExactA) },
   ].filter((item): item is { q: string; a: string } => item.a !== null);

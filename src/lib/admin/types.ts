@@ -596,6 +596,9 @@ export type PoolProperty = {
    * ranking compares with a renter's budget. */
   nightly_from_thb: string;
   monthly_short_let_thb: string;
+  /** The shortest stay the owner takes, in nights, a bare number, or blank where they have not
+   * said. The site's minimum stay for the house comes from here, by hand into property.ts. */
+  min_nights: string;
   g2_terms_agreed: string;
   /** Who pays the introduction fee: `owner` (the default, the standard terms) or `renter`
    * (the renter-paid alternative, where AgentSiam collects the rent and pays the owner theirs
@@ -652,6 +655,7 @@ export function emptyPoolProperty(): PoolProperty {
     monthly_rate_thb: "",
     nightly_from_thb: "",
     monthly_short_let_thb: "",
+    min_nights: "",
     g2_terms_agreed: "no",
     fee_paid_by: "owner",
     source: "",

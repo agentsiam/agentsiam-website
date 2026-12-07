@@ -50,7 +50,13 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
   const property = MAE_RIM_HOUSE;
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
-  const facts = propertyFacts(t, property);
+  // For the price fact. Grouping only: the currency code is written in front of the number,
+  // as on the tiles.
+  const money = new Intl.NumberFormat(
+    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
+    { maximumFractionDigits: 0 },
+  );
+  const facts = propertyFacts(t, property, { money });
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 
   const nearby = (property.nearby ?? []).map((place) => ({

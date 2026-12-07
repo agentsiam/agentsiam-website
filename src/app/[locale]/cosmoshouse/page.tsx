@@ -12,7 +12,7 @@ import { guideStart, guideStartLabel } from "@/lib/guide-start";
 import { FEATURE_ICONS, ORIENTATION_ANCHORS } from "@/lib/orientation";
 import { PHOTOS } from "@/lib/photos.generated";
 import { AREAS } from "@/lib/areas";
-import { COSMOS_HOUSE, unitKey, type Property } from "@/lib/property";
+import { COSMOS_HOUSE, propertyFacts, unitKey } from "@/lib/property";
 import { CONTACT_EMAIL, pageMeta, routeOgImage, SITE_NAME } from "@/lib/site";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
@@ -53,10 +53,13 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
 
-  const facts = property.facts.map((fact: Property["facts"][number]) => ({
-    label: t[fact.labelKey],
-    value: fact.valueKey ? t[fact.valueKey] : (fact.value ?? ""),
-  }));
+  // For the price fact. Grouping only: the currency code is written in front of the number,
+  // as on the tiles.
+  const money = new Intl.NumberFormat(
+    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
+    { maximumFractionDigits: 0 },
+  );
+  const facts = propertyFacts(t, property, { money });
   const houseRules = property.houseRuleKeys.map((key) => t[key]);
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 

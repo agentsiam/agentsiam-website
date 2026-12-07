@@ -11,7 +11,9 @@ import { PROPERTIES, type Property } from "@/lib/property";
  * is what makes a filtered result crawlable rather than a client-side illusion.
  *
  * Availability is *not* filtered here. Dates ride along in the URL so they can be carried
- * into the property page and prefilled, but deciding whether a specific stay is free is
+ * into the property page and prefilled, and the one thing they decide here is length: a
+ * house whose minimum stay is longer than the nights asked for is dropped, because that
+ * needs no API call, only the dates. Deciding whether a specific stay is free is
  * Beds24's job and happens per-property in the booking panel. Filtering a list by live
  * availability would mean an API call per property per search, and a cached answer that
  * says "available" is a promise this module is in no position to make.
@@ -147,6 +149,18 @@ export function activeFilters(state: SearchState): { key: string; value: string 
   return active;
 }
 
+/**
+ * The nights between the search's dates, or null where there are not two valid dates in
+ * order. Calendar days in UTC, so no clock and no time zone can move the answer.
+ */
+export function stayNights(state: Pick<SearchState, "from" | "to">): number | null {
+  if (!state.from || !state.to) return null;
+  const from = Date.parse(`${state.from}T00:00:00Z`);
+  const to = Date.parse(`${state.to}T00:00:00Z`);
+  if (Number.isNaN(from) || Number.isNaN(to) || to <= from) return null;
+  return Math.round((to - from) / 86_400_000);
+}
+
 function matches(property: Property, state: SearchState): boolean {
   if (property.citySlug !== state.city) return false;
   if (state.areas.length && !state.areas.includes(property.areaSlug)) return false;
@@ -162,6 +176,9 @@ function matches(property: Property, state: SearchState): boolean {
   if (state.features.length && !state.features.every((f) => property.features.includes(f))) {
     return false;
   }
+  // Same shape again: a house with no minimum on record is never dropped (Nils, 07/12/2026).
+  const nights = stayNights(state);
+  if (nights !== null && property.minStay !== null && property.minStay > nights) return false;
   return true;
 }
 
@@ -201,24 +218,36 @@ export function searchProperties(state: SearchState): Property[] {
  * back the most, which is the cheapest honest version of that: it tells the guest what to
  * change rather than making them guess which of six controls is the problem.
  */
+export type RelaxableFilter =
+  | "areas"
+  | "types"
+  | "features"
+  | "bedrooms"
+  | "bathrooms"
+  | "guests"
+  | "dates";
+
 export function loosestFilter(
   state: SearchState,
-): { key: keyof SearchState; count: number } | null {
-  const candidates: (keyof SearchState)[] = [
+): { key: RelaxableFilter; count: number } | null {
+  const candidates: RelaxableFilter[] = [
     "areas",
     "types",
     "features",
     "bedrooms",
     "bathrooms",
     "guests",
+    // The dates narrow only by length, through the minimum stay, and only when both are set.
+    "dates",
   ];
 
-  let best: { key: keyof SearchState; count: number } | null = null;
+  let best: { key: RelaxableFilter; count: number } | null = null;
   for (const key of candidates) {
-    const relaxed: SearchState = {
-      ...state,
-      ...(Array.isArray(state[key]) ? { [key]: [] } : { [key]: 0 }),
-    };
+    if (key === "dates" && stayNights(state) === null) continue;
+    const relaxed: SearchState =
+      key === "dates"
+        ? { ...state, from: "", to: "" }
+        : { ...state, ...(Array.isArray(state[key]) ? { [key]: [] } : { [key]: 0 }) };
     const found = searchProperties(relaxed).length;
     if (found > 0 && (!best || found > best.count)) best = { key, count: found };
   }

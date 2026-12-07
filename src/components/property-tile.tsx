@@ -2,7 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
-import { propertyArea, propertyCoverPhoto, ratingLabel, unitKey, type Property } from "@/lib/property";
+import {
+  nightlyPriceLabel,
+  nightsLabel,
+  propertyArea,
+  propertyCoverPhoto,
+  ratingLabel,
+  unitKey,
+  type Property,
+} from "@/lib/property";
 import { distanceToCentre } from "@/lib/search";
 
 /**
@@ -16,8 +24,10 @@ import { distanceToCentre } from "@/lib/search";
  * handoff's call and a good one: a guest scanning a list wants to know roughly where a
  * place is, and "12 photos" answers a question nobody asked.
  *
- * Prices are "from ฿x per night" and nothing more. The real number for real dates comes
- * from Beds24 on the property page, and a tile is not a quote.
+ * Prices are "from THB x per night" on every tile, a house let by the month included, or
+ * "Price on request" where there is no figure (Nils, 07/12/2026). The real number for real
+ * dates comes from Beds24 on the property page, and a tile is not a quote. The minimum stay
+ * sits under it where the profile gives one.
  */
 
 /**
@@ -73,13 +83,11 @@ export function PropertyTile({
 
   const wide = layout === "wide";
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
-  const price =
-    property.fromPrice === null && property.monthlyPrice === undefined
-      ? null
-      : new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 0 }).format(
-          property.monthlyPrice ?? property.fromPrice!,
-        );
-  const monthly = property.monthlyPrice !== undefined;
+  const price = nightlyPriceLabel(
+    t,
+    property,
+    new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 0 }),
+  );
 
   return (
     <Link
@@ -176,23 +184,26 @@ export function PropertyTile({
 
         {price !== null ? (
           <p className="mt-3 text-[15px]">
-            {monthly ? null : <span className="text-muted">{t.fromPrice} </span>}
-            <span className="font-display font-bold">
-              {property.currency}&nbsp;{price}
-            </span>
-            <span className="text-muted"> {monthly ? t.perMonth : t.perNight}</span>
+            <span className="text-muted">{price.from} </span>
+            <span className="font-display font-bold">{price.amount}</span>
+            <span className="text-muted"> {price.per}</span>
+          </p>
+        ) : (
+          <p className="mt-3 text-[15px] font-semibold">{t.priceOnRequest}</p>
+        )}
+
+        {property.minStay !== null ? (
+          <p className="mt-1 text-[13px] text-muted">
+            {t.minStayLabel}{" "}
+            <span className="font-semibold text-text">{nightsLabel(t, property.minStay)}</span>
           </p>
         ) : null}
 
-        {/* Under the price, not only in place of one. K. Mike's villas carry a from-price
-            and have no Beds24 room behind them, and a rate with nothing qualifying it reads
-            as bookable. */}
+        {/* Under the price, not in place of one. K. Mike's villas carry a from-price and
+            have no Beds24 room behind them, and a rate with nothing qualifying it reads as
+            bookable. */}
         {property.beds24 === null ? (
-          <p
-            className={`text-[15px] text-muted ${price !== null ? "mt-1" : "mt-3"}`}
-          >
-            {t.tileNotOpen}
-          </p>
+          <p className="mt-1 text-[15px] text-muted">{t.tileNotOpen}</p>
         ) : null}
       </div>
     </Link>

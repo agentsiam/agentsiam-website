@@ -285,6 +285,12 @@ export const en = {
   tileNotOpen: "By enquiry only",
   perNight: "per night",
   perMonth: "per month",
+  minStayLabel: "Min. stay",
+  oneNight: "1 night",
+  nightsCount: "{n} nights",
+  forFullMonth: "for a full month",
+  priceOnRequest: "Price on request",
+  factPrice: "Price",
   kmToCentre: "{n} km to centre",
   oneProperty: "1 place to stay",
   nProperties: "{n} places to stay",
@@ -318,6 +324,7 @@ export const en = {
   filter_bedrooms: "bedrooms",
   filter_bathrooms: "bathrooms",
   filter_guests: "guests",
+  filter_dates: "dates",
 
   destinationsTitle: "Chiang Mai neighbourhoods, honestly described.",
   destinationsIntro:
