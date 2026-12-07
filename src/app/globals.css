@@ -729,3 +729,18 @@ a.text-primary:hover,
 .prose-link:hover {
   text-decoration-color: currentColor;
 }
+
+/* The same link on a dark ground (an ink band or panel, a photo): white with a yellow
+   underline, because teal on warm brown is too dark to read as a line. */
+a.underline.text-white,
+.bg-ink a.text-primary {
+  color: #fff;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-sand);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+a.underline.text-white:hover,
+.bg-ink a.text-primary:hover {
+  text-decoration-color: #fff;
+}
