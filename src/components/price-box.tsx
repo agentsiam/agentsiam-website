@@ -31,7 +31,8 @@ export function PriceBox({
       {price !== null ? (
         <p className="text-[14px] text-muted">
           {price.from}{" "}
-          <span className="font-display text-[26px] font-bold tracking-[-0.02em] text-text">
+          {/* Plex Mono at 500, the design system's face for prices and other data. */}
+          <span className="font-mono text-[24px] font-medium text-text">
             {price.amount}
           </span>
         </p>
@@ -40,8 +41,11 @@ export function PriceBox({
       )}
       {note ? <p className="mt-0.5 text-[13.5px] text-muted">{note}</p> : null}
       {property.monthlyPrice !== undefined ? (
-        <p className="mt-2 text-[14.5px] font-semibold">
-          {property.currency}&nbsp;{money.format(property.monthlyPrice)} {t.forFullMonth}
+        <p className="mt-2 text-[14.5px]">
+          <span className="font-mono font-medium">
+            {property.currency}&nbsp;{money.format(property.monthlyPrice)}
+          </span>{" "}
+          {t.forFullMonth}
         </p>
       ) : null}
     </div>

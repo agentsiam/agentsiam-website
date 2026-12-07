@@ -175,7 +175,8 @@ export function PropertyTile({
             {price !== null ? (
               <p className="text-[13px] text-muted">
                 {price.from}{" "}
-                <span className="font-display text-xl font-bold tracking-[-0.015em] text-text">
+                {/* Plex Mono at 500, the design system's face for prices and other data. */}
+                <span className="font-mono text-[19px] font-medium text-text">
                   {price.amount}
                 </span>
               </p>

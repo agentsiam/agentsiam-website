@@ -410,7 +410,7 @@ export function ResultsMap({
         // what is left, which is the name.
         const html = pin.icon
           ? `<span class="as-pin-dot${pin.highlight ? " is-pick" : ""}" aria-hidden="true">${pin.icon}</span>`
-          : `<span class="as-pin" aria-hidden="true">${
+          : `<span class="as-pin${pin.price !== null ? " as-pin-price" : ""}" aria-hidden="true">${
               pin.price !== null
                 ? `${escapeHtml(pin.currency)} ${money.format(pin.price)}`
                 : escapeHtml(pin.title)
@@ -612,7 +612,7 @@ export function ResultsMap({
                 {selectedPin.price !== null ? (
                   <span className="mt-1.5 block text-[12.5px] text-muted">
                     {priceFromLabel}{" "}
-                    <span className="font-display text-[15px] font-bold text-text">
+                    <span className="font-mono text-[14px] font-medium text-text">
                       {selectedPin.currency}&nbsp;{money.format(selectedPin.price)}
                     </span>
                   </span>

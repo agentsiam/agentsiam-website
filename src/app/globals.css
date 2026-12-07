@@ -491,6 +491,13 @@ button {
   color: var(--color-text);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
 }
+/* A pin that carries a price sets it in Plex Mono at 500, the design system's face for
+   prices and other data, as the tile and the price box do. A pin that names a place keeps
+   the body face. */
+.as-pin.as-pin-price {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
 
 /* Applied when the matching tile is hovered or focused, so the two panes stay linked. */
 .as-pin-active .as-pin,
