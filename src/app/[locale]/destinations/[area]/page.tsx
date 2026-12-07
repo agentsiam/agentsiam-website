@@ -143,7 +143,7 @@ export default async function AreaPage({
        tiles, and /how-it-works already settles what a reading page is measured at. At
        chrome width the panels ran to 1,400px under paragraphs that stop at 680, which
        reads as two pages stacked. */
-    <div className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-9">
+    <div className="guest-ground mx-auto max-w-(--container-prose) px-5 pb-18 pt-9">
       <JsonLd data={breadcrumbSchema(locale, crumbs)} />
       {faq.length > 0 ? <JsonLd data={faqSchema(faq)} /> : null}
       <nav aria-label="Breadcrumb" className="eyebrow">

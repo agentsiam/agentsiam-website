@@ -197,7 +197,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
   );
 
   return (
-    <div>
+    <div className="guest-ground">
       <JsonLd data={propertySchema({ locale, t, property, photos })} />
       <JsonLd data={breadcrumbSchema(locale, crumbs)} />
       <JsonLd data={faqSchema(guestFaq)} />

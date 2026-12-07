@@ -16,6 +16,9 @@
   --color-bg: #ffffff;
   --color-surface: #f6f6fb; /* off-white panel fill */
   --color-surface-2: #eff0f8;
+  /* The guest page ground. Resolved here, at the root, so it keeps Surface's value inside
+     .guest-ground, where --color-surface itself is reassigned to white. */
+  --color-guest-ground: var(--color-surface);
 
   /* text */
   --color-text: #181818;
@@ -703,4 +706,23 @@ button {
 }
 .pswp__caption[hidden] {
   display: none;
+}
+
+/*
+  Guest pages sit on Surface, owner pages on white (design-guardrails.md, section 5).
+  A guest page marks its root `.guest-ground`. Inside it white and Surface swap roles:
+  every `bg-surface` panel becomes a white card on the off-white ground, which is the
+  reason the swap is a token rather than a class per component. The ground is painted on
+  <main>, not the page root, so a short page does not end in a white strip above the footer,
+  and so a root narrowed to a reading width still gets a full-width ground.
+*/
+main:has(.guest-ground) {
+  background: var(--color-guest-ground);
+}
+.guest-ground {
+  --color-surface: var(--color-bg);
+}
+/* The default chip is Surface on white. Inside a guest page that would be white on white. */
+.guest-ground .icon-chip:not(.icon-chip-ink):not(.icon-chip-sand) {
+  background: var(--color-guest-ground);
 }
