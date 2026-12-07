@@ -26,9 +26,11 @@ import type { Locale } from "@/i18n/config";
  *
  * No rent ranges and no market prices, matching the where-to-stay guide.
  *
- * The page is not about one property, so it says only what holds for every home (tone of
- * voice rule 10). Remote workers look in Nimman and Santitham first, which the houses we run
- * do not cover, so the page argues the finding service (G2) and names no house of ours.
+ * The page is /properties adapted for remote workers (Paul, 07/12/2026): the homes that
+ * take a stay of a month or more, as tiles and a map, with the decisions a remote worker
+ * makes around them. Each home speaks on its own card; the prose says only what holds for
+ * every home (tone of voice rule 10). Remote workers look in Nimman and Santitham first,
+ * and where no listed home is there the page says so and offers the finding service (G2).
  * Internet is a speed test per home, never a plan figure from one house's profile.
  */
 
@@ -48,13 +50,20 @@ export type RemoteWorkBody = {
   intro: string;
   ctaPrimary: string;
   ctaSecondary: string;
+  /** The grid's heading, with {n} for the count. */
+  gridTitle: string;
+  gridTitleOne: string;
+  gridSub: string;
+  /** Shown only while no listed home is in Nimman or Santitham. */
+  gridGap: string;
+  gridSearch: string;
   /** The hero's side panel: four facts in data type, each with its label. */
   glance: { k: string; v: string }[];
   /** The first screen, short enough to be lifted whole by an answer engine. */
   answers: { q: string; a: string }[];
   air: { heading: string; body: string[]; table: RemoteWorkTable; link: string };
   areas: { heading: string; body: string; table: RemoteWorkTable; link: string };
-  /** What a guest is sent for any home before booking, and the one limit of the offer. */
+  /** The finding service for a home not in the grid: what is sent first, and its limit. */
   before: { heading: string; body: string; rows: { k: string; v: string }[]; limit: string };
   visa: { heading: string; body: string[]; link: string };
   fit: { heading: string; suitsTitle: string; suits: string[]; twiceTitle: string; twice: string[] };
@@ -83,16 +92,21 @@ export const REMOTE_WORK: {
   publishedIn: ["en"],
   body: {
     en: {
-      metaTitle: "Chiang Mai for remote work: months, areas, internet, visa",
+      metaTitle: "Chiang Mai for remote work: homes by the month, areas, visa",
       metaDesc:
-        "Remote work from Chiang Mai for a month or more: the months to avoid, the area for a working week, internet, the DTV visa and the 180-day tax rule.",
+        "Homes in Chiang Mai for a month or more of remote work, with the months to avoid, the area for a working week, the DTV visa and the 180-day tax rule.",
       crumb: "Chiang Mai for remote work",
       eyebrow: "Remote work · a month or more",
-      h1: "Chiang Mai for remote work, with the inconvenient part first.",
+      h1: "Homes in Chiang Mai for a month of remote work.",
       intro:
-        "For most of the year Chiang Mai is an easy place to work from for a month or more. For about two months it is not, because smoke settles over the valley. Here is when to come, where to live, how to know the internet before you book and what the visa asks of you, each with its source.",
-      ctaPrimary: "Tell us your dates",
+        "Every home below takes a stay of a month or more. Under them, the inconvenient part first: the months smoke settles over the valley, then which area suits a working week, what you see before you book and what the visa asks of you, each with its source.",
+      ctaPrimary: "See the homes",
       ctaSecondary: "Where to stay, area by area",
+      gridTitle: "{n} homes that take a month or more",
+      gridTitleOne: "One home that takes a month or more",
+      gridSub: "Prices are per night from; a stay of a month is quoted for your dates. Open a home for its photos, its facts and what it is not.",
+      gridGap: "None of these is in Nimman or Santitham yet, the two areas remote workers look at first. For those, we find a privately owned home for your dates.",
+      gridSearch: "Search with your own dates and filters",
       glance: [
         { k: "Best months", v: "November to January" },
         { k: "Plan around", v: "Late February to April" },
@@ -114,7 +128,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "Is the internet fast enough?",
-          a: "It depends on the home, so do not take a listing's word for it. For every home we find, the owner sends a speed test from the home, and we pass it to you with the photos and the exact location before you book.",
+          a: "It varies from home to home, so ask before you book rather than trust a listing. For a home we find for you, the owner sends a speed test from the home, and we pass it on with the photos and the exact location.",
         },
       ],
       air: {
@@ -180,8 +194,8 @@ export const REMOTE_WORK: {
         link: "Where to stay in Chiang Mai, area by area",
       },
       before: {
-        heading: "What you see before you book",
-        body: "Every home we find is privately owned, from its owner and never from another agent. Before you decide, we send you the same things for each one, so you can judge the home and the line yourself rather than from a listing.",
+        heading: "Not in the list? We find one",
+        body: "If none of these fits, or you want Nimman or Santitham, send your dates, area and budget. We look for privately owned homes, from their owners and never from other agents, and before you decide we send the same things for each one, so you can judge the home and the line yourself.",
         rows: [
           { k: "Internet", v: "A speed test from the owner, taken at the home" },
           { k: "Where it is", v: "Photos and the exact location" },
@@ -189,7 +203,7 @@ export const REMOTE_WORK: {
           { k: "Included", v: "Utilities, cleaning and internet, stated for that home" },
           { k: "Deposit", v: "Agreed for that home and stated before you pay" },
         ],
-        limit: "During your stay the owner looks after the home, and we tell you that before you book, so you know who answers if something in the house goes wrong.",
+        limit: "During a stay in a home found this way, the owner looks after it, and we tell you that before you book, so you know who answers if something in the house goes wrong.",
       },
       visa: {
         heading: "The visa and the 180-day tax rule",
@@ -237,7 +251,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "How fast is the internet in Chiang Mai houses?",
-          a: "It varies from home to home, so ask for a test rather than a promise. For every home we find, the owner sends a speed test from the home before you book, and we pass it to you with the photos and the exact location.",
+          a: "It varies from home to home, so ask for a test rather than a promise. For a home we find for you, the owner sends a speed test from the home before you book, and we pass it on with the photos and the exact location.",
         },
         {
           q: "Can I work remotely in Thailand on a DTV visa?",

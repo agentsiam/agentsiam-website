@@ -4,9 +4,14 @@ import { notFound } from "next/navigation";
 import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
+import { PropertyTile } from "@/components/property-tile";
+import { ResultsMap } from "@/components/results-map";
 import { TranslationNote } from "@/components/translation-note";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, resolvePublishedLocale, type Locale } from "@/i18n/config";
+import { oldCityDistanceLabel } from "@/lib/areas";
+import { propertyArea, propertyCoverPhoto, stayNote, unitKey } from "@/lib/property";
+import { distanceToCentre, MAP_MIN_RESULTS, parseSearch, searchProperties } from "@/lib/search";
 import { EVISA_URL, REMOTE_WORK, type RemoteWorkBody, type RemoteWorkTable } from "@/lib/remote-work";
 import { localeDate, pageMeta } from "@/lib/site";
 import {
@@ -27,15 +32,21 @@ import {
  * decision and hands the booking to that page's request form, the one guest form (design
  * guardrails, section 4). It does not compete with it for "monthly rental".
  *
- * The offer argued is the finding service (G2), because remote workers look in Nimman and
- * Santitham first and the houses we run do not cover them. The page is not about one
- * property, so it names none of ours and states only what holds for every home.
+ * It is /properties adapted for remote workers (Paul, 07/12/2026): the same tiles and map,
+ * from the same components, so a change to the results page reaches this one. The grid is
+ * every home that takes a stay of a month (minimum stay of 30 nights or less, or none on
+ * record), in the results page's default order. No search state is read from the URL, so
+ * the page prerenders and a crawler sees the full list; the guest's own dates and filters
+ * belong to /properties, which a link hands them to. Each home speaks on its own card and
+ * the prose states only what holds for every home (tone of voice rule 10). Where no listed
+ * home is in Nimman or Santitham, the two areas this segment looks at first (narrative
+ * system, section 4), the page says so and offers the finding service (G2).
  *
- * Block order is the argument: hero with the four facts at a glance -> four answers short
- * enough to be quoted whole -> the months, inconvenient part first -> the areas -> what you
- * see before booking any home, with the offer's limit -> the visa and the tax rule -> who it
- * suits and who should think twice -> the ask -> the FAQ carrying FAQPage markup -> limits
- * and sources -> links out.
+ * Block order: hero with the four facts at a glance -> the homes, tiles and map -> four
+ * answers short enough to be quoted whole -> the months, inconvenient part first -> the
+ * areas -> the finding service, with its limit -> the visa and the tax rule -> who it suits
+ * and who should think twice -> the FAQ carrying FAQPage markup -> limits and sources ->
+ * links out -> the closing ask.
  *
  * Three markup blocks, each describing something on the page: the breadcrumb, an Article
  * with the organisation as author and real dates, and the FAQ exactly as the accordion
@@ -46,6 +57,12 @@ import {
  */
 
 const PATH = REMOTE_WORK.path;
+
+/** A month, in nights: a home whose minimum stay is longer cannot take one. */
+const MONTH_NIGHTS = 30;
+
+/** The areas this segment looks at first (narrative-system.md, section 4). */
+const FIRST_LOOK_AREAS = ["nimman", "santitham"];
 
 function bodyFor(locale: Locale): { copy: RemoteWorkBody; written: Locale } {
   const written = resolvePublishedLocale(locale, REMOTE_WORK.publishedIn);
@@ -133,6 +150,36 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
   const crumbs: Crumb[] = [{ name: copy.crumb }];
   const t = getDictionary(locale);
 
+  // The results page's own search, defaults only, kept to homes that take a month.
+  const homes = searchProperties(parseSearch({})).filter(
+    (property) => property.minStay === null || property.minStay <= MONTH_NIGHTS,
+  );
+  const inFirstLookArea = homes.some((property) => FIRST_LOOK_AREAS.includes(property.areaSlug));
+  // Built exactly as /properties builds them, so the map behaves the same on both pages.
+  const pins = homes.map((property) => {
+    const photo = propertyCoverPhoto(property);
+    const km = distanceToCentre(property);
+    return {
+      key: unitKey(property),
+      title: property.title,
+      lat: property.lat,
+      lng: property.lng,
+      price: property.fromPrice,
+      note: stayNote(t, property),
+      currency: property.currency,
+      card: {
+        href: href(`/${property.slug}`),
+        photo: photo ? photo.src.src : null,
+        photoAlt: photo?.alt || property.title,
+        subtitle: [propertyArea(property)?.name, oldCityDistanceLabel(km, t)]
+          .filter(Boolean)
+          .join(" · "),
+      },
+    };
+  });
+  const showMap = pins.length >= MAP_MIN_RESULTS;
+  const requestHref = href("/house-for-rent-chiang-mai#request");
+
   return (
     <div>
       <JsonLd data={breadcrumbSchema(locale, crumbs)} />
@@ -152,7 +199,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
       {written === locale ? null : <TranslationNote locale={locale} note="editorialEnglishNote" />}
 
       <div lang={written === locale ? undefined : written}>
-        {/* shape: hero -- the page's claim, the one guest button, and the four facts a
+        {/* shape: hero -- the page's claim, the way down to the homes, and the four facts a
             remote worker decides on, in data type. Warm brown band: no photograph, because
             no frame in the library shows working from a Chiang Mai home, and the ground is
             the honest fallback (guardrails, Imagery). */}
@@ -169,9 +216,9 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
                 {copy.intro}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Link href={href("/house-for-rent-chiang-mai#request")} className="pill-light">
+                <a href="#homes" className="pill-light">
                   {copy.ctaPrimary}
-                </Link>
+                </a>
                 <Link
                   href={href("/journal/where-to-stay-in-chiang-mai")}
                   className="hit text-[15px] font-semibold text-white underline underline-offset-4 hover:text-sand"
@@ -206,9 +253,64 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           {t.articleCheckedOn.replace("{date}", localeDate(locale, REMOTE_WORK.checkedOn))}
         </p>
 
+        {/* shape: property-grid -- the homes, as /properties shows them: tiles left, the map
+            right and sticky past 900px, the map full screen behind a button below it. */}
+        <section
+          id="homes"
+          aria-labelledby="rw-homes"
+          className={`mx-auto mt-6 grid max-w-(--container-chrome) scroll-anchor gap-9 px-5 ${
+            showMap ? "min-[900px]:grid-cols-[1fr_minmax(360px,42%)] min-[900px]:items-start" : ""
+          }`}
+        >
+          <div>
+            <h2 id="rw-homes" className={H2}>
+              {homes.length === 1
+                ? copy.gridTitleOne
+                : copy.gridTitle.replace("{n}", String(homes.length))}
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-body">{copy.gridSub}</p>
+            {/* The honest gap, computed from the list rather than written as a fact, so it
+                goes the day a home in either area is listed. */}
+            {inFirstLookArea ? null : (
+              <p className="mt-3 max-w-[60ch] text-[14px] leading-relaxed text-muted">
+                {copy.gridGap}{" "}
+                <a href="#find" className="underline underline-offset-4 hover:text-text">
+                  {copy.before.heading}
+                </a>
+              </p>
+            )}
+            <div className="mt-6 grid gap-6 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
+              {homes.map((property, index) => (
+                <PropertyTile
+                  key={unitKey(property)}
+                  property={property}
+                  t={t}
+                  locale={locale}
+                  priority={index === 0}
+                  href={href(`/${property.slug}`)}
+                />
+              ))}
+            </div>
+            <Link href={href("/properties")} className={TEXT_LINK}>
+              {copy.gridSearch} →
+            </Link>
+          </div>
+          {showMap ? (
+            <ResultsMap
+              pins={pins}
+              mapLabel={t.mapLabel}
+              mapOpenLabel={t.psMapOpen}
+              mapCloseLabel={t.psMapClose}
+              priceFromLabel={t.fromPrice}
+              priceOnRequestLabel={t.priceOnRequest}
+              locale={locale}
+            />
+          ) : null}
+        </section>
+
         {/* shape: answer-grid -- the four questions, each answer whole on its own, which is
             the unit an answer engine lifts. The question is the visible heading. */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pt-9">
+        <section className="mx-auto max-w-(--container-prose) px-5 pt-18">
           {/* Not a <dl>: a heading may not sit inside a <dt>, and the heading is what ties
               each answer to its question for a crawler. */}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -250,10 +352,10 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           </Link>
         </section>
 
-        {/* shape: fact-grid -- what every home we find comes with before booking, then the
-            offer's one limit, said once and before the ask (narrative system, G2). No house
-            of ours is named: the page holds for every home (tone of voice rule 10). */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
+        {/* shape: fact-grid -- the finding service for a home not in the grid: what is sent
+            before booking, then the offer's one limit, said once and before the ask
+            (narrative system, G2). */}
+        <section id="find" className="mx-auto max-w-(--container-prose) scroll-anchor px-5 pt-16">
           <div className="rounded-panel bg-surface px-6 py-8 sm:px-9">
             <div className="flex items-center gap-3.5">
               <IconChip name="wifi" tone="sand" />
@@ -327,27 +429,6 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           </div>
         </section>
 
-        {/* shape: highlight-panel -- the ask. Every guest CTA goes to the one request form. */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
-          <div className="grad-sand rounded-panel px-6 py-9 sm:px-10">
-            <h2 className={H2}>{copy.ask.heading}</h2>
-            <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-text/85">
-              {copy.ask.body}
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <Link href={href("/house-for-rent-chiang-mai#request")} className="pill-primary">
-                {copy.ask.primary}
-              </Link>
-              <Link
-                href={href("/journal/where-to-stay-in-chiang-mai")}
-                className="hit text-[15px] font-semibold text-text underline underline-offset-4 hover:text-primary"
-              >
-                {copy.ask.secondary}
-              </Link>
-            </div>
-          </div>
-        </section>
-
         {/* shape: faq-rows -- the questions as they are typed, carrying the FAQPage markup. */}
         <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
           <h2 className={H2}>{copy.faqTitle}</h2>
@@ -384,7 +465,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
         </section>
 
         {/* shape: cross-link -- the way out, to the pages this one summarises. */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-12">
+        <section className="mx-auto max-w-(--container-prose) px-5 pt-12">
           <h2 className="font-display text-[20px] font-bold tracking-[-0.015em]">
             {copy.relatedTitle}
           </h2>
@@ -400,6 +481,30 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* shape: closing-cta -- the page's one conversion, at the foot as on /properties:
+            the guest request, after the reader has seen the homes. */}
+        <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-12">
+          <div className="rounded-panel bg-ink px-7 py-10 text-center text-white sm:px-12">
+            <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-gold-on-ink">
+              {copy.ask.heading}
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-white/80">
+              {copy.ask.body}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+              <Link href={requestHref} className="pill-light">
+                {copy.ask.primary}
+              </Link>
+              <Link
+                href={href("/journal/where-to-stay-in-chiang-mai")}
+                className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"
+              >
+                {copy.ask.secondary}
+              </Link>
+            </div>
+          </div>
         </section>
       </div>
     </div>
