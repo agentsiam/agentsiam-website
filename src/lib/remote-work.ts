@@ -13,11 +13,10 @@ import type { Locale } from "@/i18n/config";
  * - Air quality: the `when-to-visit-chiang-mai` article and its IQAir sources. This page
  *   quotes one reading and links there for the rest.
  * - Areas: the `where-to-stay-in-chiang-mai` article. One line per area, then a link.
- * - Internet at the houses we run: the property profiles in agentsiam-consulting, which
- *   record a 500 Mbps fibre plan for Lotus House, Cosmos House and Mae Rim House as the
- *   plan speed, not a measured test. Nothing here claims a measured figure.
- * - What a 28-night stay includes: the live `hfrAns2A` wording, which names only the house
- *   we run (Lotus House).
+ * - What a guest gets before booking a home we find: the live `hfr` copy (photos, exact
+ *   location, a speed test from the owner, the total price, what is included, the deposit)
+ *   and the G2 record in agentsiam-consulting `as-context/00-narrative-system/
+ *   narrative-system.md` (you pay AgentSiam, the owner looks after the home).
  * - The DTV visa: the Royal Thai Embassy, Washington D.C. DTV page, checked 07/12/2026. The
  *   official e-Visa site renders nothing to a fetcher, so its own figures are unread. The
  *   facts that page does not state (stay per entry, extension length, the fee in baht) are
@@ -26,6 +25,11 @@ import type { Locale } from "@/i18n/config";
  *   calendar year. The consulting nomad plan wrote "180 days or more"; the source wins.
  *
  * No rent ranges and no market prices, matching the where-to-stay guide.
+ *
+ * The page is not about one property, so it says only what holds for every home (tone of
+ * voice rule 10). Remote workers look in Nimman and Santitham first, which the houses we run
+ * do not cover, so the page argues the finding service (G2) and names no house of ours.
+ * Internet is a speed test per home, never a plan figure from one house's profile.
  */
 
 export type RemoteWorkTable = {
@@ -50,13 +54,8 @@ export type RemoteWorkBody = {
   answers: { q: string; a: string }[];
   air: { heading: string; body: string[]; table: RemoteWorkTable; link: string };
   areas: { heading: string; body: string; table: RemoteWorkTable; link: string };
-  internet: {
-    heading: string;
-    body: string;
-    rows: { k: string; v: string }[];
-    note: string;
-  };
-  month: { heading: string; body: string[]; link: string };
+  /** What a guest is sent for any home before booking, and the one limit of the offer. */
+  before: { heading: string; body: string; rows: { k: string; v: string }[]; limit: string };
   visa: { heading: string; body: string[]; link: string };
   fit: { heading: string; suitsTitle: string; suits: string[]; twiceTitle: string; twice: string[] };
   ask: { heading: string; body: string; primary: string; secondary: string };
@@ -91,13 +90,13 @@ export const REMOTE_WORK: {
       eyebrow: "Remote work · a month or more",
       h1: "Chiang Mai for remote work, with the inconvenient part first.",
       intro:
-        "For most of the year Chiang Mai is an easy place to work from for a month or more. For about two months it is not, because smoke settles over the valley. Here is when to come, where to live, what the internet is and what the visa asks of you, each with its source.",
+        "For most of the year Chiang Mai is an easy place to work from for a month or more. For about two months it is not, because smoke settles over the valley. Here is when to come, where to live, how to know the internet before you book and what the visa asks of you, each with its source.",
       ctaPrimary: "Tell us your dates",
       ctaSecondary: "Where to stay, area by area",
       glance: [
         { k: "Best months", v: "November to January" },
         { k: "Plan around", v: "Late February to April" },
-        { k: "Fibre at our houses", v: "500 Mbps plan" },
+        { k: "Look first in", v: "Nimman, Santitham" },
         { k: "Tax resident after", v: "More than 180 days a year" },
       ],
       answers: [
@@ -115,7 +114,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "Is the internet fast enough?",
-          a: "At the houses we run, the line is a 500 Mbps fibre plan; that is the plan speed, so ask for a test of the room you will work in. For any other home we find, the owner sends a speed test and we pass it to you before you book.",
+          a: "It depends on the home, so do not take a listing's word for it. For every home we find, the owner sends a speed test from the home, and we pass it to you with the photos and the exact location before you book.",
         },
       ],
       air: {
@@ -150,7 +149,7 @@ export const REMOTE_WORK: {
       },
       areas: {
         heading: "Which area suits a working week",
-        body: "Picture an ordinary Tuesday: where you work, where you eat twice a day, and how you get between them. All four central areas are a short ride from each other, so the choice is what sits on your doorstep. We run houses in Chang Khlan, so we know it best, and we say so because it colours the last row.",
+        body: "Picture an ordinary Tuesday: where you work, where you eat twice a day, and how you get between them. All four central areas are a short ride from each other, so the choice is what sits on your doorstep. Tell us the area you want, or say anywhere in Chiang Mai, and we look there.",
         table: {
           title: "Four central areas for a month of work",
           head: ["Area", "Suits", "Think twice if"],
@@ -180,30 +179,23 @@ export const REMOTE_WORK: {
         },
         link: "Where to stay in Chiang Mai, area by area",
       },
-      internet: {
-        heading: "The internet, stated as what it is",
-        body: "A fibre plan says what the line can carry, not what reaches your desk through two walls. So we give you the plan for the houses we run, and for any other home a speed test from the owner, before you book.",
+      before: {
+        heading: "What you see before you book",
+        body: "Every home we find is privately owned, from its owner and never from another agent. Before you decide, we send you the same things for each one, so you can judge the home and the line yourself rather than from a listing.",
         rows: [
-          { k: "Lotus House, Chang Khlan", v: "500 Mbps fibre plan" },
-          { k: "Cosmos House, Chang Khlan", v: "500 Mbps fibre plan" },
-          { k: "Mae Rim House, Mae Rim", v: "500 Mbps fibre plan" },
-          { k: "A home we find for you", v: "Speed test from the owner, sent to you" },
+          { k: "Internet", v: "A speed test from the owner, taken at the home" },
+          { k: "Where it is", v: "Photos and the exact location" },
+          { k: "Price", v: "One total for your dates, paid to AgentSiam" },
+          { k: "Included", v: "Utilities, cleaning and internet, stated for that home" },
+          { k: "Deposit", v: "Agreed for that home and stated before you pay" },
         ],
-        note: "Plan speeds, not measured tests. Wi-Fi in a room may be slower than the line; ask us for a test from the room you will work in.",
-      },
-      month: {
-        heading: "What a month at a house we run includes",
-        body: [
-          "At Lotus House, stays of 28 nights or more include utilities on fair use and one clean a week. For every other home, utilities, cleaning, internet and any deposit are stated for that home before you book, with the total for the whole stay.",
-          "We do not print availability or monthly prices on this page, because both change by the week. Send your dates and we reply with what is free and what it costs.",
-        ],
-        link: "See the houses we run",
+        limit: "During your stay the owner looks after the home, and we tell you that before you book, so you know who answers if something in the house goes wrong.",
       },
       visa: {
         heading: "The visa and the 180-day tax rule",
         body: [
           "Thailand's Destination Thailand Visa (DTV) has a workcation category for digital nomads, remote workers and freelancers. The Royal Thai Embassy in Washington lists it as valid for five years and asks for bank statements for the last three months each ending at no less than 500,000 THB. An extension of stay is arranged with the Immigration Bureau once you are in Thailand. Fees and the document list differ by embassy, so check the one you apply through.",
-          "Tax is a separate question from the visa. Thailand's Revenue Department treats anyone in the country for more than 180 days in a calendar year as a resident for tax purposes, so a long stay can make you one. We run houses; we are not a visa or tax adviser. Take advice on your own position.",
+          "Tax is a separate question from the visa. Thailand's Revenue Department treats anyone in the country for more than 180 days in a calendar year as a resident for tax purposes, so a long stay can make you one. We find and manage homes; we are not a visa or tax adviser. Take advice on your own position.",
         ],
         link: "Apply through the official Thai e-Visa site",
       },
@@ -214,7 +206,7 @@ export const REMOTE_WORK: {
           "Working from home or cafés, with a stay of a month or more",
           "Dates between May and January",
           "Wanting a whole house to yourself rather than a room in a building",
-          "Wanting the owner's speed test before you commit",
+          "Wanting a speed test from the home before you commit",
         ],
         twiceTitle: "Think twice if",
         twice: [
@@ -227,7 +219,7 @@ export const REMOTE_WORK: {
         heading: "Send your dates, and we reply with homes that fit",
         body: "Tell us your dates, bedrooms, area, budget and what the home must have, a desk or a fast line included. We look for privately owned homes, from owners and never from other agents, and send each with its total price.",
         primary: "Tell us your dates",
-        secondary: "See the houses we run",
+        secondary: "Where to stay, area by area",
       },
       faqTitle: "Questions remote workers ask",
       faq: [
@@ -245,7 +237,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "How fast is the internet in Chiang Mai houses?",
-          a: "It depends on the home, so ask for the figure. The houses we run have a 500 Mbps fibre plan, which is the plan speed rather than a measured test. For any other home we find, the owner sends a speed test before you book.",
+          a: "It varies from home to home, so ask for a test rather than a promise. For every home we find, the owner sends a speed test from the home before you book, and we pass it to you with the photos and the exact location.",
         },
         {
           q: "Can I work remotely in Thailand on a DTV visa?",
@@ -262,7 +254,7 @@ export const REMOTE_WORK: {
       ],
       limitsTitle: "What this page does not settle",
       limits:
-        "Air-quality figures are instantaneous IQAir readings on the dates given, not monthly averages, and burning season varies in timing and severity each year. The visa facts are the Royal Thai Embassy in Washington's own wording, checked on the date above; other embassies' fees and document lists differ, and the official e-Visa site is the final word. Internet figures for our houses are plan speeds, not measured tests. We manage houses in Chiang Mai; we are not an air-quality authority, a visa agent or a tax adviser.",
+        "Air-quality figures are instantaneous IQAir readings on the dates given, not monthly averages, and burning season varies in timing and severity each year. The visa facts are the Royal Thai Embassy in Washington's own wording, checked on the date above; other embassies' fees and document lists differ, and the official e-Visa site is the final word. We find and manage homes in Chiang Mai; we are not an air-quality authority, a visa agent or a tax adviser.",
       sourcesTitle: "Sources",
       relatedTitle: "Read next",
       related: [

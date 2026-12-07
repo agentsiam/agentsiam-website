@@ -27,9 +27,13 @@ import {
  * decision and hands the booking to that page's request form, the one guest form (design
  * guardrails, section 4). It does not compete with it for "monthly rental".
  *
+ * The offer argued is the finding service (G2), because remote workers look in Nimman and
+ * Santitham first and the houses we run do not cover them. The page is not about one
+ * property, so it names none of ours and states only what holds for every home.
+ *
  * Block order is the argument: hero with the four facts at a glance -> four answers short
- * enough to be quoted whole -> the months, inconvenient part first -> the areas -> the
- * internet, as a spec panel -> what a month includes -> the visa and the tax rule -> who it
+ * enough to be quoted whole -> the months, inconvenient part first -> the areas -> what you
+ * see before booking any home, with the offer's limit -> the visa and the tax rule -> who it
  * suits and who should think twice -> the ask -> the FAQ carrying FAQPage markup -> limits
  * and sources -> links out.
  *
@@ -246,39 +250,30 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           </Link>
         </section>
 
-        {/* shape: fact-grid -- the internet, as a spec panel with its caveat inside it. */}
+        {/* shape: fact-grid -- what every home we find comes with before booking, then the
+            offer's one limit, said once and before the ask (narrative system, G2). No house
+            of ours is named: the page holds for every home (tone of voice rule 10). */}
         <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
           <div className="rounded-panel bg-surface px-6 py-8 sm:px-9">
             <div className="flex items-center gap-3.5">
               <IconChip name="wifi" tone="sand" />
-              <h2 className={H2}>{copy.internet.heading}</h2>
+              <h2 className={H2}>{copy.before.heading}</h2>
             </div>
-            <p className={P}>{copy.internet.body}</p>
+            <p className={P}>{copy.before.body}</p>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-              {copy.internet.rows.map((row) => (
+              {copy.before.rows.map((row) => (
                 <div key={row.k} className="rounded-box bg-white px-5 py-4">
-                  <dt className="text-[13.5px] text-muted">{row.k}</dt>
-                  <dd className="mt-1 font-mono text-[15px] font-medium text-text">{row.v}</dd>
+                  <dt className="font-mono text-[11.5px] font-medium uppercase tracking-[0.07em] text-muted">
+                    {row.k}
+                  </dt>
+                  <dd className="mt-1 text-[15px] font-medium leading-snug text-text">{row.v}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 max-w-[680px] text-[13.5px] leading-relaxed text-muted">
-              {copy.internet.note}
+            <p className="mt-5 max-w-[680px] text-[15px] leading-relaxed text-body">
+              {copy.before.limit}
             </p>
           </div>
-        </section>
-
-        {/* shape: honest-section -- what a month includes, and why no price is printed. */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
-          <h2 className={H2}>{copy.month.heading}</h2>
-          {copy.month.body.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)} className={P}>
-              {paragraph}
-            </p>
-          ))}
-          <Link href={href("/properties")} className={TEXT_LINK}>
-            {copy.month.link} →
-          </Link>
         </section>
 
         {/* shape: honest-section -- the visa and the tax rule, each fact as its source
@@ -344,7 +339,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
                 {copy.ask.primary}
               </Link>
               <Link
-                href={href("/properties")}
+                href={href("/journal/where-to-stay-in-chiang-mai")}
                 className="hit text-[15px] font-semibold text-text underline underline-offset-4 hover:text-primary"
               >
                 {copy.ask.secondary}
