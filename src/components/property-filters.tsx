@@ -44,10 +44,18 @@ const field =
 
 /** One segment of the desktop search pill: a small label over its control. */
 const segment =
-  "grid min-w-0 content-center gap-0.5 rounded-full px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted hover:bg-surface-2 focus-within:ring-[1.5px] focus-within:ring-ink";
+  "grid h-full min-w-0 content-center rounded-full px-4 text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.06em] text-muted hover:bg-surface-2 focus-within:ring-[1.5px] focus-within:ring-ink";
 /** The control inside a segment: no box of its own, since the pill is the box. */
 const segmentControl =
-  "min-h-7 w-full min-w-0 border-0 bg-transparent p-0 text-[14px] font-semibold normal-case tracking-normal text-ink outline-none";
+  "h-5 w-full min-w-0 border-0 bg-transparent p-0 text-[14px] font-semibold normal-case leading-5 tracking-normal text-ink outline-none";
+
+/**
+ * Every control in the desktop bar is this one height, the search pill, Filters and Sort
+ * alike, after Airbnb (48px search pill, one height per row) and HomeToGo (search and
+ * Filter the same height). The pill's 4px inset leaves its segments 40px, which holds a
+ * 10px label over a 20px value with room to breathe.
+ */
+const barPill = "flex h-12 shrink-0 items-stretch rounded-full border-[1.5px] border-hairline bg-bg p-1";
 
 /** Everything inside the panel that can take focus, for the sheet's focus trap. */
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -391,7 +399,7 @@ export function PropertyFilters({
             own beside it. Each segment is a label over a borderless control, and the whole
             segment is the hit area, ringed while its control has focus. */}
         <div className="hidden items-center gap-3 min-[900px]:flex">
-          <div className="flex min-w-0 items-stretch rounded-full border-[1.5px] border-hairline bg-bg p-1">
+          <div className={`${barPill} min-w-0 shrink`}>
             <label className={`${segment} pl-5`}>
               {t.where}
               <select
@@ -408,7 +416,7 @@ export function PropertyFilters({
               </select>
             </label>
 
-            <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-hairline" />
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
 
             <label className={segment}>
               {t.checkIn}
@@ -420,7 +428,7 @@ export function PropertyFilters({
               />
             </label>
 
-            <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-hairline" />
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
 
             <label className={segment}>
               {t.checkOut}
@@ -433,7 +441,7 @@ export function PropertyFilters({
               />
             </label>
 
-            <span aria-hidden="true" className="my-2.5 w-px shrink-0 bg-hairline" />
+            <span aria-hidden="true" className="my-2 w-px shrink-0 bg-hairline" />
 
             <label className={`${segment} pr-5`}>
               {t.guests}
@@ -457,7 +465,7 @@ export function PropertyFilters({
             onClick={(event) => (open ? close() : openPanel(event.currentTarget))}
             aria-expanded={open}
             aria-controls={panelId}
-            className="min-h-11 shrink-0 cursor-pointer rounded-full border-[1.5px] border-ink px-5 py-2.5 text-[13px] font-semibold hover:bg-ink hover:text-white"
+            className="h-12 shrink-0 cursor-pointer rounded-full border-[1.5px] border-ink px-6 text-[14px] font-semibold hover:bg-ink hover:text-white"
           >
             {t.filters}
             {chips.length ? ` (${chips.length})` : ""}
@@ -465,7 +473,8 @@ export function PropertyFilters({
 
           <span className="flex-1" />
 
-          <label className={`${segment} rounded-full border-[1.5px] border-hairline bg-bg px-5`}>
+          <div className={barPill}>
+          <label className={`${segment} px-5`}>
             {t.sort}
             <select
               value={state.sort}
@@ -479,6 +488,7 @@ export function PropertyFilters({
               ))}
             </select>
           </label>
+          </div>
         </div>
 
         {chips.length > 0 ? (
