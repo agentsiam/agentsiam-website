@@ -14,29 +14,34 @@
 :root {
   /* ground */
   --color-bg: #ffffff;
-  --color-surface: #f6f6fb; /* off-white panel fill */
-  --color-surface-2: #eff0f8;
+  --color-surface: #f7f9fa; /* off-white panel fill: the base ground */
+  --color-surface-2: #eef2f4;
 
   /* text */
-  --color-text: #181818;
-  --color-body: #2a2a33; /* paragraphs */
-  --color-muted: #5b5b6b; /* secondary copy */
+  --color-text: #31210a; /* dark brown, 15.5:1 on white */
+  --color-body: #4a3a26; /* paragraphs, 10.9:1 on white */
+  --color-muted: #6e6253; /* secondary copy, 5.9:1 on white */
   --color-border: #e4e4ee;
 
   /* brand */
-  --color-ink: #14141c; /* dark panels, primary buttons */
-  --color-primary: #0100dd; /* blue */
-  --color-sand: #d9b16b; /* gold */
+  --color-ink: #31210a; /* dark brown: dark panels, primary buttons */
+  /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
+     text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
+     was retired with the palette change of 07/12/2026. */
+  --color-primary: #00716f;
+  --color-sand: #fef76a; /* yellow, from the icon tiles: the one pop colour */
+  --color-sky: #69a2c8; /* renter lead, with dark brown text */
+  --color-green: #51af7b; /* owner lead, with dark brown text */
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
-  --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict */
-  --color-pink: #f7acc6;
-  --color-tertiary: #181818;
-  --color-gold-on-ink: #f0cb86; /* gold that stays legible on the ink panels */
+  --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
+  --color-pink: #69a2c8; /* retired; points at sky until its call sites move */
+  --color-tertiary: #31210a;
+  --color-gold-on-ink: #fef76a; /* yellow, legible on the dark brown panels (13.9:1) */
 
   /* verdict and callout washes, with the label colours that sit on them */
   --color-wash-green: #eafbfa;
   --color-wash-red: #fff3ef;
-  --color-wash-gold: #fdf8ee;
+  --color-wash-gold: #fffde6;
   --color-deep-green: #00745f;
   --color-deep-red: #b93b18;
   /* The gold that carries text on the wash. The green and the red above had tokens and
@@ -52,7 +57,7 @@
   --color-scrim: #0e0e14;
 
   /* one hairline value, used for every border and divider in the design */
-  --color-hairline: rgba(24, 24, 24, 0.12);
+  --color-hairline: rgba(49, 33, 10, 0.12);
 }
 
 @theme inline {
@@ -71,6 +76,8 @@
   --color-tertiary: var(--color-tertiary);
   --color-sand: var(--color-sand);
   --color-pink: var(--color-pink);
+  --color-sky: var(--color-sky);
+  --color-green: var(--color-green);
   --color-teal: var(--color-teal);
   --color-gold-on-ink: var(--color-gold-on-ink);
 
@@ -314,16 +321,16 @@ button {
      home page's 3-step staircase, which website-wireframe.html specifies as
      "3-STEP STAIRCASE -- bento-grid, 3x bento-card.on-grad". */
   .grad-blue {
-    background: linear-gradient(178deg, #0100dd 0%, #0100dd 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #69a2c8 0%, #69a2c8 20%, #ffffff 62%);
   }
   .grad-sand {
-    background: linear-gradient(178deg, #d9b16b 0%, #d9b16b 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #fef76a 0%, #fef76a 20%, #ffffff 62%);
   }
   .grad-vermilion {
-    background: linear-gradient(178deg, #fb5932 0%, #fb5932 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #51af7b 0%, #51af7b 20%, #ffffff 62%);
   }
   .grad-pink {
-    background: linear-gradient(178deg, #f7acc6 0%, #f7acc6 22%, #ffffff 68%);
+    background: linear-gradient(178deg, #69a2c8 0%, #69a2c8 22%, #ffffff 68%);
   }
   .grad-teal {
     background: linear-gradient(178deg, #00b4b1 0%, #00b4b1 20%, #ffffff 62%);

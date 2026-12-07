@@ -22,9 +22,9 @@ import { getDictionary, LOCALES } from "@/i18n";
  * Next render it at build rather than per request.
  */
 
-const INK = "#14141c";
-const PRIMARY = "#0100dd";
-const SECONDARY = "#fb5932";
+const INK = "#31210a";
+const PRIMARY = "#00716f";
+const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 
 // Same path data as src/components/logo.tsx, the filed AgentSiam_icon_2026.svg wordmark.

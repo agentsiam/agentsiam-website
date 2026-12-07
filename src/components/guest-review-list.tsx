@@ -33,13 +33,13 @@ export function GuestReviewList({
     <div className="mt-6">
       <h3 className="text-[15px] font-semibold">{t.reviewsDirectTitle}</h3>
       <p className="mt-1 text-[14px] text-muted">
-        <span aria-hidden="true" className="text-sand">★</span> {summary}
+        <span aria-hidden="true" className="text-deep-gold">★</span> {summary}
       </p>
       <div className="mt-4 flex flex-col gap-4">
         {reviews.map((review) => (
           <figure key={review.id} className="rounded-panel border border-hairline px-6 py-5">
             <p className="text-[15px] leading-none" aria-label={t.reviewStarAria.replace("{n}", String(review.rating))}>
-              <span aria-hidden="true" className="text-sand">{"★".repeat(review.rating)}</span>
+              <span aria-hidden="true" className="text-deep-gold">{"★".repeat(review.rating)}</span>
               <span aria-hidden="true" className="text-hairline">{"★".repeat(5 - review.rating)}</span>
             </p>
             <blockquote lang={review.lang} className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-body">

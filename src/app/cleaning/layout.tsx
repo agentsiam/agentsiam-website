@@ -75,7 +75,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#14141c",
+  themeColor: "#31210a",
 };
 
 export default async function CleaningLayout({ children }: { children: React.ReactNode }) {

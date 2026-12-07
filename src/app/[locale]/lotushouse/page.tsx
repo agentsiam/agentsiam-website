@@ -229,7 +229,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                   className="hit inline-flex items-center gap-1.5 hover:text-primary"
                   aria-label={ratingText("ratingReviewsAria")}
                 >
-                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
                   <span aria-hidden="true" className="font-semibold underline-offset-4 hover:underline">
                     {ratingText("ratingReviewsOn")}
                   </span>
@@ -440,7 +440,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               </h2>
               {rating ? (
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
-                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
                   <span className="font-semibold" aria-label={ratingText("ratingReviewsAria")}>
                     <span aria-hidden="true">{ratingText("ratingReviewsOn")}</span>
                   </span>

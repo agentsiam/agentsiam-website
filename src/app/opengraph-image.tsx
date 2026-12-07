@@ -7,12 +7,12 @@ import { ImageResponse } from "next/og";
 // No web font is loaded here on purpose: Satori needs the raw bytes of every face it draws
 // with, and this card is built so that it never needs one. The wordmark carries the brand;
 // the supporting text uses the renderer's default face.
-const INK = "#14141c";
+const INK = "#31210a";
 const BG = "#ffffff";
-const PRIMARY = "#0100dd";
-const SECONDARY = "#fb5932";
+const PRIMARY = "#00716f";
+const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
-const MUTED = "#5b5b6b";
+const MUTED = "#6e6253";
 
 // Same path data as src/components/logo.tsx, the filed AgentSiam_icon_2026.svg wordmark.
 const WORDMARK =

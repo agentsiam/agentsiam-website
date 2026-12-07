@@ -437,7 +437,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               .replace("{n}", String(property.rating.count ?? ""))
               .replace("{source}", property.rating.source)}
           >
-            <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+            <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
             <span aria-hidden="true" className="font-semibold">
               {(property.rating.count ? t.ratingReviewsOn : t.ratingOn)
                 .replace("{r}", ratingLabel(property.rating))
