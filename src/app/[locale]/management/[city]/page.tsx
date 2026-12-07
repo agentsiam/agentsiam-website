@@ -110,10 +110,8 @@ export default async function ManagementCityPage({
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
               <Link
                 href={href("/contact") + `?city=${city.slug}`}
-                className="pill-primary"
-              >
-                {t.talkToUs}
-              </Link>
+                className="pill-arrow yellow"
+              ><span className="pill-body">{t.talkToUs}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
                 href={href("/how-it-works")}
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"

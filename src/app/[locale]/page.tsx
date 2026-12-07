@@ -606,11 +606,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               <TrackedLink
                 href={videoCallHref}
                 event="home_video_call_click"
-                className="pill-light whitespace-nowrap"
+                className="pill-arrow yellow whitespace-nowrap"
                 {...(WHATSAPP_NUMBER ? { target: "_blank", rel: "noreferrer" } : {})}
-              >
-                {t.homeVideoCall}
-              </TrackedLink>
+              ><span className="pill-body">{t.homeVideoCall}</span><span className="pill-tip" aria-hidden="true" /></TrackedLink>
             </div>
           </div>
         </div>
@@ -788,10 +786,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
           <Link
             href={href("/how-it-works")}
-            className="pill-light whitespace-nowrap"
-          >
-            {t.ownerPanelLink}
-          </Link>
+            className="pill-arrow yellow whitespace-nowrap"
+          ><span className="pill-body">{t.ownerPanelLink}</span><span className="pill-tip" aria-hidden="true" /></Link>
         </div>
       </section>
 

@@ -216,9 +216,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
                 {copy.intro}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <a href="#homes" className="pill-light">
-                  {copy.ctaPrimary}
-                </a>
+                <a href="#homes" className="pill-arrow yellow"><span className="pill-body">{copy.ctaPrimary}</span><span className="pill-tip" aria-hidden="true" /></a>
                 <Link
                   href={href("/journal/where-to-stay-in-chiang-mai")}
                   className="hit text-[15px] font-semibold text-white underline underline-offset-4 hover:text-sand"
@@ -492,9 +490,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
               {copy.ask.body}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-              <Link href={requestHref} className="pill-light">
-                {copy.ask.primary}
-              </Link>
+              <Link href={requestHref} className="pill-arrow yellow"><span className="pill-body">{copy.ask.primary}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
                 href={href("/journal/where-to-stay-in-chiang-mai")}
                 className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"

@@ -175,9 +175,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
               {COPY.intro}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
-              <Link href={href("/how-it-works")} className="pill-primary">
-                {COPY.helpLink}
-              </Link>
+              <Link href={href("/how-it-works")} className="pill-arrow yellow"><span className="pill-body">{COPY.helpLink}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
                 href={href("/contact")}
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"

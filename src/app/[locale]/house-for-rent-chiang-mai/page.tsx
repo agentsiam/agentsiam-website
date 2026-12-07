@@ -150,9 +150,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
               {COPY.intro}
             </p>
             <div className="mt-7">
-              <a href="#request" className="pill-primary">
-                {COPY.formTitle}
-              </a>
+              <a href="#request" className="pill-arrow yellow"><span className="pill-body">{COPY.formTitle}</span><span className="pill-tip" aria-hidden="true" /></a>
             </div>
           </div>
           {/* The phone copy. The frames are portrait, made for the tall column this hero

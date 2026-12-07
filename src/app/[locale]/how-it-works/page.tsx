@@ -210,9 +210,7 @@ export default async function HowItWorksPage({
             {/* pill-light, not pill-primary: the panel ground changed from blue to ink when
                 the hero took a photograph, and an ink fill on ink is an invisible button. */}
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
-              <a href={FORM} className="pill-light">
-                {t.c2CtaManage}
-              </a>
+              <a href={FORM} className="pill-arrow yellow"><span className="pill-body">{t.c2CtaManage}</span><span className="pill-tip" aria-hidden="true" /></a>
               <a
                 href="#start"
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"
@@ -368,9 +366,7 @@ export default async function HowItWorksPage({
             </p>
             <RouteTabs routes={routes} panelLabel={t.c2RouteTitle} />
             <div className="mt-10 text-center">
-              <a href={FORM} className="pill-light">
-                {t.c2CtaManage}
-              </a>
+              <a href={FORM} className="pill-arrow yellow"><span className="pill-body">{t.c2CtaManage}</span><span className="pill-tip" aria-hidden="true" /></a>
             </div>
           </div>
         </div>
