@@ -147,12 +147,14 @@ function gaps(
 }
 
 /** An owner lead. `properties` is how many pool rows or site houses it is linked to. With its
- * Contact, the way to reach them is read from the Contact, which holds it once there is one. */
+ * Contact, the way to reach them is read from the Contact, which holds it once there is one;
+ * without one, from the lead's own email, LINE ID, contact info or LINE account, as the CRM
+ * README's "Minimum data" says. */
 export function ownerGaps(lead: OwnerLead, properties: number, contact: Contact | null = null): Gaps {
   const row = lead as unknown as Record<string, string | undefined>;
   const reachable = contact
     ? ["email", "phone", "line_id", "line_user_id", "contact_notes"].some((key) => !blank(contact as unknown as Record<string, string>, key))
-    : !blank(row, "contact_info") || !blank(row, "line_user_id");
+    : ["email", "line_id", "contact_info", "line_user_id"].some((key) => !blank(row, key));
   const reach = reachable ? [] : ["a way to reach them"];
   const property =
     properties === 0 && (blank(row, "property_type") || blank(row, "area")) ? ["a property"] : [];
