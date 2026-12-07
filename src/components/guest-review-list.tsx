@@ -37,12 +37,15 @@ export function GuestReviewList({
       </p>
       <div className="mt-4 flex flex-col gap-4">
         {reviews.map((review) => (
-          <figure key={review.id} className="rounded-panel border border-hairline px-6 py-5">
+          <figure
+            key={review.id}
+            className="rounded-[28px] bg-[linear-gradient(180deg,#fef76a_0%,#fbf7c9_42%,#f7f9fa_100%)] px-7 py-6"
+          >
             <p className="text-[15px] leading-none" aria-label={t.reviewStarAria.replace("{n}", String(review.rating))}>
-              <span aria-hidden="true" className="text-deep-gold">{"★".repeat(review.rating)}</span>
-              <span aria-hidden="true" className="text-hairline">{"★".repeat(5 - review.rating)}</span>
+              <span aria-hidden="true" className="text-text">{"★".repeat(review.rating)}</span>
+              <span aria-hidden="true" className="text-text/25">{"★".repeat(5 - review.rating)}</span>
             </p>
-            <blockquote lang={review.lang} className="mt-3 whitespace-pre-line text-[14.5px] leading-relaxed text-body">
+            <blockquote lang={review.lang} className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-text">
               {review.text}
             </blockquote>
             <figcaption className="mt-3 text-xs text-muted">
