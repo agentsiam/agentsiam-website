@@ -19,6 +19,7 @@ import {
   searchProperties,
   searchToQuery,
 } from "@/lib/search";
+import { REMOTE_WORK } from "@/lib/remote-work";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { alt as ogAlt } from "./opengraph-image";
 import objFamily from "@/illustrations/renter-segments/renter-family-watering-can.png";
@@ -336,8 +337,14 @@ export default async function PropertiesPage({
                 {/* The reference's tile: object on a lemon wash, text left beneath it, and the
                     link revealed on hover. Where there is no hover (phones) it always shows,
                     or a touch visitor would never learn the card is a link. */}
+                {/* The remote-worker card opens the page made for that stay, which lists the
+                    same homes that take a month or more; the others search these dates. */}
                 <Link
-                  href={href("/properties") + searchToQuery({ ...state, from: stay.from, to: stay.to })}
+                  href={
+                    stay.key === "remote"
+                      ? href(REMOTE_WORK.path)
+                      : href("/properties") + searchToQuery({ ...state, from: stay.from, to: stay.to })
+                  }
                   className="group flex h-full flex-col text-left"
                 >
                   <span className="grad-sun flex aspect-square items-center justify-center rounded-[28px] sm:rounded-[40px]">

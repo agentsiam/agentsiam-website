@@ -1567,7 +1567,7 @@ flow, end to end, with nothing live anywhere near it.
   Chinese wait for one R9 pass. Its visa paragraph uses only what the Royal Thai Embassy in
   Washington's DTV page states; stay per entry, extension length and the fee in baht are left
   off because no official page read gave them. Inbound links are the two journal articles,
-  `llms.txt` and the sitemap; the homepage and `/house-for-rent-chiang-mai` do not link to it
+  the remote-worker stay card on `/properties`, `llms.txt` and the sitemap; the homepage and `/house-for-rent-chiang-mai` do not link to it
   yet, because both are dictionary pages and the label needs all three languages.
 - **The sales agent cannot yet follow up on LINE, WhatsApp or Messenger (03/12/2026).** A
   sales-support agent, separate from the Buzz agent Ariya, who stays on guests, is to read each
