@@ -46,9 +46,9 @@ import { alt as ogAlt } from "./opengraph-image";
  * entries at all -- Hang Dong, Mae Rim, San Sai -- the description carries
  * `areaUnsourcedFrom` under it, saying so.
  *
- * **The distance figure names its origin.** It used to read "2.9 km to centre", which was
- * true and unverifiable: it is a straight-line distance from Tha Phae Gate, per CITY_CENTRE
- * in areas.ts, and neither half of that was on the page. Both are now, beside the number.
+ * **The distance figure names its origin.** It used to read "2.9 km to centre", which gave
+ * no point to measure from. It now names Tha Phae Gate, per CITY_CENTRE in areas.ts. How the
+ * figure is measured is ours and stays off the page.
  *
  * The empty state is still the important part today. Seven of the eight areas have nothing
  * in them, and a page that just stopped would read as broken. So an empty area still says
@@ -156,15 +156,14 @@ export default async function AreaPage({
       <p className="mt-2.5 max-w-[560px] text-base leading-relaxed text-body">
         {areaVibe(t, area)}
       </p>
-      {/* The figure and the two things that make it checkable, in one box. Separating them
-          is how "2.9 km to centre" happened: a number with no origin and no method. */}
+      {/* The figure and its origin, in one box. Separating them is how "2.9 km to centre"
+          happened: a number with no point to measure from. */}
       <div className="mt-5 inline-flex items-center gap-3 rounded-box border border-hairline py-2.5 pl-2.5 pr-4">
         <IconChip name="pin" />
         <span>
           <span className="block text-[14px] font-semibold">
             {t.areaKmFromGate.replace("{n}", kmText)}
           </span>
-          <span className="mt-0.5 block text-[12.5px] text-muted">{t.areaKmNote}</span>
         </span>
       </div>
 

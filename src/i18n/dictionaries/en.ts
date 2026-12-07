@@ -297,7 +297,7 @@ export const en = {
   cardBedrooms: "{n} bedrooms",
   cardBath: "1 bath",
   cardBaths: "{n} baths",
-  kmToCentre: "{n} km to centre, straight line",
+  kmToCentre: "{n} km to centre",
   oneProperty: "1 place to stay",
   nProperties: "{n} places to stay",
   browseByArea: "Browse by neighbourhood",
@@ -649,7 +649,6 @@ export const en = {
   // Distance figure with its origin named. CITY_CENTRE in areas.ts is Tha Phae Gate.
   areaKmFromGate: "{n} km from Tha Phae Gate",
   // The method behind the figure. distanceKm() is crow-flies on purpose.
-  areaKmNote: "Straight line, not a road distance.",
   areaCloseTitle: "Not sure this is the right neighbourhood?",
   areaCloseBody: "Tell us who is travelling and what you want inside a ten minute walk. We will say which part of Chiang Mai fits, and we answer on the trip rather than on what we would rather fill.",
   areaCloseGuide: "Read the local guide",
@@ -1232,7 +1231,7 @@ export const en = {
   areaFaqTitle: "Questions guests ask about {area}",
   areaFaqWhatQ: "What is {area} like to stay in?",
   areaFaqDistQ: "How far is {area} from Tha Phae Gate?",
-  areaFaqDistA: "{n} km from Tha Phae Gate, measured in a straight line rather than by road.",
+  areaFaqDistA: "{n} km from Tha Phae Gate.",
   areaFaqSuitsQ: "Who is {area} a good fit for?",
   areaFaqMonthQ: "Can I rent a house in {area} by the month?",
   areaFaqMonthA: "Yes, ask. Send your dates, size and budget through our monthly request form, and we look for privately owned homes in {area} that fit. If we cannot find one, we tell you plainly.",
