@@ -325,6 +325,11 @@ button {
   .grad-sun {
     background: linear-gradient(180deg, #fef762 0%, #f8fafa 100%);
   }
+  /* The why-book row's wash: the same fall to near-white as .grad-sun, starting from a
+     pale tint of brand primary so the row reads apart from the lemon stay cards above. */
+  .grad-sky {
+    background: linear-gradient(180deg, #dcdcfb 0%, #f8fafa 100%);
+  }
   .grad-sand {
     background: linear-gradient(178deg, #d9b16b 0%, #d9b16b 20%, #ffffff 62%);
   }

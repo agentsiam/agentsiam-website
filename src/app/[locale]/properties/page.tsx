@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Faq } from "@/components/faq";
-import { IconChip } from "@/components/icon";
 import { PropertyFilters } from "@/components/property-filters";
 import { PropertyTile } from "@/components/property-tile";
 import { ResultsMap } from "@/components/results-map";
@@ -26,6 +25,9 @@ import objFamily from "@/illustrations/renter-segments/renter-family-watering-ca
 import objRemote from "@/illustrations/renter-segments/renter-remote-pour-over-kettle.png";
 import objShort from "@/illustrations/renter-segments/renter-short-sun-hat.png";
 import objWinter from "@/illustrations/renter-segments/renter-winter-deck-chair.png";
+import whyKey from "@/illustrations/why-book/why-direct-brass-key.png";
+import whyPhone from "@/illustrations/why-book/why-person-rotary-phone.png";
+import whySignpost from "@/illustrations/why-book/why-two-ways-signpost.png";
 
 // One generated object per guest segment, real colours on the guest ground. Source and
 // method: src/illustrations/renter-segments/README.md.
@@ -195,9 +197,9 @@ export default async function PropertiesPage({
     range: stayRange(stay.from, stay.to, locale),
   }));
   const why = [
-    { icon: "house", title: t.psWhy1Title, body: t.psWhy1Body },
-    { icon: "talk", title: t.psWhy2Title, body: t.psWhy2Body },
-    { icon: "tag", title: t.psWhy3Title, body: t.psWhy3Body },
+    { object: whySignpost, title: t.psWhy1Title, body: t.psWhy1Body },
+    { object: whyPhone, title: t.psWhy2Title, body: t.psWhy2Body },
+    { object: whyKey, title: t.psWhy3Title, body: t.psWhy3Body },
   ];
   // The homepage's own set, answered from the same keys it uses.
   const faq = [
@@ -361,12 +363,11 @@ export default async function PropertiesPage({
         </section>
 
         {/* shape: why-book
-            -- Three reasons in white cards, after the reference's "Book with" row. Every claim
-            is one the site already makes elsewhere (the dictionary comments name where), so
-            nothing here is new copy that has not been said and checked once. The reference
-            fills the top of each card with a photograph; there is no approved image for these
-            slots, so the gradient ground is the treatment, one hue for all three so the colour
-            cannot read as a ranking. */}
+            -- Three reasons, after the reference's "Book with" row, in the same tile shape as
+            the stay cards. Each tile holds one generated object that names its claim
+            (signpost: two ways; phone: a person answers; key: no platform between), sources in
+            src/illustrations/why-book/. One wash for all three so colour cannot read as a
+            ranking. */}
         <section aria-labelledby="ps-why" className="mt-24">
           <h2
             id="ps-why"
@@ -374,16 +375,14 @@ export default async function PropertiesPage({
           >
             {t.psWhyTitle}
           </h2>
-          <ul className="mt-9 grid gap-5 md:grid-cols-3">
+          <ul className="mt-9 grid gap-x-6 gap-y-10 md:grid-cols-3">
             {why.map((item) => (
-              <li key={item.title} className="overflow-hidden rounded-panel border border-hairline bg-bg">
-                <div aria-hidden="true" className="grad-sand flex aspect-[16/10] items-center justify-center">
-                  <IconChip name={item.icon} tone="surface" className="scale-[1.8] !bg-bg" />
+              <li key={item.title}>
+                <div aria-hidden="true" className="grad-sky flex aspect-[16/11] items-center justify-center rounded-[28px] sm:rounded-[40px]">
+                  <Image src={item.object} alt="" sizes="(min-width: 768px) 240px, 60vw" className="h-[78%] w-auto" />
                 </div>
-                <div className="px-7 pb-8 pt-6">
-                  <h3 className="font-display text-[19px] font-bold tracking-[-0.015em]">{item.title}</h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-body">{item.body}</p>
-                </div>
+                <h3 className="mt-5 px-1 font-display text-[19px] font-bold tracking-[-0.015em] sm:text-[20px]">{item.title}</h3>
+                <p className="mt-2 px-1 text-[15px] leading-relaxed text-body">{item.body}</p>
               </li>
             ))}
           </ul>
