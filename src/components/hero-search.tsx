@@ -225,7 +225,7 @@ export function HeroSearch({ t, locale }: { t: SearchLabels; locale: Locale }) {
 }
 
 const control =
-  "w-full min-h-11 rounded-lg border-[1.5px] border-transparent bg-bg px-1 py-2 text-sm outline-none focus-visible:border-ink";
+  "w-full min-h-11 rounded-box border-[1.5px] border-transparent bg-bg px-1 py-2 text-sm outline-none focus-visible:border-ink";
 
 const fieldLabel =
   "text-[10.5px] font-semibold uppercase tracking-[0.07em] text-muted";

@@ -171,7 +171,7 @@ export function RouteTabs({ routes, panelLabel }: { routes: Route[]; panelLabel:
         tabIndex={0}
         className="mt-10 grid animate-[panel-in_260ms_ease-out] gap-5 sm:grid-cols-[0.43fr_0.57fr]"
       >
-        <div className="rounded-[24px] bg-bg p-6 sm:p-7.5">
+        <div className="rounded-[20px] bg-bg p-6 sm:p-7.5">
           <IconChip name={route.icon} tone="sand" />
           <p className="mt-5 font-display text-[clamp(24px,3.1vw,34px)] leading-[1.17] font-medium text-text">
             {route.take}
@@ -189,7 +189,7 @@ export function RouteTabs({ routes, panelLabel }: { routes: Route[]; panelLabel:
             The alt text is the caption written into the file itself and read out by
             `npm run photos`, so it is the photographer's description rather than something
             invented here, and it stays English under lang="en" like the team portraits. */}
-        <div className="rounded-[24px] bg-bg p-3">
+        <div className="rounded-[20px] bg-bg p-3">
           <div className="grad-blue relative aspect-5/4 overflow-hidden rounded-panel">
             {route.photo ? (
               <Image

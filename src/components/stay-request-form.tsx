@@ -143,7 +143,7 @@ export type StayRequestLabels = {
 };
 
 const field =
-  "w-full rounded-lg border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink";
+  "w-full rounded-box border-[1.5px] border-hairline bg-bg px-3.5 py-3 text-sm outline-none focus-visible:border-ink";
 
 /** The loud label, for a question that leads. Used sparingly on purpose. */
 const label = "text-xs font-semibold uppercase tracking-[0.06em] text-muted";
@@ -163,7 +163,7 @@ const labelQuiet = "text-[12.5px] text-muted";
  * it rather than by shrinking the control below what a thumb can use.
  */
 const qualifierSelect =
-  "w-full max-w-[220px] rounded-lg border-[1.5px] border-hairline bg-bg px-3 py-2 outline-none focus-visible:border-ink";
+  "w-full max-w-[220px] rounded-box border-[1.5px] border-hairline bg-bg px-3 py-2 outline-none focus-visible:border-ink";
 
 const sectionHeading = "font-display text-[17px] font-bold tracking-[-0.015em]";
 
@@ -423,7 +423,7 @@ export function StayRequestForm({
   const handle = HANDLE_INPUT[contactKind];
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="rounded-panel border border-hairline p-6 sm:p-7">
+    <form ref={formRef} onSubmit={handleSubmit} className="rounded-panel border border-hairline p-6 sm:p-7 in-[.rounded-panel]:rounded-inner">
       {propertyName ? (
         <p className="mb-6 text-[14.5px] leading-relaxed text-body">
           {labels.aboutProperty.replace("{property}", propertyName)}

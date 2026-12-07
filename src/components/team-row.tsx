@@ -47,7 +47,7 @@ export function TeamRow({ t, heading }: { t: Dictionary; heading: string }) {
       <ul className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
         {members.map((member) => (
           <li key={member.match}>
-            <div className="grad-sand relative aspect-square overflow-hidden rounded-[24px]">
+            <div className="grad-sand relative aspect-square overflow-hidden rounded-panel">
               <Image
                 src={member.photo!.src}
                 alt={member.photo!.alt}
