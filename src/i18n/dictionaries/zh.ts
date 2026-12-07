@@ -1547,6 +1547,17 @@ export const zh: Dictionary = {
   acmFaqExactA: "卧室数量和面积均为房东给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
   metaAcmTitle: "Arise Charoen Mueang 1-Bed，清迈 Charoen Mueang",
   metaAcmDesc: "清迈 Charoen Mueang 的全新一卧室公寓，楼内有盐水泳池、桑拿和健身房。仅按月出租。欢迎咨询日期。",
+  ckthTagline: "清迈昌康的三卧室联排别墅，可住 6 人，所在小区 24 小时有保安，并有公共泳池",
+  ckthDesc1: "位于昌康一个小区内的整栋联排别墅，在古城护城河东南方向，保安全天 24 小时值守。楼下是客厅、用餐区和开放式厨房，配有电炉和微波炉。",
+  ckthDesc2: "三间卧室都在楼上：主卧有一张特大床、一张沙发床和电视角，另外两间各有一张大床。两间卫浴，配有空调、无线网络、洗衣机和免费停车位；提供饮用水、茶和咖啡，入住超过 7 天每周打扫一次并更换床品。",
+  ckthBeds: "1 张特大床，2 张大床，1 张沙发床",
+  ckthFaqParkingA: "房屋处可免费停车。",
+  ckthFaqExactA: "入住人数、卧室、床和卫浴数量均为房东为这栋房屋给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+  ckthPoolNote: "泳池属于小区，与其他住户共用，并非这栋房屋独有；儿童在泳池附近需有成人陪同。",
+  nearWuaLai: "Wua Lai 步行街",
+  nearNightBazaar: "清迈夜市",
+  metaCkthTitle: "Chang Khlan Townhouse，三卧室联排别墅，清迈昌康",
+  metaCkthDesc: "清迈昌康的三卧室联排别墅，可住 6 人，小区 24 小时有保安并设公共泳池。欢迎咨询日期和价格。",
 
   // -- Contact page phone line ---------------------------------------------
   contactPhoneLabel: "电话和 WhatsApp：",

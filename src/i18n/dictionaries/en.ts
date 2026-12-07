@@ -1780,6 +1780,17 @@ export const en = {
   acmFaqExactA: "The bedroom count and the size are the owner's own figures for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   metaAcmTitle: "Arise Charoen Mueang 1-Bed, Charoen Mueang, Chiang Mai",
   metaAcmDesc: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, sauna and gym in the building. Let by the month only. Enquire for dates.",
+  ckthTagline: "Three bedrooms for up to six in a village with 24-hour security in Chang Khlan, Chiang Mai, with a shared pool",
+  ckthDesc1: "A whole townhouse in a village in Chang Khlan, south-east of the Old City moat, with security guards on duty around the clock. Downstairs are the living room, the dining area and an open kitchen with an electric stove and a microwave.",
+  ckthDesc2: "The three bedrooms are upstairs: the master with a king bed, a sofa bed and a TV corner, and two rooms with queen beds. Two bathrooms, air conditioning, wifi, a washing machine and free parking; drinking water, tea and coffee are supplied, and on stays over seven days the house is cleaned and the linen changed once a week.",
+  ckthBeds: "1 king, 2 queen, 1 sofa bed",
+  ckthFaqParkingA: "Free parking at the house.",
+  ckthFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  ckthPoolNote: "The pool is the village's, shared with other residents rather than the house's own; children need an adult with them around it.",
+  nearWuaLai: "Wua Lai Walking Street",
+  nearNightBazaar: "Chiang Mai Night Bazaar",
+  metaCkthTitle: "Chang Khlan Townhouse, 3 bedrooms, Chang Khlan, Chiang Mai",
+  metaCkthDesc: "A three-bedroom townhouse for up to six in Chang Khlan, Chiang Mai, in a village with 24-hour security and a shared pool. Enquire for dates and price.",
 
   // -- Contact page phone line ---------------------------------------------
   // Label before CONTACT_TELEPHONE on the contact page. The footer shows the number unlabelled, like the email.

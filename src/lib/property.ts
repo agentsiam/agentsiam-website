@@ -841,6 +841,66 @@ export const ARISE_CHAROEN_MUEANG: Property = {
   },
 };
 
+/**
+ * A townhouse AgentSiam does not manage, pool row P-0015 and owner lead L-0008, listed for
+ * enquiry only under S7 renter introduction. Every value is a field in
+ * as-operations/properties/pending_ChangKhlanTownhouse/ChangKhlanTownhouse-property-profile.md
+ * in the consulting repo, read off the owner's Airbnb listing and photographs; nothing has been
+ * checked on site. No price: the owner's rent is not on file, so it reads "Price on request"
+ * (Paul, 07/12/2026).
+ */
+export const CHANG_KHLAN_TOWNHOUSE: Property = {
+  slug: "changkhlantownhouse",
+  photoSet: "changkhlantownhouse",
+  title: "Chang Khlan Townhouse",
+  taglineKey: "ckthTagline",
+  areaSlug: "chang-khlan",
+  citySlug: "chiang-mai",
+  // Public point, not the house: the approximate location the owner's Airbnb listing publishes,
+  // rounded. The drive times below were routed from it.
+  lat: 18.769,
+  lng: 98.992,
+  type: "townhouse",
+  bedrooms: 3,
+  bathrooms: 2,
+  fromPrice: null,
+  // The pool is the village's, shared: the share card names no pool, and `poolNote` says so.
+  features: ["pool", "kitchen", "washer", "tv", "parking"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: 6,
+  // The owner has stated no minimum, so none is shown and no date search drops the house.
+  minStay: null,
+  maxStay: 90,
+  nearby: [
+    { labelKey: "nearWuaLai", driveMinutes: 7, km: 2.4 },
+    { labelKey: "nearNightBazaar", driveMinutes: 10, km: 3.5 },
+    { labelKey: "nearCnxAirport", driveMinutes: 11, km: 6.1 },
+  ],
+  fill: "bg-primary",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "guests", value: "6" },
+    { labelKey: "bedrooms", value: "3" },
+    { labelKey: "beds", valueKey: "ckthBeds" },
+    { labelKey: "bathrooms", value: "2" },
+  ],
+  descriptionKeys: ["ckthDesc1", "ckthDesc2"],
+  address: null,
+  // From the owner's Airbnb listing.
+  checkIn: "14:00",
+  checkOut: "12:00",
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: "ckthFaqParkingA",
+    // Not in the owner's listing: left off rather than answered.
+    petsA: null,
+    minStayA: "ckpvFaqMinStayA",
+    exactA: "ckthFaqExactA",
+    poolNote: "ckthPoolNote",
+  },
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -855,6 +915,7 @@ export const PROPERTIES: Property[] = [
   GARDEN_PAVILION,
   THAI_GARDEN_HOUSE,
   ARISE_CHAROEN_MUEANG,
+  CHANG_KHLAN_TOWNHOUSE,
 ];
 
 /**

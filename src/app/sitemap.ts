@@ -30,6 +30,7 @@ const ROUTE_PHOTO_SET: Record<string, string> = {
   "/gardenpavilion": "gardenpavilion",
   "/thaigardenhouse": "thaigardenhouse",
   "/arisecharoenmueang": "arisecharoenmueang",
+  "/changkhlantownhouse": "changkhlantownhouse",
 };
 
 /**

@@ -95,6 +95,24 @@ import changkhlanpoolvilla_32 from "@/photos/changkhlanpoolvilla/33-rooftop-at-d
 import changkhlanpoolvilla_33 from "@/photos/changkhlanpoolvilla/34-rooftop-deck.jpg";
 import changkhlanpoolvilla_34 from "@/photos/changkhlanpoolvilla/35-rooftop-from-above.jpg";
 import changkhlanpoolvilla_35 from "@/photos/changkhlanpoolvilla/36-pool-jets-and-garden.jpg";
+import changkhlantownhouse_0 from "@/photos/changkhlantownhouse/01-living-room.jpg";
+import changkhlantownhouse_1 from "@/photos/changkhlantownhouse/02-front.jpg";
+import changkhlantownhouse_2 from "@/photos/changkhlantownhouse/03-village-pool.jpg";
+import changkhlantownhouse_3 from "@/photos/changkhlantownhouse/04-village-pool-2.jpg";
+import changkhlantownhouse_4 from "@/photos/changkhlantownhouse/05-living-room-tv.jpg";
+import changkhlantownhouse_5 from "@/photos/changkhlantownhouse/06-ground-floor.jpg";
+import changkhlantownhouse_6 from "@/photos/changkhlantownhouse/07-dining.jpg";
+import changkhlantownhouse_7 from "@/photos/changkhlantownhouse/08-kitchen.jpg";
+import changkhlantownhouse_8 from "@/photos/changkhlantownhouse/09-kitchen-counter.jpg";
+import changkhlantownhouse_9 from "@/photos/changkhlantownhouse/10-washing-machine.jpg";
+import changkhlantownhouse_10 from "@/photos/changkhlantownhouse/11-back-porch.jpg";
+import changkhlantownhouse_11 from "@/photos/changkhlantownhouse/12-master-bedroom.jpg";
+import changkhlantownhouse_12 from "@/photos/changkhlantownhouse/13-master-bedroom-tv.jpg";
+import changkhlantownhouse_13 from "@/photos/changkhlantownhouse/14-blue-bedroom.jpg";
+import changkhlantownhouse_14 from "@/photos/changkhlantownhouse/15-grey-bedroom.jpg";
+import changkhlantownhouse_15 from "@/photos/changkhlantownhouse/16-bathroom-beige.jpg";
+import changkhlantownhouse_16 from "@/photos/changkhlantownhouse/17-bathroom-white.jpg";
+import changkhlantownhouse_17 from "@/photos/changkhlantownhouse/18-street.jpg";
 import cosmoshouse_0 from "@/photos/cosmoshouse/01-b14bc0ac-4aec-4214-98a0-ce08ad9c2105.jpeg";
 import cosmoshouse_1 from "@/photos/cosmoshouse/02-71e0c6ce-f7fa-49bf-afdb-cec4ff45708d.jpeg";
 import cosmoshouse_2 from "@/photos/cosmoshouse/03-71082491-40a0-4736-9372-9dbe57e0dc17.jpeg";
@@ -514,6 +532,26 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: changkhlanpoolvilla_33, file: "34-rooftop-deck.jpg", alt: "The rooftop deck with its built-in timber bench, planters and lights under the bench" },
     { src: changkhlanpoolvilla_34, file: "35-rooftop-from-above.jpg", alt: "The rooftop deck and its planters seen from above, with the lit room beside it" },
     { src: changkhlanpoolvilla_35, file: "36-pool-jets-and-garden.jpg", alt: "The pool with its jets running, beside a timber garden cabin and a parasol" },
+  ],
+  "changkhlantownhouse": [
+    { src: changkhlantownhouse_0, file: "01-living-room.jpg", alt: "Living room with a sofa and coffee table" },
+    { src: changkhlantownhouse_1, file: "02-front.jpg", alt: "Front of the townhouse with its carport" },
+    { src: changkhlantownhouse_2, file: "03-village-pool.jpg", alt: "The village's shared pool among palm trees" },
+    { src: changkhlantownhouse_3, file: "04-village-pool-2.jpg", alt: "The village's shared pool beside a neighbouring house" },
+    { src: changkhlantownhouse_4, file: "05-living-room-tv.jpg", alt: "Living room with the TV and the staircase" },
+    { src: changkhlantownhouse_5, file: "06-ground-floor.jpg", alt: "Open ground floor from the living area to the dining table" },
+    { src: changkhlantownhouse_6, file: "07-dining.jpg", alt: "Dining table with a wooden bench" },
+    { src: changkhlantownhouse_7, file: "08-kitchen.jpg", alt: "Kitchen with fridge, microwave and range hood" },
+    { src: changkhlantownhouse_8, file: "09-kitchen-counter.jpg", alt: "Kitchen counter with a black worktop" },
+    { src: changkhlantownhouse_9, file: "10-washing-machine.jpg", alt: "Washing machine" },
+    { src: changkhlantownhouse_10, file: "11-back-porch.jpg", alt: "Back porch with sliding doors to the living room" },
+    { src: changkhlantownhouse_11, file: "12-master-bedroom.jpg", alt: "Master bedroom with a king bed" },
+    { src: changkhlantownhouse_12, file: "13-master-bedroom-tv.jpg", alt: "Master bedroom TV corner and wardrobe" },
+    { src: changkhlantownhouse_13, file: "14-blue-bedroom.jpg", alt: "Blue bedroom with a queen bed" },
+    { src: changkhlantownhouse_14, file: "15-grey-bedroom.jpg", alt: "Grey bedroom with a queen bed" },
+    { src: changkhlantownhouse_15, file: "16-bathroom-beige.jpg", alt: "Bathroom with beige tiles" },
+    { src: changkhlantownhouse_16, file: "17-bathroom-white.jpg", alt: "Bathroom with white tiles" },
+    { src: changkhlantownhouse_17, file: "18-street.jpg", alt: "The village street from the upstairs balcony" },
   ],
   "cosmoshouse": [
     { src: cosmoshouse_0, file: "01-b14bc0ac-4aec-4214-98a0-ce08ad9c2105.jpeg", alt: "A living room with a dark leather corner sofa, a teal rug and the black steel staircase rising behind it" },
