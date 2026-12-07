@@ -129,7 +129,7 @@ export async function photoCard({
             height: 630,
             display: "flex",
             backgroundImage:
-              "linear-gradient(to bottom, rgba(1,0,221,0.50) 0%, rgba(1,0,221,0.04) 20%, rgba(1,0,221,0.04) 42%, rgba(1,0,221,0.58) 66%, rgba(1,0,221,0.92) 100%)",
+              "linear-gradient(to bottom, rgba(74,58,38,0.50) 0%, rgba(74,58,38,0.04) 20%, rgba(74,58,38,0.04) 42%, rgba(74,58,38,0.58) 66%, rgba(74,58,38,0.92) 100%)",
           }}
         />
 

@@ -94,7 +94,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
             height: 630,
             display: "flex",
             backgroundImage:
-              "linear-gradient(to bottom, rgba(1,0,221,0.46) 0%, rgba(1,0,221,0.03) 26%, rgba(1,0,221,0.06) 52%, rgba(1,0,221,0.62) 82%, rgba(1,0,221,0.93) 100%)",
+              "linear-gradient(to bottom, rgba(74,58,38,0.46) 0%, rgba(74,58,38,0.03) 26%, rgba(74,58,38,0.06) 52%, rgba(74,58,38,0.62) 82%, rgba(74,58,38,0.93) 100%)",
           }}
         />
 

@@ -189,7 +189,7 @@ const field =
 const disabledFill = "disabled:cursor-not-allowed disabled:bg-muted/40";
 
 const primaryButton =
-  `min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary-deep ${disabledFill}`;
+  `min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary ${disabledFill}`;
 
 const outlineButton =
   "min-h-11 w-full cursor-pointer rounded-full border-[1.5px] border-ink px-6 py-3.5 text-[15px] font-semibold text-text hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:border-muted/40 disabled:text-muted/70 disabled:hover:bg-transparent disabled:hover:text-muted/70";

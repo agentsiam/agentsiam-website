@@ -262,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              two compounded into near-black, which is the flat panel again with extra steps.
 
              So: a single horizontal scrim at 900px and up, using the system's own
-             rgba(1,0,221,...) ink, opaque enough to hold the text column and released well
+             rgba(74,58,38,...) ink, opaque enough to hold the text column and released well
              before the right edge so the photograph actually reads. Its stops are in px
              rather than percentages, and that is the whole trick. The text column is a fixed
              width, 48px of padding plus at most 470 for the standfirst and 640 for the
@@ -338,7 +338,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,0,221,0.74)_0%,rgba(1,0,221,0.66)_40%,rgba(1,0,221,0.34)_62%,rgba(1,0,221,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(1,0,221,0.88)_0px,rgba(1,0,221,0.84)_300px,rgba(1,0,221,0.72)_520px,rgba(1,0,221,0.10)_800px,rgba(1,0,221,0.06)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.74)_0%,rgba(74,58,38,0.66)_40%,rgba(74,58,38,0.34)_62%,rgba(74,58,38,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.88)_0px,rgba(74,58,38,0.84)_300px,rgba(74,58,38,0.72)_520px,rgba(74,58,38,0.10)_800px,rgba(74,58,38,0.06)_100%)]"
           />
 
           <div className="relative min-[900px]:max-w-[min(640px,calc(58%-24px))]">

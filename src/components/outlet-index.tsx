@@ -181,7 +181,7 @@ export function OutletIndex({
                   width on a phone, so the scrim has to run the way the layout does. */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,0,221,0.92)_0%,rgba(1,0,221,0.86)_55%,rgba(1,0,221,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(1,0,221,0.93)_0%,rgba(1,0,221,0.82)_38%,rgba(1,0,221,0.42)_70%,rgba(1,0,221,0.18)_100%)]"
+                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.92)_0%,rgba(74,58,38,0.86)_55%,rgba(74,58,38,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.93)_0%,rgba(74,58,38,0.82)_38%,rgba(74,58,38,0.42)_70%,rgba(74,58,38,0.18)_100%)]"
               />
             </>
           ) : (

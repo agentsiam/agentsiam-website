@@ -24,7 +24,7 @@
   --color-border: #e4e4ee;
 
   /* brand */
-  --color-ink: #0100dd; /* fills only, AS blue: bands, primary pills, pins, overlays. Nothing on the site is filled black or dark brown; dark brown is text only (--color-text). */
+  --color-ink: #4a3a26; /* fills only, warm brown: bands, panels, primary pills, pins, overlays, scrims, the lightbox. Nothing is filled black; #31210a is text only. AS blue (--color-primary) stays small: links, logo badge, hovers. */
   --color-primary-deep: #0000a8; /* hover of a blue fill, so a hover still reads on blue */
   /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
      text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
@@ -36,7 +36,7 @@
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
   --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
   --color-pink: #f7acc6; /* AS pink: soft tiles and grounds, sibling of the yellow */
-  --color-tertiary: #0100dd;
+  --color-tertiary: #4a3a26;
   --color-gold-on-ink: #fef76a; /* yellow, legible on the dark brown panels (13.9:1) */
 
   /* verdict and callout washes, with the label colours that sit on them */
@@ -55,7 +55,7 @@
   --color-skeleton: #d7d8e2;
   /* The lightbox ground. A near-black with the brand's blue-violet cast rather than pure
      black, so a photograph does not sit on a colour the palette never uses. */
-  --color-scrim: #0100dd;
+  --color-scrim: #4a3a26;
 
   /* one hairline value, used for every border and divider in the design */
   --color-hairline: rgba(49, 33, 10, 0.12);
@@ -349,7 +349,7 @@ button {
     color: #fff;
   }
   .pill-primary:hover {
-    background: var(--color-primary-deep);
+    background: var(--color-primary);
   }
 
   /* The same pill on a dark ground, where an ink fill would disappear. It existed as
@@ -388,7 +388,7 @@ button {
     color: #fff;
   }
   .pill-compact:hover {
-    background: var(--color-primary-deep);
+    background: var(--color-primary);
   }
 
   /* The outlined compact pill. The header's owner CTA was drawn in blue on blue, which is

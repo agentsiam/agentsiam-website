@@ -92,7 +92,7 @@ export default async function ManagementCityPage({
     <div>
       {/* shape: hero -- Hero. Same blue panel and gold stripe as the owner page. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-primary px-6 py-13 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-13 sm:px-12 sm:py-14">
           <div
             aria-hidden="true"
             className="absolute inset-y-0 right-0 hidden w-[24%] bg-sand min-[900px]:block"

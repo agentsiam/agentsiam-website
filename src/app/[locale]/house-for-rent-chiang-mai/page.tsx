@@ -115,7 +115,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
 
       {/* shape: hero -- the question the page answers, and the one button that answers it. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-primary px-6 py-13 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-13 sm:px-12 sm:py-14">
           {/* The frame serves this hero's own spine slots, not `fit`: a hero carries
               `symptom`, `reframe` and `ask`, and the first pair of frames was briefed
               against `fit` and pulled for it. The ground stays underneath as what shows

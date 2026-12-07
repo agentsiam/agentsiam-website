@@ -210,7 +210,7 @@ function PayFields({
       <button
         type="submit"
         disabled={!stripe || paying}
-        className="mt-4 min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-muted/40"
+        className="mt-4 min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary disabled:cursor-not-allowed disabled:bg-muted/40"
       >
         {paying ? t.paying : `${t.payNow} ${amountLabel}`}
       </button>
