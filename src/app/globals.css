@@ -25,11 +25,12 @@
 
   /* brand */
   --color-ink: #4a3a26; /* fills only, warm brown: bands, panels, primary pills, pins, overlays, scrims, the lightbox. Nothing is filled black; #31210a is text only. AS blue (--color-primary) stays small: links, logo badge, hovers. */
-  --color-primary-deep: #0000a8; /* hover of a blue fill, so a hover still reads on blue */
+  --color-ink-hover: #64513a; /* hover of an ink fill: one step lighter in the same warm brown */
+  --color-as-blue: #0100dd; /* AS blue, the house mark: the logo badge and favicon only. Never text, never a link, never a band. */
   /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
      text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
      was retired with the palette change of 07/12/2026. */
-  --color-primary: #0100dd; /* AS blue: solid bands, logo badge, links, hovers. Teal never fills a band. */
+  --color-primary: #31210a; /* accent text and links: the text brown. Links are told apart by a teal underline, not by hue. */
   --color-sand: #fef76a; /* yellow, from the icon tiles: the one pop colour */
   --color-sky: #69a2c8; /* renter lead, with dark brown text */
   --color-green: #51af7b; /* owner lead, with dark brown text */
@@ -73,7 +74,8 @@
 
   --color-ink: var(--color-ink);
   --color-primary: var(--color-primary);
-  --color-primary-deep: var(--color-primary-deep);
+  --color-ink-hover: var(--color-ink-hover);
+  --color-as-blue: var(--color-as-blue);
   --color-secondary: var(--color-secondary);
   --color-tertiary: var(--color-tertiary);
   --color-sand: var(--color-sand);
@@ -283,7 +285,7 @@ button {
        still looked wrong to the eye, which is how it was caught. 3px is about a fifth of the
        cap height at this size, which is the usual optical correction for a diagonal. */
     padding: 13px 20px 13px 17px;
-    background: var(--color-primary);
+    background: var(--color-as-blue);
     /* Reversed out, so white rather than a ground token. Same literal the site footer's
        wordmark already uses. */
     color: #ffffff;
@@ -349,7 +351,7 @@ button {
     color: #fff;
   }
   .pill-primary:hover {
-    background: var(--color-primary);
+    background: var(--color-ink-hover);
   }
 
   /* The same pill on a dark ground, where an ink fill would disappear. It existed as
@@ -388,7 +390,7 @@ button {
     color: #fff;
   }
   .pill-compact:hover {
-    background: var(--color-primary);
+    background: var(--color-ink-hover);
   }
 
   /* The outlined compact pill. The header's owner CTA was drawn in blue on blue, which is
@@ -712,4 +714,18 @@ button {
 }
 .pswp__caption[hidden] {
   display: none;
+}
+
+/* Text links. Never AS blue and never a hue of their own: a link is the text brown with a
+   teal underline, the one cool note against the warm palette, kept to a 1.5px line. */
+a.text-primary,
+.prose-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-teal);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+a.text-primary:hover,
+.prose-link:hover {
+  text-decoration-color: currentColor;
 }

@@ -23,7 +23,7 @@ import { getDictionary, LOCALES } from "@/i18n";
  */
 
 const INK = "#31210a";
-const PRIMARY = "#0100dd";
+const PRIMARY = "#4a3a26";
 const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 

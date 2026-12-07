@@ -21,7 +21,7 @@ import { guidePlacesInArea } from "@/lib/area-content";
  * purely for this image.
  */
 
-const PRIMARY = "#0100dd";
+const PRIMARY = "#4a3a26";
 const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 

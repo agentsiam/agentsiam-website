@@ -812,7 +812,7 @@ export function StayRequestForm({
       <button
         type="submit"
         disabled={sending}
-        className="mt-5 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary disabled:cursor-not-allowed disabled:bg-muted/40"
+        className="mt-5 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-ink-hover disabled:cursor-not-allowed disabled:bg-muted/40"
       >
         {sending ? labels.sending : labels.send}
       </button>

@@ -170,7 +170,7 @@ export function SubscribeForm({
           type="submit"
           disabled={sending}
           className={`min-h-[48px] cursor-pointer rounded-full px-6 text-[15px] font-semibold disabled:opacity-60 ${
-            ink ? "bg-white text-text hover:bg-sand" : "bg-ink text-white hover:bg-primary"
+            ink ? "bg-white text-text hover:bg-sand" : "bg-ink text-white hover:bg-ink-hover"
           }`}
         >
           {sending ? `${t.subSending}…` : t.subButton}

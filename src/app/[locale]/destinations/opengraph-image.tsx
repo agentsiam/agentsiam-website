@@ -10,7 +10,7 @@ import { AREAS } from "@/lib/areas";
  * static card rather than one per area.
  */
 
-const PRIMARY = "#0100dd";
+const PRIMARY = "#4a3a26";
 const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 

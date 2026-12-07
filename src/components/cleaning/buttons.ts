@@ -31,8 +31,8 @@ const pill =
 
 /** The one thing the screen is for: accept, open, send. On a white ground. */
 export const primaryButton =
-  `${pill} bg-ink text-gold-on-ink enabled:hover:bg-primary enabled:hover:text-bg ` +
-  "enabled:active:bg-primary enabled:active:text-bg focus-visible:outline-primary " +
+  `${pill} bg-ink text-gold-on-ink enabled:hover:bg-ink-hover enabled:hover:text-bg ` +
+  "enabled:active:bg-ink-hover enabled:active:text-bg focus-visible:outline-primary " +
   "disabled:bg-surface-2 disabled:text-muted";
 
 /** The other answer, beside the primary one. On a white ground. */
