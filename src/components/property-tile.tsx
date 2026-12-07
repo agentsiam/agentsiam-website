@@ -4,7 +4,8 @@ import type { Dictionary } from "@/i18n";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import {
   nightlyPriceLabel,
-  nightsLabel,
+  propertyDetails,
+  stayNote,
   propertyArea,
   propertyCoverPhoto,
   ratingLabel,
@@ -95,8 +96,10 @@ export function PropertyTile({
       // The hook the results map binds hover and click behaviour to. The list stays
       // server-rendered HTML; see src/components/results-map.tsx for why.
       data-map-key={unitKey(property)}
-      className={`group grid content-start gap-5 rounded-panel border border-hairline p-4 transition-shadow hover:border-ink ${
-        wide ? "sm:grid-cols-[minmax(0,320px)_1fr] sm:items-center" : ""
+      // Stacked, the text block fills the rest of the card so the price area sits on the same
+      // line in every card of a row, however many lines come above it.
+      className={`group grid gap-5 rounded-panel border border-hairline p-4 transition-shadow hover:border-ink ${
+        wide ? "content-start sm:grid-cols-[minmax(0,320px)_1fr] sm:items-center" : "grid-rows-[auto_1fr]"
       }`}
     >
       <div className="relative">
@@ -134,36 +137,15 @@ export function PropertyTile({
         </span>
       </div>
 
-      <div className={wide ? "px-1 pb-3 sm:pb-0 sm:pr-5" : "px-1 pb-2"}>
+      <div className={`flex flex-col ${wide ? "px-1 pb-3 sm:pb-0 sm:pr-5" : "px-1 pb-1"}`}>
         <Heading className="font-display text-lg font-bold tracking-[-0.015em]">
           {property.title}
         </Heading>
         <span className="eyebrow mt-1 block">{area?.name}</span>
 
-        <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
-          <div className="flex gap-1.5">
-            <dt className="sr-only">{t.propertyType}</dt>
-            <dd className="font-semibold text-text">
-              {t[`type_${property.type}` as keyof Dictionary] ?? property.type}
-            </dd>
-          </div>
-          {property.maxGuests !== null ? (
-            <div className="flex gap-1.5">
-              <dt>{t.maxGuests}</dt>
-              <dd className="font-semibold text-text">{property.maxGuests}</dd>
-            </div>
-          ) : null}
-          <div className="flex gap-1.5">
-            <dt>{t.bedrooms}</dt>
-            <dd className="font-semibold text-text">{property.bedrooms}</dd>
-          </div>
-          {property.bathrooms !== null ? (
-            <div className="flex gap-1.5">
-              <dt>{t.bathrooms}</dt>
-              <dd className="font-semibold text-text">{property.bathrooms}</dd>
-            </div>
-          ) : null}
-        </dl>
+        {/* One quiet line, as Lodgify's cards carry it: what the house is and what it holds.
+            A count the profile does not give is left out rather than guessed. */}
+        <p className="mt-3 text-[13.5px] text-muted">{propertyDetails(t, property).join(" · ")}</p>
 
         {property.rating ? (
           <p
@@ -182,29 +164,38 @@ export function PropertyTile({
           </p>
         ) : null}
 
-        {price !== null ? (
-          <p className="mt-3 text-[15px]">
-            <span className="text-muted">{price.from} </span>
-            <span className="font-display font-bold">{price.amount}</span>
-            <span className="text-muted"> {price.per}</span>
-          </p>
-        ) : (
-          <p className="mt-3 text-[15px] font-semibold">{t.priceOnRequest}</p>
-        )}
-
-        {property.minStay !== null ? (
-          <p className="mt-1 text-[13px] text-muted">
-            {t.minStayLabel}{" "}
-            <span className="font-semibold text-text">{nightsLabel(t, property.minStay)}</span>
-          </p>
-        ) : null}
-
-        {/* Under the price, not in place of one. K. Mike's villas carry a from-price and
-            have no Beds24 room behind them, and a rate with nothing qualifying it reads as
-            bookable. */}
-        {property.beds24 === null ? (
-          <p className="mt-1 text-[15px] text-muted">{t.tileNotOpen}</p>
-        ) : null}
+        {/* The price area: the card's anchor, at its foot. The figure is the one large thing
+            in it; the night and the minimum stay qualify it in one small line underneath.
+            "Price on request" takes the same place, so a card without a figure still reads
+            as complete. */}
+        {/* Takes up the slack, so the price area sits at the foot, and keeps a gap above it. */}
+        <div aria-hidden="true" className="min-h-3.5 flex-1" />
+        <div className="flex items-end justify-between gap-3 border-t border-hairline pt-3">
+          <div className="min-w-0">
+            {price !== null ? (
+              <p className="text-[13px] text-muted">
+                {price.from}{" "}
+                <span className="font-display text-xl font-bold tracking-[-0.015em] text-text">
+                  {price.amount}
+                </span>
+              </p>
+            ) : (
+              <p className="font-display text-[16px] font-bold tracking-[-0.015em]">
+                {t.priceOnRequest}
+              </p>
+            )}
+            {stayNote(t, property) ? (
+              <p className="mt-0.5 text-[13px] text-muted">{stayNote(t, property)}</p>
+            ) : null}
+          </div>
+          {/* K. Mike's villas carry a from-price and have no Beds24 room behind them, and a
+              rate with nothing qualifying it reads as bookable. */}
+          {property.beds24 === null ? (
+            <span className="shrink-0 rounded-full border border-hairline px-2.5 py-1 text-[11.5px] font-semibold text-muted">
+              {t.enquiryTag}
+            </span>
+          ) : null}
+        </div>
       </div>
     </Link>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PriceBox } from "@/components/price-box";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaMap } from "@/components/area-map";
@@ -53,13 +54,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
 
-  // For the price fact. Grouping only: the currency code is written in front of the number,
-  // as on the tiles.
-  const money = new Intl.NumberFormat(
-    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
-    { maximumFractionDigits: 0 },
-  );
-  const facts = propertyFacts(t, property, { money });
+  const facts = propertyFacts(t, property);
   const houseRules = property.houseRuleKeys.map((key) => t[key]);
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 
@@ -254,6 +249,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         <div className="flex flex-col gap-6">
         {/* shape: closing-cta -- Not open for bookings yet: ask instead. */}
         <section className="rounded-panel bg-surface p-6">
+          <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.cosmosNotOpenTitle}
           </h2>

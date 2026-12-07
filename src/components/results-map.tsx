@@ -32,8 +32,8 @@ export type Pin = {
   /** Shown on the pin past cluster zoom. Null when the property has no rate loaded. */
   price: number | null;
   currency: string;
-  /** "Min. stay 2 nights", composed on the server. Null where the profile gives none. */
-  minStay?: string | null;
+  /** "per night · 2-night minimum", composed on the server. Empty when there is neither. */
+  note?: string;
   /** Emoji shown on the pin. Guide places use one; properties show a price instead. */
   icon?: string;
   /** A host pick. Ringed on the map so it reads as one at pin size too. */
@@ -147,7 +147,6 @@ export function ResultsMap({
   mapOpenLabel = "",
   mapCloseLabel = "",
   priceFromLabel = "",
-  perNightLabel = "",
   priceOnRequestLabel = "",
   /**
    * Clicking a card flies the map to its pin.
@@ -199,9 +198,8 @@ export function ResultsMap({
   /** The floating button's label, and the overlay's close control. Collapsible maps only. */
   mapOpenLabel?: string;
   mapCloseLabel?: string;
-  /** The two halves of the card's price line, in the tile's own words and order. */
+  /** The word before the card's price, in the tile's own words. */
   priceFromLabel?: string;
-  perNightLabel?: string;
   /** In the card's price line where the property has no figure. */
   priceOnRequestLabel?: string;
   panOnCardClick?: boolean;
@@ -610,23 +608,21 @@ export function ResultsMap({
                 <span className="mt-0.5 block truncate text-[12.5px] text-muted">
                   {selectedPin.card.subtitle}
                 </span>
+                {/* The tile's price area, smaller: the figure, then what qualifies it. */}
                 {selectedPin.price !== null ? (
-                  <span className="mt-1 block text-[13px]">
-                    <span className="text-muted">{priceFromLabel} </span>
-                    <span className="font-display font-bold">
+                  <span className="mt-1.5 block text-[12.5px] text-muted">
+                    {priceFromLabel}{" "}
+                    <span className="font-display text-[15px] font-bold text-text">
                       {selectedPin.currency}&nbsp;{money.format(selectedPin.price)}
                     </span>
-                    <span className="text-muted"> {perNightLabel}</span>
                   </span>
                 ) : priceOnRequestLabel ? (
-                  <span className="mt-1 block text-[13px] font-semibold">
+                  <span className="mt-1.5 block font-display text-[14px] font-bold">
                     {priceOnRequestLabel}
                   </span>
                 ) : null}
-                {selectedPin.minStay ? (
-                  <span className="mt-0.5 block text-[12.5px] text-muted">
-                    {selectedPin.minStay}
-                  </span>
+                {selectedPin.note ? (
+                  <span className="block text-[12.5px] text-muted">{selectedPin.note}</span>
                 ) : null}
               </span>
             </Link>

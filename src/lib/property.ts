@@ -979,17 +979,41 @@ export function nightlyPriceLabel(
 }
 
 /**
+ * The small line under a price: "per night · 2-night minimum". Without a figure it is the
+ * minimum alone, and with neither it is empty, so the caller shows nothing.
+ */
+export function stayNote(t: Dictionary, property: Pick<Property, "fromPrice" | "minStay">): string {
+  return [
+    property.fromPrice !== null ? t.perNight : null,
+    property.minStay !== null ? t.nightMinimum.replace("{n}", String(property.minStay)) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/**
+ * The details line on a card: "Villa · 9 guests · 3 bedrooms · 3.5 baths". A count the
+ * profile does not give is left out, as everywhere else.
+ */
+export function propertyDetails(t: Dictionary, property: Property): string[] {
+  const count = (n: number, one: string, many: string) =>
+    (n === 1 ? one : many).replace("{n}", String(n));
+  return [
+    t[`type_${property.type}` as keyof Dictionary] ?? property.type,
+    property.maxGuests !== null ? t.cardGuests.replace("{n}", String(property.maxGuests)) : null,
+    count(property.bedrooms, t.cardBedroom, t.cardBedrooms),
+    property.bathrooms !== null ? count(property.bathrooms, t.cardBath, t.cardBaths) : null,
+  ].filter((part): part is string => Boolean(part));
+}
+
+/**
  * The facts strip, resolved against a dictionary, with the minimum stay after the
- * property's own facts where one is on record.
- *
- * Pass `money` on a page that shows no price elsewhere and a price fact is added: the full
- * month for a house let by the month, the nightly figure otherwise, "Price on request"
- * where there is neither. Lotus House leaves it out: its price is already in the header.
+ * property's own facts where one is on record. Short values only: the price has its own
+ * box beside the enquiry, as Lodgify's pages put it beside the booking controls.
  */
 export function propertyFacts(
   t: Dictionary,
   property: Property,
-  { money }: { money?: Intl.NumberFormat } = {},
 ): { label: string; value: string }[] {
   const facts = property.facts.map((fact) => ({
     label: t[fact.labelKey],
@@ -997,18 +1021,6 @@ export function propertyFacts(
   }));
   if (property.minStay !== null) {
     facts.push({ label: t.minStayLabel, value: nightsLabel(t, property.minStay) });
-  }
-  if (money) {
-    const nightly = nightlyPriceLabel(t, property, money);
-    facts.push({
-      label: t.factPrice,
-      value:
-        property.monthlyPrice !== undefined
-          ? `${property.currency}\u00a0${money.format(property.monthlyPrice)} ${t.forFullMonth}`
-          : nightly
-            ? `${nightly.from} ${nightly.amount} ${nightly.per}`
-            : t.priceOnRequest,
-    });
   }
   return facts;
 }

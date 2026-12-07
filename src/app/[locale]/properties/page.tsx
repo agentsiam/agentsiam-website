@@ -7,7 +7,7 @@ import { ResultsMap } from "@/components/results-map";
 import { fillCity, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { AREAS, cityBySlug, DEFAULT_CITY } from "@/lib/areas";
-import { nightsLabel, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
+import { stayNote, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
 import {
   activeFilters,
   distanceToCentre,
@@ -129,10 +129,7 @@ export default async function PropertiesPage({
       lng: property.lng,
       // Nightly on every pin, a house let by the month included (Nils, 07/12/2026).
       price: property.fromPrice,
-      minStay:
-        property.minStay !== null
-          ? `${t.minStayLabel} ${nightsLabel(t, property.minStay)}`
-          : null,
+      note: stayNote(t, property),
       currency: property.currency,
       // What the card over the full-screen map shows when a pin is tapped. Composed here,
       // on the server, so the map is handed finished strings rather than the dictionary:
@@ -276,7 +273,6 @@ export default async function PropertiesPage({
             mapOpenLabel={t.psMapOpen}
             mapCloseLabel={t.psMapClose}
             priceFromLabel={t.fromPrice}
-            perNightLabel={t.perNight}
             priceOnRequestLabel={t.priceOnRequest}
             locale={locale}
           />

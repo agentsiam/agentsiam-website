@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PriceBox } from "@/components/price-box";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaMap } from "@/components/area-map";
@@ -50,13 +51,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
   const property = MAE_RIM_HOUSE;
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
-  // For the price fact. Grouping only: the currency code is written in front of the number,
-  // as on the tiles.
-  const money = new Intl.NumberFormat(
-    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
-    { maximumFractionDigits: 0 },
-  );
-  const facts = propertyFacts(t, property, { money });
+  const facts = propertyFacts(t, property);
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 
   const nearby = (property.nearby ?? []).map((place) => ({
@@ -211,6 +206,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
 
         {/* shape: closing-cta -- The enquiry panel. */}
         <section className="rounded-panel bg-surface p-6">
+          <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.maeRimEnquireTitle}
           </h2>

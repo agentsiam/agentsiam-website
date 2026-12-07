@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PriceBox } from "@/components/price-box";
 import { AreaMap } from "@/components/area-map";
 import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
@@ -46,13 +47,7 @@ export function EnquiryPropertyPage({
   const href = (path: string) => localePath(locale, path);
   const area = AREAS.find((item) => item.slug === property.areaSlug);
   const photos = PHOTOS[property.photoSet] ?? [];
-  // For the price fact. Grouping only: the currency code is written in front of the number,
-  // as on the tiles.
-  const money = new Intl.NumberFormat(
-    locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
-    { maximumFractionDigits: 0 },
-  );
-  const facts = propertyFacts(t, property, { money });
+  const facts = propertyFacts(t, property);
   const typeLabel = String(t[`type_${property.type}` as keyof Dictionary] ?? property.type);
 
   // As on the Lotus House page: a feature with no dictionary label is dropped rather than
@@ -275,6 +270,7 @@ export function EnquiryPropertyPage({
 
         {/* shape: closing-cta -- The enquiry panel. */}
         <section className="rounded-panel bg-surface p-6">
+          <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.villaEnquireTitle}
           </h2>
