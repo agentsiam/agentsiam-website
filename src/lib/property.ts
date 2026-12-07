@@ -175,6 +175,17 @@ export type Property = {
       keyof Dictionary | null
     >
   >;
+  /**
+   * Enquiry pages only: further lines for "what this place is not", after the pool line, each
+   * a dictionary key and each a disclosure in the property profile. Unset means the pool line
+   * alone, as before.
+   */
+  notLineKeys?: (keyof Dictionary)[];
+  /**
+   * One line under the price in the enquiry panel, for what the price leaves out: utilities
+   * paid on top, a deposit. A dictionary key; unset prints nothing.
+   */
+  priceNoteKey?: keyof Dictionary;
 };
 
 export const LOTUS_HOUSE = {
@@ -901,6 +912,65 @@ export const CHANG_KHLAN_TOWNHOUSE: Property = {
   },
 };
 
+/**
+ * A two-bedroom house AgentSiam does not manage, listed for enquiry only under S7 renter
+ * introduction, renter-paid: the owner runs the let. Every value is a field in
+ * as-operations/properties/pending_HangDongGardenHouse/HangDongGardenHouse-property-profile.md in
+ * the consulting repo. The two bungalows on the same land are not part of the let and are not on
+ * the page.
+ */
+export const HANG_DONG_GARDEN_HOUSE: Property = {
+  slug: "hangdonggardenhouse",
+  photoSet: "hangdonggardenhouse",
+  title: "Hang Dong Garden House",
+  taglineKey: "hdghTagline",
+  areaSlug: "hang-dong",
+  citySlug: "chiang-mai",
+  // Public point, not the house: the owner's plus code rounded to two decimals, a few hundred
+  // metres from the house.
+  lat: 18.68,
+  lng: 98.92,
+  type: "house",
+  bedrooms: 2,
+  bathrooms: 2,
+  // 25,300 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
+  // pool row P-0023, whose fee_paid_by is renter.
+  fromPrice: 850,
+  // The owner's monthly rent plus the renter's 15%, for the whole month. The real price.
+  monthlyPrice: 25300,
+  features: ["kitchen", "garden"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: 3,
+  // One month or more (Nils, 07/12/2026).
+  minStay: 30,
+  maxStay: 90,
+  fill: "bg-primary",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "guests", value: "3" },
+    { labelKey: "bedrooms", value: "2" },
+    { labelKey: "beds", valueKey: "oneKingOneSingleBed" },
+    { labelKey: "bathrooms", value: "2" },
+  ],
+  descriptionKeys: ["hdghDesc1", "hdghDesc2"],
+  address: null,
+  // Not in the profile: the owner runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: ["ruleNoSmokingIndoors"],
+  enquiryCopy: {
+    parkingA: null,
+    petsA: "donKaeoFaqPetsA",
+    minStayA: "donKaeoFaqMinStayA",
+    exactA: "hdghFaqExactA",
+    poolNote: "hdghNoPool",
+    addressA: "donKaeoFaqAddressA",
+  },
+  notLineKeys: ["hdghOffCentre", "ruleNoSmokingIndoors"],
+  priceNoteKey: "hdghPriceNote",
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -916,6 +986,7 @@ export const PROPERTIES: Property[] = [
   THAI_GARDEN_HOUSE,
   ARISE_CHAROEN_MUEANG,
   CHANG_KHLAN_TOWNHOUSE,
+  HANG_DONG_GARDEN_HOUSE,
 ];
 
 /**

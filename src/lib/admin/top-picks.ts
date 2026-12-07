@@ -381,6 +381,7 @@ export const SITE_HOUSE_POOL_ROWS: Record<string, string> = {
   thaigardenhouse: "P-0024",
   arisecharoenmueang: "P-0025",
   changkhlantownhouse: "P-0015",
+  hangdonggardenhouse: "P-0023",
   cosmoshouse: "P-0026",
   maerimhouse: "P-0027",
   courtyardvilla: "P-0028",

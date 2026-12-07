@@ -212,6 +212,14 @@ export function EnquiryPropertyPage({
                 </span>
                 <span>{own.poolNote ? t[own.poolNote] : t.villaPoolSupervision}</span>
               </li>
+              {(property.notLineKeys ?? []).map((key) => (
+                <li key={key} className="flex gap-3">
+                  <span aria-hidden="true" className="text-muted">
+                    &middot;
+                  </span>
+                  <span>{t[key]}</span>
+                </li>
+              ))}
             </ul>
           </section>
 

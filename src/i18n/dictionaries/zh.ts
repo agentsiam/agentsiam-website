@@ -1561,4 +1561,16 @@ export const zh: Dictionary = {
 
   // -- Contact page phone line ---------------------------------------------
   contactPhoneLabel: "电话和 WhatsApp：",
+
+  // -- Hang Dong Garden House (P-0023), enquiry only -----------------------
+  hdghTagline: "清迈杭东，两卧室房屋，柚木家具，约 3,000 平方米树木花园，可眺望稻田",
+  hdghDesc1: "Hang Dong Garden House 位于清迈市区以南的杭东，坐落在一处约 3,000 平方米的树木花园中，可眺望稻田。园丁负责打理花园和树木，费用已包含在租金内。",
+  hdghDesc2: "共有两间卧室，一间配特大床，一间配单人床，最多可住 3 人；另有两间带淋浴的卫浴。屋内为柚木家具，已安装网络。仅按月出租。",
+  metaHdghTitle: "Hang Dong Garden House，清迈杭东",
+  metaHdghDesc: "清迈杭东约 3,000 平方米树木花园内的两卧室房屋，可眺望稻田。仅按月出租。欢迎咨询日期。",
+  oneKingOneSingleBed: "1 张特大床，1 张单人床",
+  hdghNoPool: "没有泳池；屋外是可眺望稻田的树木花园。",
+  hdghOffCentre: "房屋离市中心稍远，周围是稻田和树木，建议自备汽车或摩托车出行。",
+  hdghPriceNote: "电费、水费和网费另付。押金为两个月。",
+  hdghFaqExactA: "卧室、床、卫浴、入住人数和花园面积均为房东给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
 };

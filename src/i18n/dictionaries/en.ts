@@ -1795,6 +1795,18 @@ export const en = {
   // -- Contact page phone line ---------------------------------------------
   // Label before CONTACT_TELEPHONE on the contact page. The footer shows the number unlabelled, like the email.
   contactPhoneLabel: "Phone and WhatsApp:",
+
+  // -- Hang Dong Garden House (P-0023), enquiry only -----------------------
+  hdghTagline: "A two-bedroom house with teak furniture in a tree garden of about 3,000 m², looking over rice fields in Hang Dong",
+  hdghDesc1: "Hang Dong Garden House stands in a tree garden of about 3,000 m² in Hang Dong, south of Chiang Mai, with views over the rice fields. A gardener looks after the garden and the trees, and that is included in the rent.",
+  hdghDesc2: "There are two bedrooms, one with a king bed and one with a single bed, for up to 3 guests, and two bathrooms with showers. The house is furnished in teak and has internet installed. Let by the month only.",
+  metaHdghTitle: "Hang Dong Garden House, Hang Dong, Chiang Mai",
+  metaHdghDesc: "A two-bedroom house in a tree garden of about 3,000 m² with rice field views in Hang Dong, Chiang Mai. Let by the month only. Enquire for dates.",
+  oneKingOneSingleBed: "1 king, 1 single",
+  hdghNoPool: "There is no pool; the space outside is the tree garden, looking over the rice fields.",
+  hdghOffCentre: "The house is a little out of the centre, among rice fields and trees, so we recommend a car or scooter for getting around.",
+  hdghPriceNote: "Electricity, water and internet are extra. The deposit is two months.",
+  hdghFaqExactA: "Bedrooms, beds, bathrooms, guests and the garden size are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -48,6 +48,9 @@ export function PriceBox({
           {t.forFullMonth}
         </p>
       ) : null}
+      {property.priceNoteKey ? (
+        <p className="mt-1.5 text-[13.5px] text-muted">{t[property.priceNoteKey]}</p>
+      ) : null}
     </div>
   );
 }

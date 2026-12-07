@@ -225,6 +225,22 @@ import gardenvilla_52 from "@/photos/gardenvilla/53-c7de9fd4.jpeg";
 import gardenvilla_53 from "@/photos/gardenvilla/54-ce9111ff.jpeg";
 import gardenvilla_54 from "@/photos/gardenvilla/55-d309d596.jpeg";
 import gardenvilla_55 from "@/photos/gardenvilla/56-d9f4ead2.jpeg";
+import hangdonggardenhouse_0 from "@/photos/hangdonggardenhouse/01-house-front.jpg";
+import hangdonggardenhouse_1 from "@/photos/hangdonggardenhouse/02-covered-verandah.jpg";
+import hangdonggardenhouse_2 from "@/photos/hangdonggardenhouse/03-rice-field-view.jpg";
+import hangdonggardenhouse_3 from "@/photos/hangdonggardenhouse/04-tree-garden.jpg";
+import hangdonggardenhouse_4 from "@/photos/hangdonggardenhouse/05-garden-lawn.jpg";
+import hangdonggardenhouse_5 from "@/photos/hangdonggardenhouse/06-living-room.jpg";
+import hangdonggardenhouse_6 from "@/photos/hangdonggardenhouse/07-living-room-corner.jpg";
+import hangdonggardenhouse_7 from "@/photos/hangdonggardenhouse/08-teak-dining-table.jpg";
+import hangdonggardenhouse_8 from "@/photos/hangdonggardenhouse/09-dining-under-windows.jpg";
+import hangdonggardenhouse_9 from "@/photos/hangdonggardenhouse/10-kitchen.jpg";
+import hangdonggardenhouse_10 from "@/photos/hangdonggardenhouse/11-kitchen-counter.jpg";
+import hangdonggardenhouse_11 from "@/photos/hangdonggardenhouse/12-king-bedroom.jpg";
+import hangdonggardenhouse_12 from "@/photos/hangdonggardenhouse/13-king-bedroom-cabinets.jpg";
+import hangdonggardenhouse_13 from "@/photos/hangdonggardenhouse/14-single-bedroom.jpg";
+import hangdonggardenhouse_14 from "@/photos/hangdonggardenhouse/15-office-room.jpg";
+import hangdonggardenhouse_15 from "@/photos/hangdonggardenhouse/16-window-day-bed.jpg";
 import heroes_0 from "@/photos/heroes/at-the-table.jpeg";
 import heroes_1 from "@/photos/heroes/host-at-the-door.jpeg";
 import jasminevilla_0 from "@/photos/jasminevilla/01-cover-pool-and-screen.jpeg";
@@ -672,6 +688,24 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: gardenvilla_53, file: "54-ce9111ff.jpeg", alt: "The kitchen island and counter seen from above, with the hob, ovens and sink" },
     { src: gardenvilla_54, file: "55-d309d596.jpeg", alt: "Place settings and wine glasses on the dining table, with the kitchen island beyond" },
     { src: gardenvilla_55, file: "56-d9f4ead2.jpeg", alt: "The kitchen island, with bottles and candles on it, below open wood shelves" },
+  ],
+  "hangdonggardenhouse": [
+    { src: hangdonggardenhouse_0, file: "01-house-front.jpg", alt: "The front of the house: tiled steps up to a covered verandah under a frangipani tree." },
+    { src: hangdonggardenhouse_1, file: "02-covered-verandah.jpg", alt: "The covered verandah, with a table looking out over the garden." },
+    { src: hangdonggardenhouse_2, file: "03-rice-field-view.jpg", alt: "A view over the rice fields." },
+    { src: hangdonggardenhouse_3, file: "04-tree-garden.jpg", alt: "The tree garden, with a picnic table and a stepping-stone path." },
+    { src: hangdonggardenhouse_4, file: "05-garden-lawn.jpg", alt: "The garden lawn and a picnic table, with open fields beyond." },
+    { src: hangdonggardenhouse_5, file: "06-living-room.jpg", alt: "The living room: a green wall, a day bed sofa and a wooden coffee table." },
+    { src: hangdonggardenhouse_6, file: "07-living-room-corner.jpg", alt: "A corner of the living room, with a sofa, coffee table and lamp." },
+    { src: hangdonggardenhouse_7, file: "08-teak-dining-table.jpg", alt: "The long teak dining table." },
+    { src: hangdonggardenhouse_8, file: "09-dining-under-windows.jpg", alt: "The teak dining table under tall windows." },
+    { src: hangdonggardenhouse_9, file: "10-kitchen.jpg", alt: "The kitchen, with an oven and microwave." },
+    { src: hangdonggardenhouse_10, file: "11-kitchen-counter.jpg", alt: "A kitchen counter with stools and a window onto the fields." },
+    { src: hangdonggardenhouse_11, file: "12-king-bedroom.jpg", alt: "The king bedroom, with terracotta walls and air conditioning." },
+    { src: hangdonggardenhouse_12, file: "13-king-bedroom-cabinets.jpg", alt: "The king bedroom and its wooden glass-door cabinets." },
+    { src: hangdonggardenhouse_13, file: "14-single-bedroom.jpg", alt: "The single bedroom, with a wooden wardrobe and patterned tiles." },
+    { src: hangdonggardenhouse_14, file: "15-office-room.jpg", alt: "A room with a desk and patterned tiles." },
+    { src: hangdonggardenhouse_15, file: "16-window-day-bed.jpg", alt: "A day bed in a window, with curtains and patterned tiles." },
   ],
   "heroes": [
     { src: heroes_0, file: "at-the-table.jpeg", alt: "Two people at a dining table, both looking down at a printed document between them, one pointing at a line on the page" },
