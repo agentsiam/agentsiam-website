@@ -44,15 +44,15 @@ import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
-import { isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
+import { historyEntries, isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
 /**
  * One renter lead and the houses offered to it.
  *
  * Laid out as an owner lead is: the facts that decide the next call in one row under the name,
- * main channel first, then the gaps, then the row itself as a form in its sections, Next step,
- * Contact, What they need and Source. Below that come the houses offered and where the lead
+ * main channel first, then the gaps, then the row itself as a form in its sections, Next step
+ * with its history box, Contact, What they need and Source. Below that come the houses offered and where the lead
  * came from. The row used to be edited on a page of its own, which left the lead page with no
  * contact details and no main channel (Paul, 07/12/2026).
  *
@@ -264,6 +264,7 @@ export default async function LeadPage({
   const todayHere = todayInBangkok();
   const receivedDay = isoDay(lead.received_date);
   const receivedAgo = receivedDay ? agoWords(receivedDay, todayHere) : "";
+  const history = historyEntries(lead.history ?? "");
   const sent = shortlist.candidates.filter((candidate) => candidate.status === "sent to guest").length;
 
   const origin: Array<[string, string]> = inquiry
@@ -335,6 +336,25 @@ export default async function LeadPage({
         newRowBase="/admin/leads"
         afterSave={queue ? nextInQueue(queue) : undefined}
         stageGuide={stageGuide}
+        afterNext={
+          history.length > 0 ? (
+            <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+              <h2 className="text-base font-semibold text-text">Recent history</h2>
+              <ol className="mt-3 space-y-2">
+                {history.slice(-3).map((entry, index) => (
+                  <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
+                    {proseDates(entry)}
+                  </li>
+                ))}
+              </ol>
+              {history.length > 3 ? (
+                <a href="#history" className="mt-2 inline-block text-xs text-primary hover:underline">
+                  All {history.length} lines
+                </a>
+              ) : null}
+            </section>
+          ) : undefined
+        }
       />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -480,6 +500,22 @@ export default async function LeadPage({
           </dl>
           <p className="mt-2 text-xs text-muted">
             From the enquiry as it arrived, kept in inquiries/ beside the lead file.
+          </p>
+        </section>
+      ) : null}
+
+      {history.length > 0 ? (
+        <section id="history" className="mt-8 scroll-mt-32">
+          <h2 className="text-sm font-semibold text-text">History</h2>
+          <ol className="mt-3 space-y-2 rounded-panel border border-hairline bg-bg p-5 text-sm">
+            {history.map((entry, index) => (
+              <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
+                {proseDates(entry)}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-xs text-muted">
+            Newest last, as the CRM keeps it. Added to by the box in Next step, never edited away.
           </p>
         </section>
       ) : null}
