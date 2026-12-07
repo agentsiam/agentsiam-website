@@ -20,6 +20,7 @@
     "test:crm-store": "node scripts/test-crm-store.mjs",
     "test:crm-pool-names": "node scripts/test-crm-pool-names.mjs",
     "test:crm-s7-steps": "node scripts/test-crm-s7-steps.mjs",
+    "test:crm-availability": "node scripts/test-crm-availability.mjs",
     "test:search-min-stay": "node scripts/test-search-min-stay.mjs",
     "guide:import": "node scripts/import-guide-sheet.mjs",
     "indexnow": "node scripts/indexnow.mjs",

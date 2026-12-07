@@ -50,6 +50,8 @@ const FILES = [
   // store without them yet is said out loud and skipped, not failed.
   { path: "as-salesmarketing/01-crm/contacts.csv", idColumn: "contact_id", prefix: "CT", addedLater: true },
   { path: "as-salesmarketing/01-crm/opportunities.csv", idColumn: "opportunity_id", prefix: "O", addedLater: true },
+  // Only ever appended to, from a pool house's page and the agent API.
+  { path: "as-salesmarketing/01-crm/property-availability.csv", idColumn: "availability_id", prefix: "AV", addedLater: true },
 ];
 
 let failures = 0;

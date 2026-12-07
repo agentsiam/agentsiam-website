@@ -19,6 +19,7 @@ import {
   readBlocked,
   readInquiry,
   readLead,
+  readAvailability,
   readPriceBook,
   readProperties,
   readShortlist,
@@ -41,7 +42,8 @@ import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
-import { isReadyToSend, missingForReady, type Candidate } from "@/lib/admin/types";
+import { isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
+import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
 /**
  * One renter lead and the houses offered to it.
@@ -52,6 +54,19 @@ import { isReadyToSend, missingForReady, type Candidate } from "@/lib/admin/type
  */
 
 export const dynamic = "force-dynamic";
+
+/** How a house's availability for this renter's dates reads in the pool picker. */
+function pickerWords(verdict: AvailabilityVerdict | null): string {
+  if (!verdict || verdict.state === "unknown") return "";
+  if (verdict.state === "booked") return `BOOKED for these dates: ${verdict.says}`;
+  return verdict.says;
+}
+
+const VERDICT_TONE: Record<Exclude<AvailabilityVerdict["state"], "unknown">, string> = {
+  booked: "bg-wash-red text-deep-red",
+  free: "bg-wash-green text-deep-green",
+  recheck: "bg-wash-gold text-deep-gold",
+};
 
 function statusTone(candidate: Candidate): string {
   if (candidate.status === "rejected") return "bg-wash-red text-deep-red";
@@ -101,6 +116,21 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
     poolProblem.push(`The property pool could not be read: ${error instanceof Error ? error.message : "unknown error"}`);
     return [];
   });
+  // What each pool house's owner has said about these dates, read from the house rather than
+  // from this renter's shortlist, so an answer given for another renter counts here too.
+  const availability: AvailabilityEntry[] = await readAvailability().catch((error) => {
+    poolProblem.push(
+      `The availability answers could not be read, so no house is marked booked or free for these dates: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return [];
+  });
+  const day = today();
+  const verdictOf = (propertyId: string): AvailabilityVerdict | null =>
+    requirement.checkIn && requirement.checkOut
+      ? verdictFor(availability, propertyId, requirement.checkIn, requirement.checkOut, day)
+      : null;
   const priceBook = await readPriceBook().catch(() => null);
   const fee = priceBook ? introductionFee(priceBook) : null;
   // A pool house the blocked check refuses is never suggested, with the check a save of it
@@ -187,6 +217,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
         property.area,
         property.bedrooms ? `${property.bedrooms} bed` : "",
         /^not available/i.test(property.status.trim()) ? "not available" : "",
+        pickerWords(verdictOf(property.property_id)),
       ]
         .filter(Boolean)
         .join(", "),
@@ -311,6 +342,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           {shortlist.candidates.map((candidate) => {
             const missing = missingForReady(candidate);
             const owner = candidate.property_id ? rowById.get(candidate.property_id) : undefined;
+            const verdict = candidate.property_id ? verdictOf(candidate.property_id) : null;
             return (
               <li
                 key={candidate.id}
@@ -354,6 +386,13 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
                     {candidate.available ? `, available: ${candidate.available}` : ""}
                   </div>
                 </div>
+
+                {verdict && verdict.state !== "unknown" ? (
+                  <p className={`mt-2 rounded-[10px] px-3 py-2 text-xs ${VERDICT_TONE[verdict.state]}`}>
+                    {verdict.state === "booked" ? "Not free for these dates: " : "On the house's record: "}
+                    {verdict.says}
+                  </p>
+                ) : null}
 
                 {candidate.rejected_reason ? (
                   <p className="mt-2 text-xs text-deep-red">

@@ -356,6 +356,7 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Renter leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
 | Owner leads | The acquisition pipeline, with dated history, as a list or as a board with a column per stage | `01-crm/leads.csv` |
 | Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
+| Availability, on a pool house's page | When the owner said the house is booked or free, kept on the house for every renter after; marked on the renter lead's pool picker and on each house offered | `01-crm/property-availability.csv` |
 | Clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
 | Partners | Agents and agencies in the Partner Referral Programme, and each property they registered, with its pre-check | `01-crm/partners.csv`, `01-crm/partner-registrations.csv` |
 | Blocked operators | Who AgentSiam will not source through | `01-crm/blocked-operators.json` |
@@ -880,6 +881,15 @@ A pool property is `kind=property`, a row of `01-crm/property-pool.csv` with its
 is null. Its duplicate check ignores spaces as well as case and punctuation, because building
 names arrive as "The Base" and "TheBase". `inquiry`, `inquiryChanges` and `historyEntry` are
 refused for a property rather than ignored, and photos are added in the admin, not here.
+
+`/api/agent/availability`, behind the same key, is when pool houses are booked or free,
+`01-crm/property-availability.csv`. `GET ?from=YYYY-MM-DD&to=YYYY-MM-DD` answers every pool house
+with what its record says about that stay, `booked`, `free`, `recheck` or `unknown`, and why; `to`
+is the check-out day. `GET ?property=P-0015` answers one house's answers, newest first. `POST
+{property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun?}` adds one;
+rows are never changed, and a later answer for the same nights is read over an earlier one. The
+rules, a booked night anywhere in a stay and a free answer current for 7 days, are in
+`src/lib/admin/availability.ts`, which the admin pages read too.
 
 The agent's side is the `sales-crm` MCP server, kept in the bridge at
 `/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support

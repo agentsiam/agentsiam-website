@@ -1,0 +1,123 @@
+import { NextResponse } from "next/server";
+import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
+import {
+  availabilityInput,
+  availabilityInputProblem,
+  entriesOf,
+  isReadable,
+  verdictFor,
+} from "@/lib/admin/availability";
+import { CsvError } from "@/lib/admin/csv";
+import { isRealDay } from "@/lib/admin/dates";
+import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
+import {
+  addAvailability,
+  PROPERTY_ID,
+  readAvailability,
+  readProperties,
+  readProperty,
+  RefusedError,
+  storeProblem,
+  StoreError,
+} from "@/lib/admin/store";
+import { today } from "@/lib/admin/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+/**
+ * When pool houses are booked or free, for agents: property-availability.csv, with the same key
+ * and the same rules as /api/agent/leads, and the same rules as the house's page in the admin.
+ *
+ * GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD   every pool house, with what its record says about that
+ *                                       stay: booked, free, recheck or unknown, and why. `to` is
+ *                                       the check-out day. Read this before proposing houses.
+ * GET  ?property=P-0015                 one house's answers, newest first
+ * POST { property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun? }
+ *                                       add one answer. Rows are only added; a later answer for
+ *                                       the same nights is read over an earlier one.
+ *
+ * Rules in src/lib/admin/availability.ts: a booked night anywhere in a stay makes the house
+ * unavailable for it, and a free answer is current for 7 days.
+ */
+
+function refuse(error: string, status: number) {
+  return NextResponse.json({ error }, { status });
+}
+
+function gate(request: Request): { who: string } | NextResponse {
+  if (!AGENT_ACCESS_CONFIGURED) return refuse("Agent access is not configured.", 503);
+  const agent = agentOf(request);
+  if (!agent) return refuse("That key does not open the CRM.", 401);
+  const problem = storeProblem();
+  if (problem) return refuse(problem, 503);
+  return { who: `${agent} through the agent API` };
+}
+
+function storeFailure(error: unknown) {
+  if (error instanceof RefusedError || error instanceof CsvError) return refuse(error.message, 400);
+  if (error instanceof StoreError) return refuse(error.message, 409);
+  throw error;
+}
+
+export async function GET(request: Request) {
+  const gated = gate(request);
+  if (gated instanceof NextResponse) return gated;
+  const url = new URL(request.url);
+  const property = (url.searchParams.get("property") ?? "").trim();
+  const from = (url.searchParams.get("from") ?? "").trim();
+  const to = (url.searchParams.get("to") ?? "").trim();
+  const day = today();
+
+  try {
+    const entries = await readAvailability();
+    if (property) {
+      if (!PROPERTY_ID.test(property)) return refuse(`${property} is not a property ID, such as P-0015.`, 400);
+      return NextResponse.json({
+        property_id: property,
+        today: day,
+        availability: entriesOf(entries, property),
+        unreadable: entries
+          .filter((entry) => entry.property_id === property && !isReadable(entry))
+          .map((entry) => entry.availability_id),
+      });
+    }
+    if (from || to) {
+      if (!isRealDay(from) || !isRealDay(to) || to <= from) {
+        return refuse("from and to must be YYYY-MM-DD, to being the check-out day after from.", 400);
+      }
+      const houses = (await readProperties()).map((house) => {
+        const verdict = verdictFor(entries, house.property_id, from, to, day);
+        return { property_id: house.property_id, name: house.name, state: verdict.state, says: verdict.says };
+      });
+      return NextResponse.json({ from, to, today: day, houses });
+    }
+    return NextResponse.json({ today: day, availability: entries });
+  } catch (error) {
+    return storeFailure(error);
+  }
+}
+
+export async function POST(request: Request) {
+  const gated = gate(request);
+  if (gated instanceof NextResponse) return gated;
+  const read = await readJsonObject(request, SAVE_BODY_LIMIT);
+  if ("error" in read) return refuse(read.error, read.status);
+  const body = read.value;
+  if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") return refuse("dryRun must be true or false.", 400);
+
+  const input = availabilityInput(body);
+  try {
+    if (body.dryRun === true) {
+      const problem = availabilityInputProblem(input, today());
+      if (problem) return refuse(problem, 400);
+      const house = await readProperty(input.property_id);
+      if (!house) return refuse(`${input.property_id} is not in the property pool.`, 400);
+      return NextResponse.json({ dryRun: true, house: house.name, wouldAdd: { ...input, recorded_by: gated.who } });
+    }
+    const id = await addAvailability(input, gated.who);
+    return NextResponse.json({ id });
+  } catch (error) {
+    return storeFailure(error);
+  }
+}

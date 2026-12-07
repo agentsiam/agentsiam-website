@@ -9,6 +9,7 @@ import { PROPERTY } from "@/lib/admin/records";
 import {
   listPoolPhotos,
   OWNER_ID,
+  readAvailability,
   PROPERTY_ID,
   contactOfProperty,
   readContactsIfAny,
@@ -17,6 +18,9 @@ import {
   storeProblem,
 } from "@/lib/admin/store";
 import { PoolPhotos } from "@/components/admin/pool-photos";
+import { AvailabilityPanel } from "@/components/admin/availability-panel";
+import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/availability";
+import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 
@@ -63,6 +67,20 @@ export default async function PropertyPage({
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
+  // Soft as well: a file that cannot be read is said in the block, and the record still opens.
+  let availability: AvailabilityEntry[] = [];
+  let availabilityProblem: string | null = null;
+  if (!isNew) {
+    try {
+      availability = await readAvailability();
+    } catch (error) {
+      availabilityProblem = error instanceof Error ? error.message : "The availability answers could not be read.";
+    }
+  }
+  const ownAvailability = entriesOf(availability, values.property_id);
+  const unreadableAvailability = availability
+    .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
+    .map((entry) => entry.availability_id);
 
   return (
     <>
@@ -121,6 +139,16 @@ export default async function PropertyPage({
           ))}
           . That column is written when a property is put to a lead, on the shortlist.
         </p>
+      ) : null}
+
+      {!isNew ? (
+        <AvailabilityPanel
+          propertyId={values.property_id}
+          entries={ownAvailability}
+          unreadable={unreadableAvailability}
+          today={today()}
+          problem={availabilityProblem}
+        />
       ) : null}
 
       {!isNew ? (

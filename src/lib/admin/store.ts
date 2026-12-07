@@ -69,6 +69,7 @@ import type {
   Shortlist,
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
+import { availabilityInputProblem, type AvailabilityEntry, type AvailabilityInput } from "./availability";
 import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import {
@@ -1089,6 +1090,41 @@ export async function addProperty(values: Partial<PoolProperty>, who: string): P
     "P",
     values as Record<string, string>,
     (id) => `Property ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added to the pool in the admin by ${inMessage(who)}`,
+  );
+}
+
+/* ---------------------------------------------------------------------------------------
+ * When a pool house is booked or free: property-availability.csv. Rules in availability.ts.
+ * ------------------------------------------------------------------------------------- */
+
+export const AVAILABILITY_FILE = `${CRM}/property-availability.csv`;
+export const AVAILABILITY_ID = /^AV-\d{4,}$/;
+
+/** Every answer in the file, as written. A missing file is the store's problem, said by name. */
+export async function readAvailability(): Promise<AvailabilityEntry[]> {
+  const rows = await readRows(AVAILABILITY_FILE, "availability answers");
+  return rows.filter((row) => AVAILABILITY_ID.test(row.availability_id ?? "")) as AvailabilityEntry[];
+}
+
+/**
+ * Add one answer about a pool house's dates, and give it the next AV id. Refused when the
+ * answer does not read or the house is not in the pool: Beds24 houses are not pool rows, so
+ * their calendar can never be copied in here.
+ */
+export async function addAvailability(input: AvailabilityInput, who: string): Promise<string> {
+  const problem = availabilityInputProblem(input, today());
+  if (problem) throw new RefusedError(problem);
+  const house = await readProperty(input.property_id);
+  if (!house) {
+    throw new RefusedError(`${input.property_id} is not in the property pool. Availability is recorded only for pool houses; a house in Beds24 keeps its calendar there.`);
+  }
+  return appendWithId(
+    AVAILABILITY_FILE,
+    "availability_id",
+    "AV",
+    { ...input, recorded_by: who },
+    (id) =>
+      `Availability ${id} for ${input.property_id} ${inMessage(house.name)}: ${input.state} ${input.from_date} to ${input.to_date}, added by ${inMessage(who)}`,
   );
 }
 

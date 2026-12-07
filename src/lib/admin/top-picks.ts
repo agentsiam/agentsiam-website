@@ -380,6 +380,14 @@ export const SITE_HOUSE_POOL_ROWS: Record<string, string> = {
   gardenpavilion: "P-0007",
   thaigardenhouse: "P-0024",
   arisecharoenmueang: "P-0025",
+  cosmoshouse: "P-0026",
+  maerimhouse: "P-0027",
+  courtyardvilla: "P-0028",
+  jasminevilla: "P-0029",
+  silveroakvilla: "P-0030",
+  midcenturyvilla: "P-0031",
+  atriumvilla: "P-0032",
+  gardenvilla: "P-0033",
 };
 
 /**
