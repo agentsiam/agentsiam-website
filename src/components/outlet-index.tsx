@@ -231,7 +231,7 @@ export function OutletIndex({
           first. The left column is the archive once there is one, and until then it is the
           lead piece's own four questions, which is what that piece answers rather than a
           placeholder standing where a list will go. */}
-      <section className="mx-auto mt-12 grid max-w-(--container-chrome) gap-6 px-5 min-[1000px]:grid-cols-[1fr_minmax(330px,420px)] min-[1000px]:gap-8">
+      <section className="mx-auto mt-12 grid max-w-(--container-chrome) grid-cols-[minmax(0,1fr)] gap-6 px-5 min-[1000px]:grid-cols-[1fr_minmax(330px,420px)] min-[1000px]:gap-8">
         <div>
           <h2 className="font-display text-[21px] font-bold tracking-[-0.02em]">
             {rest.length > 0 ? t.hubArchiveTitle : t.hubInsideTitle}

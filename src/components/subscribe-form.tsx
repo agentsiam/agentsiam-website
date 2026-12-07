@@ -160,7 +160,7 @@ export function SubscribeForm({
           placeholder={t.subEmailPlaceholder}
           aria-describedby={error ? `sub-error-${outlet}` : undefined}
           aria-invalid={error ? true : undefined}
-          className={`min-h-[48px] flex-1 rounded-full border-[1.5px] px-5 text-[15px] outline-none disabled:opacity-60 ${
+          className={`min-h-[48px] min-w-0 flex-1 rounded-full border-[1.5px] px-5 text-[15px] outline-none disabled:opacity-60 ${
             ink
               ? "border-white/25 bg-white/10 text-white placeholder:text-white/45 focus-visible:border-white"
               : "border-hairline bg-bg text-text placeholder:text-muted focus-visible:border-ink"
