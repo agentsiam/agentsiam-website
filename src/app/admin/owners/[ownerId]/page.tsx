@@ -20,6 +20,7 @@ import {
   ADMIN_PROPERTIES,
   ADMIN_TODAY,
   adminClientPath,
+  adminLeadPath,
   adminPropertyPath,
   NEW_RECORD,
 } from "@/lib/admin/routes";
@@ -41,6 +42,7 @@ import {
   type ClientRecord,
 } from "@/lib/admin/store";
 import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
+import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { emptyOwnerLead, historyEntries, type Contact, type OwnerInquiry } from "@/lib/admin/types";
 
 /** One owner lead, with its history shown beside the form that appends to it. */
@@ -69,6 +71,7 @@ export default async function OwnerPage({
   let inquiryProblem = "";
   let sharedLines: number[] = [];
   let houses: OwnerHouses = { pool: [], site: [] };
+  let s7: S7Step[] = [];
   let choices: PoolChoice[] = [];
   let contact: Contact | null = null;
   let contactProblem = "";
@@ -99,6 +102,9 @@ export default async function OwnerPage({
     // The same soft failure for the pool: the houses are a convenience beside the record.
     const pool = await readProperties().catch(() => []);
     houses = housesOfOwner(ownerId, pool);
+    // Where each renter introduction with this owner stands. Read off the shortlists, the
+    // pool rows and the renter leads, so a failed read only loses the panel.
+    s7 = await readS7Steps(ownerId, pool).catch(() => []);
     // Every pool property not already this lead's, unlinked ones first.
     choices = pool
       .filter((row) => (row.owner_lead_id ?? "").trim() !== ownerId)
@@ -231,6 +237,28 @@ export default async function OwnerPage({
             },
           ]}
         />
+      ) : null}
+      {s7.length > 0 ? (
+        <section className="mt-4 rounded-panel border border-hairline bg-surface p-4">
+          <h2 className="text-sm font-semibold text-text">Renter introductions</h2>
+          <p className="mt-1 text-xs text-muted">
+            What the next message to this owner has to close, for each renter their houses were offered to.
+          </p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {s7.map((step) => (
+              <li key={`${step.propertyId}-${step.renterId}`} className={step.open ? "text-text" : "text-muted"}>
+                <Link href={adminPropertyPath(step.propertyId)} className="font-semibold text-primary hover:underline">
+                  {step.propertyId}
+                </Link>{" "}
+                for{" "}
+                <Link href={adminLeadPath(step.renterId)} className="font-semibold text-primary hover:underline">
+                  {step.renterId}
+                </Link>
+                : <span className={step.kind === "not on shortlist" ? "font-semibold text-deep-red" : ""}>{step.says}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {won ? (
         clients.length > 0 ? (

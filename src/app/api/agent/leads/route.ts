@@ -1,3 +1,4 @@
+import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { NextResponse } from "next/server";
 import { agentOf, AGENT_ACCESS_CONFIGURED } from "@/lib/admin/agent-auth";
 import { CsvError } from "@/lib/admin/csv";
@@ -263,8 +264,21 @@ export async function GET(request: Request) {
       if (!(error instanceof StoreError)) throw error;
       inquiryProblem = error.message;
     }
+    // An owner lead also carries where each renter introduction with them stands, so the next
+    // message to them can be aimed at the step it has to close (Paul, 07/12/2026). A failed
+    // read leaves it out and says so rather than losing the lead.
+    let s7: { s7Steps?: S7Step[]; s7Problem?: string } = {};
+    if (which.kind === "owner") {
+      try {
+        s7 = { s7Steps: await readS7Steps(id) };
+      } catch (error) {
+        s7 = { s7Problem: error instanceof Error ? error.message : "The renter introductions could not be read." };
+      }
+    }
     return NextResponse.json(
-      inquiryProblem ? { kind: which.kind, lead, inquiry, inquiryProblem } : { kind: which.kind, lead, inquiry },
+      inquiryProblem
+        ? { kind: which.kind, lead, inquiry, inquiryProblem, ...s7 }
+        : { kind: which.kind, lead, inquiry, ...s7 },
     );
   } catch (error) {
     return storeFailure(error);
