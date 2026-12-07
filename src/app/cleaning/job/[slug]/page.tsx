@@ -157,7 +157,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
       <section className="mt-4 rounded-panel bg-ink p-5">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold-on-ink text-ink"
+          className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold-on-ink text-text"
         >
           <JobType role={document.role} />
         </span>

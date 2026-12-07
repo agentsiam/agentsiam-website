@@ -137,7 +137,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
           <span>{t.bsRentalNote}</span>
           <Link
             href={href("/how-it-works")}
-            className="font-semibold text-primary hover:text-ink"
+            className="font-semibold text-primary hover:text-text"
           >
             {t.mgmtHowLink}
           </Link>
@@ -227,7 +227,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
             <li key={step.title} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-text"
               >
                 {i + 1}
               </span>

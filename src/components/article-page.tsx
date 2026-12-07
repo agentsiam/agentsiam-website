@@ -141,7 +141,7 @@ export function ArticlePage({
 
             {section.table ? (
               <figure className="mt-6">
-                <figcaption className="text-[14px] font-semibold text-ink">
+                <figcaption className="text-[14px] font-semibold text-text">
                   {section.table.title}
                 </figcaption>
                 {/* Overflow wrapper: three columns of prose do not fit a phone, and a table
@@ -169,7 +169,7 @@ export function ArticlePage({
                               key={cell}
                               className={
                                 index === 0
-                                  ? "py-3 pr-4 align-top text-[14px] font-semibold text-ink"
+                                  ? "py-3 pr-4 align-top text-[14px] font-semibold text-text"
                                   : "py-3 pr-4 align-top text-[14.5px] leading-relaxed text-body"
                               }
                             >
@@ -225,7 +225,7 @@ export function ArticlePage({
           </p>
           {article.sources.length > 0 && (
             <>
-              <h3 className="mt-6 text-[14px] font-semibold text-ink">{t.articleSourcesTitle}</h3>
+              <h3 className="mt-6 text-[14px] font-semibold text-text">{t.articleSourcesTitle}</h3>
               <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-muted">
                 {article.sources.map((source) => (
                   <li key={source.url}>

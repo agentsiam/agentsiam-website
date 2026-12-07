@@ -66,7 +66,7 @@ function MailGlyph() {
 }
 
 const disc =
-  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-gold-on-ink";
+  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-text transition-colors hover:bg-gold-on-ink";
 
 export function ContactIcons({ labels }: { labels: ContactIconLabels }) {
   return (

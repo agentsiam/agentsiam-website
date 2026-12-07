@@ -140,7 +140,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
             />
           )}
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
               {COPY.eyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -259,10 +259,10 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
           rather than a paragraph stranded under the form. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-15">
         <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <p className="max-w-[700px] text-[15px] leading-relaxed text-ink/85">{COPY.haveBody}</p>
+          <p className="max-w-[700px] text-[15px] leading-relaxed text-text/85">{COPY.haveBody}</p>
           <Link
             href={href("/properties")}
-            className="hit mt-3.5 inline-block text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-primary"
+            className="hit mt-3.5 inline-block text-[15px] font-semibold text-text underline underline-offset-4 hover:text-primary"
           >
             {COPY.haveLink} →
           </Link>

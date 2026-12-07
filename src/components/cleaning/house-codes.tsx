@@ -78,7 +78,7 @@ export function HouseCodes({ slug, lang }: { slug: string; lang: TeamLang }) {
           ends. Big, because this is read at a gate in daylight with a bag in the other hand. */}
       <ul className="mt-3 space-y-3">
         {block.lines.map((line, index) => (
-          <li key={index} className="text-[27px] font-semibold leading-10 tracking-wide text-ink">
+          <li key={index} className="text-[27px] font-semibold leading-10 tracking-wide text-text">
             {line}
           </li>
         ))}

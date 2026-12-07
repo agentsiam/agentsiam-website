@@ -105,7 +105,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
                 {t.guestQnNote}{" "}
                 <Link
                   href={href(`/${FEATURED_PROPERTY.slug}`)}
-                  className="font-semibold text-primary hover:text-ink"
+                  className="font-semibold text-primary hover:text-text"
                 >
                   {FEATURED_PROPERTY.title} →
                 </Link>

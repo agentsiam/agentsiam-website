@@ -181,15 +181,15 @@ export function OutletIndex({
                   width on a phone, so the scrim has to run the way the layout does. */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,20,0.92)_0%,rgba(10,8,20,0.86)_55%,rgba(10,8,20,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,8,20,0.93)_0%,rgba(10,8,20,0.82)_38%,rgba(10,8,20,0.42)_70%,rgba(10,8,20,0.18)_100%)]"
+                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,0,221,0.92)_0%,rgba(1,0,221,0.86)_55%,rgba(1,0,221,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(1,0,221,0.93)_0%,rgba(1,0,221,0.82)_38%,rgba(1,0,221,0.42)_70%,rgba(1,0,221,0.18)_100%)]"
               />
             </>
           ) : (
-            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] bg-primary min-[900px]:block" />
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] bg-pink min-[900px]:block" />
           )}
 
           <div className="relative min-[900px]:max-w-[min(680px,calc(62%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-white/92 px-4 py-1.5 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-white/92 px-4 py-1.5 text-text">
               {t.articleOutletEyebrow}
             </span>
             <h1
@@ -213,7 +213,7 @@ export function OutletIndex({
               <span className="text-[13px] text-white/65">{t.hubMetaSourced}</span>
               <a
                 href="#subscribe"
-                className="rounded-full bg-white/12 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white hover:text-ink"
+                className="rounded-full bg-white/12 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white hover:text-text"
               >
                 {t.hubSubscribeJump} →
               </a>
@@ -417,7 +417,7 @@ function LeadCard({
       <article className="mt-4 grid overflow-hidden rounded-panel border border-hairline min-[900px]:grid-cols-[1.08fr_1fr]">
         <div className="order-2 flex flex-col p-7 sm:p-9 min-[900px]:order-1 min-[900px]:p-10">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
-            <span className="rounded-full bg-surface px-3 py-1 font-semibold text-ink" lang={prose}>
+            <span className="rounded-full bg-surface px-3 py-1 font-semibold text-text" lang={prose}>
               {copy.topic}
             </span>
             <time dateTime={article.datePublished}>
@@ -504,7 +504,7 @@ function ArticleRow({
         ) : null}
         <span className="flex-1">
           <span className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12.5px] text-muted">
-            <span className="font-semibold text-ink" lang={prose}>
+            <span className="font-semibold text-text" lang={prose}>
               {copy.topic}
             </span>
             <time dateTime={article.datePublished}>

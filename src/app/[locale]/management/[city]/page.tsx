@@ -98,7 +98,7 @@ export default async function ManagementCityPage({
             className="absolute inset-y-0 right-0 hidden w-[24%] bg-sand min-[900px]:block"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(64%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
               {t.mgmtEyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -138,7 +138,7 @@ export default async function ManagementCityPage({
             <li key={service.n} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-text"
               >
                 {service.n}
               </span>
@@ -170,7 +170,7 @@ export default async function ManagementCityPage({
             <li key={service.n} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface font-display text-[15px] font-bold text-text"
               >
                 {service.n}
               </span>
@@ -239,7 +239,7 @@ export default async function ManagementCityPage({
         <span className="text-sm text-muted">{t.lookingToStay}</span>
         <Link
           href={href("/properties")}
-          className="hit text-sm font-semibold text-primary hover:text-ink"
+          className="hit text-sm font-semibold text-primary hover:text-text"
         >
           {t.mgmt2GuestLink}
         </Link>

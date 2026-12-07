@@ -262,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              two compounded into near-black, which is the flat panel again with extra steps.
 
              So: a single horizontal scrim at 900px and up, using the system's own
-             rgba(10,8,20,...) ink, opaque enough to hold the text column and released well
+             rgba(1,0,221,...) ink, opaque enough to hold the text column and released well
              before the right edge so the photograph actually reads. Its stops are in px
              rather than percentages, and that is the whole trick. The text column is a fixed
              width, 48px of padding plus at most 470 for the standfirst and 640 for the
@@ -338,11 +338,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,20,0.74)_0%,rgba(10,8,20,0.66)_40%,rgba(10,8,20,0.34)_62%,rgba(10,8,20,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,8,20,0.88)_0px,rgba(10,8,20,0.84)_300px,rgba(10,8,20,0.72)_520px,rgba(10,8,20,0.10)_800px,rgba(10,8,20,0.06)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,0,221,0.74)_0%,rgba(1,0,221,0.66)_40%,rgba(1,0,221,0.34)_62%,rgba(1,0,221,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(1,0,221,0.88)_0px,rgba(1,0,221,0.84)_300px,rgba(1,0,221,0.72)_520px,rgba(1,0,221,0.10)_800px,rgba(1,0,221,0.06)_100%)]"
           />
 
           <div className="relative min-[900px]:max-w-[min(640px,calc(58%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
               {t.heroEyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5.4vw,42px)] font-extrabold leading-[1.09] tracking-[-0.03em] text-white">
@@ -365,7 +365,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 <TrackedLink
                   href={choice.href}
                   event={choice.event}
-                  className="group flex h-full flex-col gap-1.5 rounded-box bg-white/95 px-5.5 py-5 text-ink transition-colors hover:bg-white"
+                  className="group flex h-full flex-col gap-1.5 rounded-box bg-white/95 px-5.5 py-5 text-text transition-colors hover:bg-white"
                 >
                   <span className="font-display text-[17px] font-bold tracking-[-0.015em]">
                     {choice.title}
@@ -400,7 +400,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
           <Link
             href={href("/properties")}
-            className="text-sm font-semibold text-primary hover:text-ink"
+            className="text-sm font-semibold text-primary hover:text-text"
           >
             {t.allProperties} →
           </Link>
@@ -629,10 +629,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </span>
           <div>
             <p className="eyebrow text-deep-green">{t.homeSmokeEyebrow}</p>
-            <h2 className="mt-2 font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-ink">
+            <h2 className="mt-2 font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-text">
               {t.homeSmokeTitle}
             </h2>
-            <p className="mt-2.5 max-w-[760px] text-[15.5px] leading-relaxed text-ink/85">{t.homeSmokeBody}</p>
+            <p className="mt-2.5 max-w-[760px] text-[15.5px] leading-relaxed text-text/85">{t.homeSmokeBody}</p>
           </div>
         </div>
       </section>

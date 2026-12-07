@@ -195,10 +195,10 @@ export default async function HowItWorksPage({
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,20,0.74)_0%,rgba(10,8,20,0.70)_50%,rgba(10,8,20,0.64)_86%,rgba(10,8,20,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,8,20,0.70)_0%,rgba(10,8,20,0.64)_50%,rgba(10,8,20,0.03)_57%,rgba(10,8,20,0)_63%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(1,0,221,0.74)_0%,rgba(1,0,221,0.70)_50%,rgba(1,0,221,0.64)_86%,rgba(1,0,221,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(1,0,221,0.70)_0%,rgba(1,0,221,0.64)_50%,rgba(1,0,221,0.03)_57%,rgba(1,0,221,0)_63%)]"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(60%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
               {t.ownerHeroEyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -346,7 +346,7 @@ export default async function HowItWorksPage({
               featured house, which is the only one this site can take a booking for. */}
           <Link
             href={href("/properties")}
-            className="hit mt-4 inline-block text-sm font-semibold text-primary hover:text-ink"
+            className="hit mt-4 inline-block text-sm font-semibold text-primary hover:text-text"
           >
             {t.allProperties} →
           </Link>
@@ -379,10 +379,10 @@ export default async function HowItWorksPage({
       {/* shape: highlight-panel -- the fit, and the honest No. No figure. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-15">
         <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <p className="font-display text-[23px] font-bold tracking-[-0.02em] text-ink">
+          <p className="font-display text-[23px] font-bold tracking-[-0.02em] text-text">
             {t.c2FitTitle}
           </p>
-          <p className="mt-2 max-w-[700px] text-[15px] leading-relaxed text-ink/85">
+          <p className="mt-2 max-w-[700px] text-[15px] leading-relaxed text-text/85">
             {t.c2FitBody}
           </p>
         </div>
@@ -462,7 +462,7 @@ export default async function HowItWorksPage({
         <span className="text-sm text-muted">{t.lookingToStay}</span>
         <Link
           href={href(`/${FEATURED_PROPERTY.slug}`)}
-          className="hit text-sm font-semibold text-primary hover:text-ink"
+          className="hit text-sm font-semibold text-primary hover:text-text"
         >
           {t.seeHouse.replace("{name}", FEATURED_PROPERTY.title)} →
         </Link>

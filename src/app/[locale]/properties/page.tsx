@@ -200,7 +200,7 @@ export default async function PropertiesPage({
             manage anywhere in {area} yet" panel on the destination pages. */}
         <p className="mt-3 max-w-[52ch] text-[13px] leading-relaxed text-muted">
           {t.psGapNote}{" "}
-          <Link href={href("/how-it-works")} className="underline underline-offset-4 hover:text-ink">
+          <Link href={href("/how-it-works")} className="underline underline-offset-4 hover:text-text">
             {t.psGapLink}
           </Link>
         </p>

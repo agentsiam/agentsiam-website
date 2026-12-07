@@ -165,7 +165,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
             />
           )}
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
               {COPY.eyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -263,10 +263,10 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
           only block carrying both owner CTAs. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <h2 className="font-display text-[23px] font-bold tracking-[-0.02em] text-ink">
+          <h2 className="font-display text-[23px] font-bold tracking-[-0.02em] text-text">
             {COPY.helpTitle}
           </h2>
-          <p className="mt-2.5 max-w-[700px] text-[15px] leading-relaxed text-ink/85">
+          <p className="mt-2.5 max-w-[700px] text-[15px] leading-relaxed text-text/85">
             {COPY.helpBody}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

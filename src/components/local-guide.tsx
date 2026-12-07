@@ -347,7 +347,7 @@ export function LocalGuide({
                     <span className="text-[12.5px] text-muted">
                       {isStart(p.name) ? t.guideStartHere : null}
                       {!isStart(p.name) && driveOf(p.name) != null ? (
-                        <span className="mr-1.5 rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-ink">
+                        <span className="mr-1.5 rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-text">
                           {t.guideDrive.replace("{n}", String(driveOf(p.name)))}
                         </span>
                       ) : null}
@@ -588,7 +588,7 @@ export function LocalGuide({
                           <Link
                             key={slug}
                             href={filterHref({ tag: slug })}
-                            className="rounded-full border border-hairline px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-ink hover:text-ink print:hidden"
+                            className="rounded-full border border-hairline px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-ink hover:text-text print:hidden"
                           >
                             {tagLabel(slug, locale)}
                           </Link>
@@ -613,11 +613,11 @@ export function LocalGuide({
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
                       {isStart(place.name) ? (
-                        <span className="font-semibold text-ink">{t.guideStartHere}</span>
+                        <span className="font-semibold text-text">{t.guideStartHere}</span>
                       ) : (
                         <span>
                           {d?.drive != null ? (
-                            <span className="rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-ink">
+                            <span className="rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-text">
                               {t.guideDrive.replace("{n}", String(d.drive))}
                             </span>
                           ) : null}
@@ -645,7 +645,7 @@ export function LocalGuide({
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`${t.guideWebsiteOf.replace("{place}", place.name)}, ${t.newTab}`}
-                          className="underline underline-offset-2 transition-colors hover:text-ink print:hidden"
+                          className="underline underline-offset-2 transition-colors hover:text-text print:hidden"
                         >
                           {t.guideWebsite}
                         </a>

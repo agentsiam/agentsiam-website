@@ -91,7 +91,7 @@ export function VisitMeta({
       {house ? (
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-            onInk ? "bg-gold-on-ink text-ink" : "bg-surface-2 text-muted"
+            onInk ? "bg-gold-on-ink text-text" : "bg-surface-2 text-muted"
           }`}
         >
           {mark === null ? null : <HouseMark index={mark} size={12} />}
@@ -128,7 +128,7 @@ function Waiting({ lang, onInk = false }: { lang: TeamLang; onInk?: boolean }) {
   return (
     <p
       className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-        onInk ? "bg-gold-on-ink text-ink" : "bg-wash-gold text-deep-gold ring-1 ring-sand"
+        onInk ? "bg-gold-on-ink text-text" : "bg-wash-gold text-deep-gold ring-1 ring-sand"
       }`}
     >
       {said}
@@ -157,7 +157,7 @@ function Changed({ lang, onInk = false }: { lang: TeamLang; onInk?: boolean }) {
   return (
     <p
       className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-        onInk ? "bg-gold-on-ink text-ink" : "bg-wash-gold text-deep-gold"
+        onInk ? "bg-gold-on-ink text-text" : "bg-wash-gold text-deep-gold"
       }`}
     >
       {said}

@@ -480,7 +480,7 @@ export function PropertyFilters({
               <button
                 type="button"
                 onClick={clearAll}
-                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[12px] underline underline-offset-4 text-muted hover:text-ink"
+                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[12px] underline underline-offset-4 text-muted hover:text-text"
               >
                 {t.psClearAll}
               </button>
@@ -687,7 +687,7 @@ export function PropertyFilters({
                 onClick={() =>
                   setDraft({ ...draft, areas: [], types: [], features: [], bedrooms: 0, bathrooms: 0 })
                 }
-                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[13px] underline underline-offset-4 text-muted hover:text-ink"
+                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[13px] underline underline-offset-4 text-muted hover:text-text"
               >
                 {t.clearFilters}
               </button>

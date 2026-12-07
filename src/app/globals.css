@@ -24,7 +24,8 @@
   --color-border: #e4e4ee;
 
   /* brand */
-  --color-ink: #31210a; /* dark brown: dark panels, primary buttons */
+  --color-ink: #0100dd; /* fills only, AS blue: bands, primary pills, pins, overlays. Nothing on the site is filled black or dark brown; dark brown is text only (--color-text). */
+  --color-primary-deep: #0000a8; /* hover of a blue fill, so a hover still reads on blue */
   /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
      text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
      was retired with the palette change of 07/12/2026. */
@@ -35,7 +36,7 @@
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
   --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
   --color-pink: #f7acc6; /* AS pink: soft tiles and grounds, sibling of the yellow */
-  --color-tertiary: #31210a;
+  --color-tertiary: #0100dd;
   --color-gold-on-ink: #fef76a; /* yellow, legible on the dark brown panels (13.9:1) */
 
   /* verdict and callout washes, with the label colours that sit on them */
@@ -54,7 +55,7 @@
   --color-skeleton: #d7d8e2;
   /* The lightbox ground. A near-black with the brand's blue-violet cast rather than pure
      black, so a photograph does not sit on a colour the palette never uses. */
-  --color-scrim: #0e0e14;
+  --color-scrim: #0100dd;
 
   /* one hairline value, used for every border and divider in the design */
   --color-hairline: rgba(49, 33, 10, 0.12);
@@ -72,6 +73,7 @@
 
   --color-ink: var(--color-ink);
   --color-primary: var(--color-primary);
+  --color-primary-deep: var(--color-primary-deep);
   --color-secondary: var(--color-secondary);
   --color-tertiary: var(--color-tertiary);
   --color-sand: var(--color-sand);
@@ -237,7 +239,7 @@ button {
     flex-shrink: 0;
     border-radius: 8px;
     background: var(--color-surface);
-    color: var(--color-ink);
+    color: var(--color-text);
   }
   .icon-chip svg {
     width: 19px;
@@ -314,7 +316,7 @@ button {
      nowhere else (Law 3), and a hardcoded hex in a build file is a bug even when it
      renders correctly.
 
-     `.on-grad` carries ink text throughout, so a card using one of these keeps text-ink
+     `.on-grad` carries ink text throughout, so a card using one of these keeps text-text
      and never white -- white on the near-white lower half is unreadable.
 
      All five are here because the system defines five. Only three are in use today, on the
@@ -347,7 +349,7 @@ button {
     color: #fff;
   }
   .pill-primary:hover {
-    background: var(--color-primary);
+    background: var(--color-primary-deep);
   }
 
   /* The same pill on a dark ground, where an ink fill would disappear. It existed as
@@ -363,7 +365,7 @@ button {
     padding: 0.875rem 1.625rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--color-text);
   }
   .pill-light:hover {
     background: var(--color-sand);
@@ -386,7 +388,7 @@ button {
     color: #fff;
   }
   .pill-compact:hover {
-    background: var(--color-primary);
+    background: var(--color-primary-deep);
   }
 
   /* The outlined compact pill. The header's owner CTA was drawn in blue on blue, which is
@@ -496,7 +498,7 @@ button {
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  box-shadow: 0 1px 4px rgb(49 33 10 / 0.18);
 }
 /* A pin that carries a price sets it in Plex Mono at 500, the design system's face for
    prices and other data, as the tile and the price box do. A pin that names a place keeps
@@ -595,13 +597,13 @@ button {
   background: var(--color-bg);
   font-size: 15px;
   line-height: 1;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.22);
+  box-shadow: 0 1px 4px rgb(49 33 10 / 0.22);
 }
 
 /* A host pick reads as one at pin size too, not only in the list. */
 .as-pin-dot.is-pick {
   border: 2px solid var(--color-secondary);
-  box-shadow: 0 0 0 3px rgb(251 89 50 / 0.18), 0 1px 4px rgb(0 0 0 / 0.22);
+  box-shadow: 0 0 0 3px rgb(251 89 50 / 0.18), 0 1px 4px rgb(49 33 10 / 0.22);
 }
 
 .as-pin-active .as-pin-dot,
@@ -623,7 +625,7 @@ button {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.3);
+  box-shadow: 0 1px 5px rgb(49 33 10 / 0.3);
 }
 
 /* Clusters, restyled from the plugin's default green/yellow blobs to the design system. */
@@ -640,7 +642,7 @@ button {
   font-size: 13px;
   font-weight: 700;
   color: var(--color-text);
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.22);
+  box-shadow: 0 1px 5px rgb(49 33 10 / 0.22);
 }
 
 /* The route tabs replay this on every panel change, keyed on the active index. Short and

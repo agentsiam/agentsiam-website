@@ -198,7 +198,7 @@ function PayFields({
               {" "}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="underline underline-offset-2 hover:text-ink"
+                className="underline underline-offset-2 hover:text-text"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -210,7 +210,7 @@ function PayFields({
       <button
         type="submit"
         disabled={!stripe || paying}
-        className="mt-4 min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary disabled:cursor-not-allowed disabled:bg-muted/40"
+        className="mt-4 min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-muted/40"
       >
         {paying ? t.paying : `${t.payNow} ${amountLabel}`}
       </button>
@@ -218,7 +218,7 @@ function PayFields({
         type="button"
         onClick={onCancel}
         disabled={paying}
-        className="mt-2 min-h-11 w-full cursor-pointer text-xs underline underline-offset-4 text-muted hover:text-ink disabled:cursor-not-allowed"
+        className="mt-2 min-h-11 w-full cursor-pointer text-xs underline underline-offset-4 text-muted hover:text-text disabled:cursor-not-allowed"
       >
         {t.back}
       </button>
