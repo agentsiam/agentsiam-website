@@ -71,7 +71,7 @@ export async function retrievePaymentStatus(
 const appearance: Appearance = {
   theme: "stripe",
   variables: {
-    colorPrimary: "#00716f",
+    colorPrimary: "#0100dd",
     colorText: "#31210a",
     colorDanger: "#b93b18",
     fontFamily: "system-ui, sans-serif",

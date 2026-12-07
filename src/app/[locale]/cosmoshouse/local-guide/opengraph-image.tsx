@@ -28,7 +28,7 @@ import { COSMOS_HOUSE } from "@/lib/property";
  */
 
 const INK = "#31210a";
-const PRIMARY = "#00716f";
+const PRIMARY = "#0100dd";
 const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 

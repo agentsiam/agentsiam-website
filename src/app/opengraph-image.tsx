@@ -9,7 +9,7 @@ import { ImageResponse } from "next/og";
 // the supporting text uses the renderer's default face.
 const INK = "#31210a";
 const BG = "#ffffff";
-const PRIMARY = "#00716f";
+const PRIMARY = "#0100dd";
 const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 const MUTED = "#6e6253";

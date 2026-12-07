@@ -28,13 +28,13 @@
   /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
      text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
      was retired with the palette change of 07/12/2026. */
-  --color-primary: #00716f;
+  --color-primary: #0100dd; /* AS blue: solid bands, logo badge, links, hovers. Teal never fills a band. */
   --color-sand: #fef76a; /* yellow, from the icon tiles: the one pop colour */
   --color-sky: #69a2c8; /* renter lead, with dark brown text */
   --color-green: #51af7b; /* owner lead, with dark brown text */
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
   --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
-  --color-pink: #69a2c8; /* retired; points at sky until its call sites move */
+  --color-pink: #f7acc6; /* AS pink: soft tiles and grounds, sibling of the yellow */
   --color-tertiary: #31210a;
   --color-gold-on-ink: #fef76a; /* yellow, legible on the dark brown panels (13.9:1) */
 
@@ -330,7 +330,7 @@ button {
     background: linear-gradient(178deg, #51af7b 0%, #51af7b 20%, #ffffff 62%);
   }
   .grad-pink {
-    background: linear-gradient(178deg, #69a2c8 0%, #69a2c8 22%, #ffffff 68%);
+    background: linear-gradient(178deg, #f7acc6 0%, #f7acc6 22%, #ffffff 68%);
   }
   .grad-teal {
     background: linear-gradient(178deg, #00b4b1 0%, #00b4b1 20%, #ffffff 62%);
