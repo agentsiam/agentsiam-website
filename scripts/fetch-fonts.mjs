@@ -67,7 +67,7 @@ const UA =
  * their own display from the localFont calls in the layouts.
  */
 const FAMILIES = [
-  { family: "Poppins", slug: "poppins", weights: ["600", "700", "800"], subsets: ["latin"] },
+  { family: "Poppins", slug: "poppins", weights: ["400", "500", "600", "700", "800"], subsets: ["latin"] },
   { family: "IBM Plex Sans", slug: "ibm-plex-sans", weights: ["400", "500", "600"], subsets: ["latin"] },
   { family: "IBM Plex Mono", slug: "ibm-plex-mono", weights: ["500"], subsets: ["latin"] },
   { family: "Unbounded", slug: "unbounded", weights: ["800"], subsets: ["latin"] },

@@ -1804,6 +1804,12 @@ export const en = {
   hdghOffCentre: "The house is a little out of the centre, among rice fields and trees, so we recommend a car or scooter for getting around.",
   hdghPriceNote: "Electricity, water and internet are extra. The deposit is two months.",
   hdghFaqExactA: "Bedrooms, beds, bathrooms, guests and the garden size are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+
+  // -- Footer contact icons ------------------------------------------------
+  // Accessible names for the round contact icons in the footer. LINE reuses lineFooterLink.
+  footFacebook: "AgentSiam on Facebook",
+  footWhatsApp: "Chat on WhatsApp",
+  footEmail: "Email us",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -83,10 +83,10 @@
   --color-skeleton: var(--color-skeleton);
   --color-scrim: var(--color-scrim);
 
-  /* Unbounded 800 for hero headlines, Poppins 700 for section headings, Plex Sans for
-     body, Plex Mono for eyebrows and labels. Noto Thai and Noto SC are stacked behind
-     the Latin faces so Thai and Chinese pages do not fall back to a system default. */
-  --font-body: var(--font-plex-sans), var(--font-noto-thai), var(--font-noto-sc, sans-serif),
+  /* Unbounded 800 for hero headlines, Poppins 700 for section headings, Poppins 400 and
+     500 for body, Plex Mono for eyebrows and labels. Noto Thai and Noto SC are stacked
+     behind the Latin faces so Thai and Chinese pages do not fall back to a system default. */
+  --font-body: var(--font-poppins), var(--font-noto-thai), var(--font-noto-sc, sans-serif),
     system-ui, sans-serif;
   --font-display: var(--font-poppins), var(--font-noto-thai), var(--font-noto-sc, sans-serif),
     system-ui, sans-serif;

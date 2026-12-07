@@ -65,22 +65,11 @@ const poppins = localFont({
   variable: "--font-poppins",
   display: "swap",
   src: [
+    { path: "../../fonts/poppins-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "../../fonts/poppins-latin-500.woff2", weight: "500", style: "normal" },
     { path: "../../fonts/poppins-latin-600.woff2", weight: "600", style: "normal" },
     { path: "../../fonts/poppins-latin-700.woff2", weight: "700", style: "normal" },
     { path: "../../fonts/poppins-latin-800.woff2", weight: "800", style: "normal" },
-  ],
-});
-
-// One file, three weights. Google serves IBM Plex Sans as a variable font, one woff2 per
-// subset, and each face clamps it to the weight it declares. The same is true of Noto Sans
-// Thai below. Poppins is static, so it is one file per weight.
-const plexSans = localFont({
-  variable: "--font-plex-sans",
-  display: "swap",
-  src: [
-    { path: "../../fonts/ibm-plex-sans-latin.woff2", weight: "400", style: "normal" },
-    { path: "../../fonts/ibm-plex-sans-latin.woff2", weight: "500", style: "normal" },
-    { path: "../../fonts/ibm-plex-sans-latin.woff2", weight: "600", style: "normal" },
   ],
 });
 
@@ -99,11 +88,15 @@ const unbounded = localFont({
   src: [{ path: "../../fonts/unbounded-latin.woff2", weight: "800", style: "normal" }],
 });
 
+// One file, three weights. Google serves Noto Sans Thai as a variable font, one woff2 per
+// subset, and each face clamps it to the weight it declares. Poppins is static, so it is
+// one file per weight. IBM Plex Sans is not loaded here: the public site reads Poppins for
+// body text, and only the admin and cleaning layouts still load Plex Sans.
 // 800 matters: Unbounded and Poppins carry no Thai glyphs, so a Thai hero headline falls
 // through to this face at the weight the heading asks for. Without a real 800 the browser
 // synthesises one and the headline reads smeared.
 // The thai slice only. Its latin slice is not here because no character ever reaches it:
-// this face sits behind Poppins, Unbounded and Plex in all four stacks in globals.css, and
+// this face sits behind Poppins, Unbounded and Plex Mono in all four stacks in globals.css, and
 // all four carry the Latin range already.
 const notoThai = localFont({
   variable: "--font-noto-thai",
@@ -215,7 +208,7 @@ export default async function RootLayout({
       // --font-noto-sc variable is simply absent, and the stacks in globals.css read it
       // through var(--font-noto-sc, sans-serif) so the declaration stays valid and CJK
       // characters fall through to whatever the system provides.
-      className={`${poppins.variable} ${plexSans.variable} ${plexMono.variable} ${unbounded.variable} ${notoThai.variable} ${
+      className={`${poppins.variable} ${plexMono.variable} ${unbounded.variable} ${notoThai.variable} ${
         locale === "zh" ? "noto-sans-sc-variable" : ""
       } h-full antialiased`}
     >

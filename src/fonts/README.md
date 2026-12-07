@@ -13,7 +13,7 @@ here now and the build touches nothing.
 
 | Files | Family | Weights | Subset | Loaded by |
 |---|---|---|---|---|
-| `poppins-latin-600/700/800.woff2` | Poppins | 600, 700, 800 | latin | `next/font/local` |
+| `poppins-latin-400/500/600/700/800.woff2` | Poppins | 400, 500, 600, 700, 800 | latin | `next/font/local` |
 | `ibm-plex-sans-latin.woff2` | IBM Plex Sans | 400, 500, 600 | latin | `next/font/local` |
 | `ibm-plex-mono-latin.woff2` | IBM Plex Mono | 500 | latin | `next/font/local` |
 | `unbounded-latin.woff2` | Unbounded | 800 | latin | `next/font/local` |

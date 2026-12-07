@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LineFooterLink } from "./line-cta";
+import { ContactIcons } from "./contact-icons";
 import { Logo } from "./logo";
 import { getDictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
@@ -111,14 +111,14 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="grid gap-7 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
           {columns.map((column) => (
             <div key={column.heading} className="flex flex-col gap-2.5">
-              <h2 className="eyebrow text-gold-on-ink">
+              <h2 className="font-display text-[17px] font-bold leading-snug text-gold-on-ink">
                 {column.heading}
               </h2>
               {column.links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="hit text-[13.5px] text-white/80 hover:text-white"
+                  className="hit text-[15px] text-white/80 hover:text-white"
                 >
                   {link.label}
                 </Link>
@@ -126,30 +126,37 @@ export function Footer({ locale }: { locale: Locale }) {
             </div>
           ))}
 
-          <div className="flex flex-col gap-2.5">
-            <h2 className="eyebrow text-gold-on-ink">
+          <div className="flex flex-col gap-3">
+            <h2 className="font-display text-[17px] font-bold leading-snug text-gold-on-ink">
               {t.footContact}
             </h2>
+            <ContactIcons
+              labels={{
+                facebook: t.footFacebook,
+                line: t.lineFooterLink,
+                whatsapp: t.footWhatsApp,
+                email: t.footEmail,
+              }}
+            />
             {/* District level only, never the street: see POSTAL_ADDRESS. A Google Business
                 Profile, once made, is a service-area business showing the same. */}
-            <address className="text-[13.5px] not-italic leading-relaxed text-white/80">
+            <address className="text-[15px] not-italic leading-relaxed text-white/80">
               {POSTAL_ADDRESS.legalName}
               <br />
               {`${POSTAL_ADDRESS.district}, ${POSTAL_ADDRESS.locality}, ${POSTAL_ADDRESS.country}`}
             </address>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="hit text-[13.5px] text-white/80 hover:text-white"
+              className="hit text-[15px] text-white/80 hover:text-white"
             >
               {CONTACT_EMAIL}
             </a>
             <a
               href={CONTACT_TELEPHONE_HREF}
-              className="hit text-[13.5px] text-white/80 hover:text-white"
+              className="hit text-[15px] text-white/80 hover:text-white"
             >
               {CONTACT_TELEPHONE}
             </a>
-            <LineFooterLink label={t.lineFooterLink} />
           </div>
         </div>
 

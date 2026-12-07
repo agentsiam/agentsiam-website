@@ -1572,4 +1572,9 @@ export const zh: Dictionary = {
   hdghOffCentre: "房屋离市中心稍远，周围是稻田和树木，建议自备汽车或摩托车出行。",
   hdghPriceNote: "电费、水费和网费另付。押金为两个月。",
   hdghFaqExactA: "卧室、床、卫浴、入住人数和花园面积均为房东给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+
+  // -- Footer contact icons ------------------------------------------------
+  footFacebook: "AgentSiam 的 Facebook 主页",
+  footWhatsApp: "在 WhatsApp 上联系我们",
+  footEmail: "给我们发邮件",
 };

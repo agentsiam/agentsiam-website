@@ -2,7 +2,7 @@ import Image from "next/image";
 import { LINE_ADD_FRIEND_URL, LINE_QR_SRC } from "@/lib/site";
 
 /**
- * LINE, as a footer link and as the add-us panel under a sent form.
+ * LINE's mark, used by the footer's contact icons, and the add-us panel under a sent form.
  *
  * Two surfaces in one file because they share a mark and a single URL, and because the
  * reason for both is the same reason: an enquiry that ends in an inbox is a thread we
@@ -38,43 +38,12 @@ export type LineLabels = {
   qrAlt: string;
 };
 
-/** The bubble, white on the green chip. aria-hidden: the label beside it carries the meaning. */
-function LineGlyph({ className }: { className?: string }) {
+/** The bubble. aria-hidden: the label on the link around it carries the meaning. */
+export function LineGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <path d="M12 3.75c-4.69 0-8.5 3.08-8.5 6.88 0 3.41 3.02 6.26 7.11 6.8.27.06.65.18.74.42.08.21.05.54.03.76l-.12.72c-.04.22-.17.84.74.46 1.86-.78 5.4-3.19 6.66-5.15a6.3 6.3 0 0 0 1.34-3.86c0-3.8-3.81-6.88-8.5-6.88Z" />
     </svg>
-  );
-}
-
-/** The green chip the glyph always sits in, so the mark is never a bare shape on the page. */
-function LineChip({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex items-center justify-center rounded-md ${className ?? "h-4.5 w-4.5"}`}
-      style={{ backgroundColor: LINE_GREEN }}
-    >
-      <LineGlyph className="h-3 w-3 text-white" />
-    </span>
-  );
-}
-
-/**
- * The footer's LINE link. Same visual weight as the email address beside it: LINE is a way
- * to reach us, not a campaign.
- */
-export function LineFooterLink({ label }: { label: string }) {
-  return (
-    <a
-      href={LINE_ADD_FRIEND_URL}
-      target="_blank"
-      rel="noreferrer"
-      className="hit inline-flex items-center gap-2 text-[13.5px] text-white/80 hover:text-white"
-    >
-      <LineChip />
-      {label}
-    </a>
   );
 }
 

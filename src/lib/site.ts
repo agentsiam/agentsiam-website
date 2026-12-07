@@ -46,6 +46,14 @@ export const CONTACT_TELEPHONE = "+66 98 331 8083";
 export const CONTACT_TELEPHONE_HREF = `tel:${CONTACT_TELEPHONE.replace(/[^\d+]/g, "")}`;
 
 /**
+ * A WhatsApp chat with CONTACT_TELEPHONE, for the footer's contact icon. Built from the
+ * written-down number rather than NEXT_PUBLIC_WHATSAPP_NUMBER on purpose: that variable is
+ * unset in production, which hides the WhatsApp prompts, and a published way of reaching us
+ * should not depend on a deployment setting. See LINE_BASIC_ID below for the same reasoning.
+ */
+export const WHATSAPP_CHAT_URL = `https://wa.me/${CONTACT_TELEPHONE.replace(/[^\d]/g, "")}`;
+
+/**
  * Profiles under the AgentSiam name, published as the organisation's sameAs. Only a profile
  * that is confirmed as ours goes here. The Facebook Page has no username yet, so its address
  * is the numeric one; replace it if a username is set.
