@@ -204,7 +204,7 @@ export default async function MaeRimHousePage({ params }: PageProps<"/[locale]">
           ) : null}
         </div>
 
-        {/* shape: closing-cta -- The enquiry panel. */}
+        {/* shape: enquiry-panel -- The price, and the ask. */}
         <section className="rounded-panel bg-surface p-6">
           <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">

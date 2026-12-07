@@ -247,7 +247,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </div>
 
         <div className="flex flex-col gap-6">
-        {/* shape: closing-cta -- Not open for bookings yet: ask instead. */}
+        {/* shape: enquiry-panel -- Not open for bookings yet: the price, and the ask. */}
         <section className="rounded-panel bg-surface p-6">
           <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
