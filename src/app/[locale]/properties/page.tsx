@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Faq } from "@/components/faq";
@@ -21,6 +22,14 @@ import {
 } from "@/lib/search";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { alt as ogAlt } from "./opengraph-image";
+import objFamily from "@/illustrations/renter-segments/renter-family-watering-can.png";
+import objRemote from "@/illustrations/renter-segments/renter-remote-pour-over-kettle.png";
+import objShort from "@/illustrations/renter-segments/renter-short-sun-hat.png";
+import objWinter from "@/illustrations/renter-segments/renter-winter-deck-chair.png";
+
+// One generated object per guest segment, real colours on the guest ground. Source and
+// method: src/illustrations/renter-segments/README.md.
+const SEGMENT_OBJECT = { short: objShort, remote: objRemote, winter: objWinter, family: objFamily };
 
 /**
  * Level 1 of the handoff: search results.
@@ -324,11 +333,14 @@ export default async function PropertiesPage({
                   href={href("/properties") + searchToQuery({ ...state, from: stay.from, to: stay.to })}
                   className="group flex h-full flex-col items-center rounded-panel border border-hairline bg-bg px-3 pb-6 pt-7 transition-colors sm:px-6 sm:pb-7 sm:pt-9 hover:border-ink"
                 >
-                  <span aria-hidden="true" className="font-display text-[44px] font-extrabold sm:text-[56px] leading-none tracking-[-0.04em]">
-                    {stay.count}
-                  </span>
-                  <span aria-hidden="true" className="eyebrow mt-2">{stay.unit}</span>
-                  <span className="mt-5 text-[15.5px] font-semibold sm:text-[17px]">{stay.title}</span>
+                  <Image
+                    src={SEGMENT_OBJECT[stay.key]}
+                    alt=""
+                    aria-hidden="true"
+                    sizes="(min-width: 640px) 160px, 112px"
+                    className="h-28 w-28 object-contain transition-transform duration-300 group-hover:-translate-y-1 sm:h-40 sm:w-40"
+                  />
+                  <span className="mt-3 text-[15.5px] font-semibold sm:text-[17px]">{stay.title}</span>
                   <span className="mt-1 text-[13.5px] text-body">{stay.stay}</span>
                   <span className="mt-2.5 text-[12.5px] text-muted">{stay.range}</span>
                   <span className="mt-auto pt-4 text-[14px] font-semibold text-primary underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
