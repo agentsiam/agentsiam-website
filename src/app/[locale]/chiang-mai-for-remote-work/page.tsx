@@ -482,19 +482,15 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
         {/* shape: closing-cta -- the page's one conversion, at the foot as on /properties:
             the guest request, after the reader has seen the homes. */}
         <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-12">
-          <div className="rounded-panel bg-ink px-7 py-10 text-center text-white sm:px-12">
-            <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-gold-on-ink">
-              {copy.ask.heading}
-            </h2>
-            <p className="mx-auto mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-white/80">
-              {copy.ask.body}
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-              <Link href={requestHref} className="pill-arrow yellow"><span className="pill-body">{copy.ask.primary}</span><span className="pill-tip" aria-hidden="true" /></Link>
-              <Link
-                href={href("/journal/where-to-stay-in-chiang-mai")}
-                className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"
-              >
+          <div className="pair pair-sand">
+            <h2>{copy.ask.heading}</h2>
+            <p>{copy.ask.body}</p>
+            <div className="pair-actions">
+              <Link href={requestHref} className="pill-arrow ink">
+                <span className="pill-body">{copy.ask.primary}</span>
+                <span className="pill-tip" aria-hidden="true" />
+              </Link>
+              <Link href={href("/journal/where-to-stay-in-chiang-mai")} className="pair-link">
                 {copy.ask.secondary}
               </Link>
             </div>

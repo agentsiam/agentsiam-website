@@ -374,13 +374,9 @@ export default async function HowItWorksPage({
 
       {/* shape: highlight-panel -- the fit, and the honest No. No figure. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-15">
-        <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <p className="font-display text-[23px] font-bold tracking-[-0.02em] text-text">
-            {t.c2FitTitle}
-          </p>
-          <p className="mt-2 max-w-[700px] text-[15px] leading-relaxed text-text/85">
-            {t.c2FitBody}
-          </p>
+        <div className="pair pair-sand">
+          <h3>{t.c2FitTitle}</h3>
+          <p>{t.c2FitBody}</p>
         </div>
       </section>
 

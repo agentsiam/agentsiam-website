@@ -263,7 +263,7 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </section>
 
         {/* shape: cross-link -- The local guide, as on Lotus House, with times routed from this house. */}
-        <section className="rounded-panel bg-surface p-6">
+        <section className="rounded-[28px] bg-pink p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.guideCardTitle}
           </h2>

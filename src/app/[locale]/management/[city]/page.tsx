@@ -216,18 +216,16 @@ export default async function ManagementCityPage({
 
       {/* shape: closing-cta -- Close. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-10">
-        <h2 className="font-display text-[22px] font-bold tracking-[-0.02em]">
-          {fillCity(t.mgmtCtaTitle, t[city.nameKey])}
-        </h2>
-        <p className="mt-2 max-w-[620px] text-[15px] leading-relaxed text-muted">
-          {t.mgmt2CtaBody}
-        </p>
-        <Link
-          href={href("/contact") + `?city=${city.slug}`}
-          className="pill-primary mt-6"
-        >
-          {t.talkToUs}
-        </Link>
+        <div className="pair pair-green">
+          <h2>{fillCity(t.mgmtCtaTitle, t[city.nameKey])}</h2>
+          <p>{t.mgmt2CtaBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/contact") + `?city=${city.slug}`} className="pill-arrow ink">
+              <span className="pill-body">{t.talkToUs}</span>
+              <span className="pill-tip" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* shape: cross-audience-link -- The guest route out, plain text a full tier below

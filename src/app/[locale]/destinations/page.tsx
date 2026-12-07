@@ -147,18 +147,15 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
       {/* shape: closing-cta -- The guest ask, for the reader no neighbourhood fitted.
           It goes to the renter request. It pointed at /contact, which is the owner form
           headed "Tell us about your property". */}
-      <section className="mt-12 rounded-panel bg-surface px-7 py-9">
-        <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
-          {t.areaIndexCloseTitle}
-        </h2>
-        <p className="mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-body">
-          {t.areaIndexCloseBody}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href={href("/house-for-rent-chiang-mai#request")} className="pill-primary">
-            {t.tellUsWhatYouNeed}
+      <section className="pair pair-sky mt-12">
+        <h2>{t.areaIndexCloseTitle}</h2>
+        <p>{t.areaIndexCloseBody}</p>
+        <div className="pair-actions">
+          <Link href={href("/house-for-rent-chiang-mai#request")} className="pill-arrow ink">
+            <span className="pill-body">{t.tellUsWhatYouNeed}</span>
+            <span className="pill-tip" aria-hidden="true" />
           </Link>
-          <Link href={href("/properties")} className="pill-outline">
+          <Link href={href("/properties")} className="pair-link">
             {t.seeEverything}
           </Link>
         </div>

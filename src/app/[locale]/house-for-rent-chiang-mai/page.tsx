@@ -256,14 +256,14 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
       {/* shape: highlight-panel -- the houses we run ourselves, as the page's closing beat
           rather than a paragraph stranded under the form. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-15">
-        <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <p className="max-w-[700px] text-[15px] leading-relaxed text-text/85">{COPY.haveBody}</p>
-          <Link
-            href={href("/properties")}
-            className="hit mt-3.5 inline-block text-[15px] font-semibold text-text underline underline-offset-4 hover:text-primary"
-          >
-            {COPY.haveLink} →
-          </Link>
+        <div className="pair pair-blue">
+          <p>{COPY.haveBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/properties")} className="pill-arrow pink">
+              <span className="pill-body">{COPY.haveLink}</span>
+              <span className="pill-tip" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

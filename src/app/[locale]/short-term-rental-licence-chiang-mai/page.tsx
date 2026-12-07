@@ -260,18 +260,15 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
       {/* shape: highlight-panel -- the ask. The one place on the page that sells, and the
           only block carrying both owner CTAs. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
-        <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <h2 className="font-display text-[23px] font-bold tracking-[-0.02em] text-text">
-            {COPY.helpTitle}
-          </h2>
-          <p className="mt-2.5 max-w-[700px] text-[15px] leading-relaxed text-text/85">
-            {COPY.helpBody}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={href("/how-it-works")} className="pill-primary">
-              {COPY.helpLink}
+        <div className="pair pair-teal">
+          <h2>{COPY.helpTitle}</h2>
+          <p>{COPY.helpBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/how-it-works")} className="pill-arrow ink">
+              <span className="pill-body">{COPY.helpLink}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link href={href("/contact")} className="pill-outline">
+            <Link href={href("/contact")} className="pair-link">
               {COPY.contactLink}
             </Link>
           </div>

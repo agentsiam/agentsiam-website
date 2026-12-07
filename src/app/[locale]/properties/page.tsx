@@ -432,26 +432,17 @@ export default async function PropertiesPage({
             -- The page's one CTA pair, and it belongs at the foot. The header's job is to
             get someone into the grid; asking them to write to us before they have looked at
             anything is asking at the wrong end. */}
-        <section className="mx-auto mt-12 max-w-[920px] rounded-panel bg-ink px-7 py-10 text-center text-white sm:px-12">
-          <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-gold-on-ink">
-            {t.psCtaTitle}
-          </h2>
-          <p className="mx-auto mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-white/80">
-            {t.psCtaBody}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-            {/* The guest request, not /contact. This CTA asks for dates and what matters
-                to the reader, and it pointed at the owner form headed "Tell us about your
-                property" -- which then had to carry a note sending guests back out again.
-                Same destination the header's Contact already uses for a renter. The owner
-                link is the third tier: another audience, so plain text, never a button. */}
-            <Link href={requestHref} className="pill-light">
-              {t.tellUsWhatYouNeed}
+        <section className="pair pair-pink mx-auto mt-12 max-w-[920px]">
+          <h2>{t.psCtaTitle}</h2>
+          <p>{t.psCtaBody}</p>
+          <div className="pair-actions">
+            {/* The guest request, not /contact: it asks for dates and what matters to the
+                reader. The owner link is the third tier, plain text, never a button. */}
+            <Link href={requestHref} className="pill-arrow blue">
+              <span className="pill-body">{t.tellUsWhatYouNeed}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link
-              href={href("/how-it-works")}
-              className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"
-            >
+            <Link href={href("/how-it-works")} className="pair-link">
               {t.psOwnerCta}
             </Link>
           </div>

@@ -276,8 +276,8 @@ export function EnquiryPropertyPage({
           </section>
         </div>
 
-        {/* shape: enquiry-panel -- The price, and the ask. */}
-        <section className="rounded-panel bg-surface p-6">
+        {/* shape: enquiry-panel -- The price, and the ask. Design system v1: the yellow and brown pairing. */}
+        <section className="rounded-[28px] bg-sand p-6">
           <PriceBox t={t} property={property} locale={locale} />
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.villaEnquireTitle}

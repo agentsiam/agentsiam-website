@@ -520,7 +520,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                /contact sends guests back to this page, so the two pointed at each other
                and the path closed. Subordinate to the panel on purpose -- it is a link,
                not a second primary action. */}
-        <section className="mt-9 rounded-[28px] bg-pink px-6 py-6.5">
+        <section className="pair pair-pink mt-9">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.askTitle}
           </h2>

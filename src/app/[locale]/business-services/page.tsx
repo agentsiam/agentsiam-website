@@ -252,18 +252,15 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
 
       {/* shape: closing-cta -- The ask, as a pair rather than a lone pill. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14 pb-20">
-        <div className="mx-auto max-w-(--container-prose) rounded-panel bg-surface px-7 py-9">
-          <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
-            {t.bsCloseTitle}
-          </h2>
-          <p className="mt-2.5 max-w-[620px] text-[15px] leading-relaxed text-body">
-            {t.bsCloseBody}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3.5">
-            <Link href={href("/contact")} className="pill-primary">
-              {t.bsCtaPrimary}
+        <div className="pair pair-brown mx-auto max-w-(--container-prose)">
+          <h2>{t.bsCloseTitle}</h2>
+          <p>{t.bsCloseBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/contact")} className="pill-arrow yellow">
+              <span className="pill-body">{t.bsCtaPrimary}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="pill-outline">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="pair-link">
               {t.bsEmailCta}
             </a>
           </div>
