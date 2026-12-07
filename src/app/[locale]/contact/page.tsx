@@ -13,6 +13,7 @@ import {
   pageMeta,
 } from "@/lib/site";
 import { ContactForm } from "./contact-form";
+import { Hl } from "@/components/hl";
 
 export async function generateMetadata({
   params,
@@ -42,7 +43,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
       {/* shape: page-header -- Eyebrow, title and the four-things line. */}
       <span className="eyebrow">{t.contactEyebrow}</span>
       <h1 className="mt-3.5 max-w-[640px] font-headline text-[clamp(26px,4.5vw,36px)] font-extrabold leading-[1.12] tracking-[-0.03em]">
-        {t.contactTitle}
+        <Hl text={t.contactTitle} />
       </h1>
       <p className="mt-3.5 max-w-[560px] text-[15.5px] leading-relaxed text-body">
         {t.c2FormSub}

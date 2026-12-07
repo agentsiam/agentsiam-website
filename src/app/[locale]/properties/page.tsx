@@ -29,6 +29,7 @@ import whyKey from "@/illustrations/why-book/why-direct-brass-key.png";
 import whyPhone from "@/illustrations/why-book/why-person-rotary-phone.png";
 import whySignpost from "@/illustrations/why-book/why-two-ways-signpost.png";
 import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 // One generated object per guest segment, real colours on the guest ground. Source and
 // method: src/illustrations/renter-segments/README.md.
@@ -440,7 +441,7 @@ export default async function PropertiesPage({
           cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
         />
         <section className="pair pair-pink mx-auto mt-12 max-w-[920px]">
-          <h2>{t.psCtaTitle}</h2>
+          <h2><Hl text={t.psCtaTitle} /></h2>
           <p>{t.psCtaBody}</p>
           <div className="pair-actions">
             {/* The guest request, not /contact: it asks for dates and what matters to the

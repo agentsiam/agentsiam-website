@@ -6,6 +6,7 @@ import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pageMeta } from "@/lib/site";
 import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * The secondary consulting line. It is linked from the footer only -- never promoted to
@@ -121,7 +122,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
         <div className="pair pair-sand">
         <span className="eyebrow">{t.bsEyebrow}</span>
         <h1 className="mt-3.5 max-w-[660px] font-headline text-[clamp(26px,4.5vw,34px)] font-extrabold leading-[1.14] tracking-[-0.03em]">
-          {t.bsHeroTitle}
+          <Hl text={t.bsHeroTitle} />
         </h1>
         <p className="mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-body">
           {t.bsHeroSub}

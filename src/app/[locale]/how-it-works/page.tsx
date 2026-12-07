@@ -25,6 +25,7 @@ import { pageMeta } from "@/lib/site";
 import { faqSchema } from "@/lib/structured-data";
 import { ContactForm } from "../contact/contact-form";
 import { RouteTabs } from "./route-tabs";
+import { Hl } from "@/components/hl";
 
 /**
  * The owner page: a management sales page, and the owner form at the foot of it.
@@ -376,7 +377,7 @@ export default async function HowItWorksPage({
       {/* shape: highlight-panel -- the fit, and the honest No. No figure. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-15">
         <div className="pair pair-sand">
-          <h3>{t.c2FitTitle}</h3>
+          <h3><Hl text={t.c2FitTitle} /></h3>
           <p>{t.c2FitBody}</p>
         </div>
       </section>

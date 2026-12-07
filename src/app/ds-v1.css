@@ -250,3 +250,18 @@
 .pair h2 { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 10px; }
 .pair-blue h2 { color: #fff; }
 .pill-arrow.blue .pill-body, .pill-arrow.blue .pill-tip { background: var(--color-as-blue); color: #fff; }
+
+/* The highlighter mark, in every pairing: the phrase sits on a marker in the pairing's
+   partner colour, with a little air either side, and wraps line by line. */
+.hl {
+  background: var(--color-sand); color: var(--color-text);
+  display: inline; border-radius: 8px; padding: 0 0.22em; margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.pair-brown .hl { background: var(--color-sand); color: var(--color-text); }
+.pair-blue .hl { background: var(--color-pink); color: var(--color-as-blue); }
+.pair-pink .hl { background: var(--color-as-blue); color: #fff; }
+.pair-sand .hl { background: #fff; color: var(--color-text); }
+.pair-sky .hl, .pair-green .hl, .pair-white .hl { background: var(--color-sand); color: var(--color-text); }
+.pair-teal .hl { background: var(--color-pink); color: var(--color-text); }
+.bg-ink .hl, .bg-black .hl { background: var(--color-sand); color: var(--color-text); border-radius: 8px; padding: 0 0.22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

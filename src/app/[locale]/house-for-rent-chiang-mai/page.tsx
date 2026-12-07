@@ -13,6 +13,7 @@ import { pageMeta, routeOgImage } from "@/lib/site";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
+import { Hl } from "@/components/hl";
 
 /**
  * Monthly house rental in Chiang Mai: the template for the guest-demand pages.
@@ -149,7 +150,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
               {COPY.eyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
-              {COPY.h1}
+              <Hl text={COPY.h1} />
             </h1>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-white/85">
               {COPY.intro}

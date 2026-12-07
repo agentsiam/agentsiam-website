@@ -33,6 +33,7 @@ import {
 } from "@/lib/structured-data";
 import type { Dictionary } from "@/i18n";
 import { areaVibe } from "@/i18n/area-vibe";
+import { Hl } from "@/components/hl";
 
 /**
  * Property detail, in the handoff's block order: title and area → gallery → highlights →
@@ -522,7 +523,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                not a second primary action. */}
         <section className="pair pair-pink mt-9">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.askTitle}
+            <Hl text={t.askTitle} />
           </h2>
           <p className="mt-2 max-w-[520px] text-sm leading-relaxed text-body">
             {t.askBody}

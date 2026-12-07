@@ -12,6 +12,7 @@ import { pageMeta, routeOgImage } from "@/lib/site";
 import { areaVibe } from "@/i18n/area-vibe";
 import { alt as ogAlt } from "./opengraph-image";
 import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * The neighbourhoods index.
@@ -155,7 +156,7 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
         cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
       />
       <section className="pair pair-sky mt-12">
-        <h2>{t.areaIndexCloseTitle}</h2>
+        <h2><Hl text={t.areaIndexCloseTitle} /></h2>
         <p>{t.areaIndexCloseBody}</p>
         <div className="pair-actions">
           <Link href={href("/house-for-rent-chiang-mai#request")} className="pill-arrow ink">

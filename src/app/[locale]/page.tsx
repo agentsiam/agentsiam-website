@@ -32,6 +32,7 @@ import {
   WHATSAPP_NUMBER,
 } from "@/lib/site";
 import { alt as ogAlt } from "./properties/opengraph-image";
+import { Hl } from "@/components/hl";
 
 // The homepage keeps an absolute title rather than the layout's "%s | AgentSiam" template,
 // so the brand name is not repeated twice in the tab and in search results.
@@ -809,7 +810,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             blue carries an area, so it reads apart from the brown owner band above it. */}
         <div className="pair pair-blue">
           <span className="eyebrow">{t.forGuests}</span>
-          <h3>{t.closingGuest}</h3>
+          <h3><Hl text={t.closingGuest} /></h3>
           <div className="pair-actions">
             <Link href={href("/properties")} className="pill-arrow pink">
               <span className="pill-body">{t.viewProperty}</span>

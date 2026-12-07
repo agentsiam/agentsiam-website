@@ -25,6 +25,7 @@ import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
 import { areaVibe } from "@/i18n/area-vibe";
 import { alt as ogAlt } from "./opengraph-image";
 import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * One neighbourhood.
@@ -374,7 +375,7 @@ export default async function AreaPage({
         cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
       />
       <section className="pair pair-blue mt-12">
-        <h2>{t.areaCloseTitle}</h2>
+        <h2><Hl text={t.areaCloseTitle} /></h2>
         <p>{t.areaCloseBody}</p>
         <div className="pair-actions">
           <Link href={href(requestPath) + "#request"} className="pill-arrow pink">

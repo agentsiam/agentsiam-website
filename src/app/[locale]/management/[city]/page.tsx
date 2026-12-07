@@ -9,6 +9,7 @@ import {
 } from "@/lib/management-cities";
 import { pageMeta } from "@/lib/site";
 import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * One opportunistic market, owner-facing.
@@ -225,7 +226,7 @@ export default async function ManagementCityPage({
       {/* shape: closing-cta -- Close. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-10">
         <div className="pair pair-green">
-          <h2>{fillCity(t.mgmtCtaTitle, t[city.nameKey])}</h2>
+          <h2><Hl text={fillCity(t.mgmtCtaTitle, t[city.nameKey])} /></h2>
           <p>{t.mgmt2CtaBody}</p>
           <div className="pair-actions">
             <Link href={href("/contact") + `?city=${city.slug}`} className="pill-arrow ink">

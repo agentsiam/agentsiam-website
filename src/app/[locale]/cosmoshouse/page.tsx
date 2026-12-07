@@ -19,6 +19,7 @@ import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
 import type { Dictionary } from "@/i18n";
 import { areaVibe } from "@/i18n/area-vibe";
+import { Hl } from "@/components/hl";
 
 /**
  * Cosmos House, before allotment. The Lotus House page's layout with an enquiry block where
@@ -263,9 +264,9 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </section>
 
         {/* shape: cross-link -- The local guide, as on Lotus House, with times routed from this house. */}
-        <section className="rounded-[28px] bg-pink p-6">
+        <section className="pair-pink rounded-[28px] bg-pink p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.guideCardTitle}
+            <Hl text={t.guideCardTitle} />
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-body">
             {t.guideCardBody.replace("{n}", String(GUIDE_PLACES.length))}

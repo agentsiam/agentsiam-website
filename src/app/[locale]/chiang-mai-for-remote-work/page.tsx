@@ -20,6 +20,7 @@ import {
   faqSchema,
   type Crumb,
 } from "@/lib/structured-data";
+import { Hl } from "@/components/hl";
 
 /**
  * Guest landing page for remote workers staying a month or more.
@@ -483,7 +484,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
             the guest request, after the reader has seen the homes. */}
         <section className="mx-auto max-w-(--container-prose) px-5 pb-18 pt-12">
           <div className="pair pair-sand">
-            <h2>{copy.ask.heading}</h2>
+            <h2><Hl text={copy.ask.heading} /></h2>
             <p>{copy.ask.body}</p>
             <div className="pair-actions">
               <Link href={requestHref} className="pill-arrow ink">

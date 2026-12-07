@@ -9,6 +9,7 @@ import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
 import { pageMeta } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
+import { Hl } from "@/components/hl";
 
 /**
  * Owner page: do you need a licence to let short term in Chiang Mai.
@@ -266,7 +267,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
           only block carrying both owner CTAs. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
         <div className="pair pair-teal">
-          <h2>{COPY.helpTitle}</h2>
+          <h2><Hl text={COPY.helpTitle} /></h2>
           <p>{COPY.helpBody}</p>
           <div className="pair-actions">
             <Link href={href("/how-it-works")} className="pill-arrow ink">
