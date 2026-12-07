@@ -279,33 +279,33 @@ export default async function HowItWorksPage({
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
           <div className="rounded-panel border border-hairline px-6.5 py-6">
-            <h3 className="eyebrow text-deep-green">{t.c2IncTitle}</h3>
+            <h3 className="eyebrow v-eyebrow v-yes">{t.c2IncTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {included.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-teal">✓</span>
+                  <span aria-hidden="true" className="li-mark li-yes" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-panel border border-hairline px-6.5 py-6">
-            <h3 className="eyebrow text-primary">{t.c2HkTitle}</h3>
+            <h3 className="eyebrow v-eyebrow v-plus">{t.c2HkTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {housekeeping.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-teal">+</span>
+                  <span aria-hidden="true" className="li-mark li-plus" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-panel bg-surface px-6.5 py-6">
-            <h3 className="eyebrow text-deep-red">{t.c2ExcTitle}</h3>
+            <h3 className="eyebrow v-eyebrow v-no">{t.c2ExcTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {excluded.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-deep-red">·</span>
+                  <span aria-hidden="true" className="li-mark li-no" />
                   <span>{item}</span>
                 </li>
               ))}

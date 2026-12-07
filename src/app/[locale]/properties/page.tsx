@@ -84,7 +84,7 @@ export default async function PropertiesPage({
   if (!city.live) {
     return (
       <div className="mx-auto max-w-(--container-chrome) px-5 py-20">
-        <div className="mx-auto max-w-[560px] rounded-panel bg-wash-gold px-8 py-11 text-center">
+        <div className="mx-auto max-w-[560px] rounded-panel bg-white px-8 py-11 text-center">
           <p className="eyebrow">{t.launchingSoon}</p>
           <h1 className="mt-3 font-headline text-[clamp(26px,4vw,34px)] font-extrabold leading-tight tracking-[-0.03em]">
             {fillCity(t.cityComingTitle, t[city.nameKey])}

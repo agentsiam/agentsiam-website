@@ -52,10 +52,10 @@ const OUTER_RING = ["Hang Dong", "Mae Rim", "San Sai"];
 const THIN_DATA = ["Wat Ket"];
 
 const TONE: Record<Tone, { panel: string; accent: string }> = {
-  yes: { panel: "bg-wash-green border-teal/50", accent: "text-deep-green" },
-  no: { panel: "bg-wash-red border-secondary/50", accent: "text-deep-red" },
-  maybe: { panel: "bg-wash-gold border-sand/70", accent: "text-deep-gold" },
-  neutral: { panel: "bg-surface border-hairline", accent: "text-muted" },
+  yes: { panel: "bg-surface", accent: "v-eyebrow v-yes" },
+  no: { panel: "bg-surface", accent: "v-eyebrow v-no" },
+  maybe: { panel: "bg-surface", accent: "v-eyebrow v-maybe" },
+  neutral: { panel: "bg-surface", accent: "text-muted" },
 };
 
 function verdictFor(
@@ -263,7 +263,7 @@ export function Qualifier({ t, contactHref }: { t: Dictionary; contactHref: stri
 
       <div
         aria-live="polite"
-        className={`flex h-full flex-col rounded-panel border-[1.5px] px-6.5 py-6 ${tone.panel}`}
+        className={`flex h-full flex-col rounded-panel px-6.5 py-6 ${tone.panel}`}
       >
         <p className={`eyebrow ${tone.accent}`}>{verdict.kicker}</p>
         <p className="mt-2 font-display text-xl font-bold leading-tight tracking-[-0.015em]">

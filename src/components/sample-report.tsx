@@ -76,8 +76,8 @@ export function SampleReport({ t }: { t: Dictionary }) {
             </p>
             <p className="eyebrow mt-1.5">{t.hwSrKicker}</p>
           </div>
-          <p className="max-w-[330px] rounded-box border-[1.5px] border-dashed border-secondary bg-wash-red px-3 py-2">
-            <span className="eyebrow text-deep-red">{t.hwSrSampleLabel}</span>
+          <p className="max-w-[330px] rounded-box border-[1.5px] border-dashed border-hairline bg-white px-3 py-2">
+            <span className="eyebrow">{t.hwSrSampleLabel}</span>
             <span className="mt-1 block text-[11.5px] leading-snug text-body">
               {t.hwSrSampleBody}
             </span>
@@ -206,8 +206,8 @@ export function SampleReport({ t }: { t: Dictionary }) {
         </div>
 
         {/* -- the verdict, which is the whole product --------------------- */}
-        <div className="mt-5 rounded-box border-[1.5px] border-teal/50 bg-wash-green px-5 py-4">
-          <p className="eyebrow text-deep-green">{t.hwSrRecTitle}</p>
+        <div className="mt-5 rounded-box bg-surface px-5 py-4">
+          <p className="eyebrow v-eyebrow v-yes">{t.hwSrRecTitle}</p>
           <p className="mt-1.5 font-display text-xl font-bold tracking-[-0.015em] text-text">
             {t.hwSrRecVerdict}
           </p>

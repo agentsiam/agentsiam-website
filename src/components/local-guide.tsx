@@ -264,7 +264,7 @@ export function LocalGuide({
   return (
     <div className="mx-auto max-w-(--container-chrome) px-5 pb-18 pt-9">
       {locale !== "en" ? (
-        <p className="mb-6 rounded-panel bg-wash-gold px-5 py-3 text-[12.5px] leading-relaxed text-body">
+        <p className="mb-6 rounded-panel bg-white px-5 py-3 text-[12.5px] leading-relaxed text-body">
           {t.guidePendingNote}
         </p>
       ) : null}
@@ -314,7 +314,7 @@ export function LocalGuide({
             <a
               key={target}
               href={target}
-              className="shrink-0 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold hover:bg-wash-gold"
+              className="shrink-0 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold hover:bg-sand"
             >
               {label}
             </a>
@@ -347,7 +347,7 @@ export function LocalGuide({
                     <span className="text-[12.5px] text-muted">
                       {isStart(p.name) ? t.guideStartHere : null}
                       {!isStart(p.name) && driveOf(p.name) != null ? (
-                        <span className="mr-1.5 rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-text">
+                        <span className="mr-1.5 rounded-full bg-sand px-2.5 py-1 font-semibold text-text">
                           {t.guideDrive.replace("{n}", String(driveOf(p.name)))}
                         </span>
                       ) : null}
@@ -424,8 +424,8 @@ export function LocalGuide({
           href={filterHref({ picks: picks ? null : "1" })}
           className={
             picks
-              ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-deep-red bg-deep-red px-3.5 py-1.5 text-[13px] font-semibold text-white"
-              : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-secondary px-3.5 py-1.5 text-[13px] font-semibold text-deep-red transition-colors hover:bg-wash-red"
+              ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sand bg-sand px-3.5 py-1.5 text-[13px] font-semibold text-text"
+              : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1.5 text-[13px] font-semibold text-text transition-colors hover:bg-sand"
           }
         >
           <span aria-hidden="true">★</span>
@@ -599,7 +599,7 @@ export function LocalGuide({
                         ].map((slug) => (
                           <span
                             key={slug}
-                            className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] text-muted"
+                            className="rounded-full bg-sand px-2 py-0.5 text-[11px] text-text"
                           >
                             {tagLabel(slug, locale)}
                           </span>
@@ -617,7 +617,7 @@ export function LocalGuide({
                       ) : (
                         <span>
                           {d?.drive != null ? (
-                            <span className="rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-text">
+                            <span className="rounded-full bg-sand px-2.5 py-1 font-semibold text-text">
                               {t.guideDrive.replace("{n}", String(d.drive))}
                             </span>
                           ) : null}

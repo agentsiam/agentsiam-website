@@ -200,7 +200,7 @@ export default async function ManagementCityPage({
       {/* shape: honest-section -- The honest-scope block. The reason this page can exist
           ahead of depth. Do not soften it. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16 pb-4">
-        <div className="rounded-panel bg-wash-gold px-6 py-7 sm:px-8">
+        <div className="rounded-panel bg-surface px-6 py-7 sm:px-8">
           <h2 className="font-display text-[20px] font-bold tracking-[-0.02em]">
             {fillCity(t.mgmtScopeTitle, t[city.nameKey])}
           </h2>

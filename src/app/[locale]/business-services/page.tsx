@@ -201,8 +201,8 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
                   </p>
                 </div>
 
-                <div className="mt-auto rounded-box bg-wash-red px-4 py-3.5">
-                  <h4 className="eyebrow text-deep-red">{t.bsLimitLabel}</h4>
+                <div className="mt-auto rounded-box bg-surface px-4 py-3.5">
+                  <h4 className="eyebrow v-eyebrow v-no">{t.bsLimitLabel}</h4>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
                     {pillar.limit}
                   </p>

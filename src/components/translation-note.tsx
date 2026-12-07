@@ -30,7 +30,7 @@ export function TranslationNote({
   const t = getDictionary(locale);
 
   return (
-    <div className="border-b border-hairline bg-wash-gold px-5">
+    <div className="border-b border-hairline bg-surface px-5">
       <p className="mx-auto max-w-(--container-chrome) py-2.5 text-[12.5px] leading-relaxed text-body">
         {t[note]}
       </p>

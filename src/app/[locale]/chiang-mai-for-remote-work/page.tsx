@@ -401,20 +401,18 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           <h2 className={H2}>{copy.fit.heading}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-panel border border-hairline px-6.5 py-6">
-              <h3 className="eyebrow text-deep-green">{copy.fit.suitsTitle}</h3>
+              <h3 className="eyebrow v-eyebrow v-yes">{copy.fit.suitsTitle}</h3>
               <ul className="mt-3.5 flex flex-col gap-2.5">
                 {copy.fit.suits.map((item) => (
                   <li key={item} className="flex gap-2.5 text-[14.5px] leading-normal">
-                    <span aria-hidden="true" className="font-bold text-teal">
-                      ✓
-                    </span>
+                    <span aria-hidden="true" className="li-mark li-yes" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div className="rounded-panel border border-hairline px-6.5 py-6">
-              <h3 className="eyebrow text-deep-red">{copy.fit.twiceTitle}</h3>
+              <h3 className="eyebrow v-eyebrow v-no">{copy.fit.twiceTitle}</h3>
               <ul className="mt-3.5 flex flex-col gap-2.5">
                 {copy.fit.twice.map((item) => (
                   <li key={item} className="flex gap-2.5 text-[14.5px] leading-normal">

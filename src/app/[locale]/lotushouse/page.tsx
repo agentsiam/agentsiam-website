@@ -308,8 +308,8 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               -- The honest section. What this place is not, printed at full size next to
                  what it is. This is the block that makes the rest of the page credible;
                  it does not get shrunk or moved below the fold. */}
-          <section className="mt-8 rounded-panel bg-wash-red px-6 py-5.5">
-            <h2 className="eyebrow text-deep-red">{t.whatThisPlaceIsNot}</h2>
+          <section className="mt-8 rounded-panel bg-white px-6 py-5.5">
+            <h2 className="eyebrow v-eyebrow v-no">{t.whatThisPlaceIsNot}</h2>
 
             {/* `three-storey-child-safety` rides in this list as one line rather than
                 as a block of its own. It is a standing recommendation, not an
@@ -320,9 +320,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             <ul className="mt-3 flex flex-col gap-2">
               {[...houseRules, t.childSupervision, t.outdoorCamera].map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-sm leading-normal text-body">
-                  <span aria-hidden="true" className="font-bold text-deep-red">
-                    ·
-                  </span>
+                  <span aria-hidden="true" className="li-mark li-no" />
                   <span>{rule}</span>
                 </li>
               ))}

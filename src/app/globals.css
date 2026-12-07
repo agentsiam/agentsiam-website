@@ -744,3 +744,19 @@ a.underline.text-white:hover,
 .bg-ink a.text-primary:hover {
   text-decoration-color: #fff;
 }
+
+/* ---- Design system v1 (07/12/2026) ---------------------------------------------------
+   Verdicts and lists. Colour appears once, as a solid mark at full strength; every word
+   stays brown. No tinted panel, no coloured border, no coloured label: that combination is
+   the stock look of generated interfaces. A verdict card is white on a surface page and
+   surface on a white page. */
+.v-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted); }
+.v-eyebrow::before, .li-mark {
+  content: ""; flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 999px;
+  background-repeat: no-repeat; background-position: center; background-size: 10px;
+}
+.li-mark { margin-top: 1px; }
+.v-yes::before, .li-mark.li-yes { background-color: var(--color-teal); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.5L10 3.4' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.v-maybe::before, .li-mark.li-maybe { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.v-no::before, .li-mark.li-no { background-color: var(--color-secondary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.v-plus::before, .li-mark.li-plus { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.5v7M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
