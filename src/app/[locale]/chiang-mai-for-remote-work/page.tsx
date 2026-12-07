@@ -313,9 +313,9 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
               each answer to its question for a crawler. */}
           <div className="grid gap-4 sm:grid-cols-2">
             {copy.answers.map((item, i) => (
-              <div key={item.q} className="rounded-panel border border-hairline px-6.5 py-6">
-                <div className="flex items-baseline gap-3">
-                  <span aria-hidden="true" className="font-mono text-[13px] font-semibold text-primary">
+              <div key={item.q} className={`tile-grad ${["sand", "sky", "pink", "green"][i % 4]} rounded-[28px] px-6.5 pt-6 pb-7`}>
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="glass-pill">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h2 className="text-[16px] font-semibold leading-snug text-text">{item.q}</h2>

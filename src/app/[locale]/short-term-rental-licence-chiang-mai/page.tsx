@@ -210,9 +210,9 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
       <section className="mx-auto max-w-(--container-prose) px-5 pt-14">
         <dl className="grid gap-4 sm:grid-cols-2">
           {COPY.answers.map((item, i) => (
-            <div key={item.q} className="rounded-panel border border-hairline px-6.5 py-6">
-              <dt className="flex items-baseline gap-3">
-                <span aria-hidden="true" className="font-mono text-[13px] font-semibold text-primary">
+            <div key={item.q} className={`tile-grad ${["sand", "green", "pink", "sky"][i % 4]} rounded-[28px] px-6.5 pt-6 pb-7`}>
+              <dt className="flex items-center gap-3">
+                <span aria-hidden="true" className="glass-pill">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="eyebrow">{item.q}</span>
