@@ -165,7 +165,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
             />
           )}
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
+            <span className="glass-pill">
               {COPY.eyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">

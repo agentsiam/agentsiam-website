@@ -198,7 +198,7 @@ export default async function HowItWorksPage({
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.74)_0%,rgba(74,58,38,0.70)_50%,rgba(74,58,38,0.64)_86%,rgba(74,58,38,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.70)_0%,rgba(74,58,38,0.64)_50%,rgba(74,58,38,0.03)_57%,rgba(74,58,38,0)_63%)]"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(60%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-text">
+            <span className="glass-pill">
               {t.ownerHeroEyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">

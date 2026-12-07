@@ -189,7 +189,7 @@ export function OutletIndex({
           )}
 
           <div className="relative min-[900px]:max-w-[min(680px,calc(62%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-white/92 px-4 py-1.5 text-text">
+            <span className="glass-pill">
               {t.articleOutletEyebrow}
             </span>
             <h1
