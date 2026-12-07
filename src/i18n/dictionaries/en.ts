@@ -1810,6 +1810,23 @@ export const en = {
   footFacebook: "AgentSiam on Facebook",
   footWhatsApp: "Chat on WhatsApp",
   footEmail: "Email us",
+  // -- /properties, stay-length cards and why-book row ---------------------
+  // {city} is styled as the accent word. Thai: no space before a continuing phrase, filled with fillCity().
+  psStaysTitle: "Check dates for {city}.",
+  psStaysSub: "Pick a length of stay and the dates go with you to every house you open.",
+  psStayWeekend: "A weekend",
+  psStayWeek: "A whole week",
+  psStayCta: "See these dates",
+  psWhyTitle: "Why book with AgentSiam",
+  psWhy1Title: "Taken on one at a time",
+  // Facts from psGapNote and psSubhead.
+  psWhy1Body: "We add a house only where we can look after it properly, and show it with our own photographs.",
+  psWhy2Title: "People here, through your stay",
+  // Facts from heroSub.
+  psWhy2Body: "Whole houses we run ourselves, with a team in Chiang Mai who answer you through your stay.",
+  psWhy3Title: "Book direct, without the markup",
+  // Facts from homeChoiceNightsBody and ga7.
+  psWhy3Body: "Booked direct, the rate carries no platform markup, and a stay is fully refundable 30 days or more before check-in.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -1577,4 +1577,17 @@ export const zh: Dictionary = {
   footFacebook: "AgentSiam 的 Facebook 主页",
   footWhatsApp: "在 WhatsApp 上联系我们",
   footEmail: "给我们发邮件",
+  // -- /properties, stay-length cards and why-book row ---------------------
+  psStaysTitle: "查看{city}的可订日期和价格。",
+  psStaysSub: "选择入住时长，您打开的每一处房源都会带上这些日期。",
+  psStayWeekend: "一个周末",
+  psStayWeek: "整整一周",
+  psStayCta: "按这些日期查看",
+  psWhyTitle: "为什么通过AgentSiam预订",
+  psWhy1Title: "每次只接手一处",
+  psWhy1Body: "我们只接手能认真照管的房子，并用我们自己拍摄的照片展示。",
+  psWhy2Title: "本地团队，全程有人回复",
+  psWhy2Body: "我们亲自运营的整栋房屋，入住期间都由清迈本地团队回复您。",
+  psWhy3Title: "直接预订，没有平台加价",
+  psWhy3Body: "直接向我们预订，房价不含平台加价；入住前30天或更早取消可全额退款。",
 };

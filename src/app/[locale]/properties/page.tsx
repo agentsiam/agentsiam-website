@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Faq } from "@/components/faq";
+import { IconChip } from "@/components/icon";
 import { PropertyFilters } from "@/components/property-filters";
 import { PropertyTile } from "@/components/property-tile";
 import { ResultsMap } from "@/components/results-map";
@@ -169,8 +171,31 @@ export default async function PropertiesPage({
       sort: state.sort,
     });
 
+  const stays = upcomingStays(new Date()).map((stay) => ({
+    ...stay,
+    title:
+      stay.key === "weekend"
+        ? t.psStayWeekend
+        : stay.key === "week"
+          ? t.psStayWeek
+          : t.homeChoiceMonthTitle,
+    range: stayRange(stay.from, stay.to, locale),
+  }));
+  const why = [
+    { icon: "house", title: t.psWhy1Title, body: t.psWhy1Body },
+    { icon: "talk", title: t.psWhy2Title, body: t.psWhy2Body },
+    { icon: "tag", title: t.psWhy3Title, body: t.psWhy3Body },
+  ];
+  // The homepage's own set, answered from the same keys it uses.
+  const faq = [
+    { q: t.homeFaq1Q, a: t.heldNote },
+    { q: t.homeFaq2Q, a: t.ga7 },
+    { q: t.homeFaq3Q, a: t.ga6 },
+    { q: t.homeFaq4Q, a: t.homeFaq4A },
+  ];
+
   return (
-    <div>
+    <div className="bg-wash-gold">
       {/* shape: page-header -- The filters are this page's header: chrome, carrying no argument. */}
       <PropertyFilters t={t} locale={locale} state={state} resultCount={results.length} />
 
@@ -280,21 +305,119 @@ export default async function PropertiesPage({
       </div>
 
       <div className="mx-auto max-w-(--container-chrome) px-5 pb-18">
+        {/* shape: stay-length
+            -- Four ways to set the dates without opening a calendar, after the Plum Guide
+            reference. Each card is a link that keeps the filters and sets `from` and `to`, so
+            the dates then travel onto every house the guest opens (stayQuery above). The
+            nights are the card's picture: a number is literal, where an illustration here
+            would be generated imagery with no approved slot. The fourth card is the guest
+            request, for whoever does not see their house in the grid. */}
+        <section aria-labelledby="ps-stays" className="mt-6 text-center">
+          <h2
+            id="ps-stays"
+            className="font-display text-[clamp(28px,4.4vw,44px)] font-bold leading-[1.1] tracking-[-0.025em]"
+          >
+            {accentCity(t.psStaysTitle, t[city.nameKey])}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[52ch] text-[15px] leading-relaxed text-body">
+            {t.psStaysSub}
+          </p>
+          <ul className="mx-auto mt-9 grid max-w-[1180px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {stays.map((stay) => (
+              <li key={stay.key}>
+                <Link
+                  href={href("/properties") + searchToQuery({ ...state, from: stay.from, to: stay.to })}
+                  className="group flex h-full flex-col items-center rounded-panel border border-hairline bg-bg px-3 pb-6 pt-7 transition-colors sm:px-6 sm:pb-7 sm:pt-9 hover:border-ink"
+                >
+                  <span aria-hidden="true" className="font-display text-[44px] font-extrabold sm:text-[56px] leading-none tracking-[-0.04em]">
+                    {stay.nights}
+                    {stay.key === "month" ? "+" : null}
+                  </span>
+                  <span aria-hidden="true" className="eyebrow mt-2">{t.nights}</span>
+                  <span className="mt-5 text-[15.5px] font-semibold sm:text-[17px]">{stay.title}</span>
+                  <span className="mt-1 text-[13.5px] text-muted">{stay.range}</span>
+                  <span className="mt-auto pt-4 text-[14px] font-semibold text-deep-gold underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
+                    {t.psStayCta}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href={requestHref}
+                className="group flex h-full flex-col items-center rounded-panel border border-hairline bg-bg px-3 pb-6 pt-7 transition-colors sm:px-6 sm:pb-7 sm:pt-9 hover:border-ink"
+              >
+                <IconChip name="search" tone="sand" className="scale-[1.6] my-[11px]" />
+                <span className="mt-9 text-[17px] font-semibold">{t.homeChoiceFindTitle}</span>
+                <span className="mt-auto pt-4 text-[14px] font-semibold text-deep-gold underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
+                  {t.tellUsWhatYouNeed}
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+
+        {/* shape: why-book
+            -- Three reasons in white cards, after the reference's "Book with" row. Every claim
+            is one the site already makes elsewhere (the dictionary comments name where), so
+            nothing here is new copy that has not been said and checked once. The reference
+            fills the top of each card with a photograph; there is no approved image for these
+            slots, so the gradient ground is the treatment, one hue for all three so the colour
+            cannot read as a ranking. */}
+        <section aria-labelledby="ps-why" className="mt-24">
+          <h2
+            id="ps-why"
+            className="text-center font-display text-[clamp(26px,3.6vw,38px)] font-bold tracking-[-0.025em]"
+          >
+            {t.psWhyTitle}
+          </h2>
+          <ul className="mt-9 grid gap-5 md:grid-cols-3">
+            {why.map((item) => (
+              <li key={item.title} className="overflow-hidden rounded-panel border border-hairline bg-bg">
+                <div aria-hidden="true" className="grad-sand flex aspect-[16/10] items-center justify-center">
+                  <IconChip name={item.icon} tone="surface" className="scale-[1.8] bg-bg" />
+                </div>
+                <div className="px-7 pb-8 pt-6">
+                  <h3 className="font-display text-[19px] font-bold tracking-[-0.015em]">{item.title}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-body">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* shape: faq-rows
+            -- The homepage's "Before you book" questions, in a white panel. No FAQPage markup
+            here: the homepage already carries it for the same questions, and two pages
+            claiming one set of answers is a duplicate, not a second signal. */}
+        <section
+          aria-labelledby="ps-faq"
+          className="mx-auto mt-24 max-w-[920px] rounded-panel bg-bg px-6 py-10 sm:px-12 sm:py-12"
+        >
+          <h2
+            id="ps-faq"
+            className="text-center font-display text-[clamp(24px,3.2vw,34px)] font-bold tracking-[-0.025em]"
+          >
+            {t.homeFaqTitle}
+          </h2>
+          <Faq items={faq} />
+        </section>
+
         {/* shape: area-grid
             -- The areas, as a second way in. The handoff removed the homepage area row and
             said the landing pages are reached from the nav, the footer and organic search
             -- this keeps a route to them from the results page too, which is where
             someone who filtered too hard actually is. */}
-        <section className="mt-14 border-t border-hairline pt-8">
+        <section className="mt-20 text-center">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
             {t.browseByArea}
           </h2>
-          <ul className="mt-3.5 flex flex-wrap gap-2">
+          <ul className="mt-3.5 flex flex-wrap justify-center gap-2">
             {AREAS.map((area) => (
               <li key={area.slug}>
                 <Link
                   href={href(`/destinations/${area.slug}`)}
-                  className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-hairline px-4 py-2 text-[12.5px] hover:border-ink"
+                  className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-hairline bg-bg px-4 py-2 text-[12.5px] hover:border-ink"
                 >
                   {area.name}
                 </Link>
@@ -307,22 +430,26 @@ export default async function PropertiesPage({
             -- The page's one CTA pair, and it belongs at the foot. The header's job is to
             get someone into the grid; asking them to write to us before they have looked at
             anything is asking at the wrong end. */}
-        <section className="mt-12 rounded-panel bg-surface px-7 py-9">
-          <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
+        <section className="mx-auto mt-12 max-w-[920px] rounded-panel bg-ink px-7 py-10 text-center text-white sm:px-12">
+          <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-gold-on-ink">
             {t.psCtaTitle}
           </h2>
-          <p className="mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-body">
+          <p className="mx-auto mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-white/80">
             {t.psCtaBody}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
             {/* The guest request, not /contact. This CTA asks for dates and what matters
                 to the reader, and it pointed at the owner form headed "Tell us about your
                 property" -- which then had to carry a note sending guests back out again.
-                Same destination the header's Contact already uses for a renter. */}
-            <Link href={requestHref} className="pill-primary">
+                Same destination the header's Contact already uses for a renter. The owner
+                link is the third tier: another audience, so plain text, never a button. */}
+            <Link href={requestHref} className="pill-light">
               {t.tellUsWhatYouNeed}
             </Link>
-            <Link href={href("/how-it-works")} className="pill-outline">
+            <Link
+              href={href("/how-it-works")}
+              className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"
+            >
               {t.psOwnerCta}
             </Link>
           </div>
@@ -350,3 +477,65 @@ function chipLabel(chip: { key: string; value: string }, t: ReturnType<typeof ge
   if (!prefix) return chip.value;
   return t[`${prefix}${chip.value.replace(/-/g, "_")}` as keyof typeof t] ?? chip.value;
 }
+
+/**
+ * The three stays the cards offer, counted from today in Chiang Mai.
+ *
+ * A weekend is the next Friday to Sunday, a week and a month start the next Monday, and the
+ * month is 28 nights because that is where the long-stay terms begin. "Next" is strictly
+ * after today, so nobody is offered a stay that has already started. Worked in UTC on dates
+ * fixed at midnight, which makes adding days calendar arithmetic with no daylight saving to
+ * trip over; the one zone that matters is Bangkok's, and it is applied once, to find today.
+ */
+function upcomingStays(now: Date) {
+  const today = new Date(
+    `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(now)}T00:00:00Z`,
+  );
+  const plus = (date: Date, days: number) => {
+    const next = new Date(date);
+    next.setUTCDate(next.getUTCDate() + days);
+    return next;
+  };
+  const iso = (date: Date) => date.toISOString().slice(0, 10);
+  const dayOfWeek = today.getUTCDay();
+  const friday = plus(today, (5 - dayOfWeek + 7) % 7 || 7);
+  const monday = plus(today, (1 - dayOfWeek + 7) % 7 || 7);
+  return [
+    { key: "weekend", nights: 2, from: iso(friday), to: iso(plus(friday, 2)) },
+    { key: "week", nights: 7, from: iso(monday), to: iso(plus(monday, 7)) },
+    { key: "month", nights: 28, from: iso(monday), to: iso(plus(monday, 28)) },
+  ] as const;
+}
+
+/** "Fri 12 Dec – Sun 14 Dec", in the reader's language. UTC, as the dates were made in it. */
+function stayRange(from: string, to: string, locale: Locale) {
+  const tag = { en: "en-GB", th: "th-TH", zh: "zh-CN" }[locale];
+  // Each end formatted alone rather than with formatRange, which adds the year to both ends
+  // as soon as a stay crosses New Year and doubles the line's length.
+  const format = new Intl.DateTimeFormat(tag, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  return `${format.format(new Date(`${from}T00:00:00Z`))} – ${format.format(new Date(`${to}T00:00:00Z`))}`;
+}
+
+/**
+ * The stays heading with the city as its accent word, the reference's italic turned into
+ * the brand's deep gold, since the type system has no italic face to borrow. Filled through
+ * fillCity first so the Thai spacing rule holds, then split around the name.
+ */
+function accentCity(template: string, name: string) {
+  const filled = fillCity(template, name);
+  const at = filled.indexOf(name);
+  if (at === -1) return filled;
+  return (
+    <>
+      {filled.slice(0, at)}
+      <span className="text-deep-gold">{name}</span>
+      {filled.slice(at + name.length)}
+    </>
+  );
+}
+
