@@ -144,7 +144,7 @@ export default async function HowItWorksPage({
     <div>
       {/* shape: hero -- management first, then the core claim, one button to the form. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 flex max-w-(--container-chrome) flex-col justify-center overflow-hidden rounded-panel bg-ink px-6 pt-13 pb-24 sm:px-12 sm:py-14 min-[900px]:min-h-[560px]">
+        <div className="relative mx-auto mt-4 flex max-w-(--container-chrome) flex-col justify-center overflow-hidden rounded-panel bg-black px-6 pt-13 pb-24 sm:px-12 sm:py-14 min-[900px]:min-h-[560px]">
           {/* One <picture>, two frames, both breakpoints: the wide frame from 900px up and
               the 9:16 hand-on-the-curtain below it, swapped by <source> so only one of them
               is ever downloaded. Built from getImageProps rather than two <Image> elements
@@ -195,13 +195,13 @@ export default async function HowItWorksPage({
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.74)_0%,rgba(74,58,38,0.70)_50%,rgba(74,58,38,0.64)_86%,rgba(74,58,38,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.70)_0%,rgba(74,58,38,0.64)_50%,rgba(74,58,38,0.03)_57%,rgba(74,58,38,0)_63%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.74)_0%,rgba(10,10,10,0.70)_50%,rgba(10,10,10,0.64)_86%,rgba(10,10,10,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.70)_0%,rgba(10,10,10,0.64)_50%,rgba(10,10,10,0.03)_57%,rgba(10,10,10,0)_63%)]"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(60%-24px))]">
             <span className="glass-pill">
               {t.ownerHeroEyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
               {t.c2HeroTitle}
             </h1>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-white/85">

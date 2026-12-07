@@ -8,6 +8,7 @@ import {
   managementCityBySlug,
 } from "@/lib/management-cities";
 import { pageMeta } from "@/lib/site";
+import { BlackPhotoBand } from "@/components/black-photo-band";
 
 /**
  * One opportunistic market, owner-facing.
@@ -213,6 +214,13 @@ export default async function ManagementCityPage({
           </p>
         </div>
       </section>
+
+      {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+      <BlackPhotoBand
+        title={t.ownerBandTitle}
+        body={t.ownerPanelBody}
+        cta={{ href: href("/how-it-works"), label: t.ownerPanelLink }}
+      />
 
       {/* shape: closing-cta -- Close. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-10">

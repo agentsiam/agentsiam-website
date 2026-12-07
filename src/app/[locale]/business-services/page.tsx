@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { IconChip } from "@/components/icon";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
-import { CONTACT_EMAIL, pageMeta } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
+import { BlackPhotoBand } from "@/components/black-photo-band";
 
 /**
  * The secondary consulting line. It is linked from the footer only -- never promoted to
@@ -116,6 +117,8 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
       {/* shape: hero -- Eyebrow, headline, subhead, CTA pair. Same container as the header
           above it and as every other page, so the left gutter lines up. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
+        {/* Design system v1: the yellow and brown pairing carries the page's opening. */}
+        <div className="pair pair-sand">
         <span className="eyebrow">{t.bsEyebrow}</span>
         <h1 className="mt-3.5 max-w-[660px] font-headline text-[clamp(26px,4.5vw,34px)] font-extrabold leading-[1.14] tracking-[-0.03em]">
           {t.bsHeroTitle}
@@ -142,6 +145,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
             {t.mgmtHowLink}
           </Link>
         </p>
+        </div>
       </section>
 
       {/* shape: service-card-stack -- The four pillars, two per row so the fourth does not orphan.
@@ -250,22 +254,14 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
         </p>
       </section>
 
-      {/* shape: closing-cta -- The ask, as a pair rather than a lone pill. */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 pt-14 pb-20">
-        <div className="pair pair-brown mx-auto max-w-(--container-prose)">
-          <h2>{t.bsCloseTitle}</h2>
-          <p>{t.bsCloseBody}</p>
-          <div className="pair-actions">
-            <Link href={href("/contact")} className="pill-arrow yellow">
-              <span className="pill-body">{t.bsCtaPrimary}</span>
-              <span className="pill-tip" aria-hidden="true" />
-            </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="pair-link">
-              {t.bsEmailCta}
-            </a>
-          </div>
-        </div>
-      </section>
+      {/* shape: closing-cta -- The ask. Design system v1: the dark-photo band, the one black
+          shape on this page, with one action; the email address is on /contact. */}
+      <BlackPhotoBand
+        title={t.bsCloseTitle}
+        body={t.bsCloseBody}
+        cta={{ href: href("/contact"), label: t.bsCtaPrimary }}
+      />
+      <div className="pb-20" />
     </div>
   );
 }

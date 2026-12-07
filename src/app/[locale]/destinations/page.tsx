@@ -11,6 +11,7 @@ import { propertiesInArea } from "@/lib/property";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { areaVibe } from "@/i18n/area-vibe";
 import { alt as ogAlt } from "./opengraph-image";
+import { BlackPhotoBand } from "@/components/black-photo-band";
 
 /**
  * The neighbourhoods index.
@@ -147,6 +148,12 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
       {/* shape: closing-cta -- The guest ask, for the reader no neighbourhood fitted.
           It goes to the renter request. It pointed at /contact, which is the owner form
           headed "Tell us about your property". */}
+      {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+      <BlackPhotoBand
+        title={t.homeFindTitle}
+        body={t.homeFindSub}
+        cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
+      />
       <section className="pair pair-sky mt-12">
         <h2>{t.areaIndexCloseTitle}</h2>
         <p>{t.areaIndexCloseBody}</p>

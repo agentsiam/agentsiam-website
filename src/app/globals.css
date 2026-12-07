@@ -61,7 +61,7 @@
   --color-skeleton: #d7d8e2;
   /* The lightbox ground. A near-black with the brand's blue-violet cast rather than pure
      black, so a photograph does not sit on a colour the palette never uses. */
-  --color-scrim: #4a3a26;
+  --color-scrim: #0a0a0a; /* the photo lightbox: a photograph on black, one of the shapes black may take */
 
   /* one hairline value, used for every border and divider in the design */
   --color-hairline: rgba(49, 33, 10, 0.12);
@@ -98,6 +98,7 @@
   --color-deep-gold: var(--color-deep-gold);
   --color-skeleton: var(--color-skeleton);
   --color-scrim: var(--color-scrim);
+  --color-black: var(--color-black);
 
   /* Unbounded 800 for hero headlines, Poppins 700 for section headings, Poppins 400 and
      500 for body, Plex Mono for eyebrows and labels. Noto Thai and Noto SC are stacked

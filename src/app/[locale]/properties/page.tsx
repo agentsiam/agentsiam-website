@@ -28,6 +28,7 @@ import objWinter from "@/illustrations/renter-segments/renter-winter-deck-chair.
 import whyKey from "@/illustrations/why-book/why-direct-brass-key.png";
 import whyPhone from "@/illustrations/why-book/why-person-rotary-phone.png";
 import whySignpost from "@/illustrations/why-book/why-two-ways-signpost.png";
+import { BlackPhotoBand } from "@/components/black-photo-band";
 
 // One generated object per guest segment, real colours on the guest ground. Source and
 // method: src/illustrations/renter-segments/README.md.
@@ -432,6 +433,12 @@ export default async function PropertiesPage({
             -- The page's one CTA pair, and it belongs at the foot. The header's job is to
             get someone into the grid; asking them to write to us before they have looked at
             anything is asking at the wrong end. */}
+        {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+        <BlackPhotoBand
+          title={t.homeFindTitle}
+          body={t.homeFindSub}
+          cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
+        />
         <section className="pair pair-pink mx-auto mt-12 max-w-[920px]">
           <h2>{t.psCtaTitle}</h2>
           <p>{t.psCtaBody}</p>

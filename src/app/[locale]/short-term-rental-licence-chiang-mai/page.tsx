@@ -140,7 +140,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
 
       {/* shape: hero -- the owner's own question, and the two owner routes out of it. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-13 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-13 sm:px-12 sm:py-14">
           {/* The frame serves this hero's own spine slots, not `fit`: a hero carries
               `symptom`, `reframe` and `ask`, and the first pair of frames was briefed
               against `fit` and pulled for it. The ground stays underneath as what shows
@@ -168,7 +168,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
             <span className="glass-pill">
               {COPY.eyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
               {COPY.h1}
             </h1>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-white/85">

@@ -262,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              two compounded into near-black, which is the flat panel again with extra steps.
 
              So: a single horizontal scrim at 900px and up, using the system's own
-             rgba(74,58,38,...) ink, opaque enough to hold the text column and released well
+             rgba(10,10,10,...) ink, opaque enough to hold the text column and released well
              before the right edge so the photograph actually reads. Its stops are in px
              rather than percentages, and that is the whole trick. The text column is a fixed
              width, 48px of padding plus at most 470 for the standfirst and 640 for the
@@ -326,7 +326,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              below already says what this section is, and a screen reader announcing a room
              before the headline is noise rather than information. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-12 sm:px-12 sm:py-13">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-12 sm:px-12 sm:py-13">
           <picture className="absolute inset-0">
             <source media="(min-width: 900px)" srcSet={heroWide.srcSet} />
             <img
@@ -338,14 +338,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.74)_0%,rgba(74,58,38,0.66)_40%,rgba(74,58,38,0.34)_62%,rgba(74,58,38,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.88)_0px,rgba(74,58,38,0.84)_300px,rgba(74,58,38,0.72)_520px,rgba(74,58,38,0.10)_800px,rgba(74,58,38,0.06)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.74)_0%,rgba(10,10,10,0.66)_40%,rgba(10,10,10,0.34)_62%,rgba(10,10,10,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0px,rgba(10,10,10,0.84)_300px,rgba(10,10,10,0.72)_520px,rgba(10,10,10,0.10)_800px,rgba(10,10,10,0.06)_100%)]"
           />
 
           <div className="relative min-[900px]:max-w-[min(640px,calc(58%-24px))]">
             <span className="glass-pill">
               {t.heroEyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5.4vw,42px)] font-extrabold leading-[1.09] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5.4vw,42px)] font-extrabold leading-[1.09] tracking-[-0.03em] uppercase text-gold-on-ink">
               {t.heroTitleA}
               <br />
               {t.heroTitleB}

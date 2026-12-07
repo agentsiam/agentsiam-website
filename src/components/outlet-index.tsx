@@ -163,7 +163,7 @@ export function OutletIndex({
           opened with a line of grey eyebrow type above a headline on white, which read as
           the top of an article rather than as the front of a publication. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-11 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-11 sm:px-12 sm:py-14">
           {mastheadPhoto ? (
             <>
               <Image
@@ -181,7 +181,7 @@ export function OutletIndex({
                   width on a phone, so the scrim has to run the way the layout does. */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(74,58,38,0.92)_0%,rgba(74,58,38,0.86)_55%,rgba(74,58,38,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(74,58,38,0.93)_0%,rgba(74,58,38,0.82)_38%,rgba(74,58,38,0.42)_70%,rgba(74,58,38,0.18)_100%)]"
+                className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.92)_0%,rgba(10,10,10,0.86)_55%,rgba(10,10,10,0.58)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.93)_0%,rgba(10,10,10,0.82)_38%,rgba(10,10,10,0.42)_70%,rgba(10,10,10,0.18)_100%)]"
               />
             </>
           ) : (
@@ -193,7 +193,7 @@ export function OutletIndex({
               {t.articleOutletEyebrow}
             </span>
             <h1
-              className="mt-4 font-headline text-[clamp(30px,5.4vw,46px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white"
+              className="mt-4 font-headline text-[clamp(30px,5.4vw,46px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink"
               lang={prose}
             >
               {masthead.name}

@@ -204,12 +204,12 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
             no frame in the library shows working from a Chiang Mai home, and the ground is
             the honest fallback (guardrails, Imagery). */}
         <section className="px-5">
-          <div className="mx-auto mt-4 grid max-w-(--container-chrome) gap-9 overflow-hidden rounded-panel bg-ink px-6 py-13 sm:px-12 sm:py-14 min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-center">
+          <div className="mx-auto mt-4 grid max-w-(--container-chrome) gap-9 overflow-hidden rounded-panel bg-black px-6 py-13 sm:px-12 sm:py-14 min-[900px]:grid-cols-[minmax(0,1fr)_340px] min-[900px]:items-center">
             <div>
               <span className="glass-pill">
                 {copy.eyebrow}
               </span>
-              <h1 className="mt-4.5 max-w-[680px] font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+              <h1 className="mt-4.5 max-w-[680px] font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
                 {copy.h1}
               </h1>
               <p className="mt-4 max-w-[580px] text-base leading-relaxed text-white/85">
