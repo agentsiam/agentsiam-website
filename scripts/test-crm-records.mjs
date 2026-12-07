@@ -111,6 +111,17 @@ check("proposal with both passes", row({ stage: "proposal", proposal_file: "x.ht
 check("won needs its deal", row({ stage: "won" }, { stage: "won" }) !== null);
 check("a note on an older row that breaks the rule still saves", row({ stage: "lost" }, { notes: "x" }) === null);
 
+console.log("\nlost reasons are codes from the README's lists");
+const lost = (spec, value) => clean(spec, { lost_reason: value });
+check("an owner lead takes not_icp", lost(records.OWNER, "not_icp").changes?.lost_reason === "not_icp");
+check("an owner lead takes two codes, written in list order", lost(records.OWNER, "no_reply; not_icp").changes?.lost_reason === "not_icp; no_reply");
+check("an owner lead refuses free text", "error" in lost(records.OWNER, "Not ICP: property not up to standard"));
+check("an owner lead refuses a renter code", "error" in lost(records.OWNER, "budget"));
+check("a renter lead takes booked_elsewhere", lost(records.RENTER, "booked_elsewhere").changes?.lost_reason === "booked_elsewhere");
+check("a renter lead refuses an owner code", "error" in lost(records.RENTER, "not_icp"));
+check("an opportunity takes the owner codes", lost(records.OPPORTUNITY, "price").changes?.lost_reason === "price");
+check("blank is still allowed, for a lead that is not lost", lost(records.OWNER, "").changes?.lost_reason === "");
+
 console.log("\ndeal spec and kinds");
 check("a management deal needs its opportunity", records.dealProblem({ kind: "management" }) !== null);
 check("a management deal with its opportunity passes", records.dealProblem({ kind: "management", opportunity_id: "O-0001" }) === null);

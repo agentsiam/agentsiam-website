@@ -127,13 +127,16 @@ function Field({
 }
 
 /** Checkboxes, written back as one cell in the list's order. A value the file holds and the
- * list does not know is shown and kept, the same courtesy the single select gives. */
-function MultiSelect({
+ * list does not know is shown, the same courtesy the single select gives, and is kept while
+ * the field is untouched, because an untouched field is not posted. Picking a choice drops
+ * it: the save refuses any value outside the list, so keeping it would make the field
+ * impossible to save. The words stay on the page to be copied into the history first. */
+export function MultiSelect({
   field,
   value,
   onChange,
 }: {
-  field: FieldSpec;
+  field: Pick<FieldSpec, "options">;
   value: string;
   onChange: (next: string) => void;
 }) {
@@ -144,7 +147,7 @@ function MultiSelect({
     const next = chosen.includes(option)
       ? chosen.filter((part) => part !== option)
       : [...chosen, option];
-    onChange([...options.filter((o) => next.includes(o)), ...unknown].join(MULTI_SEPARATOR));
+    onChange(options.filter((o) => next.includes(o)).join(MULTI_SEPARATOR));
   }
   return (
     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-text">
@@ -155,7 +158,9 @@ function MultiSelect({
         </label>
       ))}
       {unknown.length > 0 ? (
-        <span className="text-muted">{unknown.join(", ")} (not in this list)</span>
+        <span className="basis-full text-muted">
+          {unknown.join(", ")} (not in this list: picking a choice replaces it, so copy anything worth keeping to the history first)
+        </span>
       ) : null}
     </div>
   );

@@ -657,9 +657,14 @@ opened with, so a save over a colleague's change is refused with the edits kept,
 would change nothing says so. Back after a save shows the record as it now is. A record that is
 not there shows the admin's own not-found page.
 
-**Left for a decision rather than built**: a fixed list of lost reasons, a number of days after
-which a quiet lead counts as going cold, a pipeline value weighted by stage, and a pinned note
-on a record. Each needs a rule nobody has set yet.
+**Lost reasons are a fixed list**, the CRM README's "Lost reasons": `OWNER_LOST_REASONS` and
+`RENTER_LOST_REASONS` in `src/lib/admin/types.ts`, picked as checkboxes on the lead form, the
+renter lead's next step and the owner board. A save refuses anything else. A reason written
+before the list existed is shown as it is and kept until someone picks a code, which replaces it.
+
+**Left for a decision rather than built**: a number of days after which a quiet lead counts as
+going cold, a pipeline value weighted by stage, and a pinned note on a record. Each needs a rule
+nobody has set yet.
 
 **Running it locally.** Set `CRM_LOCAL_PATH` to the checkout of `agentsiam-consulting` on this
 machine and the admin reads and writes the working tree directly, which is also how it is

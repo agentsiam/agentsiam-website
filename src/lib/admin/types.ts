@@ -331,6 +331,18 @@ export function emptyCandidate(): Candidate {
 }
 
 /* ---------------------------------------------------------------------------------------
+ * Why a lead was lost: the CRM README's "Lost reasons" lists, in its order. Codes rather than
+ * free text, so the reasons can be counted; what happened, in their words, goes in the
+ * history line written when the lead is closed.
+ * ------------------------------------------------------------------------------------- */
+
+/** An owner lead's or opportunity's. `not_icp` covers every way a lead misses the ICP. */
+export const OWNER_LOST_REASONS = ["not_icp", "other_manager", "price", "no_reply", "other"] as const;
+
+/** A renter lead's. */
+export const RENTER_LOST_REASONS = ["budget", "booked_elsewhere", "no_match", "no_reply", "other"] as const;
+
+/* ---------------------------------------------------------------------------------------
  * The owner pipeline, leads.csv.
  * ------------------------------------------------------------------------------------- */
 

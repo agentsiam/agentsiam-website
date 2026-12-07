@@ -32,7 +32,9 @@ import {
   OWNER_PROPERTY_TYPES,
   OWNER_SEGMENTS,
   OWNER_STAGES,
+  OWNER_LOST_REASONS,
   RENTER_STAGES,
+  RENTER_LOST_REASONS,
   PARTNER_STATUSES,
   PARTNER_TYPES,
   REGISTRATION_STATUSES,
@@ -262,7 +264,7 @@ export const RENTER: RecordSpec = {
     },
     { key: "next_action", label: "Next action", kind: "text", wide: true },
     { key: "next_action_date", label: "Next action date", kind: "date" },
-    { key: "lost_reason", label: "Lost reason", kind: "text", hint: "Only when the stage is lost" },
+    { key: "lost_reason", label: "Lost reason", kind: "multiselect", options: RENTER_LOST_REASONS, hint: "Required once the stage is lost. One or more; the detail goes in the history" },
   ],
 };
 
@@ -425,9 +427,10 @@ export const OWNER: RecordSpec = {
     {
       key: "lost_reason",
       label: "Lost reason",
-      kind: "text",
+      kind: "multiselect",
+      options: OWNER_LOST_REASONS,
       wide: true,
-      hint: "Required once the stage is lost",
+      hint: "Required once the stage is lost. One or more; the detail goes in the history",
     },
     {
       key: "notes",
@@ -977,7 +980,7 @@ export const OPPORTUNITY: RecordSpec = {
     { key: "next_action_date", label: "Next action date", kind: "date" },
     { key: "opened_on", label: "Opened", kind: "date" },
     { key: "closed_on", label: "Closed", kind: "date" },
-    { key: "lost_reason", label: "Lost reason", kind: "text" },
+    { key: "lost_reason", label: "Lost reason", kind: "multiselect", options: OWNER_LOST_REASONS },
     { key: "deal_id", label: "Deal", kind: "text", pattern: DEAL_ID_PATTERN },
     { key: "notes", label: "Notes", kind: "textarea", wide: true },
   ],
@@ -1153,7 +1156,7 @@ export function leadRowProblem(
   if (!touchesStageRule(changes)) return null;
   const stage = (row.stage ?? "").trim();
   if (stage === "lost" && !(row.lost_reason ?? "").trim()) {
-    return "A lost lead needs its lost reason: say why, in their words where you have them.";
+    return "A lost lead needs its lost reason: pick one or more, and say what happened in the history.";
   }
   if (stage === "nurture" && !(row.next_action_date ?? "").trim()) {
     return "A nurtured lead needs a next action date, the day to pick it up again.";

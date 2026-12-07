@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { recount } from "@/components/admin/admin-nav";
-import { INPUT, Label } from "@/components/admin/fields";
+import { Caption, INPUT, Label } from "@/components/admin/fields";
+import { MultiSelect } from "@/components/admin/row-form";
 import { DateChips } from "@/components/admin/reschedule";
 import { nothingChanged } from "@/lib/admin/saved";
 
@@ -34,12 +35,15 @@ export function NextStepEditor({
   saved,
   stages,
   people,
+  lostReasons,
 }: {
   id: string;
   /** The five cells as the file holds them, when the page was drawn. */
   saved: Values;
   stages: readonly string[];
   people: readonly string[];
+  /** The lost reasons a renter lead takes, from the CRM README's list. */
+  lostReasons: readonly string[];
 }) {
   const router = useRouter();
   const drawn: Values = { ...saved, next_action_date: asIso(saved.next_action_date) || saved.next_action_date };
@@ -138,15 +142,10 @@ export function NextStepEditor({
         </div>
       </div>
       {form.stage === "lost" || form.lost_reason ? (
-        <div>
-          <Label htmlFor="ns-lost" label="Lost reason" hint="Required once the stage is lost" />
-          <input
-            id="ns-lost"
-            className={INPUT}
-            value={form.lost_reason}
-            onChange={(event) => set("lost_reason")(event.target.value)}
-          />
-        </div>
+        <fieldset>
+          <Caption as="legend" label="Lost reason" hint="Required once the stage is lost. One or more; say what happened in the history" />
+          <MultiSelect field={{ options: lostReasons }} value={form.lost_reason} onChange={set("lost_reason")} />
+        </fieldset>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <button

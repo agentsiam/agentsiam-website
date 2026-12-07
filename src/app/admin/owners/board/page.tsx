@@ -10,7 +10,7 @@ import { byDue, dueOf, isoDay } from "@/lib/admin/readiness";
 import { ADMIN_OWNER_BOARD, ADMIN_OWNERS, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { readOwnerLeads, readStageGuide, storeProblem } from "@/lib/admin/store";
-import { OWNER_STAGES, type OwnerLead } from "@/lib/admin/types";
+import { OWNER_LOST_REASONS, OWNER_STAGES, type OwnerLead } from "@/lib/admin/types";
 
 /**
  * The owner pipeline as a board: one column per stage, in the CRM README's order, each lead a
@@ -59,6 +59,7 @@ function Card({ lead, today }: { lead: OwnerLead; today: string }) {
         id={lead.lead_id}
         stage={lead.stage.trim()}
         stages={OWNER_STAGES}
+        lostReasons={OWNER_LOST_REASONS}
         nextDate={isoDay(lead.next_action_date) ?? ""}
         cells={{ stage: lead.stage, next_action_date: lead.next_action_date, lost_reason: lead.lost_reason }}
       />

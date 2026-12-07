@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { recount } from "@/components/admin/admin-nav";
 import { DateChips } from "@/components/admin/reschedule";
+import { MultiSelect } from "@/components/admin/row-form";
 import { proseDate } from "@/lib/admin/dates";
 import { nothingChanged } from "@/lib/admin/saved";
 
@@ -75,10 +76,13 @@ export function StageMove({
   stages,
   nextDate,
   cells,
+  lostReasons,
 }: {
   id: string;
   stage: string;
   stages: readonly string[];
+  /** The codes `lost` takes, from the CRM README's list. */
+  lostReasons: readonly string[];
   nextDate: string;
   /** The row's cells as stored, untrimmed, for `expect`. */
   cells: BoardCells;
@@ -205,16 +209,10 @@ export function StageMove({
         </button>
       </div>
       {target === "lost" ? (
-        <label className="mt-2 block text-xs font-semibold text-muted">
-          Lost reason, in their words where you have them
-          <input
-            type="text"
-            required
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            className={`${control} mt-1 w-full font-normal`}
-          />
-        </label>
+        <fieldset className="mt-2 text-xs">
+          <legend className="font-semibold text-muted">Lost reason: what happened goes in the lead&apos;s history</legend>
+          <MultiSelect field={{ options: lostReasons }} value={reason} onChange={setReason} />
+        </fieldset>
       ) : null}
       {target === "nurture" ? (
         <div className="mt-2 text-xs font-semibold text-muted">

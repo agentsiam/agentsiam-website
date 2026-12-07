@@ -281,6 +281,7 @@ export default async function LeadPage({ params }: { params: Promise<{ leadId: s
           }}
           stages={optionsOf("stage")}
           people={optionsOf("owner")}
+          lostReasons={optionsOf("lost_reason")}
         />
       </section>
 
