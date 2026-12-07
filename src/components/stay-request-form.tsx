@@ -423,7 +423,7 @@ export function StayRequestForm({
   const handle = HANDLE_INPUT[contactKind];
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="rounded-panel border border-hairline p-6 sm:p-7 in-[.rounded-panel]:rounded-inner">
+    <form ref={formRef} onSubmit={handleSubmit} className="rounded-panel border border-hairline p-6 sm:p-7 in-[.rounded-panel]:rounded-inner in-[.rounded-panel]:max-sm:rounded-none in-[.rounded-panel]:max-sm:border-0 in-[.rounded-panel]:max-sm:p-0">
       {propertyName ? (
         <p className="mb-6 text-[14.5px] leading-relaxed text-body">
           {labels.aboutProperty.replace("{property}", propertyName)}
