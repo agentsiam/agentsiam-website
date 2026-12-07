@@ -103,14 +103,6 @@ const SOURCES = [
     name: "Legal Prohibition, Penalties and the Landed Property Exception (Lexology)",
     url: "https://www.lexology.com/library/detail.aspx?g=324a55bc-3b3b-434d-90d6-fe88d5153150",
   },
-  {
-    name: "Thailand Airbnb Rules 2026: Short-Term Rental Laws (Rumavi)",
-    url: "https://rumavi.com/en/property-guides/short-term-rental-rules-in-thailand-what-airbnb-investors-need-to-know-in-2026",
-  },
-  {
-    name: "Is Airbnb Legal in Thailand in 2026? (Relife Properties)",
-    url: "https://relifeproperties.com/airbnb-legal-thailand/",
-  },
 ] as const;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
