@@ -1579,9 +1579,7 @@ export const zh: Dictionary = {
   footEmail: "给我们发邮件",
   // -- /properties, stay-length cards and why-book row ---------------------
   psStaysTitle: "查看{city}的可订日期和价格。",
-  psStaysSub: "选择入住时长，您打开的每一处房源都会带上这些日期。",
-  psStayWeekend: "一个周末",
-  psStayWeek: "整整一周",
+  psStaysSub: "选择最接近您行程的一种，您打开的每一处房源都会带上这些日期。",
   psStayCta: "按这些日期查看",
   psWhyTitle: "为什么通过AgentSiam预订",
   psWhy1Title: "每次只接手一处",
@@ -1590,4 +1588,16 @@ export const zh: Dictionary = {
   psWhy2Body: "我们亲自运营的整栋房屋，入住期间都由清迈本地团队回复您。",
   psWhy3Title: "直接预订，没有平台加价",
   psWhy3Body: "直接向我们预订，房价不含平台加价；入住前30天或更早取消可全额退款。",
+
+  // -- /properties, the four guest segments from narrative-system.md section 4 ----
+  psSegShortTitle: "度假或周末出游",
+  psSegShortStay: "两到七晚",
+  psSegRemoteTitle: "远程工作",
+  psSegRemoteStay: "一到六个月",
+  psSegWinterTitle: "来这里过冬",
+  psSegWinterStay: "约两个月，11月至次年2月",
+  psSegFamilyTitle: "全家来清迈试住",
+  psSegFamilyStay: "三到四个月，或一个学期",
+  psUnitMonth: "个月",
+  psUnitMonths: "个月",
 };

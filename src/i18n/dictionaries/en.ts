@@ -1813,9 +1813,7 @@ export const en = {
   // -- /properties, stay-length cards and why-book row ---------------------
   // {city} is styled as the accent word. Thai: no space before a continuing phrase, filled with fillCity().
   psStaysTitle: "Check dates for {city}.",
-  psStaysSub: "Pick a length of stay and the dates go with you to every house you open.",
-  psStayWeekend: "A weekend",
-  psStayWeek: "A whole week",
+  psStaysSub: "Pick the stay closest to yours, and the dates go with you to every house you open.",
   psStayCta: "See these dates",
   psWhyTitle: "Why book with AgentSiam",
   psWhy1Title: "Taken on one at a time",
@@ -1827,6 +1825,24 @@ export const en = {
   psWhy3Title: "Book direct, without the markup",
   // Facts from homeChoiceNightsBody and ga7.
   psWhy3Body: "Booked direct, the rate carries no platform markup, and a stay is fully refundable 30 days or more before check-in.",
+
+  // -- /properties, the four guest segments from narrative-system.md section 4 ----
+  // Short stay segment: couples, families and groups on holiday, and Thai weekenders.
+  psSegShortTitle: "A holiday or a weekend away",
+  psSegShortStay: "Two to seven nights",
+  // Remote worker segment: remote workers and freelancers, on a DTV or a visa-free month.
+  psSegRemoteTitle: "Working remotely",
+  psSegRemoteStay: "A month to six months",
+  // Winter stayer segment: older visitors escaping a northern winter.
+  psSegWinterTitle: "Away for the winter",
+  psSegWinterStay: "About two months, November to February",
+  // Family segment: families relocating or trying the city, often with children in international school.
+  psSegFamilyTitle: "Trying the city as a family",
+  psSegFamilyStay: "Three to four months, or a school term",
+  // Under a large numeral on the stay cards: 1 month.
+  psUnitMonth: "month",
+  // Under a large numeral on the stay cards: 2 months.
+  psUnitMonths: "months",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

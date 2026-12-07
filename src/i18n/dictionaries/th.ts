@@ -1579,9 +1579,7 @@ export const th: Dictionary = {
   footEmail: "ส่งอีเมลถึงเรา",
   // -- /properties, stay-length cards and why-book row ---------------------
   psStaysTitle: "เช็กวันว่างและราคาที่{city}",
-  psStaysSub: "เลือกระยะเวลาที่จะพัก แล้ววันที่จะติดไปกับทุกบ้านที่คุณเปิดดู",
-  psStayWeekend: "สุดสัปดาห์",
-  psStayWeek: "ทั้งสัปดาห์",
+  psStaysSub: "เลือกแบบที่ใกล้กับการเข้าพักของคุณที่สุด แล้ววันที่จะติดไปกับทุกบ้านที่คุณเปิดดู",
   psStayCta: "ดูวันที่นี้",
   psWhyTitle: "ทำไมต้องจองกับ AgentSiam",
   psWhy1Title: "รับดูแลทีละแห่ง",
@@ -1590,4 +1588,16 @@ export const th: Dictionary = {
   psWhy2Body: "บ้านทั้งหลังที่เราดูแลเอง มีทีมงานในเชียงใหม่คอยตอบคุณตลอดการเข้าพัก",
   psWhy3Title: "จองตรง ไม่บวกเพิ่ม",
   psWhy3Body: "จองตรงกับเราในราคาที่ไม่บวกเพิ่มผ่านแพลตฟอร์ม และได้รับเงินคืนเต็มจำนวนเมื่อยกเลิก 30 วันขึ้นไปก่อนวันเช็กอิน",
+
+  // -- /properties, the four guest segments from narrative-system.md section 4 ----
+  psSegShortTitle: "มาเที่ยวหรือพักสุดสัปดาห์",
+  psSegShortStay: "2 ถึง 7 คืน",
+  psSegRemoteTitle: "ทำงานทางไกล",
+  psSegRemoteStay: "หนึ่งถึงหกเดือน",
+  psSegWinterTitle: "มาพักยาวช่วงหน้าหนาว",
+  psSegWinterStay: "ประมาณสองเดือน ช่วงพฤศจิกายนถึงกุมภาพันธ์",
+  psSegFamilyTitle: "ลองมาใช้ชีวิตที่นี่กับครอบครัว",
+  psSegFamilyStay: "สามถึงสี่เดือน หรือหนึ่งภาคเรียน",
+  psUnitMonth: "เดือน",
+  psUnitMonths: "เดือน",
 };

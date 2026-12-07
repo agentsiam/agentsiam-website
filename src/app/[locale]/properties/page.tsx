@@ -171,14 +171,18 @@ export default async function PropertiesPage({
       sort: state.sort,
     });
 
+  // One card per guest segment in narrative-system.md section 4, in that table's order
+  // reversed to run shortest stay first. The title names the person, the line under it the
+  // stay that segment takes, and the dates are one example of it starting soon.
+  const SEGMENT_COPY = {
+    short: { title: t.psSegShortTitle, stay: t.psSegShortStay, unit: t.nights },
+    remote: { title: t.psSegRemoteTitle, stay: t.psSegRemoteStay, unit: t.psUnitMonth },
+    winter: { title: t.psSegWinterTitle, stay: t.psSegWinterStay, unit: t.psUnitMonths },
+    family: { title: t.psSegFamilyTitle, stay: t.psSegFamilyStay, unit: t.psUnitMonths },
+  };
   const stays = upcomingStays(new Date()).map((stay) => ({
     ...stay,
-    title:
-      stay.key === "weekend"
-        ? t.psStayWeekend
-        : stay.key === "week"
-          ? t.psStayWeek
-          : t.homeChoiceMonthTitle,
+    ...SEGMENT_COPY[stay.key],
     range: stayRange(stay.from, stay.to, locale),
   }));
   const why = [
@@ -195,7 +199,7 @@ export default async function PropertiesPage({
   ];
 
   return (
-    <div className="bg-wash-gold">
+    <div className="guest-ground">
       {/* shape: page-header -- The filters are this page's header: chrome, carrying no argument. */}
       <PropertyFilters t={t} locale={locale} state={state} resultCount={results.length} />
 
@@ -307,11 +311,11 @@ export default async function PropertiesPage({
       <div className="mx-auto max-w-(--container-chrome) px-5 pb-18">
         {/* shape: stay-length
             -- Four ways to set the dates without opening a calendar, after the Plum Guide
-            reference. Each card is a link that keeps the filters and sets `from` and `to`, so
-            the dates then travel onto every house the guest opens (stayQuery above). The
-            nights are the card's picture: a number is literal, where an illustration here
-            would be generated imagery with no approved slot. The fourth card is the guest
-            request, for whoever does not see their house in the grid. */}
+            reference, one card per guest segment in narrative-system.md section 4. Each card
+            is a link that keeps the filters and sets `from` and `to`, so the dates then travel
+            onto every house the guest opens (stayQuery above). The length of the example stay
+            is the card's picture: a number is literal, where an illustration here would be
+            generated imagery with no approved slot. */}
         <section aria-labelledby="ps-stays" className="mt-6 text-center">
           <h2
             id="ps-stays"
@@ -330,30 +334,18 @@ export default async function PropertiesPage({
                   className="group flex h-full flex-col items-center rounded-panel border border-hairline bg-bg px-3 pb-6 pt-7 transition-colors sm:px-6 sm:pb-7 sm:pt-9 hover:border-ink"
                 >
                   <span aria-hidden="true" className="font-display text-[44px] font-extrabold sm:text-[56px] leading-none tracking-[-0.04em]">
-                    {stay.nights}
-                    {stay.key === "month" ? "+" : null}
+                    {stay.count}
                   </span>
-                  <span aria-hidden="true" className="eyebrow mt-2">{t.nights}</span>
+                  <span aria-hidden="true" className="eyebrow mt-2">{stay.unit}</span>
                   <span className="mt-5 text-[15.5px] font-semibold sm:text-[17px]">{stay.title}</span>
-                  <span className="mt-1 text-[13.5px] text-muted">{stay.range}</span>
-                  <span className="mt-auto pt-4 text-[14px] font-semibold text-deep-gold underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
+                  <span className="mt-1 text-[13.5px] text-body">{stay.stay}</span>
+                  <span className="mt-2.5 text-[12.5px] text-muted">{stay.range}</span>
+                  <span className="mt-auto pt-4 text-[14px] font-semibold text-primary underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
                     {t.psStayCta}
                   </span>
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href={requestHref}
-                className="group flex h-full flex-col items-center rounded-panel border border-hairline bg-bg px-3 pb-6 pt-7 transition-colors sm:px-6 sm:pb-7 sm:pt-9 hover:border-ink"
-              >
-                <IconChip name="search" tone="sand" className="scale-[1.6] my-[11px]" />
-                <span className="mt-9 text-[17px] font-semibold">{t.homeChoiceFindTitle}</span>
-                <span className="mt-auto pt-4 text-[14px] font-semibold text-deep-gold underline decoration-[1.5px] underline-offset-[5px] group-hover:text-ink">
-                  {t.tellUsWhatYouNeed}
-                </span>
-              </Link>
-            </li>
           </ul>
         </section>
 
@@ -375,7 +367,7 @@ export default async function PropertiesPage({
             {why.map((item) => (
               <li key={item.title} className="overflow-hidden rounded-panel border border-hairline bg-bg">
                 <div aria-hidden="true" className="grad-sand flex aspect-[16/10] items-center justify-center">
-                  <IconChip name={item.icon} tone="surface" className="scale-[1.8] bg-bg" />
+                  <IconChip name={item.icon} tone="surface" className="scale-[1.8] !bg-bg" />
                 </div>
                 <div className="px-7 pb-8 pt-6">
                   <h3 className="font-display text-[19px] font-bold tracking-[-0.015em]">{item.title}</h3>
@@ -479,31 +471,54 @@ function chipLabel(chip: { key: string; value: string }, t: ReturnType<typeof ge
 }
 
 /**
- * The three stays the cards offer, counted from today in Chiang Mai.
+ * One example stay per segment, counted from today in Chiang Mai.
  *
- * A weekend is the next Friday to Sunday, a week and a month start the next Monday, and the
- * month is 28 nights because that is where the long-stay terms begin. "Next" is strictly
- * after today, so nobody is offered a stay that has already started. Worked in UTC on dates
- * fixed at midnight, which makes adding days calendar arithmetic with no daylight saving to
- * trip over; the one zone that matters is Bangkok's, and it is applied once, to find today.
+ * Short stay: the next Friday to Sunday. Remote worker: one month from the next Monday,
+ * the shortest stay that segment takes and past the 28 nights where long-stay terms begin.
+ * Family: three months from the next Monday, the low end of a term. Winter stayer: two months
+ * from the next Monday while it is November to January, and otherwise from the first Monday
+ * of the coming November, because a winter card offering July is the wrong card. "Next" is
+ * strictly after today, so nobody is offered a stay that has already started. Worked in UTC
+ * on dates fixed at midnight, so adding days and months is calendar arithmetic; Bangkok's
+ * zone is applied once, to find today.
  */
 function upcomingStays(now: Date) {
   const today = new Date(
     `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(now)}T00:00:00Z`,
   );
-  const plus = (date: Date, days: number) => {
+  const plusDays = (date: Date, days: number) => {
     const next = new Date(date);
     next.setUTCDate(next.getUTCDate() + days);
     return next;
   };
+  const plusMonths = (date: Date, months: number) => {
+    const next = new Date(date);
+    next.setUTCMonth(next.getUTCMonth() + months);
+    return next;
+  };
+  /** The first `weekday` (0 Sunday) strictly after `date`, or on it when `onOrAfter`. */
+  const nextWeekday = (date: Date, weekday: number, onOrAfter = false) => {
+    const gap = (weekday - date.getUTCDay() + 7) % 7;
+    return plusDays(date, gap === 0 && !onOrAfter ? 7 : gap);
+  };
   const iso = (date: Date) => date.toISOString().slice(0, 10);
-  const dayOfWeek = today.getUTCDay();
-  const friday = plus(today, (5 - dayOfWeek + 7) % 7 || 7);
-  const monday = plus(today, (1 - dayOfWeek + 7) % 7 || 7);
+
+  const friday = nextWeekday(today, 5);
+  const monday = nextWeekday(today, 1);
+  const inWinter = [10, 11, 0].includes(today.getUTCMonth());
+  const winterStart = inWinter
+    ? monday
+    : nextWeekday(
+        new Date(Date.UTC(today.getUTCFullYear(), 10, 1)),
+        1,
+        true,
+      );
+
   return [
-    { key: "weekend", nights: 2, from: iso(friday), to: iso(plus(friday, 2)) },
-    { key: "week", nights: 7, from: iso(monday), to: iso(plus(monday, 7)) },
-    { key: "month", nights: 28, from: iso(monday), to: iso(plus(monday, 28)) },
+    { key: "short", count: 2, from: iso(friday), to: iso(plusDays(friday, 2)) },
+    { key: "remote", count: 1, from: iso(monday), to: iso(plusMonths(monday, 1)) },
+    { key: "winter", count: 2, from: iso(winterStart), to: iso(plusMonths(winterStart, 2)) },
+    { key: "family", count: 3, from: iso(monday), to: iso(plusMonths(monday, 3)) },
   ] as const;
 }
 
@@ -523,7 +538,8 @@ function stayRange(from: string, to: string, locale: Locale) {
 
 /**
  * The stays heading with the city as its accent word, the reference's italic turned into
- * the brand's deep gold, since the type system has no italic face to borrow. Filled through
+ * primary blue, since the type system has no italic face to borrow and the palette has no
+ * gold dark enough to carry text on a light ground. Filled through
  * fillCity first so the Thai spacing rule holds, then split around the name.
  */
 function accentCity(template: string, name: string) {
@@ -533,7 +549,7 @@ function accentCity(template: string, name: string) {
   return (
     <>
       {filled.slice(0, at)}
-      <span className="text-deep-gold">{name}</span>
+      <span className="text-primary">{name}</span>
       {filled.slice(at + name.length)}
     </>
   );
