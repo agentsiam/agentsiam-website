@@ -24,6 +24,8 @@ import { pageMeta, routeOgImage } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
 import { areaVibe } from "@/i18n/area-vibe";
 import { alt as ogAlt } from "./opengraph-image";
+import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * One neighbourhood.
@@ -342,7 +344,7 @@ export default async function AreaPage({
         </section>
       ) : (
         /* Honest, not apologetic, and never a dead end. */
-        <section className="mt-12 rounded-panel bg-wash-gold px-7 py-9">
+        <section className="mt-12 rounded-panel bg-white px-7 py-9">
           <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
             {t.areaEmptyTitle.replace("{area}", area.name)}
           </h2>
@@ -366,18 +368,21 @@ export default async function AreaPage({
       {/* shape: closing-cta -- The pair. Ask a person, or read the guide.
           The ask is the renter request, not /contact: everything above it is written to
           someone choosing where to stay, and /contact is the owner form. */}
-      <section className="mt-12 rounded-panel bg-surface px-7 py-9">
-        <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
-          {t.areaCloseTitle}
-        </h2>
-        <p className="mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-body">
-          {t.areaCloseBody}
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link href={href(requestPath) + "#request"} className="pill-primary">
-            {t.tellUsWhatYouNeed}
+      {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+      <BlackPhotoBand
+        title={t.homeFindTitle}
+        body={t.homeFindSub}
+        cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
+      />
+      <section className="pair pair-blue mt-12">
+        <h2><Hl text={t.areaCloseTitle} /></h2>
+        <p>{t.areaCloseBody}</p>
+        <div className="pair-actions">
+          <Link href={href(requestPath) + "#request"} className="pill-arrow pink">
+            <span className="pill-body">{t.tellUsWhatYouNeed}</span>
+            <span className="pill-tip" aria-hidden="true" />
           </Link>
-          <Link href={href("/lotushouse/local-guide")} className="pill-outline">
+          <Link href={href("/lotushouse/local-guide")} className="pair-link">
             {t.areaCloseGuide}
           </Link>
         </div>

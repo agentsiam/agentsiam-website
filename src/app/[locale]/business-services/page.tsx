@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { IconChip } from "@/components/icon";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
-import { CONTACT_EMAIL, pageMeta } from "@/lib/site";
+import { pageMeta } from "@/lib/site";
+import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * The secondary consulting line. It is linked from the footer only -- never promoted to
@@ -116,9 +118,11 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
       {/* shape: hero -- Eyebrow, headline, subhead, CTA pair. Same container as the header
           above it and as every other page, so the left gutter lines up. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
+        {/* Design system v1: the yellow and brown pairing carries the page's opening. */}
+        <div className="pair pair-sand">
         <span className="eyebrow">{t.bsEyebrow}</span>
         <h1 className="mt-3.5 max-w-[660px] font-headline text-[clamp(26px,4.5vw,34px)] font-extrabold leading-[1.14] tracking-[-0.03em]">
-          {t.bsHeroTitle}
+          <Hl text={t.bsHeroTitle} />
         </h1>
         <p className="mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-body">
           {t.bsHeroSub}
@@ -137,11 +141,12 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
           <span>{t.bsRentalNote}</span>
           <Link
             href={href("/how-it-works")}
-            className="font-semibold text-primary hover:text-ink"
+            className="font-semibold text-primary hover:text-text"
           >
             {t.mgmtHowLink}
           </Link>
         </p>
+        </div>
       </section>
 
       {/* shape: service-card-stack -- The four pillars, two per row so the fourth does not orphan.
@@ -201,8 +206,8 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
                   </p>
                 </div>
 
-                <div className="mt-auto rounded-box bg-wash-red px-4 py-3.5">
-                  <h4 className="eyebrow text-deep-red">{t.bsLimitLabel}</h4>
+                <div className="mt-auto rounded-box bg-surface px-4 py-3.5">
+                  <h4 className="eyebrow v-eyebrow v-no">{t.bsLimitLabel}</h4>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
                     {pillar.limit}
                   </p>
@@ -227,7 +232,7 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
             <li key={step.title} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-text"
               >
                 {i + 1}
               </span>
@@ -250,25 +255,14 @@ export default async function BusinessServicesPage({ params }: PageProps<"/[loca
         </p>
       </section>
 
-      {/* shape: closing-cta -- The ask, as a pair rather than a lone pill. */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 pt-14 pb-20">
-        <div className="mx-auto max-w-(--container-prose) rounded-panel bg-surface px-7 py-9">
-          <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
-            {t.bsCloseTitle}
-          </h2>
-          <p className="mt-2.5 max-w-[620px] text-[15px] leading-relaxed text-body">
-            {t.bsCloseBody}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3.5">
-            <Link href={href("/contact")} className="pill-primary">
-              {t.bsCtaPrimary}
-            </Link>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="pill-outline">
-              {t.bsEmailCta}
-            </a>
-          </div>
-        </div>
-      </section>
+      {/* shape: closing-cta -- The ask. Design system v1: the dark-photo band, the one black
+          shape on this page, with one action; the email address is on /contact. */}
+      <BlackPhotoBand
+        title={t.bsCloseTitle}
+        body={t.bsCloseBody}
+        cta={{ href: href("/contact"), label: t.bsCtaPrimary }}
+      />
+      <div className="pb-20" />
     </div>
   );
 }

@@ -10,8 +10,8 @@ import { AREAS } from "@/lib/areas";
  * static card rather than one per area.
  */
 
-const PRIMARY = "#0100dd";
-const SECONDARY = "#fb5932";
+const PRIMARY = "#4a3a26";
+const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 
 // Same path data as src/components/logo.tsx, the filed AgentSiam_icon_2026.svg wordmark.

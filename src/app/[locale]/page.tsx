@@ -32,6 +32,7 @@ import {
   WHATSAPP_NUMBER,
 } from "@/lib/site";
 import { alt as ogAlt } from "./properties/opengraph-image";
+import { Hl } from "@/components/hl";
 
 // The homepage keeps an absolute title rather than the layout's "%s | AgentSiam" template,
 // so the brand name is not repeated twice in the tab and in search results.
@@ -262,7 +263,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              two compounded into near-black, which is the flat panel again with extra steps.
 
              So: a single horizontal scrim at 900px and up, using the system's own
-             rgba(10,8,20,...) ink, opaque enough to hold the text column and released well
+             rgba(10,10,10,...) ink, opaque enough to hold the text column and released well
              before the right edge so the photograph actually reads. Its stops are in px
              rather than percentages, and that is the whole trick. The text column is a fixed
              width, 48px of padding plus at most 470 for the standfirst and 640 for the
@@ -326,7 +327,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              below already says what this section is, and a screen reader announcing a room
              before the headline is noise rather than information. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-12 sm:px-12 sm:py-13">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-12 sm:px-12 sm:py-13">
           <picture className="absolute inset-0">
             <source media="(min-width: 900px)" srcSet={heroWide.srcSet} />
             <img
@@ -338,14 +339,14 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,20,0.74)_0%,rgba(10,8,20,0.66)_40%,rgba(10,8,20,0.34)_62%,rgba(10,8,20,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,8,20,0.88)_0px,rgba(10,8,20,0.84)_300px,rgba(10,8,20,0.72)_520px,rgba(10,8,20,0.10)_800px,rgba(10,8,20,0.06)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.74)_0%,rgba(10,10,10,0.66)_40%,rgba(10,10,10,0.34)_62%,rgba(10,10,10,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0px,rgba(10,10,10,0.84)_300px,rgba(10,10,10,0.72)_520px,rgba(10,10,10,0.10)_800px,rgba(10,10,10,0.06)_100%)]"
           />
 
           <div className="relative min-[900px]:max-w-[min(640px,calc(58%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="glass-pill">
               {t.heroEyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5.4vw,42px)] font-extrabold leading-[1.09] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5.4vw,42px)] font-extrabold leading-[1.09] tracking-[-0.03em] uppercase text-gold-on-ink">
               {t.heroTitleA}
               <br />
               {t.heroTitleB}
@@ -365,7 +366,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 <TrackedLink
                   href={choice.href}
                   event={choice.event}
-                  className="group flex h-full flex-col gap-1.5 rounded-box bg-white/95 px-5.5 py-5 text-ink transition-colors hover:bg-white"
+                  className="group flex h-full flex-col gap-1.5 rounded-box bg-white/95 px-5.5 py-5 text-text transition-colors hover:bg-white"
                 >
                   <span className="font-display text-[17px] font-bold tracking-[-0.015em]">
                     {choice.title}
@@ -400,7 +401,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
           <Link
             href={href("/properties")}
-            className="text-sm font-semibold text-primary hover:text-ink"
+            className="text-sm font-semibold text-primary hover:text-text"
           >
             {t.allProperties} →
           </Link>
@@ -437,7 +438,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               .replace("{n}", String(property.rating.count ?? ""))
               .replace("{source}", property.rating.source)}
           >
-            <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+            <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
             <span aria-hidden="true" className="font-semibold">
               {(property.rating.count ? t.ratingReviewsOn : t.ratingOn)
                 .replace("{r}", ratingLabel(property.rating))
@@ -579,7 +580,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
 
           <div className="relative mx-auto max-w-[1040px]">
-            <h2 className="mx-auto max-w-[816px] text-center font-display text-[clamp(26px,4.4vw,40px)] leading-[1.2] font-bold uppercase text-gold-on-ink">
+            <h2 className="mx-auto max-w-[816px] text-center font-headline text-[clamp(26px,4.4vw,40px)] leading-[1.08] font-extrabold tracking-[-0.01em] uppercase text-gold-on-ink">
               {t.longStayTitle}
             </h2>
             <p className="mx-auto mt-4 max-w-[675px] text-center text-[16px] leading-[1.5] tracking-[-0.013em] text-white/75">
@@ -588,11 +589,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
             <ul className="mt-10 grid gap-5 min-[640px]:grid-cols-3">
               {longStay.map((item) => (
-                <li key={item.title} className="rounded-[24px] bg-bg p-6 sm:p-7.5">
-                  <h3 className="font-display text-[20px] leading-[1.2] font-semibold">
+                <li key={item.title} className="glass-dark p-6 sm:p-7.5">
+                  <h3 className="font-display text-[20px] leading-[1.2] font-semibold text-white">
                     {item.title}
                   </h3>
-                  <p className="mt-2.5 text-[14px] leading-[1.5] tracking-[-0.014em] text-muted">
+                  <p className="mt-2.5 text-[14px] leading-[1.5] tracking-[-0.014em] text-white/85">
                     {item.body}
                   </p>
                 </li>
@@ -606,11 +607,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               <TrackedLink
                 href={videoCallHref}
                 event="home_video_call_click"
-                className="pill-light whitespace-nowrap"
+                className="pill-arrow yellow whitespace-nowrap"
                 {...(WHATSAPP_NUMBER ? { target: "_blank", rel: "noreferrer" } : {})}
-              >
-                {t.homeVideoCall}
-              </TrackedLink>
+              ><span className="pill-body">{t.homeVideoCall}</span><span className="pill-tip" aria-hidden="true" /></TrackedLink>
             </div>
           </div>
         </div>
@@ -623,29 +622,35 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              (disclosure burning-season-air, 23/10/2026). This reverses the 04/11/2026 decision to
              keep the season off the homepage, at Paul's direction. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
-        <div className="grid items-center gap-6 rounded-[28px] bg-wash-green px-7 py-10 sm:px-12 min-[900px]:grid-cols-[auto_1fr]">
+        <div className="grid items-center gap-6 rounded-[28px] bg-sky px-7 py-10 sm:px-12 min-[900px]:grid-cols-[auto_1fr]">
           <span aria-hidden="true" className="scale-150 justify-self-start min-[900px]:mx-3">
             <IconChip name="shield" tone="surface" />
           </span>
           <div>
-            <p className="eyebrow text-deep-green">{t.homeSmokeEyebrow}</p>
-            <h2 className="mt-2 font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-ink">
+            <p className="eyebrow">{t.homeSmokeEyebrow}</p>
+            <h2 className="mt-2 font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-text">
               {t.homeSmokeTitle}
             </h2>
-            <p className="mt-2.5 max-w-[760px] text-[15.5px] leading-relaxed text-ink/85">{t.homeSmokeBody}</p>
+            <p className="mt-2.5 max-w-[760px] text-[15.5px] leading-relaxed text-text">{t.homeSmokeBody}</p>
           </div>
         </div>
       </section>
 
       {/* shape: value-glyph-grid -- Why book direct. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
-        <div className="grid gap-6.5 rounded-panel bg-surface px-8 py-7.5 sm:grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
-          {why.map((item) => (
-            <div key={item.title}>
-              <h3 className="text-[15px] font-semibold">{item.title}</h3>
-              <p className="mt-1.5 text-[13.5px] leading-normal text-muted">
-                {item.body}
-              </p>
+        {/* Design system v1: one feature card per reason, each on its own colour-to-ground
+            gradient in the pairing order, the reason's number in a glass pill. */}
+        <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(230px,1fr))]">
+          {why.map((item, i) => (
+            <div
+              key={item.title}
+              className={`feature-card tile-grad ${["sand", "sky", "pink", "green"][i % 4]} min-h-[220px]`}
+            >
+              <span className="glass-pill">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-auto font-headline text-[19px] font-extrabold uppercase leading-[1.05] tracking-[-0.01em] text-text">
+                {item.title}
+              </h3>
+              <p className="text-[14px] leading-normal text-body">{item.body}</p>
             </div>
           ))}
         </div>
@@ -697,12 +702,17 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </p>
           <ol className="mt-8 grid gap-5 min-[760px]:grid-cols-3">
             {findSteps.map((step, i) => (
-              <li key={step.title} className="rounded-[20px] bg-bg p-6">
-                <span className="font-mono text-[13px] font-semibold text-primary">{i + 1}</span>
-                <h3 className="mt-2 font-display text-[18px] font-semibold leading-tight">
+              <li
+                key={step.title}
+                className={`feature-card tile-grad ${["sand", "pink", "sky"][i % 3]} min-h-[240px]`}
+              >
+                <span className="font-headline text-[56px] font-extrabold leading-none tracking-[-0.04em] text-text">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-auto font-display text-[18px] font-semibold leading-tight">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-[14px] leading-[1.5] text-muted">{step.body}</p>
+                <p className="text-[14px] leading-[1.5] text-body">{step.body}</p>
               </li>
             ))}
           </ol>
@@ -788,28 +798,25 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
           <Link
             href={href("/how-it-works")}
-            className="pill-light whitespace-nowrap"
-          >
-            {t.ownerPanelLink}
-          </Link>
+            className="pill-arrow yellow whitespace-nowrap"
+          ><span className="pill-body">{t.ownerPanelLink}</span><span className="pill-tip" aria-hidden="true" /></Link>
         </div>
       </section>
 
       {/* shape: closing-cta
           -- Closing, renters only. The two ways to stay, at equal weight. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pb-17 pt-14">
-        <div className="border-t border-hairline pt-7.5">
-          <h2 className="font-display text-[19px] font-bold tracking-[-0.015em]">
-            {t.closingGuest}
-          </h2>
-          <div className="mt-3.5 flex flex-wrap gap-3">
-            <Link href={href("/properties")} className="pill-primary">
-              {t.viewProperty}
+        {/* Design system v1: the guest close is the blue and pink pairing, the one way AS
+            blue carries an area, so it reads apart from the brown owner band above it. */}
+        <div className="pair pair-blue">
+          <span className="eyebrow">{t.forGuests}</span>
+          <h3><Hl text={t.closingGuest} /></h3>
+          <div className="pair-actions">
+            <Link href={href("/properties")} className="pill-arrow pink">
+              <span className="pill-body">{t.viewProperty}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link
-              href={href("/house-for-rent-chiang-mai#request")}
-              className="pill-outline"
-            >
+            <Link href={href("/house-for-rent-chiang-mai#request")} className="pair-link">
               {t.areaFaqMonthLink}
             </Link>
           </div>

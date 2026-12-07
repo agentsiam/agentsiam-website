@@ -47,7 +47,7 @@ const segment =
   "grid h-full min-w-0 content-center rounded-full px-4 text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.06em] text-muted hover:bg-surface-2 focus-within:ring-[1.5px] focus-within:ring-ink";
 /** The control inside a segment: no box of its own, since the pill is the box. */
 const segmentControl =
-  "h-5 w-full min-w-0 border-0 bg-transparent p-0 text-[14px] font-semibold normal-case leading-5 tracking-normal text-ink outline-none";
+  "h-5 w-full min-w-0 border-0 bg-transparent p-0 text-[14px] font-semibold normal-case leading-5 tracking-normal text-text outline-none";
 
 /**
  * Every control in the desktop bar is this one height, the search pill, Filters and Sort
@@ -509,7 +509,7 @@ export function PropertyFilters({
               <button
                 type="button"
                 onClick={clearAll}
-                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[12px] underline underline-offset-4 text-muted hover:text-ink"
+                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[12px] underline underline-offset-4 text-muted hover:text-text"
               >
                 {t.psClearAll}
               </button>
@@ -716,7 +716,7 @@ export function PropertyFilters({
                 onClick={() =>
                   setDraft({ ...draft, areas: [], types: [], features: [], bedrooms: 0, bathrooms: 0 })
                 }
-                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[13px] underline underline-offset-4 text-muted hover:text-ink"
+                className="inline-flex min-h-11 cursor-pointer items-center px-1 text-[13px] underline underline-offset-4 text-muted hover:text-text"
               >
                 {t.clearFilters}
               </button>

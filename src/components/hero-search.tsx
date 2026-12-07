@@ -209,7 +209,7 @@ export function HeroSearch({ t, locale }: { t: SearchLabels; locale: Locale }) {
             input. There is no second button beside it for the same reason. */}
         <button
           type="submit"
-          className="min-h-11 cursor-pointer rounded-full bg-ink px-9 py-4 text-[15px] font-semibold text-white hover:bg-primary min-[900px]:py-4.5"
+          className="min-h-11 cursor-pointer rounded-full bg-ink px-9 py-4 text-[15px] font-semibold text-white hover:bg-ink-hover min-[900px]:py-4.5"
         >
           {t.search}
         </button>

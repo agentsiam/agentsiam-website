@@ -215,7 +215,7 @@ export const LOTUS_HOUSE = {
   maxGuests: 4,
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "guests", value: "4" },
@@ -269,7 +269,7 @@ export const COSMOS_HOUSE: Property = {
   minStay: 2,
   // The profile's min_nights.
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "guests", value: "4" },
@@ -320,7 +320,7 @@ export const MAE_RIM_HOUSE: Property = {
     { labelKey: "nearPremSchool", driveMinutes: 21, km: 16.9 },
     { labelKey: "nearKadFarangMaeRim", driveMinutes: 26, km: 20.9 },
   ],
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "bedrooms", value: "2" },
@@ -382,7 +382,7 @@ export const COURTYARD_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -429,7 +429,7 @@ export const JASMINE_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -476,7 +476,7 @@ export const SILVER_OAK_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -524,7 +524,7 @@ export const MID_CENTURY_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -572,7 +572,7 @@ export const ATRIUM_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -622,7 +622,7 @@ export const GARDEN_VILLA: Property = {
   // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
   minStay: 2,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   // What the owner advertises, from his own post, not an agreed AgentSiam time. The
@@ -678,7 +678,7 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
   // the page answers the question from `enquiryCopy`.
   minStay: null,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   address: null,
   checkIn: "15:00",
@@ -746,7 +746,7 @@ export const GARDEN_PAVILION: Property = {
   // One month minimum (Nils, 03/12/2026).
   minStay: 30,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "guests", value: "2" },
@@ -829,7 +829,7 @@ export const ARISE_CHAROEN_MUEANG: Property = {
   // One month minimum (Paul, 06/12/2026).
   minStay: 30,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "bedrooms", value: "1" },
@@ -888,7 +888,7 @@ export const CHANG_KHLAN_TOWNHOUSE: Property = {
     { labelKey: "nearNightBazaar", driveMinutes: 10, km: 3.5 },
     { labelKey: "nearCnxAirport", driveMinutes: 11, km: 6.1 },
   ],
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "guests", value: "6" },
@@ -945,7 +945,7 @@ export const HANG_DONG_GARDEN_HOUSE: Property = {
   // One month or more (Nils, 07/12/2026).
   minStay: 30,
   maxStay: 90,
-  fill: "bg-primary",
+  fill: "bg-ink",
   onFill: "text-white",
   facts: [
     { labelKey: "guests", value: "3" },

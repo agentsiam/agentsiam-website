@@ -28,6 +28,8 @@ import objWinter from "@/illustrations/renter-segments/renter-winter-deck-chair.
 import whyKey from "@/illustrations/why-book/why-direct-brass-key.png";
 import whyPhone from "@/illustrations/why-book/why-person-rotary-phone.png";
 import whySignpost from "@/illustrations/why-book/why-two-ways-signpost.png";
+import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 // One generated object per guest segment, real colours on the guest ground. Source and
 // method: src/illustrations/renter-segments/README.md.
@@ -97,7 +99,7 @@ export default async function PropertiesPage({
   if (!city.live) {
     return (
       <div className="mx-auto max-w-(--container-chrome) px-5 py-20">
-        <div className="mx-auto max-w-[560px] rounded-panel bg-wash-gold px-8 py-11 text-center">
+        <div className="mx-auto max-w-[560px] rounded-panel bg-white px-8 py-11 text-center">
           <p className="eyebrow">{t.launchingSoon}</p>
           <h1 className="mt-3 font-headline text-[clamp(26px,4vw,34px)] font-extrabold leading-tight tracking-[-0.03em]">
             {fillCity(t.cityComingTitle, t[city.nameKey])}
@@ -350,7 +352,7 @@ export default async function PropertiesPage({
                   <span className="mt-5 px-1 font-display text-[16px] font-bold tracking-[-0.015em] sm:text-[20px]">{stay.title}</span>
                   <span className="mt-1.5 px-1 text-[13.5px] leading-relaxed text-body sm:text-[15px]">{stay.stay}</span>
                   <span className="mt-1 px-1 text-[12.5px] text-muted sm:text-[13.5px]">{stay.range}</span>
-                  <span className="mt-4 inline-flex items-center gap-2.5 px-1 text-[14px] font-semibold text-ink transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
+                  <span className="mt-4 inline-flex items-center gap-2.5 px-1 text-[14px] font-semibold text-text transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
                     {t.psStayCta}
                     <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-ink text-bg">
                       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
@@ -432,26 +434,23 @@ export default async function PropertiesPage({
             -- The page's one CTA pair, and it belongs at the foot. The header's job is to
             get someone into the grid; asking them to write to us before they have looked at
             anything is asking at the wrong end. */}
-        <section className="mx-auto mt-12 max-w-[920px] rounded-panel bg-ink px-7 py-10 text-center text-white sm:px-12">
-          <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-gold-on-ink">
-            {t.psCtaTitle}
-          </h2>
-          <p className="mx-auto mt-2.5 max-w-[560px] text-[15px] leading-relaxed text-white/80">
-            {t.psCtaBody}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
-            {/* The guest request, not /contact. This CTA asks for dates and what matters
-                to the reader, and it pointed at the owner form headed "Tell us about your
-                property" -- which then had to carry a note sending guests back out again.
-                Same destination the header's Contact already uses for a renter. The owner
-                link is the third tier: another audience, so plain text, never a button. */}
-            <Link href={requestHref} className="pill-light">
-              {t.tellUsWhatYouNeed}
+        {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+        <BlackPhotoBand
+          title={t.homeFindTitle}
+          body={t.homeFindSub}
+          cta={{ href: href("/house-for-rent-chiang-mai#request"), label: t.areaFaqMonthLink }}
+        />
+        <section className="pair pair-pink mx-auto mt-12 max-w-[920px]">
+          <h2><Hl text={t.psCtaTitle} /></h2>
+          <p>{t.psCtaBody}</p>
+          <div className="pair-actions">
+            {/* The guest request, not /contact: it asks for dates and what matters to the
+                reader. The owner link is the third tier, plain text, never a button. */}
+            <Link href={requestHref} className="pill-arrow blue">
+              <span className="pill-body">{t.tellUsWhatYouNeed}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link
-              href={href("/how-it-works")}
-              className="self-center text-[14px] text-white/80 underline underline-offset-4 hover:text-white"
-            >
+            <Link href={href("/how-it-works")} className="pair-link">
               {t.psOwnerCta}
             </Link>
           </div>

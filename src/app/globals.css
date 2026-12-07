@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./ds-v1.css";
 
 /*
   Design tokens from design_handoff_agentsiam_portal (Claude Design, 13/08/2026), which
@@ -14,32 +15,40 @@
 :root {
   /* ground */
   --color-bg: #ffffff;
-  --color-surface: #f6f6fb; /* off-white panel fill */
-  --color-surface-2: #eff0f8;
+  --color-surface: #f7f9fa; /* off-white panel fill: the base ground */
+  --color-surface-2: #eef2f4;
   /* The guest page ground. Resolved here, at the root, so it keeps Surface's value inside
      .guest-ground, where --color-surface itself is reassigned to white. */
   --color-guest-ground: var(--color-surface);
 
   /* text */
-  --color-text: #181818;
-  --color-body: #2a2a33; /* paragraphs */
-  --color-muted: #5b5b6b; /* secondary copy */
+  --color-text: #31210a; /* dark brown, 15.5:1 on white */
+  --color-body: #4a3a26; /* paragraphs, 10.9:1 on white */
+  --color-muted: #6e6253; /* secondary copy, 5.9:1 on white */
   --color-border: #e4e4ee;
 
   /* brand */
-  --color-ink: #14141c; /* dark panels, primary buttons */
-  --color-primary: #0100dd; /* blue */
-  --color-sand: #d9b16b; /* gold */
+  --color-ink: #4a3a26; /* fills only, warm brown: bands, panels, primary pills, pins, overlays, scrims, the lightbox. Nothing is filled black; #31210a is text only. AS blue (--color-primary) stays small: links, logo badge, hovers. */
+  --color-ink-hover: #64513a; /* hover of an ink fill: one step lighter in the same warm brown */
+  --color-as-blue: #0100dd; /* AS blue, the house mark: the logo badge and favicon only. Never text, never a link, never a band. */
+  --color-black: #0a0a0a; /* the black stage only: a silver object, a dark photo, a promotion strip. See the design system, How to use black. */
+  /* Deep teal. Carries accent text on light grounds (5.9:1 on white) and bands with white
+     text (5.9:1). Brand teal itself fails both, so it never takes this job. Blue #0100dd
+     was retired with the palette change of 07/12/2026. */
+  --color-primary: #31210a; /* accent text and links: the text brown. Links are told apart by a teal underline, not by hue. */
+  --color-sand: #fef76a; /* yellow, from the icon tiles: the one pop colour */
+  --color-sky: #69a2c8; /* renter lead, with dark brown text */
+  --color-green: #51af7b; /* owner lead, with dark brown text */
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
-  --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict */
-  --color-pink: #f7acc6;
-  --color-tertiary: #181818;
-  --color-gold-on-ink: #f0cb86; /* gold that stays legible on the ink panels */
+  --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
+  --color-pink: #f7acc6; /* AS pink: soft tiles and grounds, sibling of the yellow */
+  --color-tertiary: #4a3a26;
+  --color-gold-on-ink: #fef76a; /* yellow, legible on the dark brown panels (13.9:1) */
 
   /* verdict and callout washes, with the label colours that sit on them */
   --color-wash-green: #eafbfa;
   --color-wash-red: #fff3ef;
-  --color-wash-gold: #fdf8ee;
+  --color-wash-gold: #fffde6;
   --color-deep-green: #00745f;
   --color-deep-red: #b93b18;
   /* The gold that carries text on the wash. The green and the red above had tokens and
@@ -52,10 +61,10 @@
   --color-skeleton: #d7d8e2;
   /* The lightbox ground. A near-black with the brand's blue-violet cast rather than pure
      black, so a photograph does not sit on a colour the palette never uses. */
-  --color-scrim: #0e0e14;
+  --color-scrim: #0a0a0a; /* the photo lightbox: a photograph on black, one of the shapes black may take */
 
   /* one hairline value, used for every border and divider in the design */
-  --color-hairline: rgba(24, 24, 24, 0.12);
+  --color-hairline: rgba(49, 33, 10, 0.12);
 }
 
 @theme inline {
@@ -70,10 +79,14 @@
 
   --color-ink: var(--color-ink);
   --color-primary: var(--color-primary);
+  --color-ink-hover: var(--color-ink-hover);
+  --color-as-blue: var(--color-as-blue);
   --color-secondary: var(--color-secondary);
   --color-tertiary: var(--color-tertiary);
   --color-sand: var(--color-sand);
   --color-pink: var(--color-pink);
+  --color-sky: var(--color-sky);
+  --color-green: var(--color-green);
   --color-teal: var(--color-teal);
   --color-gold-on-ink: var(--color-gold-on-ink);
 
@@ -85,6 +98,7 @@
   --color-deep-gold: var(--color-deep-gold);
   --color-skeleton: var(--color-skeleton);
   --color-scrim: var(--color-scrim);
+  --color-black: var(--color-black);
 
   /* Unbounded 800 for hero headlines, Poppins 700 for section headings, Poppins 400 and
      500 for body, Plex Mono for eyebrows and labels. Noto Thai and Noto SC are stacked
@@ -233,7 +247,7 @@ button {
     flex-shrink: 0;
     border-radius: 8px;
     background: var(--color-surface);
-    color: var(--color-ink);
+    color: var(--color-text);
   }
   .icon-chip svg {
     width: 19px;
@@ -277,7 +291,7 @@ button {
        still looked wrong to the eye, which is how it was caught. 3px is about a fifth of the
        cap height at this size, which is the usual optical correction for a diagonal. */
     padding: 13px 20px 13px 17px;
-    background: var(--color-primary);
+    background: var(--color-as-blue);
     /* Reversed out, so white rather than a ground token. Same literal the site footer's
        wordmark already uses. */
     color: #ffffff;
@@ -310,14 +324,14 @@ button {
      nowhere else (Law 3), and a hardcoded hex in a build file is a bug even when it
      renders correctly.
 
-     `.on-grad` carries ink text throughout, so a card using one of these keeps text-ink
+     `.on-grad` carries ink text throughout, so a card using one of these keeps text-text
      and never white -- white on the near-white lower half is unreadable.
 
      All five are here because the system defines five. Only three are in use today, on the
      home page's 3-step staircase, which website-wireframe.html specifies as
      "3-STEP STAIRCASE -- bento-grid, 3x bento-card.on-grad". */
   .grad-blue {
-    background: linear-gradient(178deg, #0100dd 0%, #0100dd 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #69a2c8 0%, #69a2c8 20%, #ffffff 62%);
   }
   /* Guest-page tile wash, sampled from the reference Paul supplied on 07/12/2026 and kept
      exactly as given: lemon at the top fading to a cool near-white that meets the guest
@@ -326,15 +340,15 @@ button {
     background: linear-gradient(180deg, #fef762 0%, #f8fafa 100%);
   }
   /* The why-book row's wash: the same fall to near-white as .grad-sun, starting from a
-     pale tint of brand primary so the row reads apart from the lemon stay cards above. */
+     pale tint of sky, the renter lead, so the row reads apart from the lemon stay cards above. */
   .grad-sky {
-    background: linear-gradient(180deg, #dcdcfb 0%, #f8fafa 100%);
+    background: linear-gradient(180deg, #d6e6f2 0%, #f8fafa 100%);
   }
   .grad-sand {
-    background: linear-gradient(178deg, #d9b16b 0%, #d9b16b 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #fef76a 0%, #fef76a 20%, #ffffff 62%);
   }
   .grad-vermilion {
-    background: linear-gradient(178deg, #fb5932 0%, #fb5932 20%, #ffffff 62%);
+    background: linear-gradient(178deg, #51af7b 0%, #51af7b 20%, #ffffff 62%);
   }
   .grad-pink {
     background: linear-gradient(178deg, #f7acc6 0%, #f7acc6 22%, #ffffff 68%);
@@ -354,7 +368,7 @@ button {
     color: #fff;
   }
   .pill-primary:hover {
-    background: var(--color-primary);
+    background: var(--color-ink-hover);
   }
 
   /* The same pill on a dark ground, where an ink fill would disappear. It existed as
@@ -370,7 +384,7 @@ button {
     padding: 0.875rem 1.625rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--color-text);
   }
   .pill-light:hover {
     background: var(--color-sand);
@@ -393,7 +407,7 @@ button {
     color: #fff;
   }
   .pill-compact:hover {
-    background: var(--color-primary);
+    background: var(--color-ink-hover);
   }
 
   /* The outlined compact pill. The header's owner CTA was drawn in blue on blue, which is
@@ -503,7 +517,7 @@ button {
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  box-shadow: 0 1px 4px rgb(49 33 10 / 0.18);
 }
 /* A pin that carries a price sets it in Plex Mono at 500, the design system's face for
    prices and other data, as the tile and the price box do. A pin that names a place keeps
@@ -602,13 +616,13 @@ button {
   background: var(--color-bg);
   font-size: 15px;
   line-height: 1;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.22);
+  box-shadow: 0 1px 4px rgb(49 33 10 / 0.22);
 }
 
 /* A host pick reads as one at pin size too, not only in the list. */
 .as-pin-dot.is-pick {
   border: 2px solid var(--color-secondary);
-  box-shadow: 0 0 0 3px rgb(251 89 50 / 0.18), 0 1px 4px rgb(0 0 0 / 0.22);
+  box-shadow: 0 0 0 3px rgb(251 89 50 / 0.18), 0 1px 4px rgb(49 33 10 / 0.22);
 }
 
 .as-pin-active .as-pin-dot,
@@ -630,7 +644,7 @@ button {
   font-size: 12px;
   font-weight: 700;
   color: #fff;
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.3);
+  box-shadow: 0 1px 5px rgb(49 33 10 / 0.3);
 }
 
 /* Clusters, restyled from the plugin's default green/yellow blobs to the design system. */
@@ -647,7 +661,7 @@ button {
   font-size: 13px;
   font-weight: 700;
   color: var(--color-text);
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.22);
+  box-shadow: 0 1px 5px rgb(49 33 10 / 0.22);
 }
 
 /* The route tabs replay this on every panel change, keyed on the active index. Short and
@@ -719,21 +733,50 @@ button {
   display: none;
 }
 
-/*
-  Guest pages sit on Surface, owner pages on white (design-guardrails.md, section 5).
-  A guest page marks its root `.guest-ground`. Inside it white and Surface swap roles:
-  every `bg-surface` panel becomes a white card on the off-white ground, which is the
-  reason the swap is a token rather than a class per component. The ground is painted on
-  <main>, not the page root, so a short page does not end in a white strip above the footer,
-  and so a root narrowed to a reading width still gets a full-width ground.
-*/
-main:has(.guest-ground) {
-  background: var(--color-guest-ground);
+/* Text links. Never AS blue and never a hue of their own: a link is the text brown with a
+   teal underline, the one cool note against the warm palette, kept to a 1.5px line. */
+a.text-primary,
+.prose-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-teal);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
-.guest-ground {
-  --color-surface: var(--color-bg);
+a.text-primary:hover,
+.prose-link:hover {
+  text-decoration-color: currentColor;
 }
-/* The default chip is Surface on white. Inside a guest page that would be white on white. */
-.guest-ground .icon-chip:not(.icon-chip-ink):not(.icon-chip-sand) {
-  background: var(--color-guest-ground);
+
+/* The same link on a dark ground (an ink band or panel, a photo): white with a yellow
+   underline, because teal on warm brown is too dark to read as a line. */
+a.underline.text-white,
+.bg-ink a.text-primary {
+  color: #fff;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-sand);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
+a.underline.text-white:hover,
+.bg-ink a.text-primary:hover {
+  text-decoration-color: #fff;
+}
+
+/* ---- Design system v1 (07/12/2026) ---------------------------------------------------
+   Verdicts and lists. Colour appears once, as a solid mark at full strength; every word
+   stays brown. No tinted panel, no coloured border, no coloured label: that combination is
+   the stock look of generated interfaces. A verdict card is white on a surface page and
+   surface on a white page. */
+.v-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--color-muted); }
+.v-eyebrow::before, .li-mark {
+  content: ""; flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 999px;
+  background-repeat: no-repeat; background-position: center; background-size: 10px;
+}
+.li-mark { margin-top: 1px; }
+.v-yes::before, .li-mark.li-yes { background-color: var(--color-teal); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.5L10 3.4' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.v-maybe::before, .li-mark.li-maybe { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.v-no::before, .li-mark.li-no { background-color: var(--color-secondary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.v-plus::before, .li-mark.li-plus { background-color: var(--color-sand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.5v7M2.5 6h7' fill='none' stroke='%2331210a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  /* The guest page ground. Resolved here, at the root, so it keeps Surface's value inside
+     .guest-ground, where --color-surface itself is reassigned to white. */
+  --color-guest-ground: var(--color-surface);

@@ -154,7 +154,7 @@ export function RouteTabs({ routes, panelLabel }: { routes: Route[]; panelLabel:
             onClick={() => setActive(index)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={`relative z-10 min-w-0 rounded-full p-3 text-center text-[16px] leading-[1.12] font-medium tracking-[-0.037em] transition-colors duration-200 outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary sm:bg-transparent ${
-              index === active ? "bg-ink text-white sm:text-white" : "text-ink hover:text-primary"
+              index === active ? "bg-ink text-white sm:text-white" : "text-text hover:text-primary"
             }`}
           >
             {item.when}
@@ -173,7 +173,7 @@ export function RouteTabs({ routes, panelLabel }: { routes: Route[]; panelLabel:
       >
         <div className="rounded-[24px] bg-bg p-6 sm:p-7.5">
           <IconChip name={route.icon} tone="sand" />
-          <p className="mt-5 font-display text-[clamp(24px,3.1vw,34px)] leading-[1.17] font-medium text-ink">
+          <p className="mt-5 font-display text-[clamp(24px,3.1vw,34px)] leading-[1.17] font-medium text-text">
             {route.take}
           </p>
           <p className="mt-4 text-[14px] leading-[1.5] tracking-[-0.014em] text-muted">

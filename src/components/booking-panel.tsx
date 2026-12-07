@@ -189,10 +189,10 @@ const field =
 const disabledFill = "disabled:cursor-not-allowed disabled:bg-muted/40";
 
 const primaryButton =
-  `min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-primary ${disabledFill}`;
+  `min-h-11 w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-ink-hover ${disabledFill}`;
 
 const outlineButton =
-  "min-h-11 w-full cursor-pointer rounded-full border-[1.5px] border-ink px-6 py-3.5 text-[15px] font-semibold text-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:border-muted/40 disabled:text-muted/70 disabled:hover:bg-transparent disabled:hover:text-muted/70";
+  "min-h-11 w-full cursor-pointer rounded-full border-[1.5px] border-ink px-6 py-3.5 text-[15px] font-semibold text-text hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:border-muted/40 disabled:text-muted/70 disabled:hover:bg-transparent disabled:hover:text-muted/70";
 
 // -- dates ----------------------------------------------------------------------
 // Same rule as the server: plain YYYY-MM-DD, arithmetic in UTC. A guest in another
@@ -1009,7 +1009,7 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
             <button
               type="button"
               onClick={clearDates}
-              className="-my-2 inline-flex min-h-11 shrink-0 cursor-pointer items-center px-1 text-xs underline underline-offset-4 text-muted hover:text-ink"
+              className="-my-2 inline-flex min-h-11 shrink-0 cursor-pointer items-center px-1 text-xs underline underline-offset-4 text-muted hover:text-text"
             >
               {t.clearDates}
             </button>
@@ -1148,7 +1148,7 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
               {retryLine ? <p className="mt-1">{retryLine}</p> : null}
               <p className="mt-1 text-xs text-muted">
                 {t.bkOrEmailUs}{" "}
-                <a className="underline underline-offset-2 hover:text-ink" href={mailto}>
+                <a className="underline underline-offset-2 hover:text-text" href={mailto}>
                   {CONTACT_EMAIL}
                 </a>
               </p>
@@ -1528,7 +1528,7 @@ function MonthGrid({
           onClick={() => onMonthChange(previous)}
           disabled={previous < firstLoaded}
           aria-label={t.previousMonth}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-muted hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-muted hover:bg-surface hover:text-text disabled:cursor-not-allowed disabled:opacity-30"
         >
           ‹
         </button>
@@ -1538,7 +1538,7 @@ function MonthGrid({
           onClick={() => onMonthChange(next)}
           disabled={next > lastLoaded}
           aria-label={t.nextMonth}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-muted hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-lg leading-none text-muted hover:bg-surface hover:text-text disabled:cursor-not-allowed disabled:opacity-30"
         >
           ›
         </button>
@@ -1604,7 +1604,7 @@ function MonthGrid({
                         isArrival || isDeparture
                           ? "bg-ink font-semibold text-white"
                           : inRange
-                            ? "bg-surface-2 text-ink"
+                            ? "bg-surface-2 text-text"
                             : free
                               ? "hover:bg-surface"
                               : "cursor-not-allowed text-muted/40 line-through",
@@ -1775,7 +1775,7 @@ function GuestForm({
           {wantsEmail(error.code) ? (
             <>
               {" "}
-              <a href={mailto} className="underline underline-offset-2 hover:text-ink">
+              <a href={mailto} className="underline underline-offset-2 hover:text-text">
                 {CONTACT_EMAIL}
               </a>
             </>
@@ -1797,7 +1797,7 @@ function GuestForm({
               required
               checked={terms.accepted}
               onChange={(event) => terms.onToggle(event.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-ink"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
             />
             <span>{t.cxAccept}</span>
           </label>
@@ -1814,7 +1814,7 @@ function GuestForm({
       <button
         type="button"
         onClick={onCancel}
-        className="mt-2 min-h-11 w-full cursor-pointer text-xs underline underline-offset-4 text-muted hover:text-ink"
+        className="mt-2 min-h-11 w-full cursor-pointer text-xs underline underline-offset-4 text-muted hover:text-text"
       >
         {t.back}
       </button>

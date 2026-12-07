@@ -155,7 +155,7 @@ export function PropertyTile({
               .replace("{r}", ratingLabel(property.rating))
               .replace("{source}", property.rating.source)}
           >
-            <span aria-hidden="true" className="text-sand">★</span>{" "}
+            <span aria-hidden="true" className="text-deep-gold">★</span>{" "}
             <span aria-hidden="true">
               <span className="font-semibold">{ratingLabel(property.rating)}</span>{" "}
               <span className="text-muted">

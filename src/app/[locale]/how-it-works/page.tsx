@@ -25,6 +25,7 @@ import { pageMeta } from "@/lib/site";
 import { faqSchema } from "@/lib/structured-data";
 import { ContactForm } from "../contact/contact-form";
 import { RouteTabs } from "./route-tabs";
+import { Hl } from "@/components/hl";
 
 /**
  * The owner page: a management sales page, and the owner form at the foot of it.
@@ -144,7 +145,7 @@ export default async function HowItWorksPage({
     <div>
       {/* shape: hero -- management first, then the core claim, one button to the form. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 flex max-w-(--container-chrome) flex-col justify-center overflow-hidden rounded-panel bg-ink px-6 pt-13 pb-24 sm:px-12 sm:py-14 min-[900px]:min-h-[560px]">
+        <div className="relative mx-auto mt-4 flex max-w-(--container-chrome) flex-col justify-center overflow-hidden rounded-panel bg-black px-6 pt-13 pb-24 sm:px-12 sm:py-14 min-[900px]:min-h-[560px]">
           {/* One <picture>, two frames, both breakpoints: the wide frame from 900px up and
               the 9:16 hand-on-the-curtain below it, swapped by <source> so only one of them
               is ever downloaded. Built from getImageProps rather than two <Image> elements
@@ -195,13 +196,13 @@ export default async function HowItWorksPage({
           </picture>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,8,20,0.74)_0%,rgba(10,8,20,0.70)_50%,rgba(10,8,20,0.64)_86%,rgba(10,8,20,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,8,20,0.70)_0%,rgba(10,8,20,0.64)_50%,rgba(10,8,20,0.03)_57%,rgba(10,8,20,0)_63%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.74)_0%,rgba(10,10,10,0.70)_50%,rgba(10,10,10,0.64)_86%,rgba(10,10,10,0.32)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.70)_0%,rgba(10,10,10,0.64)_50%,rgba(10,10,10,0.03)_57%,rgba(10,10,10,0)_63%)]"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(60%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="glass-pill">
               {t.ownerHeroEyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
               {t.c2HeroTitle}
             </h1>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-white/85">
@@ -210,9 +211,7 @@ export default async function HowItWorksPage({
             {/* pill-light, not pill-primary: the panel ground changed from blue to ink when
                 the hero took a photograph, and an ink fill on ink is an invisible button. */}
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
-              <a href={FORM} className="pill-light">
-                {t.c2CtaManage}
-              </a>
+              <a href={FORM} className="pill-arrow yellow"><span className="pill-body">{t.c2CtaManage}</span><span className="pill-tip" aria-hidden="true" /></a>
               <a
                 href="#start"
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"
@@ -246,9 +245,10 @@ export default async function HowItWorksPage({
           {t.c2WhyBody}
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {why.map((card) => (
+          {/* The objects carry pink themselves, so their ground is never pink. */}
+          {why.map((card, i) => (
             <div key={card.title}>
-              <div className="grad-sand relative flex aspect-square items-center justify-center overflow-hidden rounded-[24px]">
+              <div className={`${["grad-sand", "grad-vermilion", "grad-teal"][i % 3]} relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
                 <Image
                   src={card.art}
                   alt=""
@@ -278,34 +278,34 @@ export default async function HowItWorksPage({
           {t.c2ScopeIntro}
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
-          <div className="rounded-panel border border-hairline px-6.5 py-6">
-            <h3 className="eyebrow text-deep-green">{t.c2IncTitle}</h3>
+          <div className="rounded-panel bg-surface px-6.5 py-6">
+            <h3 className="eyebrow v-eyebrow v-yes">{t.c2IncTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {included.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-teal">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-panel border border-hairline px-6.5 py-6">
-            <h3 className="eyebrow text-primary">{t.c2HkTitle}</h3>
-            <ul className="mt-3.5 flex flex-col gap-2.5">
-              {housekeeping.map((item) => (
-                <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-teal">+</span>
+                  <span aria-hidden="true" className="li-mark li-yes" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-panel bg-surface px-6.5 py-6">
-            <h3 className="eyebrow text-deep-red">{t.c2ExcTitle}</h3>
+            <h3 className="eyebrow v-eyebrow v-plus">{t.c2HkTitle}</h3>
+            <ul className="mt-3.5 flex flex-col gap-2.5">
+              {housekeeping.map((item) => (
+                <li key={item} className="flex gap-2.5 text-sm leading-normal">
+                  <span aria-hidden="true" className="li-mark li-plus" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-panel bg-surface px-6.5 py-6">
+            <h3 className="eyebrow v-eyebrow v-no">{t.c2ExcTitle}</h3>
             <ul className="mt-3.5 flex flex-col gap-2.5">
               {excluded.map((item) => (
                 <li key={item} className="flex gap-2.5 text-sm leading-normal">
-                  <span aria-hidden="true" className="font-bold text-deep-red">·</span>
+                  <span aria-hidden="true" className="li-mark li-no" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -346,7 +346,7 @@ export default async function HowItWorksPage({
               featured house, which is the only one this site can take a booking for. */}
           <Link
             href={href("/properties")}
-            className="hit mt-4 inline-block text-sm font-semibold text-primary hover:text-ink"
+            className="hit mt-4 inline-block text-sm font-semibold text-primary hover:text-text"
           >
             {t.allProperties} →
           </Link>
@@ -368,9 +368,7 @@ export default async function HowItWorksPage({
             </p>
             <RouteTabs routes={routes} panelLabel={t.c2RouteTitle} />
             <div className="mt-10 text-center">
-              <a href={FORM} className="pill-light">
-                {t.c2CtaManage}
-              </a>
+              <a href={FORM} className="pill-arrow yellow"><span className="pill-body">{t.c2CtaManage}</span><span className="pill-tip" aria-hidden="true" /></a>
             </div>
           </div>
         </div>
@@ -378,13 +376,9 @@ export default async function HowItWorksPage({
 
       {/* shape: highlight-panel -- the fit, and the honest No. No figure. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-15">
-        <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <p className="font-display text-[23px] font-bold tracking-[-0.02em] text-ink">
-            {t.c2FitTitle}
-          </p>
-          <p className="mt-2 max-w-[700px] text-[15px] leading-relaxed text-ink/85">
-            {t.c2FitBody}
-          </p>
+        <div className="pair pair-sand">
+          <h3><Hl text={t.c2FitTitle} /></h3>
+          <p>{t.c2FitBody}</p>
         </div>
       </section>
 
@@ -401,7 +395,7 @@ export default async function HowItWorksPage({
             <a
               key={need.title}
               href={FORM}
-              className="rounded-panel border border-hairline px-6.5 py-5.5 hover:border-ink"
+              className="rounded-panel bg-surface px-6.5 py-5.5 transition-colors hover:bg-sand"
             >
               <h3 className="font-display text-[18px] font-bold tracking-[-0.015em]">
                 {need.title} →
@@ -426,7 +420,7 @@ export default async function HowItWorksPage({
 
       {/* shape: contact-form -- the conversion: the owner form, on the page, with what happens next. */}
       <section id="owner-form" className="mx-auto max-w-(--container-prose) scroll-anchor px-5 pt-16">
-        <div className="rounded-panel border border-hairline px-6 py-9 sm:px-10">
+        <div className="rounded-panel bg-surface px-6 py-9 sm:px-10">
           <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">
             {t.c2CloseTitle}
           </h2>
@@ -440,7 +434,7 @@ export default async function HowItWorksPage({
               homeHref={href("/")}
               privacyHref={href("/privacy-policy")}
             />
-            <aside className="rounded-panel bg-surface p-6">
+            <aside className="rounded-panel bg-white p-6">
               <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
                 {t.whatHappensNext}
               </h3>
@@ -462,7 +456,7 @@ export default async function HowItWorksPage({
         <span className="text-sm text-muted">{t.lookingToStay}</span>
         <Link
           href={href(`/${FEATURED_PROPERTY.slug}`)}
-          className="hit text-sm font-semibold text-primary hover:text-ink"
+          className="hit text-sm font-semibold text-primary hover:text-text"
         >
           {t.seeHouse.replace("{name}", FEATURED_PROPERTY.title)} →
         </Link>

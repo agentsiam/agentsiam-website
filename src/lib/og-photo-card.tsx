@@ -22,9 +22,9 @@ import { getDictionary, LOCALES } from "@/i18n";
  * Next render it at build rather than per request.
  */
 
-const INK = "#14141c";
-const PRIMARY = "#0100dd";
-const SECONDARY = "#fb5932";
+const INK = "#31210a";
+const PRIMARY = "#4a3a26";
+const SECONDARY = "#fef76a";
 const TEAL = "#00b4b1";
 
 // Same path data as src/components/logo.tsx, the filed AgentSiam_icon_2026.svg wordmark.
@@ -102,7 +102,7 @@ export async function photoCard({
           height: "100%",
           display: "flex",
           position: "relative",
-          background: photo ? INK : PRIMARY,
+          background: PRIMARY,
         }}
       >
         {photo ? (
@@ -129,7 +129,7 @@ export async function photoCard({
             height: 630,
             display: "flex",
             backgroundImage:
-              "linear-gradient(to bottom, rgba(20,20,28,0.50) 0%, rgba(20,20,28,0.04) 20%, rgba(20,20,28,0.04) 42%, rgba(20,20,28,0.58) 66%, rgba(20,20,28,0.92) 100%)",
+              "linear-gradient(to bottom, rgba(74,58,38,0.50) 0%, rgba(74,58,38,0.04) 20%, rgba(74,58,38,0.04) 42%, rgba(74,58,38,0.58) 66%, rgba(74,58,38,0.92) 100%)",
           }}
         />
 

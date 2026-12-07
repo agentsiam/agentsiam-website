@@ -8,6 +8,8 @@ import {
   managementCityBySlug,
 } from "@/lib/management-cities";
 import { pageMeta } from "@/lib/site";
+import { BlackPhotoBand } from "@/components/black-photo-band";
+import { Hl } from "@/components/hl";
 
 /**
  * One opportunistic market, owner-facing.
@@ -92,13 +94,13 @@ export default async function ManagementCityPage({
     <div>
       {/* shape: hero -- Hero. Same blue panel and gold stripe as the owner page. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-primary px-6 py-13 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-ink px-6 py-13 sm:px-12 sm:py-14">
           <div
             aria-hidden="true"
             className="absolute inset-y-0 right-0 hidden w-[24%] bg-sand min-[900px]:block"
           />
           <div className="relative min-[900px]:max-w-[min(660px,calc(64%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="glass-pill">
               {t.mgmtEyebrow}
             </span>
             <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
@@ -110,10 +112,8 @@ export default async function ManagementCityPage({
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
               <Link
                 href={href("/contact") + `?city=${city.slug}`}
-                className="pill-primary"
-              >
-                {t.talkToUs}
-              </Link>
+                className="pill-arrow yellow"
+              ><span className="pill-body">{t.talkToUs}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
                 href={href("/how-it-works")}
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"
@@ -138,7 +138,7 @@ export default async function ManagementCityPage({
             <li key={service.n} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-[15px] font-bold text-text"
               >
                 {service.n}
               </span>
@@ -170,7 +170,7 @@ export default async function ManagementCityPage({
             <li key={service.n} className="flex gap-5">
               <span
                 aria-hidden="true"
-                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface font-display text-[15px] font-bold text-ink"
+                className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface font-display text-[15px] font-bold text-text"
               >
                 {service.n}
               </span>
@@ -200,7 +200,7 @@ export default async function ManagementCityPage({
       {/* shape: honest-section -- The honest-scope block. The reason this page can exist
           ahead of depth. Do not soften it. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16 pb-4">
-        <div className="rounded-panel bg-wash-gold px-6 py-7 sm:px-8">
+        <div className="rounded-panel bg-surface px-6 py-7 sm:px-8">
           <h2 className="font-display text-[20px] font-bold tracking-[-0.02em]">
             {fillCity(t.mgmtScopeTitle, t[city.nameKey])}
           </h2>
@@ -216,20 +216,25 @@ export default async function ManagementCityPage({
         </div>
       </section>
 
+      {/* Design system v1: the dark-photo band, the one black shape on this page. */}
+      <BlackPhotoBand
+        title={t.ownerBandTitle}
+        body={t.ownerPanelBody}
+        cta={{ href: href("/how-it-works"), label: t.ownerPanelLink }}
+      />
+
       {/* shape: closing-cta -- Close. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-10">
-        <h2 className="font-display text-[22px] font-bold tracking-[-0.02em]">
-          {fillCity(t.mgmtCtaTitle, t[city.nameKey])}
-        </h2>
-        <p className="mt-2 max-w-[620px] text-[15px] leading-relaxed text-muted">
-          {t.mgmt2CtaBody}
-        </p>
-        <Link
-          href={href("/contact") + `?city=${city.slug}`}
-          className="pill-primary mt-6"
-        >
-          {t.talkToUs}
-        </Link>
+        <div className="pair pair-green">
+          <h2><Hl text={fillCity(t.mgmtCtaTitle, t[city.nameKey])} /></h2>
+          <p>{t.mgmt2CtaBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/contact") + `?city=${city.slug}`} className="pill-arrow ink">
+              <span className="pill-body">{t.talkToUs}</span>
+              <span className="pill-tip" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* shape: cross-audience-link -- The guest route out, plain text a full tier below
@@ -239,7 +244,7 @@ export default async function ManagementCityPage({
         <span className="text-sm text-muted">{t.lookingToStay}</span>
         <Link
           href={href("/properties")}
-          className="hit text-sm font-semibold text-primary hover:text-ink"
+          className="hit text-sm font-semibold text-primary hover:text-text"
         >
           {t.mgmt2GuestLink}
         </Link>

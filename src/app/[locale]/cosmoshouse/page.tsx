@@ -19,6 +19,7 @@ import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
 import type { Dictionary } from "@/i18n";
 import { areaVibe } from "@/i18n/area-vibe";
+import { Hl } from "@/components/hl";
 
 /**
  * Cosmos House, before allotment. The Lotus House page's layout with an enquiry block where
@@ -154,14 +155,12 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
           </div>
 
           {/* shape: honest-section -- What this place is not. */}
-          <section className="mt-8 rounded-panel bg-wash-red px-6 py-5.5">
-            <h2 className="eyebrow text-deep-red">{t.whatThisPlaceIsNot}</h2>
+          <section className="mt-8 rounded-panel bg-white px-6 py-5.5">
+            <h2 className="eyebrow v-eyebrow v-no">{t.whatThisPlaceIsNot}</h2>
             <ul className="mt-3 flex flex-col gap-2">
               {[...houseRules, t.childSupervision].map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-sm leading-normal text-body">
-                  <span aria-hidden="true" className="font-bold text-deep-red">
-                    ·
-                  </span>
+                  <span aria-hidden="true" className="li-mark li-no" />
                   <span>{rule}</span>
                 </li>
               ))}
@@ -265,9 +264,9 @@ export default async function CosmosHousePage({ params }: PageProps<"/[locale]">
         </section>
 
         {/* shape: cross-link -- The local guide, as on Lotus House, with times routed from this house. */}
-        <section className="rounded-panel bg-surface p-6">
+        <section className="pair-pink rounded-[28px] bg-pink p-6">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.guideCardTitle}
+            <Hl text={t.guideCardTitle} />
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-body">
             {t.guideCardBody.replace("{n}", String(GUIDE_PLACES.length))}

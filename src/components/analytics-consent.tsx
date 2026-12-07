@@ -205,7 +205,7 @@ gtag('config',${JSON.stringify(measurementId)});`}
             <button
               type="button"
               onClick={() => writeChoice("denied")}
-              className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-surface"
+              className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-text transition-colors hover:bg-surface"
             >
               {labels.decline}
             </button>
@@ -245,7 +245,7 @@ export function AnalyticsChoice() {
           <button
             type="button"
             onClick={() => writeChoice("denied")}
-            className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-surface-2"
+            className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-text transition-colors hover:bg-surface-2"
           >
             Turn Google Analytics off
           </button>
@@ -254,7 +254,7 @@ export function AnalyticsChoice() {
           <button
             type="button"
             onClick={() => writeChoice("granted")}
-            className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-surface-2"
+            className="rounded-full border border-ink bg-bg px-4 py-2 text-[13px] font-semibold text-text transition-colors hover:bg-surface-2"
           >
             Turn Google Analytics on
           </button>

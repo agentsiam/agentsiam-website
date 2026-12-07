@@ -33,6 +33,7 @@ import {
 } from "@/lib/structured-data";
 import type { Dictionary } from "@/i18n";
 import { areaVibe } from "@/i18n/area-vibe";
+import { Hl } from "@/components/hl";
 
 /**
  * Property detail, in the handoff's block order: title and area → gallery → highlights →
@@ -229,7 +230,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                   className="hit inline-flex items-center gap-1.5 hover:text-primary"
                   aria-label={ratingText("ratingReviewsAria")}
                 >
-                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
                   <span aria-hidden="true" className="font-semibold underline-offset-4 hover:underline">
                     {ratingText("ratingReviewsOn")}
                   </span>
@@ -308,8 +309,8 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               -- The honest section. What this place is not, printed at full size next to
                  what it is. This is the block that makes the rest of the page credible;
                  it does not get shrunk or moved below the fold. */}
-          <section className="mt-8 rounded-panel bg-wash-red px-6 py-5.5">
-            <h2 className="eyebrow text-deep-red">{t.whatThisPlaceIsNot}</h2>
+          <section className="mt-8 rounded-panel bg-white px-6 py-5.5">
+            <h2 className="eyebrow v-eyebrow v-no">{t.whatThisPlaceIsNot}</h2>
 
             {/* `three-storey-child-safety` rides in this list as one line rather than
                 as a block of its own. It is a standing recommendation, not an
@@ -320,9 +321,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             <ul className="mt-3 flex flex-col gap-2">
               {[...houseRules, t.childSupervision, t.outdoorCamera].map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-sm leading-normal text-body">
-                  <span aria-hidden="true" className="font-bold text-deep-red">
-                    ·
-                  </span>
+                  <span aria-hidden="true" className="li-mark li-no" />
                   <span>{rule}</span>
                 </li>
               ))}
@@ -440,7 +439,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               </h2>
               {rating ? (
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
-                  <span aria-hidden="true" className="text-[16px] text-sand">★</span>
+                  <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
                   <span className="font-semibold" aria-label={ratingText("ratingReviewsAria")}>
                     <span aria-hidden="true">{ratingText("ratingReviewsOn")}</span>
                   </span>
@@ -522,9 +521,9 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                /contact sends guests back to this page, so the two pointed at each other
                and the path closed. Subordinate to the panel on purpose -- it is a link,
                not a second primary action. */}
-        <section className="mt-9 border-t border-hairline pt-7">
+        <section className="pair pair-pink mt-9">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.askTitle}
+            <Hl text={t.askTitle} />
           </h2>
           <p className="mt-2 max-w-[520px] text-sm leading-relaxed text-body">
             {t.askBody}

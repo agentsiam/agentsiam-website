@@ -114,7 +114,7 @@ export function ReviewForm({
               <span
                 aria-hidden="true"
                 className={`block px-1 text-[34px] leading-none peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-primary ${
-                  value <= rating ? "text-sand" : "text-hairline"
+                  value <= rating ? "text-deep-gold" : "text-hairline"
                 }`}
               >
                 ★

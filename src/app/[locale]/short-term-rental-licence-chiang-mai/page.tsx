@@ -9,6 +9,7 @@ import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
 import { pageMeta } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
+import { Hl } from "@/components/hl";
 
 /**
  * Owner page: do you need a licence to let short term in Chiang Mai.
@@ -140,14 +141,17 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
 
       {/* shape: hero -- the owner's own question, and the two owner routes out of it. */}
       <section className="px-5">
-        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-primary px-6 py-13 sm:px-12 sm:py-14">
+        <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-13 sm:px-12 sm:py-14">
           {/* The frame serves this hero's own spine slots, not `fit`: a hero carries
               `symptom`, `reframe` and `ask`, and the first pair of frames was briefed
               against `fit` and pulled for it. The ground stays underneath as what shows
               if the file fails to load. */}
           {heroPhoto ? (
             <div className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
-              <Image
+              {/* Design system v1: the photograph seen through the A, on yellow. */}
+              <div className="a-window h-full !min-h-0 !rounded-none">
+                <div className="img">
+                  <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 lang="en"
@@ -157,6 +161,8 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
                 sizes="(min-width: 900px) 460px, 0px"
                 className="object-cover"
               />
+                </div>
+              </div>
             </div>
           ) : (
             <div
@@ -165,19 +171,17 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
             />
           )}
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
-            <span className="eyebrow inline-block rounded-full bg-linear-to-b from-white/95 to-white/70 px-4.5 py-2 text-ink">
+            <span className="glass-pill">
               {COPY.eyebrow}
             </span>
-            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white">
+            <h1 className="mt-4.5 font-headline text-[clamp(28px,5vw,42px)] font-extrabold leading-[1.08] tracking-[-0.03em] uppercase text-gold-on-ink">
               {COPY.h1}
             </h1>
             <p className="mt-4 max-w-[560px] text-base leading-relaxed text-white/85">
               {COPY.intro}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
-              <Link href={href("/how-it-works")} className="pill-primary">
-                {COPY.helpLink}
-              </Link>
+              <Link href={href("/how-it-works")} className="pill-arrow yellow"><span className="pill-body">{COPY.helpLink}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
                 href={href("/contact")}
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"
@@ -212,9 +216,9 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
       <section className="mx-auto max-w-(--container-prose) px-5 pt-14">
         <dl className="grid gap-4 sm:grid-cols-2">
           {COPY.answers.map((item, i) => (
-            <div key={item.q} className="rounded-panel border border-hairline px-6.5 py-6">
-              <dt className="flex items-baseline gap-3">
-                <span aria-hidden="true" className="font-mono text-[13px] font-semibold text-primary">
+            <div key={item.q} className={`tile-grad ${["sand", "green", "pink", "sky"][i % 4]} rounded-[28px] px-6.5 pt-6 pb-7`}>
+              <dt className="flex items-center gap-3">
+                <span aria-hidden="true" className="glass-pill">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="eyebrow">{item.q}</span>
@@ -262,18 +266,15 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
       {/* shape: highlight-panel -- the ask. The one place on the page that sells, and the
           only block carrying both owner CTAs. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
-        <div className="grad-sand rounded-panel px-6 py-8 sm:px-8.5">
-          <h2 className="font-display text-[23px] font-bold tracking-[-0.02em] text-ink">
-            {COPY.helpTitle}
-          </h2>
-          <p className="mt-2.5 max-w-[700px] text-[15px] leading-relaxed text-ink/85">
-            {COPY.helpBody}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={href("/how-it-works")} className="pill-primary">
-              {COPY.helpLink}
+        <div className="pair pair-teal">
+          <h2><Hl text={COPY.helpTitle} /></h2>
+          <p>{COPY.helpBody}</p>
+          <div className="pair-actions">
+            <Link href={href("/how-it-works")} className="pill-arrow ink">
+              <span className="pill-body">{COPY.helpLink}</span>
+              <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link href={href("/contact")} className="pill-outline">
+            <Link href={href("/contact")} className="pair-link">
               {COPY.contactLink}
             </Link>
           </div>

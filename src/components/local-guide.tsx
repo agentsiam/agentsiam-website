@@ -264,7 +264,7 @@ export function LocalGuide({
   return (
     <div className="mx-auto max-w-(--container-chrome) px-5 pb-18 pt-9">
       {locale !== "en" ? (
-        <p className="mb-6 rounded-panel bg-wash-gold px-5 py-3 text-[12.5px] leading-relaxed text-body">
+        <p className="mb-6 rounded-panel bg-white px-5 py-3 text-[12.5px] leading-relaxed text-body">
           {t.guidePendingNote}
         </p>
       ) : null}
@@ -314,7 +314,7 @@ export function LocalGuide({
             <a
               key={target}
               href={target}
-              className="shrink-0 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold hover:bg-wash-gold"
+              className="shrink-0 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold hover:bg-sand"
             >
               {label}
             </a>
@@ -328,7 +328,7 @@ export function LocalGuide({
               know the street. Before this they sat mid-list behind the 7-Eleven. */}
           <section id="guide-favourites" className="mt-10 scroll-anchor">
             <h2 className="font-display text-2xl font-bold tracking-[-0.015em]">
-              <span aria-hidden="true" className="mr-1.5 text-deep-red">★</span>
+              <span aria-hidden="true" className="mr-1.5 text-deep-gold">★</span>
               {t.guidePicks}
             </h2>
             <p className="mt-1 text-[14px] text-muted">{t.guideFavSub}</p>
@@ -336,7 +336,7 @@ export function LocalGuide({
                 rest of the page six screens down; a grid from 640px and in print. */}
             <ul className="mt-5 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 print:grid print:grid-cols-2">
               {favourites.map((p) => (
-                <li key={p.name} className="flex w-[82%] shrink-0 snap-start flex-col rounded-panel border border-hairline border-l-4 border-l-deep-red p-5 sm:w-auto print:w-auto">
+                <li key={p.name} className="flex w-[82%] shrink-0 snap-start flex-col rounded-panel border border-hairline p-5 sm:w-auto print:w-auto">
                   <p className="font-display text-[16.5px] font-bold leading-snug">
                     <span aria-hidden="true" className="mr-1.5">{categoryIcon(p.category)}</span>
                     {p.name}
@@ -347,7 +347,7 @@ export function LocalGuide({
                     <span className="text-[12.5px] text-muted">
                       {isStart(p.name) ? t.guideStartHere : null}
                       {!isStart(p.name) && driveOf(p.name) != null ? (
-                        <span className="mr-1.5 rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-ink">
+                        <span className="mr-1.5 rounded-full bg-sand px-2.5 py-1 font-semibold text-text">
                           {t.guideDrive.replace("{n}", String(driveOf(p.name)))}
                         </span>
                       ) : null}
@@ -424,8 +424,8 @@ export function LocalGuide({
           href={filterHref({ picks: picks ? null : "1" })}
           className={
             picks
-              ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-deep-red bg-deep-red px-3.5 py-1.5 text-[13px] font-semibold text-white"
-              : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-secondary px-3.5 py-1.5 text-[13px] font-semibold text-deep-red transition-colors hover:bg-wash-red"
+              ? "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-sand bg-sand px-3.5 py-1.5 text-[13px] font-semibold text-text"
+              : "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1.5 text-[13px] font-semibold text-text transition-colors hover:bg-sand"
           }
         >
           <span aria-hidden="true">★</span>
@@ -565,7 +565,7 @@ export function LocalGuide({
                         {place.name}
                       </h2>
                       {place.highlight ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-deep-red px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.04em] text-text">
                           <span aria-hidden="true">★</span>
                           {t.guidePicks}
                         </span>
@@ -588,7 +588,7 @@ export function LocalGuide({
                           <Link
                             key={slug}
                             href={filterHref({ tag: slug })}
-                            className="rounded-full border border-hairline px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-ink hover:text-ink print:hidden"
+                            className="rounded-full border border-hairline px-2 py-0.5 text-[11px] text-muted transition-colors hover:border-ink hover:text-text print:hidden"
                           >
                             {tagLabel(slug, locale)}
                           </Link>
@@ -599,7 +599,7 @@ export function LocalGuide({
                         ].map((slug) => (
                           <span
                             key={slug}
-                            className="rounded-full bg-wash-gold px-2 py-0.5 text-[11px] text-muted"
+                            className="rounded-full bg-sand px-2 py-0.5 text-[11px] text-text"
                           >
                             {tagLabel(slug, locale)}
                           </span>
@@ -613,11 +613,11 @@ export function LocalGuide({
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted">
                       {isStart(place.name) ? (
-                        <span className="font-semibold text-ink">{t.guideStartHere}</span>
+                        <span className="font-semibold text-text">{t.guideStartHere}</span>
                       ) : (
                         <span>
                           {d?.drive != null ? (
-                            <span className="rounded-full bg-wash-gold px-2.5 py-1 font-semibold text-ink">
+                            <span className="rounded-full bg-sand px-2.5 py-1 font-semibold text-text">
                               {t.guideDrive.replace("{n}", String(d.drive))}
                             </span>
                           ) : null}
@@ -645,7 +645,7 @@ export function LocalGuide({
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`${t.guideWebsiteOf.replace("{place}", place.name)}, ${t.newTab}`}
-                          className="underline underline-offset-2 transition-colors hover:text-ink print:hidden"
+                          className="underline underline-offset-2 transition-colors hover:text-text print:hidden"
                         >
                           {t.guideWebsite}
                         </a>
