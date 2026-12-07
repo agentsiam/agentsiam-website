@@ -15,6 +15,7 @@
 import {
   CLIENT_STATUSES,
   CONTACT_CHANNELS,
+  MAIN_CHANNELS,
   CONTACT_ROLES,
   CONTACT_STATUSES,
   DEAL_KINDS,
@@ -212,7 +213,7 @@ export const RENTER: RecordSpec = {
       title: "Next step",
       hint: NEXT_STEP_HINT,
       next: true,
-      keys: ["stage", "owner", "next_action", "next_action_date", "lost_reason"],
+      keys: ["stage", "owner", "main_channel", "next_action", "next_action_date", "lost_reason"],
     },
     { title: "Contact", keys: ["lead_id", "name", "contact_channel", "email", "line_id", "line_user_id"] },
     {
@@ -234,6 +235,13 @@ export const RENTER: RecordSpec = {
     { key: "name", label: "Name", kind: "text", required: true },
     { key: "stage", label: "Stage", kind: "select", options: RENTER_STAGES },
     { key: "owner", label: "Owned by", kind: "select", options: PEOPLE },
+    {
+      key: "main_channel",
+      label: "Main channel",
+      kind: "select",
+      options: MAIN_CHANNELS,
+      hint: "The one channel we use with them now. LINE (AgentSiam Admin) unless they cannot use it",
+    },
     { key: "contact_channel", label: "Contact channel", kind: "text", hint: "How they reached us" },
     EMAIL,
     LINE_ID,
@@ -272,7 +280,7 @@ export const OWNER: RecordSpec = {
       title: "Next step",
       hint: NEXT_STEP_HINT,
       next: true,
-      keys: ["stage", "assigned_to", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
+      keys: ["stage", "assigned_to", "main_channel", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
     {
       title: "Source",
@@ -314,6 +322,7 @@ export const OWNER: RecordSpec = {
     { key: "origin", label: "Source" },
     { key: "source", label: "Channel" },
     { key: "assigned_to", label: "Assigned to" },
+    { key: "main_channel", label: "Main channel" },
   ],
   fields: [
     { key: "lead_id", label: "Lead ID", kind: "text", readOnly: true },
@@ -352,11 +361,18 @@ export const OWNER: RecordSpec = {
     { key: "area", label: "Area", kind: "text" },
     { key: "units", label: "Units", kind: "number" },
     {
+      key: "main_channel",
+      label: "Main channel",
+      kind: "select",
+      options: MAIN_CHANNELS,
+      hint: "The one channel we use with them now. LINE (AgentSiam Admin) unless they cannot use it",
+    },
+    {
       key: "contact_channel",
-      label: "Contact channel",
+      label: "Other channels they have",
       kind: "multiselect",
       options: CONTACT_CHANNELS,
-      hint: "Every channel they use",
+      hint: "Every channel they have. The one we use is Main channel",
     },
     EMAIL,
     LINE_ID,

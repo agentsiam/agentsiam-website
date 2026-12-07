@@ -46,6 +46,16 @@ export function MineSwitch({
 }
 
 /** Who owns a record, for a row: the name, or "Unassigned" in red. */
+/** A lead's main channel, or a warning when nobody has set it: a lead nobody knows how to
+ * reach is as stuck as one nobody owns. */
+export function ChannelTag({ channel }: { channel: string }) {
+  return channel.trim() ? (
+    <span className="text-text">via {channel}</span>
+  ) : (
+    <span className="font-semibold text-deep-red">Main channel not set</span>
+  );
+}
+
 export function OwnerTag({ owner }: { owner: string }) {
   return owner.trim() ? (
     <span className="text-text">{owner}</span>

@@ -101,10 +101,27 @@ export type Shortlist = {
  * row carries both and the owner file leads.csv does. That gap is recorded in the README's
  * own section rather than papered over here.
  */
+/**
+ * The one channel AgentSiam uses with a lead now (Paul, 07/12/2026), against
+ * `contact_channel`, which lists every channel they have. "LINE (AgentSiam Admin)" is the
+ * AgentSiam Admin LINE account, a personal LINE account and not the LINE OA, and is the
+ * default; another only when the lead cannot or will not use it.
+ */
+export const MAIN_CHANNELS = [
+  "LINE (AgentSiam Admin)",
+  "LINE OA",
+  "WhatsApp",
+  "Facebook Messenger",
+  "phone",
+  "email",
+] as const;
+
 export type Lead = {
   lead_id: string;
   name: string;
   contact_channel: string;
+  /** One of MAIN_CHANNELS, or blank until someone knows. */
+  main_channel: string;
   source: string;
   received_date: string;
   dates_requested: string;
@@ -410,6 +427,8 @@ export type OwnerLead = {
   area: string;
   units: string;
   contact_channel: string;
+  /** One of MAIN_CHANNELS, or blank until someone knows. */
+  main_channel: string;
   contact_info: string;
   type: string;
   /** Optional, and kept out of `emptyOwnerLead`, so no form posts it unless it was typed. */
@@ -653,6 +672,7 @@ export function emptyOwnerLead(): OwnerLead {
     area: "",
     units: "",
     contact_channel: "",
+    main_channel: "",
     contact_info: "",
     type: "",
     origin: "",

@@ -9,7 +9,7 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { proseDates } from "@/lib/admin/dates";
 import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
-import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
 import { byDue, renterGaps } from "@/lib/admin/readiness";
 
 /**
@@ -141,6 +141,9 @@ export default async function AdminHome({
                   </td>
                   <td className="px-3 py-3 align-top">
                     <OwnerTag owner={lead.owner} />
+                    <div className="text-xs">
+                      <ChannelTag channel={lead.main_channel ?? ""} />
+                    </div>
                   </td>
                   <td className="px-3 py-3 align-top">
                     {candidates.length === 0 ? (

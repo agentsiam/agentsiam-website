@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { matchesFilters, RecordList } from "@/components/admin/record-list";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
-import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
 import { NextAction } from "@/components/admin/next-action";
 import { StagePill } from "@/components/admin/stage-pill";
 import { ViewTabs } from "@/components/admin/view-tabs";
@@ -131,6 +131,7 @@ export default async function OwnersPage({
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                 <StagePill stage={lead.stage} />
                 <OwnerTag owner={lead.assigned_to ?? ""} />
+                <ChannelTag channel={lead.main_channel ?? ""} />
               </div>
             </div>
             <div className="min-w-0 text-sm">

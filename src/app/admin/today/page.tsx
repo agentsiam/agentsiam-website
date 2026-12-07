@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { QuickReschedule } from "@/components/admin/reschedule";
 import { NextAction } from "@/components/admin/next-action";
-import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
@@ -78,7 +78,7 @@ function Row({
           {item.stage || "no stage"}
           {item.kind === "partner" ? null : (
             <>
-              , <OwnerTag owner={item.owner} />
+              , <OwnerTag owner={item.owner} />, <ChannelTag channel={item.channel} />
             </>
           )}
         </div>

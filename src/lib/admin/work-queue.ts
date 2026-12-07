@@ -28,7 +28,7 @@ import type { WorkItem, WorkKind } from "./work-order";
 function item(
   kind: WorkKind,
   row: { id: string; name: string; stage: string; next_action: string; next_action_date: string; received_date?: string },
-  extra: { owner?: string; lineUserId?: string; closed?: boolean },
+  extra: { owner?: string; channel?: string; lineUserId?: string; closed?: boolean },
   today: string,
 ): WorkItem {
   const closed = extra.closed ?? !isWorked(row);
@@ -48,6 +48,7 @@ function item(
     noStep: lacksNextStep(asLead, today),
     closed,
     owner: extra.owner ?? "",
+    channel: extra.channel ?? "",
     lineUserId: extra.lineUserId ?? "",
     received: isoDay(row.received_date) ?? "",
     isNew: kind !== "partner" && !closed && stageOf(row.stage) === "new",
@@ -76,12 +77,12 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "renter",
         { ...lead, id: lead.lead_id },
-        { owner: lead.owner, lineUserId: lead.line_user_id },
+        { owner: lead.owner, channel: lead.main_channel, lineUserId: lead.line_user_id },
         today,
       ),
     ),
     ...owners.map((lead) =>
-      item("owner", { ...lead, id: lead.lead_id }, { owner: lead.assigned_to, lineUserId: lead.line_user_id }, today),
+      item("owner", { ...lead, id: lead.lead_id }, { owner: lead.assigned_to, channel: lead.main_channel, lineUserId: lead.line_user_id }, today),
     ),
     ...partners.map((partner) =>
       item(
