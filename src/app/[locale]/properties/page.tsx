@@ -224,15 +224,6 @@ export default async function PropertiesPage({
         </h1>
         <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-body">{t.psSubhead}</p>
 
-        {/* The honest gap. A count of one reads as a search that failed unless the page says
-            plainly that one is what there is, and why. Same register as the "we do not
-            manage anywhere in {area} yet" panel on the destination pages. */}
-        <p className="mt-3 max-w-[52ch] text-[13px] leading-relaxed text-muted">
-          {t.psGapNote}{" "}
-          <Link href={href("/how-it-works")} className="underline underline-offset-4 hover:text-ink">
-            {t.psGapLink}
-          </Link>
-        </p>
 
         {chips.length > 0 ? (
           <p className="mt-3 text-[13px] text-muted">

@@ -638,9 +638,7 @@ export const zh: Dictionary = {
 
   // -- property search -----------------------------------------------------
   psEyebrow: "可入住的房源",
-  psSubhead: "在我们这里上线的清迈房源，附到市中心的真实距离。",
-  psGapNote: "目前上线的是一处房源，还有几处正在接手中。我们每次只接手一处，并且只接手能认真照管的房源。",
-  psGapLink: "您在清迈有房源吗？看看我们如何合作。",
+  psSubhead: "我们自营的房子，以及我们为您介绍房东的私人房屋。每一处都注明属于哪一种。",
   psClearAll: "全部清除",
   psGuestsN: "{n} 位客人",
   psCtaTitle: "没有找到合适的房源吗？",
@@ -1582,12 +1580,12 @@ export const zh: Dictionary = {
   psStaysSub: "选择最接近您行程的一种，您打开的每一处房源都会带上这些日期。",
   psStayCta: "按这些日期查看",
   psWhyTitle: "为什么通过AgentSiam预订",
-  psWhy1Title: "每次只接手一处",
-  psWhy1Body: "我们只接手能认真照管的房子，并用我们自己拍摄的照片展示。",
-  psWhy2Title: "本地团队，全程有人回复",
-  psWhy2Body: "我们亲自运营的整栋房屋，入住期间都由清迈本地团队回复您。",
-  psWhy3Title: "直接预订，没有平台加价",
-  psWhy3Body: "直接向我们预订，房价不含平台加价；入住前30天或更早取消可全额退款。",
+  psWhy1Title: "两种入住方式",
+  psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，我们会介绍您认识房东。",
+  psWhy2Title: "由真人回复",
+  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人回复，通常当天就有答复。",
+  psWhy3Title: "中间没有平台",
+  psWhy3Body: "直接向我们预订，或直接向房东租住。介绍服务不向您收取任何费用。",
 
   // -- /properties, the four guest segments from narrative-system.md section 4 ----
   psSegShortTitle: "度假或周末出游",
