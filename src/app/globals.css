@@ -319,6 +319,12 @@ button {
   .grad-blue {
     background: linear-gradient(178deg, #0100dd 0%, #0100dd 20%, #ffffff 62%);
   }
+  /* Guest-page tile wash, sampled from the reference Paul supplied on 07/12/2026 and kept
+     exactly as given: lemon at the top fading to a cool near-white that meets the guest
+     ground. Not a brand token; guest pages only, where objects keep real colours too. */
+  .grad-sun {
+    background: linear-gradient(180deg, #fef762 0%, #f8fafa 100%);
+  }
   .grad-sand {
     background: linear-gradient(178deg, #d9b16b 0%, #d9b16b 20%, #ffffff 62%);
   }
