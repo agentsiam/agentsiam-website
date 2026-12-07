@@ -46,8 +46,9 @@ import { Hl } from "@/components/hl";
  * Block order: hero with the four facts at a glance -> the homes, tiles and map -> four
  * answers short enough to be quoted whole -> the months, inconvenient part first -> the
  * areas -> the finding service, with its limit -> the visa and the tax rule -> who it suits
- * and who should think twice -> the FAQ carrying FAQPage markup -> limits and sources ->
- * links out -> the closing ask.
+ * and who should think twice -> the FAQ carrying FAQPage markup -> links out -> the closing
+ * ask. Each caveat sits in the section it qualifies and each source under the facts it
+ * supports, so the page ends on the ask rather than on what it does not settle.
  *
  * Three markup blocks, each describing something on the page: the breadcrumb, an Article
  * with the organisation as author and real dates, and the FAQ exactly as the accordion
@@ -83,6 +84,24 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
     locale,
     publishedIn: REMOTE_WORK.publishedIn,
   });
+}
+
+/** The sources for one section, in small type under its facts. */
+function SourceLine({ label, section }: { label: string; section: "air" | "visa" }) {
+  const sources = REMOTE_WORK.sources.filter((source) => source.section === section);
+  return (
+    <p className="mt-4 max-w-[680px] text-[13px] leading-relaxed text-muted">
+      {label}:{" "}
+      {sources.map((source, index) => (
+        <span key={source.url}>
+          {index > 0 ? "; " : null}
+          <a href={source.url} rel="noopener" target="_blank" className="underline hover:text-primary" lang="en">
+            {source.name}
+          </a>
+        </span>
+      ))}
+    </p>
+  );
 }
 
 function DataTable({ table }: { table: RemoteWorkTable }) {
@@ -336,6 +355,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
             </p>
           ))}
           <DataTable table={copy.air.table} />
+          <SourceLine label={copy.sourcesLabel} section="air" />
           <Link href={href("/journal/when-to-visit-chiang-mai")} className={TEXT_LINK}>
             {copy.air.link} →
           </Link>
@@ -389,6 +409,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
               {paragraph}
             </p>
           ))}
+          <SourceLine label={copy.sourcesLabel} section="visa" />
           <a href={EVISA_URL} rel="noopener" target="_blank" className={TEXT_LINK}>
             {copy.visa.link} ↗
           </a>
@@ -430,35 +451,6 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
         <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
           <h2 className={H2}>{copy.faqTitle}</h2>
           <Faq items={copy.faq} />
-        </section>
-
-        {/* shape: sources-block -- what the page does not settle, and where every figure
-            came from. */}
-        <section className="mx-auto max-w-(--container-prose) px-5 pt-14">
-          <div className="border-t border-hairline pt-8">
-            <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-              {copy.limitsTitle}
-            </h2>
-            <p className="mt-2.5 max-w-[680px] text-[14px] leading-relaxed text-muted">
-              {copy.limits}
-            </p>
-            <h3 className="mt-6 text-[14px] font-semibold text-text">{copy.sourcesTitle}</h3>
-            <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-muted">
-              {REMOTE_WORK.sources.map((source) => (
-                <li key={source.url}>
-                  <a
-                    href={source.url}
-                    rel="noopener"
-                    target="_blank"
-                    className="underline hover:text-primary"
-                    lang="en"
-                  >
-                    {source.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
 
         {/* shape: cross-link -- the way out, to the pages this one summarises. */}

@@ -70,9 +70,8 @@ export type RemoteWorkBody = {
   ask: { heading: string; body: string; primary: string; secondary: string };
   faqTitle: string;
   faq: { q: string; a: string }[];
-  limitsTitle: string;
-  limits: string;
-  sourcesTitle: string;
+  /** The label in front of the source links under the air and visa sections. */
+  sourcesLabel: string;
   relatedTitle: string;
   related: { label: string; path: string }[];
 };
@@ -84,7 +83,8 @@ export const REMOTE_WORK: {
   checkedOn: string;
   publishedIn: readonly Locale[];
   body: Partial<Record<Locale, RemoteWorkBody>>;
-  sources: { name: string; url: string }[];
+  /** Each source sits under the section whose facts it supports. */
+  sources: { name: string; url: string; section: "air" | "visa" }[];
 } = {
   path: "/chiang-mai-for-remote-work",
   datePublished: "2026-12-07",
@@ -157,7 +157,7 @@ export const REMOTE_WORK: {
               "Rain usually comes in afternoon bursts. Among the quietest months, with more homes to choose from.",
             ],
           ],
-          note: "Season boundaries move by a few weeks each year. The 2026 readings are instantaneous IQAir measurements on the dates given, not monthly averages.",
+          note: "Season boundaries move by a few weeks each year, and so does how bad the smoke gets. The 2026 readings are instantaneous IQAir measurements on the dates given, not monthly averages.",
         },
         link: "The full air-quality readings, by date",
       },
@@ -209,7 +209,7 @@ export const REMOTE_WORK: {
         heading: "The visa and the 180-day tax rule",
         body: [
           "Thailand's Destination Thailand Visa (DTV) has a workcation category for digital nomads, remote workers and freelancers. The Royal Thai Embassy in Washington lists it as valid for five years and asks for bank statements for the last three months each ending at no less than 500,000 THB. An extension of stay is arranged with the Immigration Bureau once you are in Thailand. Fees and the document list differ by embassy, so check the one you apply through.",
-          "Tax is a separate question from the visa. Thailand's Revenue Department treats anyone in the country for more than 180 days in a calendar year as a resident for tax purposes, so a long stay can make you one. We find and manage homes; we are not a visa or tax adviser. Take advice on your own position.",
+          "Tax is a separate question from the visa. Thailand's Revenue Department treats anyone in the country for more than 180 days in a calendar year as a resident for tax purposes, so a long stay can make you one. Take advice on your own position.",
         ],
         link: "Apply through the official Thai e-Visa site",
       },
@@ -266,10 +266,7 @@ export const REMOTE_WORK: {
           a: "Yes, ask. Choose the area in the request form, or say anywhere in Chiang Mai, and we tell you plainly if we cannot find a match.",
         },
       ],
-      limitsTitle: "What this page does not settle",
-      limits:
-        "Air-quality figures are instantaneous IQAir readings on the dates given, not monthly averages, and burning season varies in timing and severity each year. The visa facts are the Royal Thai Embassy in Washington's own wording, checked on the date above; other embassies' fees and document lists differ, and the official e-Visa site is the final word. We find and manage homes in Chiang Mai; we are not an air-quality authority, a visa agent or a tax adviser.",
-      sourcesTitle: "Sources",
+      sourcesLabel: "Sources",
       relatedTitle: "Read next",
       related: [
         { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
@@ -285,25 +282,25 @@ export const REMOTE_WORK: {
     {
       name: "Chiang Mai Air Quality Index and Thailand Air Pollution (IQAir)",
       url: "https://www.iqair.com/air-quality/thailand/chiang-mai/chiang-mai",
+      section: "air",
     },
     {
       name: "Chiang Mai among top 10 most polluted cities in the world, 27 March 2026 (IQAir)",
       url: "https://www.iqair.com/th-en/newsroom/chiang-mai-among-top-10-most-polluted-cities-in-the-world-3-27-2026",
+      section: "air",
     },
     {
       name: "Destination Thailand Visa (DTV) (Royal Thai Embassy, Washington D.C.)",
       url: "https://washingtondc.thaiembassy.org/en/page/dtv-visa",
-    },
-    {
-      name: "Thailand Electronic Visa, official application site",
-      url: "https://www.thaievisa.go.th",
+      section: "visa",
     },
     {
       name: "Personal Income Tax: taxable person (Revenue Department of Thailand)",
       url: "https://www.rd.go.th/english/6045.html",
+      section: "visa",
     },
   ],
 };
 
-/** The e-Visa link the visa section points at. One of the sources above, named once. */
+/** The e-Visa link the visa section ends on. Not repeated in the sources, which it would only echo. */
 export const EVISA_URL = "https://www.thaievisa.go.th";
