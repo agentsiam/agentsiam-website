@@ -1,4 +1,4 @@
-import { AREAS, CITY_CENTRE, DEFAULT_CITY, distanceKm } from "@/lib/areas";
+import { AREAS, DEFAULT_CITY, distanceToOldCityKm } from "@/lib/areas";
 import { PROPERTIES, type Property } from "@/lib/property";
 
 /**
@@ -254,7 +254,7 @@ export function loosestFilter(
   return best;
 }
 
-/** Straight-line distance from Tha Phae Gate, for the tile badge. */
+/** Distance to the Old City, for the tile badge and the map card. */
 export function distanceToCentre(property: Property): number {
-  return distanceKm(CITY_CENTRE, { lat: property.lat, lng: property.lng });
+  return distanceToOldCityKm({ lat: property.lat, lng: property.lng });
 }

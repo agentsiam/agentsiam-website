@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
-import { AREAS, CITY_CENTRE, distanceKm } from "@/lib/areas";
+import { AREAS, distanceToOldCityKm, oldCityDistanceLabel } from "@/lib/areas";
 import { areaGradient, guidePlacesInArea } from "@/lib/area-content";
 import { pickPhoto } from "@/lib/photos";
 import { propertiesInArea } from "@/lib/property";
@@ -74,7 +74,7 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
         {AREAS.map((area, index) => {
           const count = propertiesInArea(area.slug).length;
           const guideCount = guidePlacesInArea(area.slug).length;
-          const km = distanceKm(CITY_CENTRE, { lat: area.lat, lng: area.lng });
+          const km = distanceToOldCityKm({ lat: area.lat, lng: area.lng });
           const photo = pickPhoto("areas", `${area.slug}.`);
           return (
             <li key={area.slug}>
@@ -121,10 +121,7 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
                     {areaVibe(t, area)}
                   </p>
                   <p className="mt-4 text-[13px] text-muted">
-                    {t.areaKmFromGate.replace(
-                      "{n}",
-                      km < 10 ? km.toFixed(1) : String(Math.round(km)),
-                    )}
+                    {oldCityDistanceLabel(km, t)}
                   </p>
                   <p className="mt-1 text-[13px] text-muted">
                     {guideCount === 0

@@ -6,7 +6,7 @@ import { PropertyTile } from "@/components/property-tile";
 import { ResultsMap } from "@/components/results-map";
 import { fillCity, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
-import { AREAS, cityBySlug, DEFAULT_CITY } from "@/lib/areas";
+import { AREAS, cityBySlug, DEFAULT_CITY, oldCityDistanceLabel } from "@/lib/areas";
 import { stayNote, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
 import {
   activeFilters,
@@ -143,7 +143,7 @@ export default async function PropertiesPage({
         photoAlt: photo?.alt || property.title,
         subtitle: [
           propertyArea(property)?.name,
-          t.kmToCentre.replace("{n}", km < 10 ? km.toFixed(1) : String(Math.round(km))),
+          oldCityDistanceLabel(km, t),
         ]
           .filter(Boolean)
           .join(" · "),

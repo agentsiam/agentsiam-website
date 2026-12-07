@@ -139,15 +139,73 @@ export function areaBySlug(slug: string): Area | undefined {
   return AREAS.find((area) => area.slug === slug);
 }
 
-/** Tha Phae Gate. The handoff measures "distance to the centre" from here. */
-export const CITY_CENTRE = { lat: 18.7876, lng: 98.9931 };
+/**
+ * The Old City: the square inside the moat, corner to corner in order around it. Each point
+ * is the corner bastion as OpenStreetMap places it: Si Phum (north east), Katam (south east),
+ * Ku Hueang (south west) and Hua Lin (north west).
+ *
+ * Every distance the site shows is measured to this square, not to one gate: anywhere inside
+ * the moat is in the Old City, and a house 300 m from the moat is 0.3 km from it whichever
+ * side of the square it faces.
+ */
+const OLD_CITY_CORNERS = [
+  { lat: 18.79503, lng: 98.99364 },
+  { lat: 18.78142, lng: 98.99273 },
+  { lat: 18.78184, lng: 98.97812 },
+  { lat: 18.7953, lng: 98.9785 },
+] as const;
+
+/**
+ * Kilometres from a point to the nearest edge of the Old City, and 0 inside it.
+ *
+ * Worked on a flat projection centred on the square. Across the distances this site covers,
+ * out to Mae Rim, the error is metres, which the one decimal shown never reaches.
+ */
+export function distanceToOldCityKm(point: { lat: number; lng: number }): number {
+  const KM_PER_DEG_LAT = 110.574;
+  const kmPerDegLng = 111.32 * Math.cos((18.788 * Math.PI) / 180);
+  const toXY = (p: { lat: number; lng: number }) => ({
+    x: p.lng * kmPerDegLng,
+    y: p.lat * KM_PER_DEG_LAT,
+  });
+  const p = toXY(point);
+  const corners = OLD_CITY_CORNERS.map(toXY);
+
+  let inside = false;
+  let nearest = Infinity;
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i];
+    const b = corners[(i + 1) % corners.length];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside;
+    }
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const along = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    nearest = Math.min(nearest, Math.hypot(p.x - (a.x + along * dx), p.y - (a.y + along * dy)));
+  }
+  return inside ? 0 : nearest;
+}
+
+/**
+ * The words for a distance to the Old City: "In the Old City" inside the moat, otherwise
+ * "1.2 km from the Old City", one decimal under 10 km and whole kilometres from there. Never
+ * "0.0 km": anything outside the moat shows at least 0.1.
+ */
+export function oldCityDistanceLabel(
+  km: number,
+  t: { kmFromOldCity: string; inOldCity: string },
+): string {
+  if (km === 0) return t.inOldCity;
+  const n = km < 10 ? Math.max(km, 0.1).toFixed(1) : String(Math.round(km));
+  return t.kmFromOldCity.replace("{n}", n);
+}
 
 /**
  * Straight-line kilometres between two points.
  *
- * Deliberately the crow-flies figure, not a routed one. A tile badge saying "1.2 km to the
- * centre" is answering "roughly where is this", and pulling a routing service in to make
- * that one number slightly truer would be a network call per tile for no real gain.
+ * Deliberately the crow-flies figure, not a routed one: it answers "roughly where is this",
+ * and a routing service would be a network call per figure for no real gain.
  */
 export function distanceKm(
   from: { lat: number; lng: number },

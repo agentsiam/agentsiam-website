@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PropertyTile } from "@/components/property-tile";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, LOCALES, type Locale } from "@/i18n/config";
-import { AREAS, areaBySlug, CITY_CENTRE, distanceKm } from "@/lib/areas";
+import { AREAS, areaBySlug, distanceToOldCityKm, oldCityDistanceLabel } from "@/lib/areas";
 import {
   areaContent,
   areaGradient,
@@ -47,8 +47,9 @@ import { alt as ogAlt } from "./opengraph-image";
  * `areaUnsourcedFrom` under it, saying so.
  *
  * **The distance figure names its origin.** It used to read "2.9 km to centre", which gave
- * no point to measure from. It now names Tha Phae Gate, per CITY_CENTRE in areas.ts. How the
- * figure is measured is ours and stays off the page.
+ * no point to measure from. It is now the distance to the Old City, the square inside the
+ * moat, per `distanceToOldCityKm` in areas.ts. How the figure is measured is ours and stays
+ * off the page.
  *
  * The empty state is still the important part today. Seven of the eight areas have nothing
  * in them, and a page that just stopped would read as broken. So an empty area still says
@@ -92,7 +93,7 @@ export default async function AreaPage({
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale as Locale, path);
   const properties = propertiesInArea(area.slug);
-  const km = distanceKm(CITY_CENTRE, { lat: area.lat, lng: area.lng });
+  const km = distanceToOldCityKm({ lat: area.lat, lng: area.lng });
   const content = areaContent(area.slug);
   const guidePlaces = guidePlacesInArea(area.slug);
   const shown = guidePlaces.slice(0, GUIDE_PREVIEW);
@@ -110,7 +111,10 @@ export default async function AreaPage({
   const faq = content
     ? [
         { q: t.areaFaqWhatQ.replace("{area}", name), a: areaLine(t, content.what[0]) },
-        { q: t.areaFaqDistQ.replace("{area}", name), a: t.areaFaqDistA.replace("{n}", kmText) },
+        // Asking how far the Old City is from the Old City would be a question nobody asks.
+        ...(km === 0
+          ? []
+          : [{ q: t.areaFaqDistQ.replace("{area}", name), a: t.areaFaqDistA.replace("{n}", kmText) }]),
         {
           q: t.areaFaqSuitsQ.replace("{area}", name),
           a: [...content.suits, content.notFor].map((key) => areaLine(t, key)).join(join),
@@ -162,7 +166,7 @@ export default async function AreaPage({
         <IconChip name="pin" />
         <span>
           <span className="block text-[14px] font-semibold">
-            {t.areaKmFromGate.replace("{n}", kmText)}
+            {oldCityDistanceLabel(km, t)}
           </span>
         </span>
       </div>

@@ -297,7 +297,8 @@ export const en = {
   cardBedrooms: "{n} bedrooms",
   cardBath: "1 bath",
   cardBaths: "{n} baths",
-  kmToCentre: "{n} km to centre",
+  kmFromOldCity: "{n} km from the Old City",
+  inOldCity: "In the Old City",
   oneProperty: "1 place to stay",
   nProperties: "{n} places to stay",
   browseByArea: "Browse by neighbourhood",
@@ -646,9 +647,6 @@ export const en = {
   areaWhoNote: "Judgement rather than fact. This is how we answer a guest who asks us to choose between neighbourhoods.",
   // Shown on the three areas with no entries in the guide dataset. Marks the description above as general rather than checked.
   areaUnsourced: "This is a general overview; our guest guide does not yet cover this neighbourhood in detail. Contact us with any questions and we'll help where we can.",
-  // Distance figure with its origin named. CITY_CENTRE in areas.ts is Tha Phae Gate.
-  areaKmFromGate: "{n} km from Tha Phae Gate",
-  // The method behind the figure. distanceKm() is crow-flies on purpose.
   areaCloseTitle: "Not sure this is the right neighbourhood?",
   areaCloseBody: "Tell us who is travelling and what you want inside a ten minute walk. We will say which part of Chiang Mai fits, and we answer on the trip rather than on what we would rather fill.",
   areaCloseGuide: "Read the local guide",
@@ -1230,8 +1228,8 @@ export const en = {
   // Neighbourhood FAQ. Answers 1 to 3 reuse the page's own lines; {area} is the localised name.
   areaFaqTitle: "Questions guests ask about {area}",
   areaFaqWhatQ: "What is {area} like to stay in?",
-  areaFaqDistQ: "How far is {area} from Tha Phae Gate?",
-  areaFaqDistA: "{n} km from Tha Phae Gate.",
+  areaFaqDistQ: "How far is {area} from the Old City?",
+  areaFaqDistA: "{n} km from the Old City.",
   areaFaqSuitsQ: "Who is {area} a good fit for?",
   areaFaqMonthQ: "Can I rent a house in {area} by the month?",
   areaFaqMonthA: "Yes, ask. Send your dates, size and budget through our monthly request form, and we look for privately owned homes in {area} that fit. If we cannot find one, we tell you plainly.",
