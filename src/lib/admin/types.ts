@@ -135,6 +135,9 @@ export type Lead = {
   owner: string;
   next_action_date: string;
   lost_reason: string;
+  /** Dated lines, newest last, as an owner lead's history. Absent in a file whose header
+   * predates the column. */
+  history?: string;
   /** Blank, or absent in a file whose header predates the column. See LINE_USER_ID in records.ts. */
   line_user_id?: string;
   /** One address and one LINE ID, as they gave them (Paul, 06/12/2026). Optional for the same

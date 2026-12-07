@@ -581,15 +581,19 @@ the rest one tap away.
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
-renter lead opens on its edit page, because a next step is what the queue is for. Outside the
-queue, a renter lead's own page edits its next step in place: stage, who owns it, the next
-action and its date, and the lost reason, saved together under the same stage rule. An owner
-lead's Next step holds the "Add to history" box, so what happened and what happens next are
-one save, and the contact and the last three history lines follow it. A renter lead's page
+renter lead's page is laid out as an owner lead's is: main channel, where to reach them, when
+the enquiry came in and the houses offered in one row under the name, then the gaps, then the
+row as a form in its sections, Next step (with Main channel), Contact, What they need and
+Source, saved together under the same stage rule. Its old edit address forwards to it (Paul,
+07/12/2026). A lead's Next step, owner or renter, holds the "Add to history" box, so what
+happened and what happens next are one save, and the last three history lines follow it, after
+an owner lead's contact. A renter lead's page
 lists the houses offered to the renter, its shortlist: a pool house is added from a list,
 a house found elsewhere through the form, and either way its pool row records the lead in
 `offered_to`. Each pool house carries its owner messages, ask if it is free, the terms and
-the renter's details, folded under it. Paul replaced the ranked "top five" suggestions with
+the renter's details, folded under it. Below them, "Where this lead came from" reads the
+enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
+they offered, the language to reply in and the consent to pass it to an owner. Paul replaced the ranked "top five" suggestions with
 this on 07/12/2026: of the six renter enquiries before it, none was answered from a house
 already in the pool. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
@@ -874,8 +878,8 @@ dropped; a new lead whose name, ignoring case and punctuation, is already in the
 with the existing ids until `notADuplicate` says otherwise; and `dryRun` validates a write and
 answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
 lead's structured enquiry and refuse a contact handle exactly as the add form does.
-`historyEntry` is the owner pipeline's dated history line, on a new owner lead its first, and is
-kept to one line; a renter lead has no history column. `id` is text. The enquiry may be an object
+`historyEntry` is a lead's dated history line, owner or renter, on a new lead its first, and is
+kept to one line. `id` is text. The enquiry may be an object
 or JSON text; its known fields are checked by type, null meaning not known, and pets and smoking
 take only the form's words. GET answers `inquiry: null` with `inquiryProblem` when the enquiry
 file cannot be read. GET and PATCH answer 409 with `lines` when an ID is on two rows.

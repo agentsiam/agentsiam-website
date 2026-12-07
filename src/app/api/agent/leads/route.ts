@@ -73,7 +73,7 @@ export const dynamic = "force-dynamic";
  * `inquiry` (a new renter lead, the enquiry as one object or as that object in JSON text) and
  * `inquiryChanges` (an existing renter lead, an object of top-level fields) carry the
  * structured enquiry; both refuse contact handles and values of the wrong type.
- * `historyEntry` is the owner pipeline's dated history line, the first one when adding.
+ * `historyEntry` is a lead's dated history line, owner or renter, the first one when adding.
  *
  * A row is read by its id, so an id that two rows of the file carry is refused with both line
  * numbers rather than answered with the first. An enquiry file that cannot be read does not
@@ -330,14 +330,11 @@ export async function POST(request: Request) {
   const stageRule = isLead ? leadRowProblem(cleaned.changes, cleaned.changes) : null;
   if (stageRule) return refuse(stageRule, 400);
 
-  // An owner lead added with a history line starts its history with it. It used to be
-  // dropped without a word, and the add answered as if it had been kept.
+  // A lead added with a history line starts its history with it. It used to be dropped
+  // without a word, and the add answered as if it had been kept.
   const historyEntry = historyEntryOf(body);
   if (historyEntry instanceof NextResponse) return historyEntry;
-  if (historyEntry && which.kind === "renter") {
-    return refuse("A renter lead has no history column; put it in next_action instead.", 400);
-  }
-  if (historyEntry && which.kind === "owner") {
+  if (historyEntry && isLead) {
     cleaned.changes.history = appendHistory(cleaned.changes.history ?? "", historyLine(historyEntry, gated.who));
   }
 
@@ -478,8 +475,8 @@ export async function PATCH(request: Request) {
 
   const historyEntry = historyEntryOf(body);
   if (historyEntry instanceof NextResponse) return historyEntry;
-  if (historyEntry && which.kind !== "owner") {
-    return refuse("A renter lead has no history column; put it in next_action instead.", 400);
+  if (historyEntry && which.kind !== "owner" && which.kind !== "renter") {
+    return refuse(`A ${which.spec.one} has no history column; put it in notes instead.`, 400);
   }
   // Null is a tool sending the key with nothing in it, as for the other fields.
   const inquiryChanges = body.inquiryChanges ?? undefined;
@@ -575,7 +572,7 @@ export async function PATCH(request: Request) {
         which.kind === "contact"
           ? await updateContact(id, changed, gated.who, { notADuplicate: body.notADuplicate === true })
           : which.kind === "renter"
-          ? await updateLead(id, changed, gated.who, { check })
+          ? await updateLead(id, changed, gated.who, { check }, historyEntry)
           : which.kind === "owner"
             ? await updateOwnerLead(id, changed, gated.who, historyEntry, { check })
             : await updateProperty(id, changed, gated.who);
