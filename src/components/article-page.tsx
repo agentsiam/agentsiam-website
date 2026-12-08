@@ -129,13 +129,12 @@ export function ArticlePage({
           {copy.standfirst}
         </p>
 
+        {/* The date alone, as a magazine prints it. A "checked on" stamp read as an audit
+            trail rather than as a piece of writing; the sources at the foot do that job. */}
         <p className="mt-4 text-[13px] text-muted">
-          {t.articlePublishedOn}{" "}
-          <time dateTime={article.datePublished}>{localeDate(locale, article.datePublished)}</time>
-          {/* Thai runs sentences on with a space and Chinese closes with a full-width
-              stop. A Latin ". " here printed "2026年11月9日. 所有数据" on the Chinese page. */}
-          {locale === "zh" ? "。" : locale === "th" ? " " : ". "}
-          {t.articleCheckedOn.replace("{date}", localeDate(locale, article.checkedOn))}
+          <time dateTime={article.dateModified ?? article.datePublished}>
+            {localeDate(locale, article.dateModified ?? article.datePublished)}
+          </time>
         </p>
 
         {/* The hub card's frame, carried onto the piece so it does not open on bare text.
@@ -285,17 +284,19 @@ export function ArticlePage({
           </div>
         </section>
 
+        {/* One quiet block at the foot: a plain line on what to check for yourself, then
+            the sources. A heading announcing what the piece "does not settle" made the
+            article sound as if it were defending itself. */}
         <section className="mt-14 border-t border-hairline pt-8">
           <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.articleLimitsTitle}
+            {t.articleSourcesTitle}
           </h2>
-          <p className="mt-2.5 max-w-[640px] text-[14px] leading-relaxed text-muted">
+          <p className="mt-2.5 max-w-[65ch] text-[14px] leading-relaxed text-muted">
             {copy.limits}
           </p>
           {article.sources.length > 0 && (
             <>
-              <h3 className="mt-6 text-[14px] font-semibold text-text">{t.articleSourcesTitle}</h3>
-              <ul className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-muted">
+              <ul className="mt-4 space-y-1.5 text-[14px] leading-relaxed text-muted">
                 {article.sources.map((source) => (
                   <li key={source.url}>
                     <a

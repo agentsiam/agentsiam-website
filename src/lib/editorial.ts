@@ -220,7 +220,11 @@ export type ArticleBody = {
   sections: ArticleSection[];
   /** Rendered as an accordion and published as FAQPage markup. The two must agree. */
   faq: { q: string; a: string }[];
-  /** What the piece does not settle. There is no article without a limit. */
+  /**
+   * One or two plain sentences at the foot, above the sources: what a reader should check
+   * for themselves before acting on the piece. Written to the reader, never about the
+   * piece's method, and never defensive.
+   */
   limits: string;
   /** Internal links out. An article that sends nobody anywhere earns its keep once. */
   related: { label: string; path: string }[];
@@ -1073,7 +1077,7 @@ const WHERE_TO_STAY: Article = {
       metaDesc:
         "Which Chiang Mai neighbourhood suits a long stay: Nimman, Santitham, the Old City and Chang Khlan compared on work, food, noise and getting around.",
       standfirst:
-        "Most guides answer this question with Nimman and stop. Nimman is a good answer for some people and an expensive habit for others, and the right neighbourhood depends less on the area than on what your ordinary weekday looks like. Here are the four central areas people actually choose between, with the trade each one asks you to make.",
+        "Ask where to stay and the usual answer is Nimman. Nimman is a good answer for some people and an expensive habit for others, and the right neighbourhood depends less on the area than on what your ordinary weekday looks like. Here are the four central areas people actually choose between, with the trade each one asks you to make.",
       answers: [
         {
           q: "For working from cafés and co-working",
@@ -1120,7 +1124,7 @@ const WHERE_TO_STAY: Article = {
         {
           heading: "Chang Khlan, between the Old City and the river",
           body: [
-            "The strip between the south east corner of the Old City and the Ping, built around the Night Bazaar. Behind the bazaar it turns residential fast: lanes of houses, the wet market at Kad Kom, small kitchens that open at six in the morning, and the reopened Khlong Mae Kha canal walkway. This is where we manage houses ourselves, so it is the part of Chiang Mai we know best, and we say so because it colours this paragraph. The trade: Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
+            "The strip between the south east corner of the Old City and the Ping, built around the Night Bazaar. Behind the bazaar it turns residential fast: lanes of houses, the wet market at Kad Kom, small kitchens that open at six in the morning, and the reopened Khlong Mae Kha canal walkway. We manage houses here ourselves, so it is the part of Chiang Mai we know best. The trade: Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
           ],
           table: {
             title: "The four areas side by side",
@@ -1181,7 +1185,7 @@ const WHERE_TO_STAY: Article = {
         },
       ],
       limits:
-        "These descriptions come from the neighbourhoods as we know them and from our own area pages. We manage houses in Chang Khlan, so we know that area in more detail than the other three. Rents move with the season and the home, so this piece quotes none.",
+        "Rents change with the season and the house, so there are no prices here. Tell us your dates and we will tell you what is available.",
       related: [
         { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
@@ -1239,7 +1243,7 @@ const NOMAD_COMMUNITY: Article = {
           heading: "Is Chiang Mai still a digital nomad hub in 2026?",
           body: [
             "Every year someone writes that Chiang Mai has lost its pull, and every year the rankings disagree. In January 2026 the members of Nomads.com, the largest community site for remote workers, voted it the second most popular city in the world, behind Bangkok and ahead of Melbourne, Tokyo and Buenos Aires. In May 2026 Forbes included it among eight cities for nomads and creators, alongside Lisbon, Medellín and Mexico City.",
-            "A caution on those numbers. A ranking is a vote or an editor's list, not a head count, and no public source publishes how many remote workers live in Chiang Mai. We quote none, because any figure you read is an estimate.",
+            "Rankings are a popularity vote, not a census, and nobody publishes how many remote workers actually live here. You will feel it anyway: a weekday morning in a Nimman café is a room full of laptops.",
           ],
         },
         {
@@ -1288,7 +1292,7 @@ const NOMAD_COMMUNITY: Article = {
                 "Meeting a lot of people quickly",
               ],
             ],
-            note: "Meetups come and go with their hosts. Check the listings the week you arrive rather than relying on a name from a guide, this one included.",
+            note: "Meetups come and go with whoever runs them, so look at what is on the week you arrive.",
           },
         },
         {
@@ -1340,7 +1344,7 @@ const NOMAD_COMMUNITY: Article = {
         },
       ],
       limits:
-        "The rankings above are a member vote and an editorial list, not counts, and no public source publishes how many remote workers live in Chiang Mai. Event dates are as their organisers published them on the date this piece was checked, and meetups change with their hosts, so check the listings the week you arrive. We find and manage homes in Chiang Mai; we are not part of any nomad organisation or event named here.",
+        "Event dates are as the organisers listed them in December 2026. Meetups change with the people who run them, so check before you plan a week around one.",
       related: [
         { label: "Where to stay in Chiang Mai for a month or more", path: "/journal/where-to-stay-in-chiang-mai" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },

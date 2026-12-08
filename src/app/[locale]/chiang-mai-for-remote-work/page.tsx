@@ -263,12 +263,9 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
         </section>
 
         <p className="mx-auto mt-5 max-w-(--container-prose) px-5 text-[13px] text-muted">
-          {t.articlePublishedOn}{" "}
           <time dateTime={REMOTE_WORK.datePublished}>
             {localeDate(locale, REMOTE_WORK.datePublished)}
           </time>
-          {locale === "zh" ? "。" : locale === "th" ? " " : ". "}
-          {t.articleCheckedOn.replace("{date}", localeDate(locale, REMOTE_WORK.checkedOn))}
         </p>
 
         {/* shape: property-grid -- the homes, as /properties shows them: tiles left, the map

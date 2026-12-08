@@ -1224,10 +1224,7 @@ export const th: Dictionary = {
   // -- Editorial chrome, rendered around an article in the reader's own language ----
   articleFaqTitle: "คำถามที่พบบ่อย",
   articleReadNext: "อ่านต่อ",
-  articleLimitsTitle: "สิ่งที่บทความนี้ยังไม่ได้ข้อสรุป",
   articleSourcesTitle: "แหล่งข้อมูล",
-  articlePublishedOn: "เผยแพร่เมื่อ",
-  articleCheckedOn: "ตรวจสอบตัวเลขทั้งหมดเมื่อ {date}",
   articleOutletEyebrow: "เผยแพร่โดย AgentSiam เชียงใหม่",
   articleOtherHost: "ท่านมีบ้านในเชียงใหม่ที่ต้องการปล่อยเช่าหรือไม่",
   articleOtherJournal: "กำลังวางแผนเข้าพักในเชียงใหม่ ไม่ใช่ปล่อยเช่าใช่หรือไม่",

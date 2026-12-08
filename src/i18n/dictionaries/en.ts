@@ -1392,11 +1392,7 @@ export const en = {
   // The two editorial outlets. Chrome is localised even where a piece is not, because the frame around a page is navigation and navigation is always translated.
   articleFaqTitle: "Questions people ask",
   articleReadNext: "Read next",
-  articleLimitsTitle: "What this does not settle",
   articleSourcesTitle: "Sources",
-  articlePublishedOn: "Published",
-  // Carries {date}, the date every figure in the piece was last checked.
-  articleCheckedOn: "Every figure checked {date}.",
   articleOutletEyebrow: "Published by AgentSiam, Chiang Mai",
   // Shown on the guest journal, pointing an owner at the owner outlet. Owner register: ท่าน.
   articleOtherHost: "Own a property in Chiang Mai rather than visiting?",
