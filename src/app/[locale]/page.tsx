@@ -19,8 +19,7 @@ import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
-import heroLandscape from "@/photos/_hero/house_garden_hero_wide.jpg";
-import heroPortrait from "@/photos/_hero/house_garden_hero_portrait.jpg";
+import heroLandscape from "@/photos/_hero/host_welcome_hero.jpg";
 import longStayBackdrop from "@/photos/_panels/long-stay-house-at-dusk.webp";
 import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-dusk-portrait.webp";
 import {
@@ -152,55 +151,31 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   // capped at the 2560 long edge the re-encoder uses and at the same quality, so it has
   // nothing to do with them either way.
   //
+  // Paul, 08/12/2026: the host receiving a visitor at her open front door, because the hero
+  // should read as a welcome. Generated with Higgsfield Soul 2.0 from the host character in
+  // brand-character.md, in her early thirties, and picked by Paul from six at the live layout.
+  //
   // There is no flat ink panel fallback any more, and losing it is the point of the static
   // import. A missing file now fails the build and names itself, which is louder and safer
   // than a hero that quietly serves a blue and gold panel nobody notices for a month.
 
-  // Art direction. The panel's height is set by the text stack, so at 375 it is a 0.34 ratio
-  // box, and object-fit cover on a landscape frame keeps only a narrow column of its width at
-  // that shape, whatever the frame is of. Phones get the 9:16 band and the wide frame is held
-  // back for 900px and up, where the panel is wide enough to carry it. Both were cut and encoded
-  // before they reached the repo, so nothing in the build crops them:
-  // scripts/crop-hero-portrait.mjs cut the living-room portrait these replace and no longer
-  // feeds this page.
+  // Art direction. One 16:9 frame serves both layouts.
   //
-  // The wide frame is 2048x1152, a two-storey house across its own lawn and pool, and it is
-  // composed for this panel rather than cropped into it. The panel shows the photograph in
-  // exactly one place: the text column takes x 48 to 688 and the three cards take y 341 to
-  // 513, so the only clear window at 1440 is the right half between y 52 and 341, which lands
-  // on the frame's right half between 18% and 55% down. The house's roof and upper storey sit
-  // there. An interior cannot: it puts its subject on the floor, which is the part the cards
-  // cover, which is why the frame before this one read as a wall and the top of a window.
+  // At 900px and up it sits behind the whole panel. The only clear window there is the right
+  // half above the cards, so `object-[50%_100%]` anchors the frame's foot to the panel's foot,
+  // which lifts the host as high as the file allows: head to hips clear of the cards at 1440.
   //
-  // At 1152 and up the panel is wider than 16:9, so cover scales the frame to the panel's
-  // width and crops a quarter of its height, and `object-[50%_42%]` is what decides which
-  // quarter: it keeps the roofline clear of the top edge and lets the pool go. Below 1152 the
-  // panel is taller than the frame and the crop turns horizontal instead, holding the full
-  // height and taking the middle two thirds of the width.
+  // Below 900px the photograph gets a band of its own, 220px across the top of the panel, and
+  // the copy and cards sit on plain ink beneath it. Before this the phone panel covered the
+  // frame with the copy and three opaque cards and left only gutters, so a person in the frame
+  // could not be seen at all on a phone (Paul, 08/12/2026, choosing the band over leaving the
+  // phone as texture). On the band the frame is zoomed 2.1x about 60% 40%, so she fills it and the visitor is
+  // half a head at the left edge (Paul, 08/12/2026).
   //
-  // The phone frame is the same photograph, cut to 9:16 at 507x902 from x 1376 and y 250 of
-  // the wide one, so both devices now show the same house. The sky is cut out of the file on
-  // purpose and this is the reason: a 9:16 frame is wider than the phone panel's 0.329, so
-  // cover scales it to the panel's height and crops its width, and the vertical anchor does
-  // nothing at all. Moving the house up the panel is something only the crop can do. Left
-  // full height, the top 40% of the frame is sky, it lands behind the headline under 0.74 to
-  // 0.66 of ink, and it flattens to grey.
-  //
-  // What it cannot do is make the photograph legible on a phone, and nothing at this layer
-  // can. The panel there is 335x1019: the copy covers y 48 to 397 over that ink, the three
-  // cards cover y 433 to 971 and are opaque, and what is left is three bands under 50px and
-  // two 24px gutters. The frame is atmosphere at that width, which is what the lantern band
-  // it replaces was good at and what a daylight house is worse at. Showing the house on a
-  // phone means giving the photograph a band of its own, which is a layout decision.
-  //
-  // One <picture> built from getImageProps rather than two <Image> elements, because a
-  // hidden <img> is still fetched and two components would mean two hero downloads. The cost
-  // is the blur placeholder, which this API cannot carry (next/image docs, getImageProps);
-  // the panel's own bg-ink stands in as the ground, so the photo still resolves over brand
-  // ink rather than over white.
+  // getImageProps rather than <Image>, because the panel's own bg-ink stands in as the ground
+  // and the blur placeholder is not wanted (next/image docs, getImageProps).
   const heroImage = { alt: "", sizes: "(min-width: 1440px) 1400px, 100vw", priority: true };
   const heroWide = getImageProps({ ...heroImage, src: heroLandscape }).props;
-  const heroTall = getImageProps({ ...heroImage, src: heroPortrait }).props;
   // The three checkable facts in the long-stay block. The internet line is the plan speed,
   // 500 Mbps fibre at all three houses, recorded in each property profile (Paul, 07/11/2026);
   // it is worded as the plan, not as a measured result.
@@ -270,19 +245,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              headline, while the panel grows with the viewport. A percentage gradient slides
              out from under the text as the panel narrows; a px one does not.
 
-             Below 900px that scrim turns vertical after all, because the layout does. The
-             copy stacks across the full panel width with the three cards beneath it, so
-             there is no text column for a horizontal scrim to hold and its clear right end
-             lands under the headline instead.
-
-             The vertical scrim held 0.90 and 0.88 across the text block, tuned to carry
-             white type over the white living-room wall that used to sit behind the copy in
-             the portrait crop. Those values crush a night frame: the lanterns go to near
-             black and nothing of the photograph reads on a phone at all, which is the flat
-             panel again by another route. So 0.74 and 0.66 across the text block, releasing
-             to 0.34 and a floor of 0.14, which lets the lanterns read in the gutters beside
-             the three cards. The cards are opaque and cover the lower two thirds of the
-             panel, so those gutters are the only place on a phone the photograph is visible.
+             Below 900px there is no scrim. The photograph is a band above the copy and the
+             copy sits on plain ink, so nothing needs one. The vertical scrim that used to hold
+             the phone copy over the photograph went with that change on 08/12/2026.
 
              Neither scrim is a trade against legibility, and both were measured per glyph
              on the running site, sampling only the pixels a glyph actually covers rather
@@ -328,18 +293,18 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              before the headline is noise rather than information. */}
       <section className="px-5">
         <div className="relative mx-auto mt-4 max-w-(--container-chrome) overflow-hidden rounded-panel bg-black px-6 py-12 sm:px-12 sm:py-13">
-          <picture className="absolute inset-0">
-            <source media="(min-width: 900px)" srcSet={heroWide.srcSet} />
+          <div className="relative -mx-6 -mt-12 mb-8 h-[220px] overflow-hidden sm:-mx-12 sm:-mt-13 min-[900px]:absolute min-[900px]:inset-0 min-[900px]:m-0 min-[900px]:h-auto">
+            {/* eslint-disable-next-line @next/next/no-img-element -- props come from getImageProps, so the file is still optimised */}
             <img
-              {...heroTall}
+              {...heroWide}
               alt=""
               aria-hidden="true"
-              className="h-full w-full object-cover object-[50%_50%] min-[900px]:object-[50%_42%]"
+              className="h-full w-full origin-[60%_40%] scale-[2.1] object-cover object-[60%_40%] min-[900px]:scale-100 min-[900px]:object-[50%_100%]"
             />
-          </picture>
+          </div>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.74)_0%,rgba(10,10,10,0.66)_40%,rgba(10,10,10,0.34)_62%,rgba(10,10,10,0.14)_100%)] min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0px,rgba(10,10,10,0.84)_300px,rgba(10,10,10,0.72)_520px,rgba(10,10,10,0.10)_800px,rgba(10,10,10,0.06)_100%)]"
+            className="absolute inset-0 hidden min-[900px]:block min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.88)_0px,rgba(10,10,10,0.84)_300px,rgba(10,10,10,0.72)_520px,rgba(10,10,10,0.10)_800px,rgba(10,10,10,0.06)_100%)]"
           />
 
           <div className="relative min-[900px]:max-w-[min(640px,calc(58%-24px))]">
@@ -359,22 +324,29 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
           {/* Three choices rather than one search bar. White cards on the scrim so the
               photograph still reads between them; each is one link, so the whole card is
-              the target on a phone. */}
+              the target.
+
+              Below 900px each card is a button carrying its title alone. Paul, 08/12/2026:
+              three stacked cards of body copy were too long and unactionable on a phone, so
+              there the body and the call to action are hidden and the title is the label. */}
           <ul className="relative mt-8 grid gap-3 min-[900px]:grid-cols-3">
             {choices.map((choice) => (
               <li key={choice.key}>
                 <TrackedLink
                   href={choice.href}
                   event={choice.event}
-                  className="group flex h-full flex-col gap-1.5 rounded-box bg-white/95 px-5.5 py-5 text-text transition-colors hover:bg-white"
+                  className="group flex h-full items-center justify-between gap-1.5 rounded-box bg-white/95 px-5 py-3.5 text-text transition-colors hover:bg-white min-[900px]:flex-col min-[900px]:items-stretch min-[900px]:justify-start min-[900px]:px-5.5 min-[900px]:py-5"
                 >
                   <span className="font-display text-[17px] font-bold tracking-[-0.015em]">
                     {choice.title}
                   </span>
-                  <span className="text-[13.5px] leading-relaxed text-body">
+                  <span aria-hidden="true" className="text-[17px] font-semibold min-[900px]:hidden">
+                    →
+                  </span>
+                  <span className="hidden text-[13.5px] leading-relaxed text-body min-[900px]:block">
                     {choice.body}
                   </span>
-                  <span className="mt-auto pt-2 text-[13.5px] font-semibold text-primary underline-offset-4 group-hover:underline">
+                  <span className="mt-auto hidden pt-2 text-[13.5px] font-semibold text-primary underline-offset-4 group-hover:underline min-[900px]:block">
                     {choice.cta} →
                   </span>
                 </TrackedLink>
