@@ -171,6 +171,12 @@ export type ArticleSection = {
   body: string[];
   /** Rendered after this section's paragraphs, where the section is what sets it up. */
   table?: ArticleTable;
+  /**
+   * One sentence from the section, set large after its paragraphs. A hook for a reader
+   * skimming the headings, so it restates the section's point rather than adding a fact.
+   * Use one every two or three sections, never on every one.
+   */
+  pull?: string;
 };
 
 export type ArticleTable = {
@@ -1185,8 +1191,186 @@ const WHERE_TO_STAY: Article = {
   sources: [],
 };
 
+const NOMAD_COMMUNITY: Article = {
+  slug: "digital-nomad-community-chiang-mai",
+  outlet: "journal",
+  datePublished: "2026-12-08",
+  checkedOn: "2026-12-08",
+  // English first and, until the Thai and Chinese are written in one pass (R9), English only.
+  publishedIn: ["en"],
+  // Charoen Mueang Road in Wat Ket: the area the province's remote-worker pilot is centred on.
+  image: { set: "areas", file: "wat-ket." },
+  body: {
+    en: {
+      topic: "Community",
+      title: "What the digital nomad community in Chiang Mai is actually like",
+      metaTitle: "Chiang Mai digital nomad community: meetups, events, friends",
+      metaDesc:
+        "What the remote-work community in Chiang Mai is like: where people meet, Nomad Summit in January, language exchanges, and how to stop working alone.",
+      standfirst:
+        "Chiang Mai built its name on community as much as on rent. The question people now ask before they come is whether that community is still there, and how someone who arrives knowing nobody finds a way into it. It is there. It is spread across more places than it used to be, and it rewards turning up to the same thing twice.",
+      answers: [
+        {
+          q: "Is there still a nomad community here?",
+          a: "Yes. In January 2026 members of Nomads.com voted Chiang Mai the second most popular city in the world for digital nomads, behind Bangkok, and in May 2026 Forbes included it in its list of cities for nomads and creators.",
+        },
+        {
+          q: "Where do people meet?",
+          a: "At co-working spaces, at meetups listed on Meetup and Nomads.com, at language exchanges, and through Facebook and LINE groups. Co-working is the easiest first step, because the people beside you are there again tomorrow.",
+        },
+        {
+          q: "The one date to know",
+          a: "Nomad Summit, every January. The 2027 edition runs from 15 to 24 January: a conference, then a week of side events that attendees organise themselves.",
+        },
+        {
+          q: "How long it takes to feel part of it",
+          a: "A week lets you sample it. A month lets you join it, because the regular meetups come round more than once and the faces start to repeat.",
+        },
+      ],
+      sections: [
+        {
+          heading: "Is Chiang Mai still a digital nomad hub in 2026?",
+          body: [
+            "Every year someone writes that Chiang Mai has lost its pull, and every year the rankings disagree. In January 2026 the members of Nomads.com, the largest community site for remote workers, voted it the second most popular city in the world, behind Bangkok and ahead of Melbourne, Tokyo and Buenos Aires. In May 2026 Forbes included it among eight cities for nomads and creators, alongside Lisbon, Medellín and Mexico City.",
+            "A caution on those numbers. A ranking is a vote or an editor's list, not a head count, and no public source publishes how many remote workers live in Chiang Mai. We quote none, because any figure you read is an estimate.",
+          ],
+        },
+        {
+          heading: "Who you will meet",
+          body: [
+            "The community is wider than people with laptops. Chiang Mai has a long-settled expat population with its own clubs, among them the non-profit Chiang Mai Expats Club, whose motto is expats helping expats. Chiang Mai University sits beside Nimman, so the cafés where remote workers sit are also where students revise. Thai designers, founders and makers run events of their own, and the better meetups mix all of these rather than keeping foreigners in one room.",
+            "Expect a range of ages and of plans. Some people are here for a season between other cities; others came for a season years ago and stayed. Both are useful to know: the first for company, the second for which clinic, which mechanic and which landlord.",
+          ],
+          pull: "The people you meet once are pleasant. The people you meet three times become friends.",
+        },
+        {
+          heading: "Where people actually meet",
+          body: [
+            "There is no single club to join. The community is a set of overlapping circles, and each one is a different way in.",
+          ],
+          table: {
+            title: "Five ways in",
+            head: ["Way in", "What it is", "Best for"],
+            rows: [
+              [
+                "Co-working",
+                "A desk among people who are there every weekday. Many spaces run lunches, talks or a weekly social.",
+                "Your first week, and meeting people in your own line of work",
+              ],
+              [
+                "Meetups",
+                "Dinners, coffees and hikes posted on Meetup and Nomads.com by whoever is hosting that month.",
+                "Meeting people outside your field",
+              ],
+              [
+                "Language exchanges",
+                "Your English, or another language, for someone's Thai, over coffee or in a garden on a weekend.",
+                "Meeting Thai people, not only other foreigners",
+              ],
+              [
+                "Expat clubs",
+                "Monthly meetings and a regular Saturday breakfast, run by and for long-term residents.",
+                "Long stays, and practical answers about living here",
+              ],
+              [
+                "Nomad Summit",
+                "A conference each January, followed by a week of events run by the people attending.",
+                "Meeting a lot of people quickly",
+              ],
+            ],
+            note: "Meetups come and go with their hosts. Check the listings the week you arrive rather than relying on a name from a guide, this one included.",
+          },
+        },
+        {
+          heading: "Nomad Summit: the one fixed date in the calendar",
+          body: [
+            "Nomad Summit has run in Chiang Mai every January for over a decade. In 2026 it held two days of talks and panels on 17 and 18 January, after a welcome evening on the 16th, and then handed the following week to the people attending: workshops, co-working days, hikes, dinners and parties, each organised by whoever proposed it. Time Out Chiang Mai described the network it leaves behind as one that often outlasts the event.",
+            "The organisers list the 2027 edition for 15 to 24 January 2027. January is already Chiang Mai's busiest month, so if you plan to come for the summit, book where you will stay early.",
+          ],
+        },
+        {
+          heading: "The city is now backing it",
+          body: [
+            "In January 2026 the province set up a task force with government agencies, private partners and civil society to develop a creative district for remote workers. The pilot is centred on San Pa Koi and Wat Ket, east of the river, and aims at work-friendly infrastructure, learning opportunities and exchange between visiting remote workers and the people who live there.",
+            "It is too early to say what that will change on an ordinary weekday. It does tell you that remote workers are now something the city plans for rather than simply tolerates.",
+          ],
+          pull: "Remote workers are now something the city plans for, not simply tolerates.",
+        },
+        {
+          heading: "How to get into it in your first month",
+          body: [
+            "Pick one co-working space or one café in your first week and go every day. Being a familiar face is most of it.",
+            "Say yes to the first two invitations, even the ones that do not sound like you. The hike you nearly skipped is where you meet the person who invites you to everything else.",
+            "Book one language exchange. It is the quickest way to meet Thai people on equal terms, and twenty words of Thai change how the city treats you.",
+            "Join the Facebook and LINE groups before you land, so you arrive with the week's events already in front of you.",
+            "Live somewhere you can walk to it. Nimman, Santitham and Wat Ket put cafés, co-working and evening meetups within a short walk. A garden house in Hang Dong or Mae Rim is a better place to work in peace and a harder place to drop in on a Tuesday dinner. Both are good choices; they are different months.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "Is it easy to make friends in Chiang Mai as a digital nomad?",
+          a: "Easier than in many cities, because so many events are open to anyone who turns up. The people who settle in fastest go back to the same co-working space, meetup or language exchange each week, so that faces repeat.",
+        },
+        {
+          q: "Where do digital nomads meet in Chiang Mai?",
+          a: "At co-working spaces, at meetups listed on Meetup and Nomads.com, at language exchanges, at expat clubs, and every January at Nomad Summit and the week of events after it.",
+        },
+        {
+          q: "When is Nomad Summit 2027 in Chiang Mai?",
+          a: "The organisers list it for 15 to 24 January 2027: a conference followed by a week of community events run by attendees. Check nomadsummit.com for the programme and tickets.",
+        },
+        {
+          q: "Do I need to speak Thai to join the community?",
+          a: "No. Meetups and co-working run in English. A few words of Thai, and a language exchange or two, open the city beyond the foreign community.",
+        },
+        {
+          q: "Which area of Chiang Mai is best for meeting other remote workers?",
+          a: "Nimman and Wat Ket, where co-working spaces, cafés and evening meetups are within walking distance. Santitham, next to Nimman, gives you the same reach at a lower daily cost.",
+        },
+      ],
+      limits:
+        "The rankings above are a member vote and an editorial list, not counts, and no public source publishes how many remote workers live in Chiang Mai. Event dates are as their organisers published them on the date this piece was checked, and meetups change with their hosts, so check the listings the week you arrive. We find and manage homes in Chiang Mai; we are not part of any nomad organisation or event named here.",
+      related: [
+        { label: "Where to stay in Chiang Mai for a month or more", path: "/journal/where-to-stay-in-chiang-mai" },
+        { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
+        { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
+        { label: "When to come to Chiang Mai", path: "/journal/when-to-visit-chiang-mai" },
+        { label: "Wat Ket", path: "/destinations/wat-ket" },
+        { label: "Nimman", path: "/destinations/nimman" },
+      ],
+    },
+  },
+  sources: [
+    {
+      name: "Khaosod English, Bangkok tops global digital nomad rankings, Chiang Mai 2nd, 15 January 2026",
+      url: "https://www.khaosodenglish.com/news/2026/01/15/bangkok-tops-global-digital-nomad-rankings-chiang-mai-2nd/",
+    },
+    {
+      name: "Chiang Mai CityLife, Chiang Mai named one of the world's top 8 cities for digital nomads and creators by Forbes, 27 May 2026",
+      url: "https://www.chiangmaicitylife.com/citynews/general/chiang-mai-named-one-of-the-worlds-top-8-cities-for-digital-nomads-and-creators-by-forbes/",
+    },
+    {
+      name: "Chiang Mai CityLife, Chiang Mai tops the digital nomad charts, 15 January 2026",
+      url: "https://www.chiangmaicitylife.com/citynews/general/chiang-mai-tops-the-digital-nomad-charts/",
+    },
+    {
+      name: "Time Out Chiang Mai, Remote work's Coachella returns to Chiang Mai, 13 January 2026",
+      url: "https://www.timeout.com/chiang-mai/things-to-do/remote-works-coachella-returns-to-chiang-mai",
+    },
+    {
+      name: "Nomad Summit, Chiang Mai 2027",
+      url: "https://www.nomadsummit.com/",
+    },
+    {
+      name: "Chiang Mai Expats Club",
+      url: "https://www.chiangmaiexpatsclub.com/",
+    },
+  ],
+};
+
 /** Every article, newest first. The outlet index filters this. */
-export const ARTICLES: Article[] = [WHERE_TO_STAY, WHEN_TO_VISIT, OCCUPANCY_FORECAST];
+export const ARTICLES: Article[] = [NOMAD_COMMUNITY, WHERE_TO_STAY, WHEN_TO_VISIT, OCCUPANCY_FORECAST];
 
 export function articlesForOutlet(outlet: OutletSlug): Article[] {
   return ARTICLES.filter((article) => article.outlet === outlet);

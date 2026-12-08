@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
@@ -5,6 +6,7 @@ import { TranslationNote } from "@/components/translation-note";
 import { getDictionary } from "@/i18n";
 import { localePath, resolvePublishedLocale, type Locale } from "@/i18n/config";
 import { articleBody, articlePath, outletCopy, OUTLETS, type Article } from "@/lib/editorial";
+import { pickPhoto } from "@/lib/photos";
 import { localeDate } from "@/lib/site";
 import {
   articleSchema,
@@ -55,6 +57,7 @@ export function ArticlePage({
   const written = resolvePublishedLocale(locale, article.publishedIn);
   const href = (path: string) => localePath(locale, path);
   const path = articlePath(article);
+  const photo = article.image ? pickPhoto(article.image.set, article.image.file) : undefined;
 
   const crumbs: Crumb[] = [
     { name: masthead.name, path: `/${outlet.slug}` },
@@ -100,7 +103,7 @@ export function ArticlePage({
           {copy.title}
         </h1>
 
-        <p className="mt-4 max-w-[640px] text-[17px] leading-relaxed text-body">
+        <p className="mt-4 max-w-[65ch] text-[19px] leading-relaxed text-body">
           {copy.standfirst}
         </p>
 
@@ -113,40 +116,82 @@ export function ArticlePage({
           {t.articleCheckedOn.replace("{date}", localeDate(locale, article.checkedOn))}
         </p>
 
-        {/* shape: answer-grid -- the first-screen answers, as on /short-term-rental-licence-chiang-mai. */}
+        {/* The hub card's frame, carried onto the piece so it does not open on bare text.
+            The alt is the photograph's own and in English, as on the hub card. */}
+        {photo ? (
+          <div className="relative mt-7 aspect-16/10 overflow-hidden rounded-panel sm:aspect-[21/9]">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              lang="en"
+              placeholder="blur"
+              fill
+              priority
+              sizes="(min-width: 1120px) 1080px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
+
+        {/* shape: answer-grid -- the first-screen answers, as on /short-term-rental-licence-chiang-mai.
+            The question is a readable label rather than small capitals, because in Thai and
+            Chinese small capitals do nothing and the label is half the answer. */}
         <dl className="mt-7 grid gap-3 sm:grid-cols-2">
           {copy.answers.map((item) => (
-            <div key={item.q} className="rounded-box border border-hairline px-5 py-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-                {item.q}
-              </dt>
-              <dd className="mt-1.5 text-[14.5px] leading-relaxed text-body">{item.a}</dd>
+            <div key={item.q} className="rounded-box bg-surface px-5 py-4.5">
+              <dt className="text-[15px] font-semibold leading-snug text-text">{item.q}</dt>
+              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-body">{item.a}</dd>
             </div>
           ))}
         </dl>
 
         {copy.sections.map((section) => (
-          <section key={section.heading} className="mt-12">
-            <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
+          <section key={section.heading} className="mt-14">
+            <h2 className="font-display text-[23px] font-bold leading-snug tracking-[-0.015em]">
               {section.heading}
             </h2>
             {section.body.map((paragraph) => (
               <p
                 key={paragraph.slice(0, 40)}
-                className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-body"
+                className="mt-4 max-w-[65ch] text-[17px] leading-[1.7] text-body"
               >
                 {paragraph}
               </p>
             ))}
+
+            {section.pull ? (
+              <p className="mt-8 max-w-[30ch] border-l-[3px] border-primary pl-5 font-display text-[clamp(21px,3vw,26px)] font-bold leading-snug tracking-[-0.015em] text-text">
+                {section.pull}
+              </p>
+            ) : null}
 
             {section.table ? (
               <figure className="mt-6">
                 <figcaption className="text-[14px] font-semibold text-text">
                   {section.table.title}
                 </figcaption>
-                {/* Overflow wrapper: three columns of prose do not fit a phone, and a table
-                    that silently clips is worse than one a reader can push sideways. */}
-                <div className="mt-3 overflow-x-auto overscroll-x-contain">
+                {/* Below 640 each row is a card: three columns of prose do not fit a phone,
+                    and a table pushed sideways hides two thirds of every row. The first cell is
+                    the card's title and the rest carry their column heading as a label. Only
+                    one of the two renders at a time, so a screen reader meets the data once. */}
+                <ul className="mt-3 space-y-3 sm:hidden">
+                  {section.table.rows.map((row) => (
+                    <li key={row[0]} className="rounded-box border border-hairline px-4.5 py-4">
+                      <p className="text-[16px] font-semibold text-text">{row[0]}</p>
+                      <dl className="mt-2 space-y-2">
+                        {row.slice(1).map((cell, index) => (
+                          <div key={cell}>
+                            <dt className="text-[12px] font-semibold uppercase tracking-[0.05em] text-muted">
+                              {section.table?.head[index + 1]}
+                            </dt>
+                            <dd className="mt-0.5 text-[15px] leading-relaxed text-body">{cell}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 hidden overflow-x-auto overscroll-x-contain sm:block">
                   <table className="w-full min-w-[520px] border-collapse text-left">
                     <thead>
                       <tr className="border-y border-hairline">
@@ -170,7 +215,7 @@ export function ArticlePage({
                               className={
                                 index === 0
                                   ? "py-3 pr-4 align-top text-[14px] font-semibold text-text"
-                                  : "py-3 pr-4 align-top text-[14.5px] leading-relaxed text-body"
+                                  : "py-3 pr-4 align-top text-[15px] leading-relaxed text-body"
                               }
                             >
                               {cell}

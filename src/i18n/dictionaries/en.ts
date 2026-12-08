@@ -1610,9 +1610,8 @@ export const en = {
   hubByline: "AgentSiam, Chiang Mai",
   // Carries {n}, counted from the piece in the language it is read in. Words for English, characters for Thai and Chinese.
   hubMinRead: "{n} min read",
-  // Masthead chip. Both outlets carry all three languages, so this is true on both.
+  // Masthead fact. Both outlets carry all three languages, so this is true on both.
   hubMetaLanguages: "Published in English, Thai and Chinese",
-  hubMetaSourced: "Every figure dated and sourced",
   // Masthead link down to the capture panel. No pronoun in Thai: the key is shared by the guest outlet and the owner outlet, whose registers differ.
   hubSubscribeJump: "Get new issues by email",
   // Heading over the lead piece's own answer questions, which stand in for a list of other pieces while there is only one.
@@ -1620,13 +1619,6 @@ export const en = {
   hubArchiveTitle: "Everything published so far",
   // The rail of pages elsewhere on the site that belong in a reading hub.
   hubAlsoTitle: "Also worth reading",
-  hubHowTitle: "How this is written",
-  hubHow1Title: "Figures carry their date",
-  hubHow1Body: "Every number is read off its source and the page says when it was checked. A figure without a date is a claim rather than a measurement.",
-  hubHow2Title: "Written where the houses are",
-  hubHow2Body: "By the people who manage property in Chiang Mai and answer the questions guests and owners actually ask, rather than by a content desk somewhere else.",
-  hubHow3Title: "The limits are on the page",
-  hubHow3Body: "Each piece closes by naming what it cannot settle, and lists its sources so the working can be checked.",
   hubRailAreasLabel: "The neighbourhoods",
   hubRailAreasBody: "Chiang Mai area by area: Nimman, the Old City, Santitham, Chang Khlan, Wat Ket, Hang Dong, Mae Rim and Pa Daet, and what each is like.",
   hubRailGuideLabel: "The local guide",
