@@ -243,7 +243,7 @@
 
 /* The A circle CTA in the blue and pink pairing: pink pill, blue label. */
 .pill-arrow.pink .pill-body, .pill-arrow.pink .pill-tip { background: var(--color-pink); color: var(--color-as-blue); }
-.pill-arrow.white .pill-body, .pill-arrow.white .pill-tip { background: #fff; color: var(--color-text); }
+.pill-arrow.white .pill-body, .pill-arrow.white .pill-tip { background: #fff; color: var(--color-black); }
 
 /* Pairing cards on the site: a page's h2 takes the card heading, and the A-circle pill
    takes each pairing's partner colour. */
