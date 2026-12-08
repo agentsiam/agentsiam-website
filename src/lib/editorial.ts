@@ -171,6 +171,12 @@ export type ArticleSection = {
   body: string[];
   /** Rendered after this section's paragraphs, where the section is what sets it up. */
   table?: ArticleTable;
+  /**
+   * One sentence from the section, set large after its paragraphs. A hook for a reader
+   * skimming the headings, so it restates the section's point rather than adding a fact.
+   * Use one every two or three sections, never on every one.
+   */
+  pull?: string;
 };
 
 export type ArticleTable = {
@@ -1235,6 +1241,7 @@ const NOMAD_COMMUNITY: Article = {
             "The community is wider than people with laptops. Chiang Mai has a long-settled expat population with its own clubs, among them the non-profit Chiang Mai Expats Club, whose motto is expats helping expats. Chiang Mai University sits beside Nimman, so the cafés where remote workers sit are also where students revise. Thai designers, founders and makers run events of their own, and the better meetups mix all of these rather than keeping foreigners in one room.",
             "Expect a range of ages and of plans. Some people are here for a season between other cities; others came for a season years ago and stayed. Both are useful to know: the first for company, the second for which clinic, which mechanic and which landlord.",
           ],
+          pull: "The people you meet once are pleasant. The people you meet three times become friends.",
         },
         {
           heading: "Where people actually meet",
@@ -1287,6 +1294,7 @@ const NOMAD_COMMUNITY: Article = {
             "In January 2026 the province set up a task force with government agencies, private partners and civil society to develop a creative district for remote workers. The pilot is centred on San Pa Koi and Wat Ket, east of the river, and aims at work-friendly infrastructure, learning opportunities and exchange between visiting remote workers and the people who live there.",
             "It is too early to say what that will change on an ordinary weekday. It does tell you that remote workers are now something the city plans for rather than simply tolerates.",
           ],
+          pull: "Remote workers are now something the city plans for, not simply tolerates.",
         },
         {
           heading: "How to get into it in your first month",
