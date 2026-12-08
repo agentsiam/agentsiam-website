@@ -20,7 +20,7 @@ import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
-import heroLandscape from "@/photos/_hero/host_welcome_hero.jpg";
+import heroLandscape from "@/photos/_hero/host_warm_welcome_doorway.png";
 import longStayBackdrop from "@/photos/_panels/long-stay-house-at-dusk.webp";
 import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-dusk-portrait.webp";
 import {
