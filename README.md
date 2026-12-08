@@ -2382,7 +2382,7 @@ flow, end to end, with nothing live anywhere near it.
   renderer. The five older cards still carry their own copy of the wordmark and could adopt it.
 
 - ~~**The hero photograph is atmosphere on a phone, not a picture (15/11/2026).**~~ Resolved
-  08/12/2026. One frame now serves both layouts, `src/photos/_hero/host_welcome_hero.jpg`, the
+  08/12/2026. One frame now serves both layouts, `src/photos/_hero/host_warm_welcome_doorway.png`, the
   host receiving a visitor at her open door. Below 900px it is a 220px band above the copy, zoomed
   2.1x on her, and the three choice cards are title-only buttons there. At 900px and up it sits
   behind the panel with its foot anchored to the panel's foot. Contrast of the copy over this
