@@ -32,9 +32,9 @@ import {
  * The order of the page is the argument, in the same way the neighbourhood pages work.
  * First the four short answers, because a reader who wants only the answer should not have
  * to earn it and an answer engine should not have to infer it. Then the reasoning. Then the
- * questions people actually type. Then, last and deliberately, what the piece does not
- * settle, and the sources. A page that puts its limits at the top never gets read, and one
- * that leaves them out is the kind of page we are competing against.
+ * questions people actually type. Then the sources, last. A caveat a reader needs
+ * sits beside the fact it qualifies, in the section or the table note, never in a closing
+ * block of its own.
  *
  * Three markup blocks are published and all three describe something a reader can see: the
  * breadcrumb is rendered above the headline, the FAQ block carries exactly the questions in
@@ -284,36 +284,30 @@ export function ArticlePage({
           </div>
         </section>
 
-        {/* One quiet block at the foot: a plain line on what to check for yourself, then
-            the sources. A heading announcing what the piece "does not settle" made the
-            article sound as if it were defending itself. */}
-        <section className="mt-14 border-t border-hairline pt-8">
-          <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
-            {t.articleSourcesTitle}
-          </h2>
-          <p className="mt-2.5 max-w-[65ch] text-[14px] leading-relaxed text-muted">
-            {copy.limits}
-          </p>
-          {article.sources.length > 0 && (
-            <>
-              <ul className="mt-4 space-y-1.5 text-[14px] leading-relaxed text-muted">
-                {article.sources.map((source) => (
-                  <li key={source.url}>
-                    <a
-                      href={source.url}
-                      rel="noopener"
-                      target="_blank"
-                      className="underline hover:text-primary"
-                      lang="en"
-                    >
-                      {source.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+        {/* The sources, at the foot and nothing else. A caveat a reader needs is written
+            beside the fact it qualifies (Paul, 08/12/2026). */}
+        {article.sources.length > 0 && (
+          <section className="mt-14 border-t border-hairline pt-8">
+            <h2 className="font-display text-lg font-bold tracking-[-0.015em]">
+              {t.articleSourcesTitle}
+            </h2>
+            <ul className="mt-4 space-y-1.5 text-[14px] leading-relaxed text-muted">
+              {article.sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    rel="noopener"
+                    target="_blank"
+                    className="underline hover:text-primary"
+                    lang="en"
+                  >
+                    {source.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

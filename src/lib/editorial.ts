@@ -220,12 +220,6 @@ export type ArticleBody = {
   sections: ArticleSection[];
   /** Rendered as an accordion and published as FAQPage markup. The two must agree. */
   faq: { q: string; a: string }[];
-  /**
-   * One or two plain sentences at the foot, above the sources: what a reader should check
-   * for themselves before acting on the piece. Written to the reader, never about the
-   * piece's method, and never defensive.
-   */
-  limits: string;
   /** Internal links out. An article that sends nobody anywhere earns its keep once. */
   related: { label: string; path: string }[];
 };
@@ -332,7 +326,7 @@ const WHEN_TO_VISIT: Article = {
                 "Rain often comes in afternoon bursts rather than lasting all day, although heavier spells can disrupt plans more substantially. August and September are typically the wettest months and are often among the quietest and most affordable.",
               ],
             ],
-            note: "The season boundaries shift by a few weeks each year. The air quality dates above are the measured ones; the seasonal shape is the ordinary pattern and not a forecast.",
+            note: "The season boundaries shift by a few weeks each year, and so does how bad the smoke gets. The air quality dates above are the measured ones; the seasonal shape is the ordinary pattern and not a forecast.",
           },
         },
         {
@@ -377,8 +371,6 @@ const WHEN_TO_VISIT: Article = {
           a: "Less than its reputation suggests. Rain often comes in afternoon bursts rather than lasting all day, although heavier spells can disrupt plans more substantially. August and September are typically the wettest, and the countryside is at its greenest. It is often among the quietest and most affordable parts of the year.",
         },
       ],
-      limits:
-        "The air quality readings above are instantaneous measurements on the dates given, taken from IQAir and from reporting of IQAir data, not monthly averages, and figures published for the same week differ between outlets because they are snapshots from different hours. Burning season varies year to year in both severity and timing, so last year's dates are a guide and not a prediction. We manage houses in Chiang Mai; we are not an air quality authority. Anyone making a health decision should check the index on the day, follow public-health guidance and seek medical advice if they are in a higher-risk group.",
       related: [
         { label: "Neighbourhoods in Chiang Mai", path: "/destinations" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
@@ -453,7 +445,7 @@ const WHEN_TO_VISIT: Article = {
                 "ฝนมักตกหนักเป็นช่วง ๆ ในตอนบ่ายมากกว่าตกทั้งวัน แต่ฝนต่อเนื่องอาจกระทบแผนได้มากกว่านั้น สิงหาคมและกันยายนมักมีฝนมากที่สุด และเป็นหนึ่งในช่วงที่เงียบและประหยัดที่สุดของปี",
               ],
             ],
-            note: "ขอบเขตของแต่ละฤดูขยับได้ปีละไม่กี่สัปดาห์ วันที่ของค่าคุณภาพอากาศข้างต้นคือค่าที่วัดได้จริง ส่วนรูปแบบฤดูกาลเป็นแบบแผนปกติ ไม่ใช่การพยากรณ์",
+            note: "ขอบเขตของแต่ละฤดูขยับได้ปีละไม่กี่สัปดาห์ และฤดูหมอกควันแตกต่างกันไปในแต่ละปีทั้งความรุนแรงและช่วงเวลา วันที่ของค่าคุณภาพอากาศข้างต้นคือค่าที่วัดได้จริง ส่วนรูปแบบฤดูกาลเป็นแบบแผนปกติ ไม่ใช่การพยากรณ์",
           },
         },
         {
@@ -498,8 +490,6 @@ const WHEN_TO_VISIT: Article = {
           a: "ไม่แย่เท่าที่เล่าลือกัน ฝนมักตกหนักเป็นช่วง ๆ ในตอนบ่ายมากกว่าตกทั้งวัน แต่ฝนต่อเนื่องอาจกระทบแผนได้มากกว่านั้น สิงหาคมและกันยายนมักมีฝนมากที่สุด และชนบทเขียวที่สุด เป็นหนึ่งในช่วงที่เงียบและประหยัดที่สุดของปี",
         },
       ],
-      limits:
-        "ค่าคุณภาพอากาศข้างต้นเป็นค่าที่วัด ณ ขณะหนึ่งในวันที่ระบุ นำมาจาก IQAir และจากการรายงานข้อมูลของ IQAir ไม่ใช่ค่าเฉลี่ยรายเดือน และตัวเลขที่สื่อแต่ละแห่งเผยแพร่สำหรับสัปดาห์เดียวกันต่างกัน เพราะเป็นภาพถ่าย ณ คนละชั่วโมง ฤดูหมอกควันแตกต่างกันไปในแต่ละปีทั้งความรุนแรงและช่วงเวลา วันที่ของปีก่อนจึงเป็นแนวทาง ไม่ใช่การพยากรณ์ เราบริหารบ้านพักในเชียงใหม่ เราไม่ใช่หน่วยงานด้านคุณภาพอากาศ ผู้ที่ต้องตัดสินใจเรื่องสุขภาพควรตรวจค่าดัชนีในวันนั้น ทำตามคำแนะนำของหน่วยงานสาธารณสุข และปรึกษาแพทย์หากอยู่ในกลุ่มเสี่ยง",
       related: [
         { label: "ย่านต่าง ๆ ในเชียงใหม่", path: "/destinations" },
         { label: "บ้านที่เราดูแล", path: "/properties" },
@@ -571,7 +561,7 @@ const WHEN_TO_VISIT: Article = {
                 "雨水往往集中在午后，而不是持续一整天，但连续强降雨也可能更明显地影响行程。八月和九月通常最为潮湿，也往往是一年中较安静、较实惠的月份。",
               ],
             ],
-            note: "季节分界每年可能前后移动几周。上述日期对应实际读数；季节划分只是一般规律，并非预报。",
+            note: "季节分界每年可能前后移动几周，烟霾季的严重程度也逐年不同。上述日期对应实际读数；季节划分只是一般规律，并非预报。",
           },
         },
         {
@@ -616,8 +606,6 @@ const WHEN_TO_VISIT: Article = {
           a: "没有传闻中那么糟。雨水往往集中在午后，而不是持续一整天，但连续强降雨也可能更明显地影响行程。八月和九月通常最为潮湿，乡野也最为翠绿。这往往是一年中较安静、较实惠的时段。",
         },
       ],
-      limits:
-        "上文的空气质量读数是所给日期上的瞬时测量值，取自 IQAir 以及对 IQAir 数据的报道，并非月度平均值；不同媒体就同一周发布的数字存在差异，因为它们是不同时段的快照。烟霾季的严重程度和时间逐年不同，因此往年日期只能作为参考，不能当作预测。我们在清迈管理房屋，并非空气质量权威机构。任何涉及健康的决定，都应以当天指数和公共卫生建议为准；高风险人群还应咨询医生。",
       related: [
         { label: "清迈的各个街区", path: "/destinations" },
         { label: "我们管理的房屋", path: "/properties" },
@@ -753,6 +741,7 @@ const OCCUPANCY_FORECAST: Article = {
           body: [
             "เราขายการศึกษาความเป็นไปได้ ในเชิงการค้าแล้ว การเสนออัตราการเข้าพักค่าเดียวและปล่อยให้มันนำไปสู่ตัวเลขผลตอบแทนและการตัดสินใจนั้นง่ายกว่ามาก เราไม่ทำเช่นนั้น เพราะการตัดสินใจของเจ้าของทรัพย์สินเรื่องการปล่อยเช่าระยะสั้นมักย้อนกลับไม่ได้เป็นเวลาหนึ่งปีหรือมากกว่า และผลตอบแทนที่สร้างบนความไม่แน่นอน 31 จุดเปอร์เซ็นต์แต่นำเสนอราวกับเป็นค่าที่วัดได้ ไม่ใช่การคาดการณ์ แต่เป็นเครื่องมือขาย",
             "สิ่งที่เราจะบอกเกี่ยวกับแบบจำลองของเราเอง ทั้งในการศึกษาและที่นี่ อัตราการเข้าพักเป็นข้อมูลนำเข้าที่มีความไม่แน่นอนสูงที่สุดและมีอิทธิพลต่อผลลัพธ์มากที่สุด ยังไม่แปรผันตามย่าน แปรผันตามจำนวนห้องนอนและกลุ่มผู้เข้าพักเท่านั้น และฤดูหมอกควันไม่ได้ถูกคิดราคาแยกจากช่วงรอยต่อฤดูท่องเที่ยว นี่คือสามจุดที่ตัวเลขของเรามีโอกาสผิดพลาดมากที่สุด และท่านมีสิทธิ์ทราบก่อนที่จะใช้ผลลัพธ์นั้น",
+            "ตัวเลขของผู้ให้บริการทุกรายข้างต้นเป็นค่าประมาณจากแบบจำลองที่สร้างจากข้อมูลประกาศที่เก็บรวบรวมมา เผยแพร่โดยผู้ขายข้อมูลเชิงพาณิชย์ และอ่านเมื่อ 09/11/2026 ไม่มีรายใดเป็นผลประกอบการที่ผ่านการตรวจสอบ และเราไม่ได้ตรวจสอบความถูกต้องของรายใดด้วยตนเอง ความไม่ตรงกันระหว่างตัวเลขเหล่านี้คือข้อค้นพบ ไม่ใช่ตัวเลขใดตัวเลขหนึ่ง ตัวเลขสองค่าที่อยู่ในงานวิจัยภายในของเรา จงใจไม่นำมาแสดงในหน้านี้ เพราะเราไม่สามารถยืนยันกับแหล่งข้อมูลต้นทางได้ คือจำนวนผู้ถือวีซ่า DTV และประมาณการจำนวนผู้ทำงานทางไกลในเชียงใหม่ ไม่มีสิ่งใดในหน้านี้เป็นการคาดการณ์สำหรับทรัพย์สินใดโดยเฉพาะ และไม่มีสิ่งใดเป็นคำแนะนำการลงทุน",
           ],
         },
       ],
@@ -778,8 +767,6 @@ const OCCUPANCY_FORECAST: Article = {
           a: "ถามว่าเป็นค่าเฉลี่ยหรือค่ามัธยฐานและครอบคลุมเดือนใด มาจากกลุ่มเทียบเคียงหรือค่าเฉลี่ยทั้งเมือง ตั้งสมมติฐานอย่างไรกับปีแรกซึ่งมักอ่อนกว่าภาวะปกติ และเขาคิดว่าข้อมูลนำเข้าใดมีความไม่แน่นอนสูงที่สุดในแบบจำลองของตนเอง",
         },
       ],
-      limits:
-        "ตัวเลขของผู้ให้บริการทุกรายข้างต้นเป็นค่าประมาณจากแบบจำลองที่สร้างจากข้อมูลประกาศที่เก็บรวบรวมมา เผยแพร่โดยผู้ขายข้อมูลเชิงพาณิชย์ และอ่านเมื่อ 09/11/2026 ไม่มีรายใดเป็นผลประกอบการที่ผ่านการตรวจสอบ และเราไม่ได้ตรวจสอบความถูกต้องของรายใดด้วยตนเอง ความไม่ตรงกันระหว่างตัวเลขเหล่านี้คือข้อค้นพบ ไม่ใช่ตัวเลขใดตัวเลขหนึ่ง ตัวเลขสองค่าที่อยู่ในงานวิจัยภายในของเรา จงใจไม่นำมาแสดงในหน้านี้ เพราะเราไม่สามารถยืนยันกับแหล่งข้อมูลต้นทางได้ คือจำนวนผู้ถือวีซ่า DTV และประมาณการจำนวนผู้ทำงานทางไกลในเชียงใหม่ ไม่มีสิ่งใดในหน้านี้เป็นการคาดการณ์สำหรับทรัพย์สินใดโดยเฉพาะ และไม่มีสิ่งใดเป็นคำแนะนำการลงทุน",
       related: [
         { label: "บริการจัดการทำงานอย่างไร", path: "/how-it-works" },
         { label: "ท่านต้องมีใบอนุญาตให้เช่าระยะสั้นหรือไม่", path: "/short-term-rental-licence-chiang-mai" },
@@ -876,6 +863,7 @@ const OCCUPANCY_FORECAST: Article = {
           body: [
             "We sell a feasibility study. It would be commercially easier to quote one occupancy rate and let it carry a yield figure to a decision. We do not, because the decision an owner makes on a short-let is usually irreversible for a year or more. A yield built on a 31-point uncertainty and presented as a measurement is not a forecast; it is a sales aid.",
             "What we will say about our own model, in the study and here: occupancy is its weakest input and it dominates the output; it does not yet vary by area, only by bedroom count and persona; and the burning season is not priced separately from the ordinary shoulder. Those are the three places our own numbers are most likely to be wrong, and an owner is entitled to know them before relying on the result.",
+            "Every provider figure above is a modelled estimate built from scraped listing data, published by a commercial data vendor, and read on 9 November 2026. None is an audited result and we have not independently validated any of them; the disagreement between them is the finding here, not any one number. Two figures carried in our own internal research are deliberately not repeated on this page because we could not verify them against a primary source: a count of DTV visa holders and an estimate of Chiang Mai's remote-worker population. Nothing here is a forecast for any particular property, and nothing here is investment advice.",
           ],
         },
       ],
@@ -901,8 +889,6 @@ const OCCUPANCY_FORECAST: Article = {
           a: "Whether the figure is a mean or a median and over which months; whether it comes from a comparable set or a city average; what it assumes about the first year, which is typically weaker than steady state; and what they consider the most uncertain input in their own model.",
         },
       ],
-      limits:
-        "Every provider figure above is a modelled estimate built from scraped listing data, published by a commercial data vendor, and read on 9 November 2026. None is an audited result and we have not independently validated any of them; the disagreement between them is the finding here, not any one number. Two figures carried in our own internal research are deliberately not repeated on this page because we could not verify them against a primary source: a count of DTV visa holders and an estimate of Chiang Mai's remote-worker population. Nothing here is a forecast for any particular property, and nothing here is investment advice.",
       related: [
         { label: "How management works", path: "/how-it-works" },
         { label: "Do you need a short-term rental licence?", path: "/short-term-rental-licence-chiang-mai" },
@@ -999,6 +985,7 @@ const OCCUPANCY_FORECAST: Article = {
           body: [
             "我们销售可行性研究。从商业角度看，报出一个入住率，再以此计算收益率并推动决策，要容易得多。我们不这样做，因为业主作出的短租决定通常在一年或更长时间内难以逆转。建立在 31 个百分点的不确定性之上、却被当作实测值呈现的收益率，不是预测，而是销售工具。",
             "关于我们自己的模型，无论在研究报告中还是在这里，我们都会说明：入住率是最不确定、同时对结果影响最大的输入项；目前尚未按区域区分，只按卧室数量和客群类型变化；烟霾季也没有与普通旅游过渡期分开计价。这是我们的数字最可能出错的三个地方，业主在依据结果作决定之前有权知道。",
+            "上述每一个提供商数字都是基于抓取房源数据建立的模型估算，由商业数据供应商发布，读取于 2026 年 11 月 9 日。它们都不是经过审计的经营结果，我们也没有独立验证其中任何一个；这里的发现是它们之间的不一致，而不是其中任何单一数字。我们内部研究中载有的两个数字刻意没有在本页重复，因为我们无法对照原始来源加以核实：DTV 签证持有人数量，以及清迈远程工作者人数的估算。本页任何内容都不是针对任何特定物业的预测，也都不构成投资建议。",
           ],
         },
       ],
@@ -1024,8 +1011,6 @@ const OCCUPANCY_FORECAST: Article = {
           a: "询问数字是平均数还是中位数、涵盖哪些月份；它来自可比房源组还是全市平均值；它对第一年作了什么假设，因为第一年通常弱于稳定期；以及对方认为模型中哪个输入项最不确定。",
         },
       ],
-      limits:
-        "上述每一个提供商数字都是基于抓取房源数据建立的模型估算，由商业数据供应商发布，读取于 2026 年 11 月 9 日。它们都不是经过审计的经营结果，我们也没有独立验证其中任何一个；这里的发现是它们之间的不一致，而不是其中任何单一数字。我们内部研究中载有的两个数字刻意没有在本页重复，因为我们无法对照原始来源加以核实：DTV 签证持有人数量，以及清迈远程工作者人数的估算。本页任何内容都不是针对任何特定物业的预测，也都不构成投资建议。",
       related: [
         { label: "管理服务如何运作", path: "/how-it-works" },
         { label: "您是否需要短租许可证", path: "/short-term-rental-licence-chiang-mai" },
@@ -1100,7 +1085,7 @@ const WHERE_TO_STAY: Article = {
         {
           heading: "The question to ask before choosing an area",
           body: [
-            "Picture an ordinary Tuesday. Where do you work, where do you eat twice a day, and how do you get between them? Someone who works in cafés and eats out three times a day wants a different street from someone who works at a desk at home and cooks. The four areas below are all central, and none is more than a short ride from the others. The difference is what is on your doorstep.",
+            "Picture an ordinary Tuesday. Where do you work, where do you eat twice a day, and how do you get between them? Someone who works in cafés and eats out three times a day wants a different street from someone who works at a desk at home and cooks. The four areas below are all central, and none is more than a short ride from the others. The difference is what is on your doorstep. Rents change with the season and the house, so there are no prices here. Tell us your dates and we will tell you what is available.",
           ],
         },
         {
@@ -1184,8 +1169,6 @@ const WHERE_TO_STAY: Article = {
           a: "Yes. Tell us your dates, size, area and budget, and we look for a privately owned home that fits, from owners and never from other agents.",
         },
       ],
-      limits:
-        "Rents change with the season and the house, so there are no prices here. Tell us your dates and we will tell you what is available.",
       related: [
         { label: "Houses for rent in Chiang Mai, by the month", path: "/house-for-rent-chiang-mai" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
@@ -1299,7 +1282,7 @@ const NOMAD_COMMUNITY: Article = {
           heading: "Nomad Summit: the one fixed date in the calendar",
           body: [
             "Nomad Summit has run in Chiang Mai every January for over a decade. In 2026 it held two days of talks and panels on 17 and 18 January, after a welcome evening on the 16th, and then handed the following week to the people attending: workshops, co-working days, hikes, dinners and parties, each organised by whoever proposed it. Time Out Chiang Mai described the network it leaves behind as one that often outlasts the event.",
-            "The organisers list the 2027 edition for 15 to 24 January 2027. January is already Chiang Mai's busiest month, so if you plan to come for the summit, book where you will stay early.",
+            "The organisers list the 2027 edition for 15 to 24 January 2027, as they published it in December 2026. January is already Chiang Mai's busiest month, so if you plan to come for the summit, book where you will stay early.",
           ],
         },
         {
@@ -1343,8 +1326,6 @@ const NOMAD_COMMUNITY: Article = {
           a: "Nimman and Wat Ket, where co-working spaces, cafés and evening meetups are within walking distance. Santitham, next to Nimman, gives you the same reach at a lower daily cost.",
         },
       ],
-      limits:
-        "Event dates are as the organisers listed them in December 2026. Meetups change with the people who run them, so check before you plan a week around one.",
       related: [
         { label: "Where to stay in Chiang Mai for a month or more", path: "/journal/where-to-stay-in-chiang-mai" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
@@ -1457,7 +1438,6 @@ export function readingMinutes(copy: ArticleBody, locale: Locale): number {
         : []),
     ]),
     ...copy.faq.flatMap((item) => [item.q, item.a]),
-    copy.limits,
   ].join(" ");
 
   if (locale === "th") return Math.max(1, Math.ceil(text.replace(/\s/g, "").length / 1000));
