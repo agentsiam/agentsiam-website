@@ -115,13 +115,6 @@ const RAIL: Record<OutletSlug, RailItem[]> = {
   ],
 };
 
-/** The three lines under "How this is written". Same on both outlets: it is one practice. */
-const HOW: { icon: string; title: keyof Dictionary; body: keyof Dictionary }[] = [
-  { icon: "seal", title: "hubHow1Title", body: "hubHow1Body" },
-  { icon: "pin", title: "hubHow2Title", body: "hubHow2Body" },
-  { icon: "shield", title: "hubHow3Title", body: "hubHow3Body" },
-];
-
 export function OutletIndex({
   outlet: slug,
   locale,
@@ -202,15 +195,13 @@ export function OutletIndex({
               {masthead.standfirst}
             </p>
 
-            {/* What the publication is, in two facts and one offer. The offer is a jump
+            {/* What the publication is, in one fact and one offer. The offer is a jump
                 rather than a second form: one capture per page, and the anchor costs
                 nothing to a reader who scrolls past it. */}
-            {/* No separator between the two facts. A dot earns its place on one line and
-                dangles at the end of the first when the row wraps, which it does in all
-                three languages at 375. The gap says the same thing and cannot wrap. */}
+            {/* No separator between the fact and the offer. A dot dangles at the end of the
+                first when the row wraps at 375. The gap says the same thing and cannot wrap. */}
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5">
               <span className="text-[13px] text-white/65">{t.hubMetaLanguages}</span>
-              <span className="text-[13px] text-white/65">{t.hubMetaSourced}</span>
               <a
                 href="#subscribe"
                 className="rounded-full bg-white/12 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white hover:text-text"
@@ -231,7 +222,7 @@ export function OutletIndex({
           first. The left column is the archive once there is one, and until then it is the
           lead piece's own four questions, which is what that piece answers rather than a
           placeholder standing where a list will go. */}
-      <section className="mx-auto mt-12 grid max-w-(--container-chrome) grid-cols-[minmax(0,1fr)] gap-6 px-5 min-[1000px]:grid-cols-[1fr_minmax(330px,420px)] min-[1000px]:gap-8">
+      <section className="mx-auto mt-16 grid max-w-(--container-chrome) grid-cols-[minmax(0,1fr)] gap-6 px-5 min-[1000px]:grid-cols-[1fr_minmax(330px,420px)] min-[1000px]:gap-8">
         <div>
           <h2 className="font-display text-[21px] font-bold tracking-[-0.02em]">
             {rest.length > 0 ? t.hubArchiveTitle : t.hubInsideTitle}
@@ -265,12 +256,15 @@ export function OutletIndex({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <span className="flex-1">
-                      <span className="block text-[15.5px] font-semibold leading-snug">
+                      <span className="block text-[16.5px] font-semibold leading-snug">
                         {answer.q}
                       </span>
-                      <span className="mt-1 block text-[14px] leading-relaxed text-body group-hover:text-body">
+                      <span className="mt-1.5 line-clamp-2 text-[15px] leading-relaxed text-body group-hover:text-body">
                         {answer.a}
                       </span>
+                    </span>
+                    <span aria-hidden="true" className="mt-0.5 text-muted group-hover:text-primary">
+                      →
                     </span>
                   </Link>
                 </li>
@@ -308,14 +302,17 @@ export function OutletIndex({
                 <li key={item.path}>
                   <Link
                     href={href(item.path)}
-                    className="flex h-full flex-col rounded-panel border border-hairline bg-bg p-6 hover:border-ink"
+                    className="group flex h-full flex-col rounded-panel border border-hairline bg-bg p-6 hover:border-ink"
                   >
                     <IconChip name={item.icon} />
                     <span className="mt-4 font-display text-[17px] font-bold tracking-[-0.015em]">
                       {t[item.label]}
                     </span>
-                    <span className="mt-2 flex-1 text-[14px] leading-relaxed text-body">
+                    <span className="mt-2 flex-1 text-[15px] leading-relaxed text-body">
                       {t[item.body]}
+                    </span>
+                    <span aria-hidden="true" className="mt-4 text-[15px] font-semibold group-hover:text-primary">
+                      →
                     </span>
                   </Link>
                 </li>
@@ -325,27 +322,8 @@ export function OutletIndex({
         </section>
       ) : null}
 
-      {/* -- How this is written ------------------------------------------------
-          The three things that separate these pieces from the posts they compete with,
-          and all three are checkable on the articles themselves: a checked-on date, a
-          named publisher in Chiang Mai, and a limits section with sources under it. */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 py-14">
-        <h2 className="font-display text-[21px] font-bold tracking-[-0.02em]">{t.hubHowTitle}</h2>
-        <ul className="mt-6 grid gap-7 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
-          {HOW.map((item) => (
-            <li key={item.title}>
-              <IconChip name={item.icon} tone="sand" />
-              <h3 className="mt-3.5 font-display text-[16px] font-bold tracking-[-0.015em]">
-                {t[item.title]}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-body">{t[item.body]}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       {/* -- Out: the other outlet, and the service ------------------------------ */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 pb-18">
+      <section className="mx-auto max-w-(--container-chrome) px-5 pt-16 pb-18">
         <div className="grid gap-5 sm:grid-cols-2">
           <Link
             href={href(`/${otherSlug}`)}
@@ -360,7 +338,7 @@ export function OutletIndex({
             >
               {otherMasthead.name}
             </span>
-            <span className="mt-2 flex-1 text-[14px] leading-relaxed text-body" lang={otherProse}>
+            <span className="mt-2 flex-1 text-[15px] leading-relaxed text-body" lang={otherProse}>
               {otherMasthead.standfirst}
             </span>
             <span className="mt-4 text-[14px] font-semibold underline underline-offset-4">
@@ -412,7 +390,7 @@ function LeadCard({
   const written = resolvePublishedLocale(locale, article.publishedIn);
 
   return (
-    <section className="mx-auto mt-12 max-w-(--container-chrome) px-5">
+    <section className="mx-auto mt-16 max-w-(--container-chrome) px-5">
       <span className="eyebrow">{t.hubLatest}</span>
       <article className="mt-4 grid overflow-hidden rounded-panel border border-hairline min-[900px]:grid-cols-[1.08fr_1fr]">
         <div className="order-2 flex flex-col p-7 sm:p-9 min-[900px]:order-1 min-[900px]:p-10">
@@ -490,14 +468,14 @@ function ArticleRow({
     <li>
       <Link href={href(articlePath(article))} className="group flex gap-5 py-5">
         {photo ? (
-          <span className="relative hidden h-[84px] w-[112px] shrink-0 overflow-hidden rounded-box sm:block">
+          <span className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-box sm:h-[84px] sm:w-[112px]">
             <Image
               src={photo.src}
               alt=""
               aria-hidden="true"
               placeholder="blur"
               fill
-              sizes="112px"
+              sizes="(min-width: 640px) 112px, 72px"
               className="object-cover"
             />
           </span>
@@ -518,7 +496,7 @@ function ArticleRow({
           >
             {copy.title}
           </span>
-          <span className="mt-1.5 block max-w-[62ch] text-[14px] leading-relaxed text-body" lang={prose}>
+          <span className="mt-1.5 block max-w-[62ch] text-[15px] leading-relaxed text-body" lang={prose}>
             {copy.standfirst}
           </span>
         </span>
