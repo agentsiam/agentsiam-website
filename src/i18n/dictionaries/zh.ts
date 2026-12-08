@@ -1103,19 +1103,17 @@ export const zh: Dictionary = {
 
   // -- Home page: the long-stay block, for guests here a month or more -----
   longStayTitle: "计划住一个月或更久？",
-  longStaySub: "入住满28晚，房费包含什么？",
-  homeVideoCall: "预约视频看房",
-  homeVideoCallNote: "在您决定按月入住之前，我们可以通过视频带您看房。",
-  homeVideoCallPrefill: "您好 AgentSiam，我想预约视频通话，看一下适合长住的房子。",
+  longStaySub: "为在这里生活和工作一个月或更久的人准备的房子。",
+  homeMonthlyHouses: "查看月租房屋",
   homeSmokeEyebrow: "二月至四月",
   homeSmokeTitle: "雾霾季，家里已备好",
   homeSmokeBody: "二月至四月，清迈的空气可能因季节性焚烧而出现雾霾；Lotus House的空调带有PM2.5净化功能，雾霾天只需关好窗户、开着空调，就能在室内舒适度过。",
-  longStay1Title: "水电费与每周清洁",
-  longStay1Body: "入住满28晚，合理用量内的水电费和每周一次的清洁服务均包含在房费内。",
-  longStay2Title: "500 Mbps光纤和真正的书桌",
-  longStay2Body: "如果您需要远程工作，每套房源都有500 Mbps光纤和办公空间。昌康的房源每间卧室都配有书桌，湄林的房源则设有独立工作间。",
+  longStay1Title: "按您的生活方式匹配",
+  longStay1Body: "告诉我们您的入住日期、预算、区域，以及是否需要书桌。我们会为您推荐合适的房子。",
+  longStay2Title: "网络和书桌，每个房源页都有说明",
+  longStay2Body: "每个房源页都会说明这套房子的网络情况，以及是否有像样的办公空间。",
   longStay3Title: "住在市中心附近，或选一套带花园的房子",
-  longStay3Body: "昌康的房源距市中心约2公里，可步行前往清迈夜市和湄平河。湄林的房源带花园，房屋周围有1,412平方米的土地。",
+  longStay3Body: "有些房子离清迈夜市和湄平河只有一小段车程。有些在更远的地方，带花园，空间更大。每个房源页都附有地图。",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "您在清迈的房产，用心打理。",
