@@ -1266,19 +1266,17 @@ export const en = {
   // -- Home page: the long-stay block, for guests here a month or more -----
   // Heading of the long-stay block. Guest register: คุณ, never ท่าน.
   longStayTitle: "Here for a month or more",
-  longStaySub: "What a stay of 28 nights or more actually includes.",
-  homeVideoCall: "Book a video viewing",
-  homeVideoCallNote: "Before you commit to a month, we walk you through the house on a video call.",
-  homeVideoCallPrefill: "Hello AgentSiam, I would like to book a video call to see one of your houses for a longer stay.",
+  longStaySub: "Homes for people who live and work here for a month or longer.",
+  homeMonthlyHouses: "See monthly houses",
   homeSmokeEyebrow: "February to April",
   homeSmokeTitle: "Ready for smoke season",
   homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning; at Lotus House the air-conditioning has a PM2.5 air-purifying function, so on hazy days you close the windows, let it run and stay comfortable inside.",
-  longStay1Title: "Utilities and a weekly clean",
-  longStay1Body: "At 28 nights or more, electricity and water are on fair use and the house is cleaned once a week. Both are in the rate, not added at the end.",
-  longStay2Title: "500 Mbps fibre and a real desk",
-  longStay2Body: "If you work remotely, every house has 500 Mbps fibre and somewhere to work: a desk in each bedroom in the Chang Khlan houses, and a separate work room out at Mae Rim.",
+  longStay1Title: "Matched to how you live",
+  longStay1Body: "Tell us your dates, budget, area and whether you need a desk. We point you to the houses that fit.",
+  longStay2Title: "Internet and a desk, shown on every listing",
+  longStay2Body: "Each listing shows the home's internet and whether it has a proper place to work.",
   longStay3Title: "Close to the centre, or out in a garden",
-  longStay3Body: "Chang Khlan is about two kilometres out, with the Night Bazaar and the Ping within walking distance. Mae Rim trades that for a garden and 1,412 m² of land around the house.",
+  longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room. Each listing has a map.",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "Your Chiang Mai property, run properly.",

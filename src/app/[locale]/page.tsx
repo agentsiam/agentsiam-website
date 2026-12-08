@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/faq";
-import { GuestReviewList } from "@/components/guest-review-list";
-import { publishedReviews } from "@/lib/guest-reviews/published";
 import { IconChip } from "@/components/icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
@@ -15,7 +13,7 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { ShuffledTiles } from "@/components/shuffled-tiles";
-import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, ratingLabel, unitKey } from "@/lib/property";
+import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, unitKey } from "@/lib/property";
 import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
@@ -29,10 +27,10 @@ import {
   SITE_NAME,
   absoluteUrl,
   languageAlternates,
-  WHATSAPP_NUMBER,
 } from "@/lib/site";
 import { alt as ogAlt } from "./properties/opengraph-image";
 import { Hl } from "@/components/hl";
+import { REMOTE_WORK } from "@/lib/remote-work";
 
 // The homepage keeps an absolute title rather than the layout's "%s | AgentSiam" template,
 // so the brand name is not repeated twice in the tab and in search results.
@@ -80,7 +78,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale as Locale, path);
   const property = FEATURED_PROPERTY;
-  const directReviews = await publishedReviews(property.slug);
   // The homepage is for renters in every language (Paul, 03/11/2026). Owners are sent to
   // /how-it-works, which carries the services, so this page signposts it once and no more.
   // The audience fork and the three service cards that used to sit here are gone with that.
@@ -204,12 +201,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
     { q: t.homeFaq3Q, a: t.ga6 },
     { q: t.homeFaq4Q, a: t.homeFaq4A },
   ];
-
-  // The video viewing for a long stay: WhatsApp with the request already written where the
-  // number is configured, otherwise the monthly request form, so the button never leads nowhere.
-  const videoCallHref = WHATSAPP_NUMBER
-    ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t.homeVideoCallPrefill)}`
-    : href("/house-for-rent-chiang-mai#request");
 
   // G2's three steps, in the order a renter experiences them.
   const findSteps = [
@@ -395,41 +386,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* shape: proof-block
-          -- Social proof. The channel's rating with its review count, linking to the house's
-             own reviews section, then reviews written on our own form by guests who booked
-             direct. No channel review text is copied onto the site: Airbnb's terms license
-             reviews to Airbnb. Until the first direct review is published this band is the
-             heading and the rating alone. */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
-        <h2 className="mx-auto max-w-[816px] text-center font-display text-[clamp(26px,4.4vw,40px)] leading-[1.2] font-bold uppercase">
-          {t.guestReviews}
-        </h2>
-        {property.rating ? (
-          <a
-            href={`${href(`/${property.slug}`)}#reviews`}
-            className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-full bg-surface px-4 py-2 text-[14px] hover:text-primary"
-            aria-label={(property.rating.count ? t.ratingReviewsAria : t.ratingAria)
-              .replace("{r}", ratingLabel(property.rating))
-              .replace("{n}", String(property.rating.count ?? ""))
-              .replace("{source}", property.rating.source)}
-          >
-            <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
-            <span aria-hidden="true" className="font-semibold">
-              {(property.rating.count ? t.ratingReviewsOn : t.ratingOn)
-                .replace("{r}", ratingLabel(property.rating))
-                .replace("{n}", String(property.rating.count ?? ""))
-                .replace("{source}", property.rating.source)}
-            </span>
-            <span aria-hidden="true" className="text-muted">· {property.title}</span>
-          </a>
-        ) : null}
-
-        <div className="mx-auto max-w-[720px]">
-          <GuestReviewList reviews={directReviews} t={t} locale={locale as Locale} />
-        </div>
-      </section>
-
       {/* shape: long-stay-block
           -- For the guest here a month or more, added 04/11/2026 on Paul's direction after the
              Chiang Mai nomad research in the consulting repo at
@@ -442,10 +398,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              central areas, which is where both bookable houses are. So this block does not
              compete for the booking query; it answers what the segment actually decides on.
 
-             Three facts and a limit. Every one is checkable by a reader with a browser, which is
-             the guardrails' own test. The internet line that belongs here is deliberately absent:
-             Lotus House's profile still carries `Internet account / plan | TODO`, and "fast wifi"
-             is exactly the unquantified claim the copy rules ban. It goes in when the figure does.
+             Three cards and one ask, written to hold for every home the remote-work page lists,
+             including homes we find and do not run (tone-of-voice rule 10, and the G2 record in
+             narrative-system.md). So no card states a speed, a distance, utilities or a clean,
+             and none says a home was chosen or checked: card 1 says how a guest is matched,
+             card 2 points to each listing for its internet and desk, card 3 points to each
+             listing's map. The ask opens /chiang-mai-for-remote-work in the same tab.
 
              There is no burning-season paragraph here, and re-adding one is a decision rather
              than an improvement. The fact is recorded, in the Lotus House property profile at
@@ -576,16 +534,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               ))}
             </ul>
 
-            {/* The video viewing: a month's commitment is made from abroad, unseen, and most
-                renters want to see a place first (Apartments.com renter survey, 2024). */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-center">
-              <p className="text-[15px] text-white/80">{t.homeVideoCallNote}</p>
               <TrackedLink
-                href={videoCallHref}
-                event="home_video_call_click"
+                href={href(REMOTE_WORK.path)}
+                event="home_monthly_houses_click"
                 className="pill-arrow yellow whitespace-nowrap"
-                {...(WHATSAPP_NUMBER ? { target: "_blank", rel: "noreferrer" } : {})}
-              ><span className="pill-body">{t.homeVideoCall}</span><span className="pill-tip" aria-hidden="true" /></TrackedLink>
+              ><span className="pill-body">{t.homeMonthlyHouses}</span><span className="pill-tip" aria-hidden="true" /></TrackedLink>
             </div>
           </div>
         </div>
