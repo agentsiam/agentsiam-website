@@ -274,6 +274,8 @@ import jasminevilla_27 from "@/photos/jasminevilla/28-d5e3083d.jpeg";
 import jasminevilla_28 from "@/photos/jasminevilla/29-e843c700.jpeg";
 import jasminevilla_29 from "@/photos/jasminevilla/30-fc7c4b52.jpeg";
 import jasminevilla_30 from "@/photos/jasminevilla/31-c702e24e.jpeg";
+import journal_0 from "@/photos/journal/nomad-coffee-cup.jpg";
+import journal_1 from "@/photos/journal/nomad-shared-table.jpg";
 import lotushouse_0 from "@/photos/lotushouse/Terrace/IMG_4991_editedfinal.jpg";
 import lotushouse_1 from "@/photos/lotushouse/Bed - 1st Floor/IMG_5578_edited.jpg";
 import lotushouse_2 from "@/photos/lotushouse/Bed - 2nd Floor/IMG_5687_edited.jpg";
@@ -743,6 +745,10 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: jasminevilla_28, file: "29-e843c700.jpeg", alt: "An armchair and floor lamp by a curtained window" },
     { src: jasminevilla_29, file: "30-fc7c4b52.jpeg", alt: "The pool seen from the leather sofa through the open living room doors" },
     { src: jasminevilla_30, file: "31-c702e24e.jpeg", alt: "The pool and a planted border under tall trees" },
+  ],
+  "journal": [
+    { src: journal_0, file: "nomad-coffee-cup.jpg", alt: "A woman's hands around a coffee cup on a cafe table, beside an open notebook and two laptops" },
+    { src: journal_1, file: "nomad-shared-table.jpg", alt: "People working at laptops along a shared timber table under pendant lights, trees through the windows behind" },
   ],
   "lotushouse": [
     { src: lotushouse_0, file: "Terrace/IMG_4991_editedfinal.jpg", alt: "The soaking tub and a wicker lounger on the roof terrace at sunset", room: "Terrace" },

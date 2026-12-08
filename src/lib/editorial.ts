@@ -177,6 +177,11 @@ export type ArticleSection = {
    * Use one every two or three sections, never on every one.
    */
   pull?: string;
+  /**
+   * A frame between the section's paragraphs and its table, as a set and a filename fragment
+   * for `pickPhoto`, the same as `Article.image`. The alt text is the photograph's own.
+   */
+  image?: { set: string; file: string };
 };
 
 export type ArticleTable = {
@@ -1198,8 +1203,10 @@ const NOMAD_COMMUNITY: Article = {
   checkedOn: "2026-12-08",
   // English first and, until the Thai and Chinese are written in one pass (R9), English only.
   publishedIn: ["en"],
-  // Charoen Mueang Road in Wat Ket: the area the province's remote-worker pilot is centred on.
-  image: { set: "areas", file: "wat-ket." },
+  // Generated on Soul 2.0, 08/12/2026, and picked by Paul for this slot. Hands around a cup,
+  // cropped below the eyes, so no face reads. A standing substitute until real photography of
+  // the same subject clears intake.
+  image: { set: "journal", file: "nomad-coffee-cup." },
   body: {
     en: {
       topic: "Community",
@@ -1248,6 +1255,9 @@ const NOMAD_COMMUNITY: Article = {
           body: [
             "There is no single club to join. The community is a set of overlapping circles, and each one is a different way in.",
           ],
+          // Generated on Soul 2.0, 08/12/2026. Two faces read across the table, which the
+          // acceptance checks reject; Paul kept the frame for this slot over the check.
+          image: { set: "journal", file: "nomad-shared-table." },
           table: {
             title: "Five ways in",
             head: ["Way in", "What it is", "Best for"],

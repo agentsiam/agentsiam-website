@@ -42,6 +42,28 @@ import {
  * author exists. Nothing is claimed in markup that is not on the page.
  */
 
+/**
+ * A frame inside a section, at the width of the prose column's media rather than the text
+ * measure, so it reads as part of the argument and not as a second hero.
+ */
+function SectionImage({ image }: { image: { set: string; file: string } }) {
+  const photo = pickPhoto(image.set, image.file);
+  if (!photo) return null;
+  return (
+    <div className="relative mt-7 aspect-16/10 overflow-hidden rounded-panel sm:aspect-16/9">
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        lang="en"
+        placeholder="blur"
+        fill
+        sizes="(min-width: 1120px) 1080px, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
 /** ISO to DD/MM/YYYY, per C28. The ISO value stays in the time element for machines. */
 export function ArticlePage({
   article,
@@ -158,6 +180,8 @@ export function ArticlePage({
                 {paragraph}
               </p>
             ))}
+
+            {section.image ? <SectionImage image={section.image} /> : null}
 
             {section.pull ? (
               <p className="mt-8 max-w-[30ch] border-l-[3px] border-primary pl-5 font-display text-[clamp(21px,3vw,26px)] font-bold leading-snug tracking-[-0.015em] text-text">
