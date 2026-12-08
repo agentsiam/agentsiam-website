@@ -14,6 +14,7 @@ import { categoryIcon, categoryLabel } from "@/lib/guide-vocabulary";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
+import { ShuffledTiles } from "@/components/shuffled-tiles";
 import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, ratingLabel, unitKey } from "@/lib/property";
 import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
@@ -356,8 +357,9 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* shape: property-tile -- Every listed property, as the same tiles /properties
-          shows, so the homepage and the results grid cannot describe a house two ways.
+      {/* shape: property-tile -- A random pick of the listed properties, as the same tiles
+          /properties shows, so the homepage and the results grid cannot describe a house two
+          ways. Six on desktop, three on a phone, a new order on every load: ShuffledTiles.
           Two then three columns, not auto-fill: three tiles in an auto-fill grid at 1440px
           left a fourth, empty column. Both breakpoints are written in px: `sm:` is in rem and
           sorted after `min-[900px]:` in the built CSS, so the two-column rule won. */}
@@ -379,15 +381,17 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </Link>
         </div>
         <div className="mt-5.5 grid gap-6 min-[640px]:grid-cols-2 min-[900px]:grid-cols-3">
-          {PROPERTIES.map((item) => (
-            <PropertyTile
-              key={unitKey(item)}
-              property={item}
-              t={t}
-              href={href(`/${item.slug}`)}
-              locale={locale as Locale}
-            />
-          ))}
+          <ShuffledTiles>
+            {PROPERTIES.map((item) => (
+              <PropertyTile
+                key={unitKey(item)}
+                property={item}
+                t={t}
+                href={href(`/${item.slug}`)}
+                locale={locale as Locale}
+              />
+            ))}
+          </ShuffledTiles>
         </div>
       </section>
 
