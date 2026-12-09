@@ -105,15 +105,19 @@ export type Shortlist = {
  * The one channel AgentSiam uses with a lead now (Paul, 07/12/2026), against
  * `contact_channel`, which lists every channel they have. "LINE (AgentSiam Admin)" is the
  * AgentSiam Admin LINE account, a personal LINE account and not the LINE OA, and is the
- * default; another only when the lead cannot or will not use it.
+ * default; another only when the lead cannot or will not use it. "LINE (Nils)" and "LINE (Paul)"
+ * are those two personal LINE accounts and "Email (hi@agentsiam.com)" is the mailbox we write
+ * from (Paul, 09/12/2026).
  */
 export const MAIN_CHANNELS = [
   "LINE (AgentSiam Admin)",
+  "LINE (Nils)",
+  "LINE (Paul)",
   "LINE OA",
-  "WhatsApp",
+  "WhatsApp Official",
   "Facebook Messenger",
   "phone",
-  "email",
+  "Email (hi@agentsiam.com)",
 ] as const;
 
 export type Lead = {

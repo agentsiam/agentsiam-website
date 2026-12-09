@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { ContactPanel } from "@/components/admin/contact-panel";
+import { ChannelTag } from "@/components/admin/mine-switch";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
@@ -102,6 +103,10 @@ export default async function PropertyPage({
                 Owner lead {owner.lead_id}
               </span>
               {owner.name}
+              {/* Read from the owner lead on every load, never copied onto the pool row, so a
+                  change there shows here at once. */}
+              <span className="text-muted">·</span>
+              <ChannelTag channel={owner.main_channel ?? ""} />
             </Link>
           ) : (
             <span className="rounded-full border border-dashed border-hairline px-3 py-1.5 text-muted">

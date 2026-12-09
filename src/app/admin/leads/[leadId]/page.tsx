@@ -256,9 +256,9 @@ export default async function LeadPage({
   const reachAt = (() => {
     const email = (lead.email ?? "").trim();
     const lineId = (lead.line_id ?? "").trim();
-    if (channel === "email") return email || null;
+    if (channel === "Email (hi@agentsiam.com)") return email || null;
     if (channel.startsWith("LINE")) return lineId ? `LINE ID ${lineId}` : lead.line_user_id ? "LINE user ID on the row" : null;
-    if (channel === "WhatsApp" || channel === "phone") return "the number in the mailbox the enquiry came to";
+    if (channel === "WhatsApp Official" || channel === "phone") return "the number in the mailbox the enquiry came to";
     return email || (lineId ? `LINE ID ${lineId}` : null);
   })();
   const todayHere = todayInBangkok();
