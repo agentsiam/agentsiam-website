@@ -17,7 +17,7 @@ import { SARAPHI_TINY_HOUSE } from "@/lib/property";
  * Latin script, so one card serves all three locales and Satori never has to render a Thai
  * or Chinese glyph.
  *
- * The photographs are the owner's agent's, from src/photos/saraphitinyhouse/.
+ * The photographs are the owner's, from src/photos/saraphitinyhouse/.
  */
 
 export const alt = `${SARAPHI_TINY_HOUSE.title}, a one-bedroom house in Saraphi, Chiang Mai`;
