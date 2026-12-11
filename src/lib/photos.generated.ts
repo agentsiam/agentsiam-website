@@ -389,6 +389,18 @@ import routes_0 from "@/photos/routes/route-1-unbothered.jpg";
 import routes_1 from "@/photos/routes/route-2-puzzled.jpg";
 import routes_2 from "@/photos/routes/route-3-cosmos-house-living-room.jpg";
 import routes_3 from "@/photos/routes/route-4-two-at-the-table.jpg";
+import saraphitinyhouse_0 from "@/photos/saraphitinyhouse/01-living-room.jpg";
+import saraphitinyhouse_1 from "@/photos/saraphitinyhouse/02-living-room-sofa.jpg";
+import saraphitinyhouse_2 from "@/photos/saraphitinyhouse/03-exterior.jpg";
+import saraphitinyhouse_3 from "@/photos/saraphitinyhouse/04-bedroom.jpg";
+import saraphitinyhouse_4 from "@/photos/saraphitinyhouse/05-bedroom-window.jpg";
+import saraphitinyhouse_5 from "@/photos/saraphitinyhouse/06-bedroom-desk.jpg";
+import saraphitinyhouse_6 from "@/photos/saraphitinyhouse/07-spare-room.jpg";
+import saraphitinyhouse_7 from "@/photos/saraphitinyhouse/08-dining-stairs.jpg";
+import saraphitinyhouse_8 from "@/photos/saraphitinyhouse/09-kitchen.jpg";
+import saraphitinyhouse_9 from "@/photos/saraphitinyhouse/10-kitchen-oven.jpg";
+import saraphitinyhouse_10 from "@/photos/saraphitinyhouse/11-bathroom-shower.jpg";
+import saraphitinyhouse_11 from "@/photos/saraphitinyhouse/12-bathroom-basin.jpg";
 import silveroakvilla_0 from "@/photos/silveroakvilla/01-cover-pool-at-dusk.jpeg";
 import silveroakvilla_1 from "@/photos/silveroakvilla/02-1ba4d196.jpeg";
 import silveroakvilla_2 from "@/photos/silveroakvilla/03-429557c5.jpeg";
@@ -880,6 +892,20 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: routes_1, file: "route-2-puzzled.jpg", alt: "A woman sits at a dining table with a laptop and a basket of post, reading a printed sheet." },
     { src: routes_2, file: "route-3-cosmos-house-living-room.jpg", alt: "The living room at Cosmos House, a long leather sofa under a coffered white ceiling with the staircase to the upper floors behind it" },
     { src: routes_3, file: "route-4-two-at-the-table.jpg", alt: "Two women stand at a table on a shaded veranda, going through printed statements with a pen." },
+  ],
+  "saraphitinyhouse": [
+    { src: saraphitinyhouse_0, file: "01-living-room.jpg", alt: "Living room with a cream sofa, an ottoman and a wooden coffee table, seen from above" },
+    { src: saraphitinyhouse_1, file: "02-living-room-sofa.jpg", alt: "Sofa, floor lamp and coffee table in the double-height living room" },
+    { src: saraphitinyhouse_2, file: "03-exterior.jpg", alt: "The house from the gate, with a concrete drive and a lawn inside the fence" },
+    { src: saraphitinyhouse_3, file: "04-bedroom.jpg", alt: "Double bed under two windows with blinds in the bedroom" },
+    { src: saraphitinyhouse_4, file: "05-bedroom-window.jpg", alt: "The bedroom with its double bed, a bedside table and framed prints" },
+    { src: saraphitinyhouse_5, file: "06-bedroom-desk.jpg", alt: "The bedroom, with a dressing table and chair beside the bed" },
+    { src: saraphitinyhouse_6, file: "07-spare-room.jpg", alt: "Spare room with a hanging chair, a bookshelf and a floor lamp" },
+    { src: saraphitinyhouse_7, file: "08-dining-stairs.jpg", alt: "Small round dining table and two chairs beside the stairs" },
+    { src: saraphitinyhouse_8, file: "09-kitchen.jpg", alt: "Kitchen with a fridge, a hob under a range hood and a sink" },
+    { src: saraphitinyhouse_9, file: "10-kitchen-oven.jpg", alt: "Kitchen counter with a hob, an electric oven and open shelves below" },
+    { src: saraphitinyhouse_10, file: "11-bathroom-shower.jpg", alt: "Bathroom with a rain shower, a basin and a mirror" },
+    { src: saraphitinyhouse_11, file: "12-bathroom-basin.jpg", alt: "A basin with a mirror and hanging plants" },
   ],
   "silveroakvilla": [
     { src: silveroakvilla_0, file: "01-cover-pool-at-dusk.jpeg", alt: "The swimming pool at dusk along the glazed wall of the house, with the lit living room at the far end" },

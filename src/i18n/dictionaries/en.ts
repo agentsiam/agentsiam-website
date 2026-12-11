@@ -1839,6 +1839,22 @@ export const en = {
   twoQueenBeds: "2 queen",
   cncaFaqGuestsA: "4, in two bedrooms with a queen bed each.",
   cncaFaqMinStayA: "One month. This condo is let by the month only.",
+
+  // -- Saraphi Tiny House (P-0039), enquiry only --------------------------
+  sthTagline: "A newly built 45 m² house in Saraphi with a double-height living room, a spare room and a fenced garden. Pets welcome",
+  sthDesc1: "A newly built, fully furnished house of 45 m² in a quiet neighbourhood of Saraphi, south-east of Chiang Mai, next to a longan orchard. The living room has a double-height ceiling and plenty of natural light, and both floors are air-conditioned.",
+  sthDesc2: "There is one bedroom with its own half-bathroom, a separate spare room for a home office or a reading room, and a main bathroom with a rain shower. The kitchen has an electric oven, a glass-top stove and a range hood, and there is a washing machine and unlimited high-speed internet. The plot is fenced, with private parking and a small garden. Dogs and cats are welcome. Let by the month.",
+  metaSthTitle: "Saraphi Tiny House, Saraphi, Chiang Mai",
+  metaSthDesc: "A newly built one-bedroom house of 45 m² with a spare room and a fenced garden in Saraphi, Chiang Mai. Pets welcome. Let by the month only. Enquire for dates.",
+  sthSizeValue: "45 m²",
+  sthNoPool: "There is no pool.",
+  sthNotTransport: "It is out of town and suits someone with their own transport: about 20 minutes' drive to Central Festival, and 25 to Nimman and the airport, by the owner's estimate.",
+  sthFaqPetsA: "Yes. Dogs and cats are both welcome in this house. Tell us in your enquiry which animals are coming with you.",
+  sthFaqParkingA: "Private parking on a concrete drive inside the fenced plot.",
+  sthFaqMinStayA: "One month. This house is let by the month only, and a contract of six or twelve months lowers the monthly rent.",
+  sthFaqExactA: "The room count, the size and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  vibeSaraphi: "south-east of the city past the Superhighway, villages and longan orchards",
+  areaSaraphi: "Saraphi",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

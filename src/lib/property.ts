@@ -1049,6 +1049,63 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   priceNoteKey: "cncaPriceNote",
 };
 
+/**
+ * A house AgentSiam does not manage, pool row P-0039, listed for enquiry only under S7 renter
+ * introduction, renter-paid: the owner runs the let. Her second unit after P-0025, on the same
+ * fee rules (Nils, 11/12/2026). Every value is a field on pool row P-0039 in the consulting repo,
+ * read off the owner's post; nothing has been checked on site.
+ */
+export const SARAPHI_TINY_HOUSE: Property = {
+  slug: "saraphitinyhouse",
+  photoSet: "saraphitinyhouse",
+  title: "Saraphi Tiny House",
+  taglineKey: "sthTagline",
+  areaSlug: "saraphi",
+  citySlug: "chiang-mai",
+  // Public point, not the house: the owner's Google Maps pin rounded to two decimals.
+  lat: 18.71,
+  lng: 99.06,
+  type: "house",
+  bedrooms: 1,
+  // A main bathroom and a half-bathroom off the bedroom, as pool row P-0039 records it.
+  bathrooms: 1.5,
+  // 18,400 over 30, rounded up to the next 10. See the price rule on the type.
+  fromPrice: 620,
+  // The owner's 16,000 plus the renter's 15%, for the whole month. Her 3-month rate, which is
+  // also the rent for a 1 or 2 month let (Nils, 11/12/2026).
+  monthlyPrice: 18400,
+  features: ["kitchen", "wifi", "parking", "washer", "pet-friendly", "garden"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: null,
+  // One month minimum (Nils, 11/12/2026).
+  minStay: 30,
+  maxStay: 90,
+  fill: "bg-ink",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "bedrooms", value: "1" },
+    { labelKey: "bathrooms", value: "1.5" },
+    { labelKey: "factLivingArea", valueKey: "sthSizeValue" },
+  ],
+  descriptionKeys: ["sthDesc1", "sthDesc2"],
+  address: null,
+  // Not stated: the owner runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: "sthFaqParkingA",
+    guestsA: null,
+    petsA: "sthFaqPetsA",
+    minStayA: "sthFaqMinStayA",
+    exactA: "sthFaqExactA",
+    poolNote: "sthNoPool",
+    addressA: "donKaeoFaqAddressA",
+  },
+  notLineKeys: ["sthNotTransport"],
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -1066,6 +1123,7 @@ export const PROPERTIES: Property[] = [
   CHANG_KHLAN_TOWNHOUSE,
   HANG_DONG_GARDEN_HOUSE,
   CONDO_NEAR_CENTRAL_AIRPORT,
+  SARAPHI_TINY_HOUSE,
 ];
 
 /**

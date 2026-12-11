@@ -25,6 +25,7 @@ export const SITE_HOUSE_OWNER_LEADS: Record<string, string> = {
   gardenpavilion: "L-0006",
   thaigardenhouse: "L-0006",
   arisecharoenmueang: "L-0012",
+  saraphitinyhouse: "L-0012",
   changkhlantownhouse: "L-0008",
   hangdonggardenhouse: "L-0015",
 };

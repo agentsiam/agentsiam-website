@@ -133,6 +133,17 @@ export const AREAS: Area[] = [
     lng: 99.015,
     radius: 0.015,
   },
+  // Added for the Saraphi Tiny House listing, pool row P-0039 (Nils, 11/12/2026). The centre is
+  // the district's northern villages between the Superhighway and the house's own area,
+  // approximate, read off the map rather than off the house.
+  {
+    slug: "saraphi",
+    name: "Saraphi",
+    vibe: "south-east of the city past the Superhighway, villages and longan orchards",
+    lat: 18.71,
+    lng: 99.04,
+    radius: 0.03,
+  },
 ];
 
 export function areaBySlug(slug: string): Area | undefined {
