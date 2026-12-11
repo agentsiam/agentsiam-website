@@ -1834,7 +1834,7 @@ export const en = {
   cncaPriceNote: "Electricity, water and wifi are paid by the tenant.",
   cncaFaqPetsA: "Pets are not allowed in this condo.",
   cncaFaqExactA: "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
-  plusCommission10: "plus 10% commission",
+  plusCommission10: "plus 10% Commission",
   nearWatSriSuphan: "Wat Sri Suphan",
   twoQueenBeds: "2 queen",
   cncaFaqGuestsA: "4, in two bedrooms with a queen bed each.",

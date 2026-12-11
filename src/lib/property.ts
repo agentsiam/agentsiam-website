@@ -188,7 +188,7 @@ export type Property = {
    */
   priceNoteKey?: keyof Dictionary;
   /**
-   * Words after "for a full month" on the monthly line, for a house whose month is not all in.
+   * A line under "for a full month" on the monthly price, for a house whose month is not all in.
    * Only where a fee is charged to the renter separately from the rent, by a decision for that
    * house; the nightly figure never carries it. A dictionary key; unset prints nothing.
    */
