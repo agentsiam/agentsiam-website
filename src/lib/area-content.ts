@@ -55,6 +55,7 @@ const NAME_KEYS: Record<string, keyof Dictionary> = {
   "chang-phueak": "areaChangPhueak",
   "pa-daet": "areaPaDaet",
   "charoen-mueang": "areaCharoenMueang",
+  saraphi: "areaSaraphi",
 };
 
 /**

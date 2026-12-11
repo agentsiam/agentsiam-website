@@ -26,6 +26,7 @@ const VIBE_KEYS: Record<string, keyof Dictionary> = {
   "chang-phueak": "vibeChangPhueak",
   "pa-daet": "vibePaDaet",
   "charoen-mueang": "vibeCharoenMueang",
+  saraphi: "vibeSaraphi",
 };
 
 export function areaVibe(
