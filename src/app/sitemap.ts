@@ -34,6 +34,7 @@ const ROUTE_PHOTO_SET: Record<string, string> = {
   "/hangdonggardenhouse": "hangdonggardenhouse",
   "/condonearcentralairport": "condonearcentralairport",
   "/saraphitinyhouse": "saraphitinyhouse",
+  "/saraphitinyhouse2": "saraphitinyhouse2",
 };
 
 /**

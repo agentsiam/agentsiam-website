@@ -1058,7 +1058,7 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
 export const SARAPHI_TINY_HOUSE: Property = {
   slug: "saraphitinyhouse",
   photoSet: "saraphitinyhouse",
-  title: "Saraphi Tiny House",
+  title: "Saraphi Tiny House I",
   taglineKey: "sthTagline",
   areaSlug: "saraphi",
   citySlug: "chiang-mai",
@@ -1106,6 +1106,62 @@ export const SARAPHI_TINY_HOUSE: Property = {
   notLineKeys: ["sthNotTransport"],
 };
 
+/**
+ * A house AgentSiam does not manage, pool row P-0040, listed for enquiry only under S7 renter
+ * introduction, renter-paid: the owner runs the let. Her third unit, next door to P-0039, on the
+ * same fee rules (Nils, 11/12/2026). Every value is a field on pool row P-0040 in the consulting
+ * repo, read off the owner's post; nothing has been checked on site. She gave no size.
+ */
+export const SARAPHI_TINY_HOUSE_II: Property = {
+  slug: "saraphitinyhouse2",
+  photoSet: "saraphitinyhouse2",
+  title: "Saraphi Tiny House II",
+  taglineKey: "sth2Tagline",
+  areaSlug: "saraphi",
+  citySlug: "chiang-mai",
+  // Public point, not the house: the owner's Google Maps pin, the same as P-0039's, rounded to
+  // two decimals.
+  lat: 18.71,
+  lng: 99.06,
+  type: "house",
+  bedrooms: 1,
+  // "1.5 Bathrooms" in the owner's post.
+  bathrooms: 1.5,
+  // 18,400 over 30, rounded up to the next 10. See the price rule on the type.
+  fromPrice: 620,
+  // The owner's short-term 16,000 plus the renter's 15%, for the whole month (Nils, 11/12/2026).
+  monthlyPrice: 18400,
+  features: ["kitchen", "wifi", "parking", "washer", "pet-friendly", "workspace"],
+  beds24: null,
+  currency: "THB",
+  maxGuests: null,
+  // One month minimum (Nils, 11/12/2026).
+  minStay: 30,
+  maxStay: 90,
+  fill: "bg-ink",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "bedrooms", value: "1" },
+    { labelKey: "bathrooms", value: "1.5" },
+  ],
+  descriptionKeys: ["sth2Desc1", "sth2Desc2"],
+  address: null,
+  // Not stated: the owner runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: "sth2FaqParkingA",
+    guestsA: null,
+    petsA: "sthFaqPetsA",
+    minStayA: "sthFaqMinStayA",
+    exactA: "sth2FaqExactA",
+    poolNote: "sthNoPool",
+    addressA: "donKaeoFaqAddressA",
+  },
+  notLineKeys: ["sth2NotTransport"],
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -1124,6 +1180,7 @@ export const PROPERTIES: Property[] = [
   HANG_DONG_GARDEN_HOUSE,
   CONDO_NEAR_CENTRAL_AIRPORT,
   SARAPHI_TINY_HOUSE,
+  SARAPHI_TINY_HOUSE_II,
 ];
 
 /**

@@ -401,6 +401,19 @@ import saraphitinyhouse_8 from "@/photos/saraphitinyhouse/09-kitchen.jpg";
 import saraphitinyhouse_9 from "@/photos/saraphitinyhouse/10-kitchen-oven.jpg";
 import saraphitinyhouse_10 from "@/photos/saraphitinyhouse/11-bathroom-shower.jpg";
 import saraphitinyhouse_11 from "@/photos/saraphitinyhouse/12-bathroom-basin.jpg";
+import saraphitinyhouse2_0 from "@/photos/saraphitinyhouse2/01-living-room-sofa.jpg";
+import saraphitinyhouse2_1 from "@/photos/saraphitinyhouse2/02-living-room.jpg";
+import saraphitinyhouse2_2 from "@/photos/saraphitinyhouse2/03-exterior.jpg";
+import saraphitinyhouse2_3 from "@/photos/saraphitinyhouse2/04-bedroom.jpg";
+import saraphitinyhouse2_4 from "@/photos/saraphitinyhouse2/05-bedroom-dresser.jpg";
+import saraphitinyhouse2_5 from "@/photos/saraphitinyhouse2/06-home-office.jpg";
+import saraphitinyhouse2_6 from "@/photos/saraphitinyhouse2/07-dining-hallway.jpg";
+import saraphitinyhouse2_7 from "@/photos/saraphitinyhouse2/08-dining-stairs.jpg";
+import saraphitinyhouse2_8 from "@/photos/saraphitinyhouse2/09-kitchen.jpg";
+import saraphitinyhouse2_9 from "@/photos/saraphitinyhouse2/10-kitchen-wide.jpg";
+import saraphitinyhouse2_10 from "@/photos/saraphitinyhouse2/11-kitchen-hob.jpg";
+import saraphitinyhouse2_11 from "@/photos/saraphitinyhouse2/12-bathroom-shower.jpg";
+import saraphitinyhouse2_12 from "@/photos/saraphitinyhouse2/13-bathroom-toilet.jpg";
 import silveroakvilla_0 from "@/photos/silveroakvilla/01-cover-pool-at-dusk.jpeg";
 import silveroakvilla_1 from "@/photos/silveroakvilla/02-1ba4d196.jpeg";
 import silveroakvilla_2 from "@/photos/silveroakvilla/03-429557c5.jpeg";
@@ -906,6 +919,21 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: saraphitinyhouse_9, file: "10-kitchen-oven.jpg", alt: "Kitchen counter with a hob, an electric oven and open shelves below" },
     { src: saraphitinyhouse_10, file: "11-bathroom-shower.jpg", alt: "Bathroom with a rain shower, a basin and a mirror" },
     { src: saraphitinyhouse_11, file: "12-bathroom-basin.jpg", alt: "A basin with a mirror and hanging plants" },
+  ],
+  "saraphitinyhouse2": [
+    { src: saraphitinyhouse2_0, file: "01-living-room-sofa.jpg", alt: "Blue sofa with a throw and cushions beside a tall window in the living room" },
+    { src: saraphitinyhouse2_1, file: "02-living-room.jpg", alt: "Living room with a blue corner sofa, a rattan coffee table and a plant" },
+    { src: saraphitinyhouse2_2, file: "03-exterior.jpg", alt: "The house from the gate, with a concrete drive and a lawn inside the fence" },
+    { src: saraphitinyhouse2_3, file: "04-bedroom.jpg", alt: "Double bed under a wall shelf and two windows with blinds in the bedroom" },
+    { src: saraphitinyhouse2_4, file: "05-bedroom-dresser.jpg", alt: "Chest of drawers and air conditioning in the bedroom" },
+    { src: saraphitinyhouse2_5, file: "06-home-office.jpg", alt: "Home office room with a built-in desk, drawers, a chair and a wall shelf" },
+    { src: saraphitinyhouse2_6, file: "07-dining-hallway.jpg", alt: "Small round dining table and two chairs by the hallway" },
+    { src: saraphitinyhouse2_7, file: "08-dining-stairs.jpg", alt: "Dining table and chairs tucked beside the wooden stairs" },
+    { src: saraphitinyhouse2_8, file: "09-kitchen.jpg", alt: "Kitchen with a fridge, a hob under a range hood, a sink and open shelving" },
+    { src: saraphitinyhouse2_9, file: "10-kitchen-wide.jpg", alt: "The kitchen counter and fridge seen from the dining area" },
+    { src: saraphitinyhouse2_10, file: "11-kitchen-hob.jpg", alt: "Glass-top hob under a stainless range hood" },
+    { src: saraphitinyhouse2_11, file: "12-bathroom-shower.jpg", alt: "Bathroom with a rain shower, a basin and a mosaic-tiled wall" },
+    { src: saraphitinyhouse2_12, file: "13-bathroom-toilet.jpg", alt: "Half-bathroom with a toilet and a basin against a tiled wall" },
   ],
   "silveroakvilla": [
     { src: silveroakvilla_0, file: "01-cover-pool-at-dusk.jpeg", alt: "The swimming pool at dusk along the glazed wall of the house, with the lit living room at the far end" },
