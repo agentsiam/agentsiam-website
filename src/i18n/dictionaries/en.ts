@@ -1822,6 +1822,23 @@ export const en = {
   // Family segment: families relocating or trying the city, often with children in international school.
   psSegFamilyTitle: "Trying the city as a family",
   psSegFamilyStay: "Three to four months, or a school term",
+
+  // -- Condo near Central Airport (P-0019), enquiry only --------------------
+  cncaTagline: "A two-bedroom condo of 60 m² with a mountain view from the living room, near Central Airport Plaza",
+  cncaDesc1: "A two-bedroom condo of 60 m² south of the Old City, about 18 minutes on foot from Central Airport Plaza. The living room opens onto a balcony, with a view over the city to the mountains.",
+  cncaDesc2: "There are two bedrooms, each with a queen bed, for up to 4 guests, and two bathrooms. The kitchen has a sink, a microwave and an electric stove, and there is a dining table and a washing machine. Let by the month, one month minimum.",
+  metaCncaTitle: "Condo near Central Airport, Chiang Mai",
+  metaCncaDesc: "A two-bedroom, two-bathroom condo of 60 m² with a mountain view, near Central Airport Plaza in Chiang Mai. Let by the month. Enquire for dates.",
+  cncaSizeValue: "60 m²",
+  cncaNoPool: "There is no pool or gym; the building has no shared facilities.",
+  cncaPriceNote: "Electricity, water and wifi are paid by the tenant.",
+  cncaFaqPetsA: "Pets are not allowed in this condo.",
+  cncaFaqExactA: "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  plusCommission10: "plus 10% Commission",
+  nearWatSriSuphan: "Wat Sri Suphan",
+  twoQueenBeds: "2 queen",
+  cncaFaqGuestsA: "4, in two bedrooms with a queen bed each.",
+  cncaFaqMinStayA: "One month. This condo is let by the month only.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

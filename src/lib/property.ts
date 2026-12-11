@@ -187,6 +187,12 @@ export type Property = {
    * paid on top, a deposit. A dictionary key; unset prints nothing.
    */
   priceNoteKey?: keyof Dictionary;
+  /**
+   * A line under "for a full month" on the monthly price, for a house whose month is not all in.
+   * Only where a fee is charged to the renter separately from the rent, by a decision for that
+   * house; the nightly figure never carries it. A dictionary key; unset prints nothing.
+   */
+  monthlySuffixKey?: keyof Dictionary;
 };
 
 export const LOTUS_HOUSE = {
@@ -971,6 +977,78 @@ export const HANG_DONG_GARDEN_HOUSE: Property = {
   priceNoteKey: "hdghPriceNote",
 };
 
+/**
+ * A two-bedroom condo AgentSiam does not manage, pool row P-0019, listed for enquiry only under
+ * S7 renter introduction. The unit is let through the owner's agent, as a co-agent. Every value
+ * is a field in as-operations/properties/pending_CondoNearCentralAirport/ in the consulting repo,
+ * read off the agent's post and her LINE replies; nothing has been checked on site.
+ *
+ * The one house whose month is not all in (Nils, 11/12/2026): the agent's commission is shared
+ * with AgentSiam on the owner's side, and AgentSiam charges the renter a further 10% commission
+ * separately from the rent. So the month is the rent alone and reads "plus 10% commission", and
+ * the nightly figure is that rent over 30 with no commission in it.
+ */
+export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
+  slug: "condonearcentralairport",
+  photoSet: "condonearcentralairport",
+  coverPhoto: "01-living-room-balcony",
+  title: "Condo near Central Airport",
+  taglineKey: "cncaTagline",
+  areaSlug: "pa-daet",
+  citySlug: "chiang-mai",
+  // Public point, not the unit: the building's Google Maps pin rounded to two decimals, a few
+  // hundred metres from the building.
+  lat: 18.77,
+  lng: 98.98,
+  type: "apartment",
+  bedrooms: 2,
+  bathrooms: 2,
+  // 20,000 over 30, rounded up to the next 10. No commission inside it: see above.
+  fromPrice: 670,
+  // The rent for the whole month, before the renter's 10% commission.
+  monthlyPrice: 20000,
+  monthlySuffixKey: "plusCommission10",
+  // No "kitchen": the photographs show a sink, a microwave and a kettle, and the agent's post an
+  // electric stove, which is less than the "Full kitchen" the label reads.
+  features: ["washer"],
+  beds24: null,
+  currency: "THB",
+  // Two queen beds (Nils, 11/12/2026).
+  maxGuests: 4,
+  // One month minimum (Nils, 11/12/2026).
+  minStay: 30,
+  maxStay: 90,
+  nearby: [
+    { labelKey: "nearWatSriSuphan", driveMinutes: 4, km: 2.3 },
+    { labelKey: "nearWuaLai", driveMinutes: 4, km: 2.7 },
+  ],
+  fill: "bg-ink",
+  onFill: "text-white",
+  facts: [
+    { labelKey: "guests", value: "4" },
+    { labelKey: "bedrooms", value: "2" },
+    { labelKey: "beds", valueKey: "twoQueenBeds" },
+    { labelKey: "bathrooms", value: "2" },
+    { labelKey: "factLivingArea", valueKey: "cncaSizeValue" },
+  ],
+  descriptionKeys: ["cncaDesc1", "cncaDesc2"],
+  address: null,
+  // Not stated: the owner's agent runs the let.
+  checkIn: "",
+  checkOut: "",
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: null,
+    guestsA: "cncaFaqGuestsA",
+    minStayA: "cncaFaqMinStayA",
+    petsA: "cncaFaqPetsA",
+    exactA: "cncaFaqExactA",
+    poolNote: "cncaNoPool",
+    addressA: "donKaeoFaqAddressA",
+  },
+  priceNoteKey: "cncaPriceNote",
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -987,6 +1065,7 @@ export const PROPERTIES: Property[] = [
   ARISE_CHAROEN_MUEANG,
   CHANG_KHLAN_TOWNHOUSE,
   HANG_DONG_GARDEN_HOUSE,
+  CONDO_NEAR_CENTRAL_AIRPORT,
 ];
 
 /**
