@@ -1013,9 +1013,10 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   features: ["washer"],
   beds24: null,
   currency: "THB",
-  maxGuests: null,
-  // Not stated by the agent: no line is shown and no date search drops the condo.
-  minStay: null,
+  // Two queen beds (Nils, 11/12/2026).
+  maxGuests: 4,
+  // One month minimum (Nils, 11/12/2026).
+  minStay: 30,
   maxStay: 90,
   nearby: [
     { labelKey: "nearWatSriSuphan", driveMinutes: 4, km: 2.3 },
@@ -1024,7 +1025,9 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   facts: [
+    { labelKey: "guests", value: "4" },
     { labelKey: "bedrooms", value: "2" },
+    { labelKey: "beds", valueKey: "twoQueenBeds" },
     { labelKey: "bathrooms", value: "2" },
     { labelKey: "factLivingArea", valueKey: "cncaSizeValue" },
   ],
@@ -1036,8 +1039,8 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: null,
-    guestsA: null,
-    minStayA: null,
+    guestsA: "cncaFaqGuestsA",
+    minStayA: "cncaFaqMinStayA",
     petsA: "cncaFaqPetsA",
     exactA: "cncaFaqExactA",
     poolNote: "cncaNoPool",

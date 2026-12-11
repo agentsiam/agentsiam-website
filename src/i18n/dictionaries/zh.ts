@@ -1588,7 +1588,7 @@ export const zh: Dictionary = {
   // -- Condo near Central Airport (P-0019), enquiry only --------------------
   cncaTagline: "清迈 Central Airport Plaza 附近，60 平方米两卧室公寓，客厅可望山景",
   cncaDesc1: "这套 60 平方米的两卧室公寓位于古城以南，步行约 18 分钟可到 Central Airport Plaza。客厅连着阳台，可眺望城市和远山。",
-  cncaDesc2: "共有两间卧室和两间卫浴。厨房配有水槽、微波炉和电炉，另有餐桌和洗衣机。按月出租。",
+  cncaDesc2: "共有两间卧室，每间配一张大床，最多可住 4 人；另有两间卫浴。厨房配有水槽、微波炉和电炉，另有餐桌和洗衣机。按月出租，最短一个月。",
   metaCncaTitle: "Central Airport 附近公寓，清迈",
   metaCncaDesc: "清迈 Central Airport Plaza 附近的两卧两卫公寓，60 平方米，可望山景。按月出租。欢迎咨询日期。",
   cncaSizeValue: "60 平方米",
@@ -1598,4 +1598,7 @@ export const zh: Dictionary = {
   cncaFaqExactA: "卧室、卫浴和面积均为房东代理给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
   plusCommission10: "另加 10% 佣金",
   nearWatSriSuphan: "Wat Sri Suphan 银庙",
+  twoQueenBeds: "2 张大床",
+  cncaFaqGuestsA: "4 人，两间卧室各配一张大床。",
+  cncaFaqMinStayA: "一个月。这套公寓仅按月出租。",
 };
