@@ -46,6 +46,7 @@ export function PriceBox({
             {property.currency}&nbsp;{money.format(property.monthlyPrice)}
           </span>{" "}
           {t.forFullMonth}
+          {property.monthlySuffixKey ? <>{" "}{t[property.monthlySuffixKey]}</> : null}
         </p>
       ) : null}
       {property.priceNoteKey ? (

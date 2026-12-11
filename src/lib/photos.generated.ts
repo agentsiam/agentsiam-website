@@ -113,6 +113,14 @@ import changkhlantownhouse_14 from "@/photos/changkhlantownhouse/15-grey-bedroom
 import changkhlantownhouse_15 from "@/photos/changkhlantownhouse/16-bathroom-beige.jpg";
 import changkhlantownhouse_16 from "@/photos/changkhlantownhouse/17-bathroom-white.jpg";
 import changkhlantownhouse_17 from "@/photos/changkhlantownhouse/18-street.jpg";
+import condonearcentralairport_0 from "@/photos/condonearcentralairport/01-living-room-balcony.jpg";
+import condonearcentralairport_1 from "@/photos/condonearcentralairport/02-mountain-view.jpg";
+import condonearcentralairport_2 from "@/photos/condonearcentralairport/03-bedroom-city-view.jpg";
+import condonearcentralairport_3 from "@/photos/condonearcentralairport/04-living-area-entrance.jpg";
+import condonearcentralairport_4 from "@/photos/condonearcentralairport/05-dining-hallway.jpg";
+import condonearcentralairport_5 from "@/photos/condonearcentralairport/06-kitchen.jpg";
+import condonearcentralairport_6 from "@/photos/condonearcentralairport/07-bedhead-paintings.jpg";
+import condonearcentralairport_7 from "@/photos/condonearcentralairport/08-tv-shelving.jpg";
 import cosmoshouse_0 from "@/photos/cosmoshouse/01-b14bc0ac-4aec-4214-98a0-ce08ad9c2105.jpeg";
 import cosmoshouse_1 from "@/photos/cosmoshouse/02-71e0c6ce-f7fa-49bf-afdb-cec4ff45708d.jpeg";
 import cosmoshouse_2 from "@/photos/cosmoshouse/03-71082491-40a0-4736-9372-9dbe57e0dc17.jpeg";
@@ -570,6 +578,16 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: changkhlantownhouse_15, file: "16-bathroom-beige.jpg", alt: "Bathroom with beige tiles" },
     { src: changkhlantownhouse_16, file: "17-bathroom-white.jpg", alt: "Bathroom with white tiles" },
     { src: changkhlantownhouse_17, file: "18-street.jpg", alt: "The village street from the upstairs balcony" },
+  ],
+  "condonearcentralairport": [
+    { src: condonearcentralairport_0, file: "01-living-room-balcony.jpg", alt: "Living room with a TV wall and a sliding door to the balcony, mountains beyond" },
+    { src: condonearcentralairport_1, file: "02-mountain-view.jpg", alt: "View over the city to the mountains from the condo" },
+    { src: condonearcentralairport_2, file: "03-bedroom-city-view.jpg", alt: "Bedroom with a double bed, a wardrobe and mirror, and a window over the city" },
+    { src: condonearcentralairport_3, file: "04-living-area-entrance.jpg", alt: "Living area towards the entrance, with the dining table and a wood-panel TV wall" },
+    { src: condonearcentralairport_4, file: "05-dining-hallway.jpg", alt: "Dining table and the hallway to the bedrooms" },
+    { src: condonearcentralairport_5, file: "06-kitchen.jpg", alt: "Kitchen sink with a microwave and kettle, behind the dining table" },
+    { src: condonearcentralairport_6, file: "07-bedhead-paintings.jpg", alt: "Bedhead with yellow cushions under four small paintings" },
+    { src: condonearcentralairport_7, file: "08-tv-shelving.jpg", alt: "White built-in shelving around a TV" },
   ],
   "cosmoshouse": [
     { src: cosmoshouse_0, file: "01-b14bc0ac-4aec-4214-98a0-ce08ad9c2105.jpeg", alt: "A living room with a dark leather corner sofa, a teal rug and the black steel staircase rising behind it" },
