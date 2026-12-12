@@ -13,6 +13,7 @@ const { check, failures } = checker();
 check("finds the id in source", cal.airbnbListingId({ source: "Airbnb https://www.airbnb.com/rooms/1795026395388295579?adults=2" }) === "1795026395388295579");
 check("finds it in contact_handle", cal.airbnbListingId({ source: "Facebook group", contact_handle: "airbnb.co.th/rooms/31216047" }) === "31216047");
 check("reads a Plus listing", cal.airbnbListingId({ notes: "https://airbnb.com/rooms/plus/16212298" }) === "16212298");
+check("airbnb_url comes first", cal.airbnbListingId({ airbnb_url: "https://www.airbnb.com/rooms/31216047", notes: "https://airbnb.com/rooms/16212298" }) === "31216047");
 check("no link is null", cal.airbnbListingId({ source: "Facebook", contact_handle: "", notes: "" }) === null);
 
 // Months covering a stay.

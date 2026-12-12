@@ -103,7 +103,7 @@ function Field({
           <option value="">not set</option>
           {(field.options ?? []).map((option) => (
             <option key={option} value={option}>
-              {option}
+              {field.optionLabels?.[option] ?? option}
             </option>
           ))}
           {/* A value the file holds and this list does not know shows as itself rather

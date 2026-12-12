@@ -27,6 +27,25 @@ for (const kind of ["renter", "owner", "property", "client", "partner", "registr
   check(`recordSpec("${kind}") still answers`, records.recordSpec(kind)?.kind === kind);
 }
 
+console.log("\nthe pool's fixed fields");
+{
+  const pool = records.recordSpec("property");
+  const ok = (input) => "changes" in clean(pool, input);
+  check("run_by takes owner", ok({ run_by: "owner" }));
+  check("run_by refuses a name", !ok({ run_by: "owner, Kritsada" }));
+  check("owner_lead_id takes L-0004", ok({ owner_lead_id: "L-0004" }));
+  check("owner_lead_id refuses a name", !ok({ owner_lead_id: "Kritsada" }));
+  check("property_type takes villa", ok({ property_type: "villa" }));
+  check("property_type refuses free words", !ok({ property_type: "private pool villa, whole house" }));
+  check("bedrooms takes 3 and studio", ok({ bedrooms: "3" }) && ok({ bedrooms: "studio" }));
+  check("bathrooms takes 2.5, refuses words", ok({ bathrooms: "2.5" }) && !ok({ bathrooms: "2 (showers)" }));
+  check("the rates keep their words", ok({ monthly_rate_thb: "16000 for 1 month; 14000 for 3 months" }));
+  check("airbnb_url takes a listing link", ok({ airbnb_url: "https://www.airbnb.com/rooms/31216047" }));
+  check("airbnb_url refuses a Booking.com link", !ok({ airbnb_url: "https://www.booking.com/hotel/th/x.html" }));
+  check("booking_url takes a hotel link", ok({ booking_url: "https://www.booking.com/hotel/th/the-nordic-house-pool-villa-chiangmai.html" }));
+  check("agoda_url takes an agoda link", ok({ agoda_url: "https://www.agoda.com/some-villa/hotel/chiang-mai-th.html" }));
+}
+
 console.log("\nan owner lead with a contact");
 const contactKeys = new Set(records.CONTACT.fields.map((field) => field.key));
 check(

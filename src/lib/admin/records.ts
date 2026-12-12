@@ -40,6 +40,7 @@ import {
   REGISTRATION_STATUSES,
   YES_NO,
   POOL_KINDS,
+  RUN_BY,
   QUALIFICATIONS,
   TIERS,
   WALKABLE,
@@ -72,6 +73,9 @@ export type FieldSpec = {
   /** For `select` and `multiselect`. Blank is always allowed as well: an unanswered question
    * is a real state in these files and not a missing value. */
   options?: readonly string[];
+  /** For a `select`: the words to show for a choice, where the stored value alone says too
+   * little, such as an `L-####` shown with the owner's name. The value saved is the key. */
+  optionLabels?: Readonly<Record<string, string>>;
   required?: boolean;
   /** Spans both columns of the form grid. For anything long enough to need the width. */
   wide?: boolean;
@@ -481,8 +485,13 @@ export const PROPERTY: RecordSpec = {
     { title: "Location", keys: ["area", "area_key", "map_link"] },
     {
       title: "Rates",
-      hint: "Plain numbers only.",
+      hint: "The first two as advertised, conditions and all. The rest bare numbers, because the pool is ranked by them.",
       keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb", "min_nights"],
+    },
+    {
+      title: "OTA listings",
+      hint: "The house's own listing on each, as the full link. The Airbnb link lets the agents read its calendar.",
+      keys: ["airbnb_url", "booking_url", "agoda_url"],
     },
     { title: "Source and notes", keys: ["source", "notes"] },
   ],
@@ -515,12 +524,22 @@ export const PROPERTY: RecordSpec = {
       hint: "What the owner calls it, such as their Airbnb title. Owner messages use this",
     },
     { key: "status", label: "Status", kind: "text", hint: "The latest answer, in words", wide: true },
-    { key: "run_by", label: "Run by", kind: "text", hint: "Owner, or a manager, or not yet known" },
+    {
+      key: "run_by",
+      label: "Run by",
+      kind: "select",
+      options: RUN_BY,
+      hint: "Their name goes on their owner lead, not here",
+    },
     {
       key: "owner_lead_id",
       label: "Owner lead",
       kind: "text",
-      hint: "The owner's L-#### in Owner leads, when there is one",
+      hint: "Whoever owns or runs it, from Owner leads. Not there yet: add them as an owner lead first",
+      pattern: {
+        source: "L-\\d{4,}",
+        says: "It is an owner lead's ID, such as L-0004, chosen from Owner leads.",
+      },
     },
     {
       key: "contact_channel",
@@ -545,15 +564,48 @@ export const PROPERTY: RecordSpec = {
       hint: "Not set when it is in none of these",
     },
     { key: "map_link", label: "Map link", kind: "text", wide: true },
-    { key: "property_type", label: "Property type", kind: "text" },
-    { key: "bedrooms", label: "Bedrooms", kind: "text" },
-    { key: "bathrooms", label: "Bathrooms", kind: "text" },
+    {
+      key: "property_type",
+      label: "Property type",
+      kind: "select",
+      options: OWNER_PROPERTY_TYPES,
+      hint: "The same list as an owner lead. Whole house or room by room, and the style, go in Notes",
+    },
+    {
+      key: "bedrooms",
+      label: "Bedrooms",
+      kind: "number",
+      hint: "A bare number, or studio",
+      pattern: { source: "\\d{1,2}|studio", says: "It is the number of bedrooms, such as 3, or studio." },
+    },
+    {
+      key: "bathrooms",
+      label: "Bathrooms",
+      kind: "number",
+      hint: "A bare number; .5 for a toilet without a shower",
+      pattern: {
+        source: "\\d{1,2}(?:\\.5)?",
+        says: "It is the number of bathrooms, such as 2 or 2.5. Anything more goes in Notes.",
+      },
+    },
     { key: "bed_setup", label: "Bed set-up", kind: "text", hint: "Plain words: king, two singles" },
     { key: "pool", label: "Pool", kind: "select", options: POOL_KINDS },
     { key: "walkable", label: "Walkable", kind: "select", options: WALKABLE },
     { key: "short_stay_licence", label: "Short-stay licence", kind: "select", options: LICENCES },
-    { key: "nightly_rate_thb", label: "Nightly rate, THB", kind: "number" },
-    { key: "monthly_rate_thb", label: "Monthly rate, THB", kind: "number" },
+    {
+      key: "nightly_rate_thb",
+      label: "Nightly rate, THB",
+      kind: "text",
+      hint: "As advertised, conditions and all",
+      wide: true,
+    },
+    {
+      key: "monthly_rate_thb",
+      label: "Monthly rate, THB",
+      kind: "text",
+      hint: "As advertised, conditions and all",
+      wide: true,
+    },
     {
       key: "nightly_from_thb",
       label: "Nightly from, THB",
@@ -596,7 +648,37 @@ export const PROPERTY: RecordSpec = {
       options: ["owner", "renter"],
       hint: "Renter: the renter pays the fee on top of the rent, and the owner gets their full rent from us",
     },
-    { key: "source", label: "Source", kind: "text", hint: "Where it was found", wide: true },
+    {
+      key: "airbnb_url",
+      label: "Airbnb",
+      kind: "text",
+      wide: true,
+      pattern: {
+        source: "https://(?:www\\.)?airbnb\\.[a-z.]+/rooms/(?:plus/)?\\d{5,}\\S*",
+        says: "It is the listing's full link, such as https://www.airbnb.com/rooms/31216047.",
+      },
+    },
+    {
+      key: "booking_url",
+      label: "Booking.com",
+      kind: "text",
+      wide: true,
+      pattern: {
+        source: "https://(?:www\\.)?booking\\.com/hotel/\\S+",
+        says: "It is the property's full link, such as https://www.booking.com/hotel/th/example.html.",
+      },
+    },
+    {
+      key: "agoda_url",
+      label: "Agoda",
+      kind: "text",
+      wide: true,
+      pattern: {
+        source: "https://(?:www\\.)?agoda\\.com/\\S+",
+        says: "It is the property's full link on agoda.com.",
+      },
+    },
+    { key: "source", label: "Source", kind: "text", hint: "Where it was found. A listing link goes in OTA listings", wide: true },
     { key: "first_contact_date", label: "First contact", kind: "date" },
     { key: "last_contact_date", label: "Last contact", kind: "date" },
     { key: "notes", label: "Notes", kind: "textarea", wide: true },
