@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/cleaning-photos",
       "schedule": "20 3 * * *"
+    },
+    {
+      "path": "/api/cron/airbnb-calendar",
+      "schedule": "40 1 * * *"
     }
   ]
 }

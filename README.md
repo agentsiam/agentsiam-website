@@ -912,6 +912,11 @@ booking. When Airbnb changes the query's hash every check fails as `changed`; th
 in `AIRBNB_CALENDAR_QUERY_HASH` in Vercel, then a deploy. The reading and its limits are in
 `src/lib/admin/airbnb-calendar.ts`, tested by `npm run test:airbnb-calendar`.
 
+`/api/cron/airbnb-calendar` runs every day at 01:40 UTC, 08:40 in Chiang Mai, and reads one
+pool house's Airbnb calendar, trying up to three. When none can be read it emails the team
+inbox "The Airbnb calendar check is failing", with what Airbnb answered and the fix, so a
+changed query is found before an agent needs it. It writes nothing to the CRM.
+
 The agent's side is the `sales-crm` MCP server, kept in the bridge at
 `/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support
 Agent's own settings folder, `/Users/paulb/.buzz-sales-support/claude`, never from the shared Buzz
