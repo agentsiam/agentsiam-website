@@ -900,6 +900,18 @@ rows are never changed, and a later answer for the same nights is read over an e
 rules, a booked night anywhere in a stay and a free answer current for 7 days, are in
 `src/lib/admin/availability.ts`, which the admin pages read too.
 
+`POST /api/agent/availability/listing-check {from, to, property_ids?, dryRun?}`, behind the same
+key, reads pool houses' Airbnb calendars for one stay instead of a person opening each listing,
+and adds what they say to the same file as `source = listing calendar`, `channel = Airbnb`. It
+reads the Airbnb link in a pool row's `source`, `contact_handle` or `notes`; a house without one
+comes back under `not_checkable`. It calls the public query Airbnb's own listing page uses, with
+the web key that page carries: no login and no browser, but outside any agreement with Airbnb,
+so it can be refused or changed at any time. A check that fails is reported as failed and never
+read as free. Airbnb gives no prices, and a blocked night may be the owner's block rather than a
+booking. When Airbnb changes the query's hash every check fails as `changed`; the new hash goes
+in `AIRBNB_CALENDAR_QUERY_HASH` in Vercel, then a deploy. The reading and its limits are in
+`src/lib/admin/airbnb-calendar.ts`, tested by `npm run test:airbnb-calendar`.
+
 The agent's side is the `sales-crm` MCP server, kept in the bridge at
 `/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support
 Agent's own settings folder, `/Users/paulb/.buzz-sales-support/claude`, never from the shared Buzz
