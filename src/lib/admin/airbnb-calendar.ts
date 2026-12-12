@@ -25,7 +25,7 @@
  * touches the network.
  */
 
-import type { AvailabilityInput } from "./availability";
+import { rangeWords, toldWords, type AvailabilityEntry, type AvailabilityInput } from "./availability";
 import { addDaysIso, daysBetween, isRealDay, proseDate } from "./dates";
 import type { PoolProperty } from "./types";
 
@@ -214,6 +214,36 @@ export function rowsFromCheck(
     ];
   }
   return [];
+}
+
+/**
+ * An owner's own `booked` answer that covers some night of the stay, or null. Owners take
+ * bookings Airbnb never sees, so a calendar that shows those nights free must not be recorded
+ * over what the owner said: a newer `free` row would be read over the older `booked` one.
+ * Found on the first live run, 12/12/2026: P-0015's owner had it booked to 31/12, and Airbnb
+ * showed 29/12 and 30/12 free.
+ */
+export function ownerBooking(
+  entries: AvailabilityEntry[],
+  propertyId: string,
+  checkIn: string,
+  checkOut: string,
+): AvailabilityEntry | null {
+  return (
+    entries.find(
+      (entry) =>
+        entry.property_id === propertyId &&
+        entry.source === "owner" &&
+        entry.state === "booked" &&
+        entry.from_date < checkOut &&
+        checkIn < entry.to_date,
+    ) ?? null
+  );
+}
+
+/** The line an agent reads when the owner's booking stands over a free calendar. */
+export function ownerBookingSays(entry: AvailabilityEntry): string {
+  return `free on the Airbnb calendar, but the owner said ${rangeWords(entry).toLowerCase()} (${toldWords(entry)}); not recorded as free`;
 }
 
 /** Fetch a listing's calendar for the months covering a stay. Throws AirbnbCalendarError. */

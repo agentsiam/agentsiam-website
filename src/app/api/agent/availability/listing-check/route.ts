@@ -5,6 +5,8 @@ import {
   airbnbListingId,
   fetchAirbnbCalendar,
   listingUrl,
+  ownerBooking,
+  ownerBookingSays,
   rowsFromCheck,
   stayOnCalendar,
 } from "@/lib/admin/airbnb-calendar";
@@ -149,9 +151,18 @@ export async function POST(request: Request) {
     }
     await Promise.all(Array.from({ length: Math.min(CONCURRENT_FETCHES, checkable.length) }, worker));
 
-    // Record, one row at a time: each is its own commit to the document store.
+    // Record, one row at a time: each is its own commit to the document store. An owner's
+    // booking is never written over with a free calendar.
     const existing = await readAvailability();
     for (const [index, result] of results.entries()) {
+      if (result.state === "free") {
+        const booking = ownerBooking(existing, result.property_id, from, to);
+        if (booking) {
+          result.state = "booked";
+          result.says = ownerBookingSays(booking);
+          rowsOf[index] = [];
+        }
+      }
       const fresh = rowsOf[index].filter((row) => !existing.some((entry) => sameAnswer(entry, row)));
       if (dryRun) {
         result.wouldAdd = fresh.map((row) => ({ ...row, recorded_by: who }));

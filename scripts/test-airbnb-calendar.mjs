@@ -5,7 +5,7 @@
  */
 import { checker, compile } from "./crm-test-compile.mjs";
 
-const built = compile("airbnb-calendar", ["src/lib/admin/airbnb-calendar.ts"]);
+const built = compile("airbnb-calendar", ["src/lib/admin/airbnb-calendar.ts", "src/lib/admin/availability.ts"]);
 const cal = built.load("lib/admin/airbnb-calendar.js");
 const { check, failures } = checker();
 
@@ -61,6 +61,15 @@ const free = cal.rowsFromCheck("P-0016", "1795026395388295579", "2027-01-03", "2
 check("a free stay is one row for the whole stay", free.length === 1 && free[0].state === "free" && free[0].from_date === "2027-01-03" && free[0].to_date === "2027-02-01");
 check("and tells the reader to confirm with the owner", free[0].note.includes("confirm with the owner"));
 check("unknown adds nothing", cal.rowsFromCheck("P-0016", "1", "2027-02-20", "2027-03-10", beyond, "2026-12-12").length === 0);
+
+// An owner's booking stands over a free calendar (P-0015, 12/12/2026).
+const said = { availability_id: "AV-0003", property_id: "P-0015", from_date: "2026-12-07", to_date: "2026-12-31", state: "booked", source: "owner", channel: "LINE", told_on: "2026-12-07", recorded_by: "Paul", note: "" };
+check("an owner's booking overlapping the stay is found", cal.ownerBooking([said], "P-0015", "2026-12-29", "2027-01-05") === said);
+check("one ending on check-in day is not", cal.ownerBooking([said], "P-0015", "2026-12-31", "2027-01-05") === null);
+check("another house's is not", cal.ownerBooking([said], "P-0016", "2026-12-29", "2027-01-05") === null);
+check("a calendar's own booked row is not an owner's", cal.ownerBooking([{ ...said, source: "listing calendar" }], "P-0015", "2026-12-29", "2027-01-05") === null);
+check("an owner's free answer is not a booking", cal.ownerBooking([{ ...said, state: "free" }], "P-0015", "2026-12-29", "2027-01-05") === null);
+check("the line says why it is not free", cal.ownerBookingSays(said).includes("owner said booked 07/12/2026 to 31/12/2026"));
 
 // A changed or broken answer is never read as free.
 const throwsKind = (json, kind) => {
