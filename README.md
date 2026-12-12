@@ -2182,7 +2182,10 @@ flow, end to end, with nothing live anywhere near it.
   cookies.~~ Fixed 03/10/2026: `clearAnalyticsCookies()` now runs on `denied` before the gtag
   check, and only the Consent Mode update sits behind it.
 
-  **Five outcome events are sent, all five are key events, and not one has ever fired.**
+  ~~**Five outcome events are sent, all five are key events, and not one has ever fired.**~~
+  Resolved 12/12/2026: six key events fired between 14/11 and 11/12/2026, and each matches a
+  real submission in hi@agentsiam.com, four stay requests and two owner enquiries, with no test
+  among them. What follows stays as the record of how the zero was read at the time.
   `src/lib/analytics.ts` is the only thing that speaks to gtag: `contact_form_sent` from the
   contact form, `stay_request_sent` from the monthly stay request on
   `/house-for-rent-chiang-mai`, and `booking_requested`, `booking_paid` and
@@ -2215,13 +2218,31 @@ flow, end to end, with nothing live anywhere near it.
   deliberately left unverified: it needs a DNS `TXT` record in a zone that still sits at Wix,
   and it is the better property to finish the day the zone moves, because it covers the apex,
   `www` and every subdomain at once.
-  **Two things remain.** Verification by Google Analytics was tried first and cannot work
-  here: `analytics-consent.tsx` decides client-side after the region check, so the HTML
-  Google fetches carries no gtag and the attempt failed with "we could not find any Google
-  Analytics tracking codes on the index page". That is the privacy design working, not a
-  defect, but it rules the method out permanently. And **Bing is still unverified**;
+  **Two things remain.** Verification by Google Analytics was tried first and cannot work here:
+  `analytics-consent.tsx` decides client-side after the region check, so the HTML Google
+  fetches carries no gtag and the attempt failed with "we could not find any Google Analytics
+  tracking codes on the index page". That is the privacy design working, not a defect, but it
+  rules the method out permanently. ~~And **Bing is still unverified**;
   `NEXT_PUBLIC_BING_SITE_VERIFICATION` is wired and unset, and Bing can import the verified
-  Google property rather than being verified separately.
+  Google property rather than being verified separately.~~ Checked 12/12/2026: Bing Webmaster
+  Tools already holds `https://www.agentsiam.com/` as a verified site, with `sitemap.xml`
+  submitted 02/11/2026 and last crawled successfully 10/12/2026. Search Console also holds a
+  verified `https://www.agentsiam.com/` URL prefix property, and that is the one linked to the
+  GA4 property on 12/12/2026, because `src/lib/site.ts` makes www canonical.
+- **Bot traffic inflates GA4 from 02/12/2026.** About 2,300 of 2,683 views over 14/11 to
+  11/12/2026 hit `/lotushouse/local-guide` as direct traffic from China (Shenzhen, Guangzhou,
+  Zhuhai) and the US: one view per new user and zero engagement time. Real traffic in the same
+  window is about 60 engaged users. Paul's call 12/12/2026: keep collecting, and read real
+  traffic through the GA4 exploration "Real visitors (engaged sessions)", a session segment on
+  the `user_engagement` event, rather than block at Vercel, because a firewall rule would risk
+  real Chinese guests. Totals in the standard reports are unusable while it lasts.
+  Property settings changed the same day, all in Google's admin rather than this repo: event
+  data retention raised from 2 to 14 months, Search Console linked, and `stripe.com` added to
+  unwanted referrals so a redirect payment does not start a new session credited to Stripe.
+  Google has upgraded the Google tag to a Tag Manager container, so tag settings such as
+  unwanted referrals now publish as container versions; the referral change is version 3. The
+  container's "Urgent" quality rating flags a 0% ad consent rate, which is the intended Consent
+  Mode default, not a fault.
 - **No aggregate rating and no review count.** One quoted Airbnb review, no verified figure
   behind it. The homepage and the property page both render a single review as a quote
   rather than as a rail of one, and neither states a count. The figure has to come off the
