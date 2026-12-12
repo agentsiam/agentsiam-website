@@ -15,6 +15,7 @@ import {
   contactOfProperty,
   readContactsIfAny,
   readOwnerLead,
+  readOwnerLeads,
   readProperty,
   storeProblem,
 } from "@/lib/admin/store";
@@ -79,6 +80,26 @@ export default async function PropertyPage({
     }
   }
   const ownAvailability = entriesOf(availability, values.property_id);
+  // Owner lead is picked from the owner leads, shown with each owner's name, rather than typed.
+  // Soft: if they cannot be read the field stays a text box, and the save still checks the ID.
+  const ownerLeads = await readOwnerLeads().catch(() => null);
+  const spec = ownerLeads
+    ? {
+        ...PROPERTY,
+        fields: PROPERTY.fields.map((field) =>
+          field.key === "owner_lead_id"
+            ? {
+                ...field,
+                kind: "select" as const,
+                options: ownerLeads.map((lead) => lead.lead_id),
+                optionLabels: Object.fromEntries(
+                  ownerLeads.map((lead) => [lead.lead_id, `${lead.lead_id} ${lead.name}`.trim()]),
+                ),
+              }
+            : field,
+        ),
+      }
+    : PROPERTY;
   const unreadableAvailability = availability
     .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
     .map((entry) => entry.availability_id);
@@ -166,7 +187,7 @@ export default async function PropertyPage({
       ) : null}
 
       <RowForm
-        spec={PROPERTY}
+        spec={spec}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
         backTo={ADMIN_PROPERTIES}

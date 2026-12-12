@@ -36,6 +36,11 @@ export const CONTACT_CHANNELS = [
 
 export const POOL_KINDS = ["private", "shared", "none"] as const;
 
+/** Who runs a pool house: its owner, a manager the owner pays, an agent or broker, or not yet
+ * known. The person's name is not written here: it lives on their owner lead and Contact,
+ * and the pool row reaches them through `owner_lead_id`. */
+export const RUN_BY = ["owner", "manager", "agent", "unknown"] as const;
+
 /** The compliance routes a short stay can sit on, plus the honest fourth value. The wording
  * is the document store's, from str-legal-overview.md in agentsiam-consulting. */
 export const LICENCES = [
@@ -574,7 +579,7 @@ export function appendHistory(history: string, entry: string): string {
 
 /** A property AgentSiam does not manage, found while sourcing for a renter lead, kept after
  * the lead closes so the next renter starts from what is already known. Exactly the
- * thirty columns of property-pool.csv. */
+ * columns of property-pool.csv. */
 export type PoolProperty = {
   property_id: string;
   /** AgentSiam's name for the house, the one renters see. A house not yet given one keeps
@@ -583,6 +588,7 @@ export type PoolProperty = {
   /** What the owner calls the house, such as their Airbnb title: the name to use with the
    * owner, and the one a repost of their listing will carry. Blank when not recorded. */
   owner_property_name: string;
+  /** One of RUN_BY, or blank. */
   run_by: string;
   /** The `L-####` owner lead for whoever owns this house, or blank when there is none. One
    * owner can have several houses, so the link sits on the house, and the owner lead page
@@ -625,6 +631,11 @@ export type PoolProperty = {
    * `owner`. */
   fee_paid_by: string;
   source: string;
+  /** The house's own listing on each OTA, as its full link, or blank when it has none or
+   * nobody has found it. The listing check reads Airbnb's calendar from `airbnb_url`. */
+  airbnb_url: string;
+  booking_url: string;
+  agoda_url: string;
   first_contact_date: string;
   last_contact_date: string;
   offered_to: string;
@@ -678,6 +689,9 @@ export function emptyPoolProperty(): PoolProperty {
     g2_terms_agreed: "no",
     fee_paid_by: "owner",
     source: "",
+    airbnb_url: "",
+    booking_url: "",
+    agoda_url: "",
     first_contact_date: "",
     last_contact_date: "",
     offered_to: "",

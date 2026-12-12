@@ -40,7 +40,8 @@ export const MAX_MONTHS = 12;
 const TIMEOUT_MS = 15_000;
 
 /** The pool row's cells an Airbnb link is found in: where sourcing has been writing it. */
-const LINK_COLUMNS = ["source", "contact_handle", "notes"] as const;
+/** `airbnb_url` is where the link belongs; the rest are read for rows written before it existed. */
+const LINK_COLUMNS = ["airbnb_url", "source", "contact_handle", "notes"] as const;
 const LISTING_LINK = /airbnb\.[a-z.]+\/rooms\/(?:plus\/)?(\d{5,})/i;
 
 /** The Airbnb listing id in a pool row's link, or null when it has none. */

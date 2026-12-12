@@ -301,13 +301,15 @@ export function precheckMatches(
   const property = text(row.property_id);
   const ownerLead = text(row.owner_lead_id);
   const address = row.property_address ?? "";
+  // A pool house's owner is named on its owner lead, never on the pool row itself.
+  const ownerNames = new Map(owners.map((lead) => [lead.lead_id, lead.name]));
   for (const item of pool) {
     const place = [item.name, item.area].join(" ");
     if (
       (property && text(item.property_id) === property) ||
       sameAddress(address, place) ||
       shared(address, place) >= 2 ||
-      shared(row.owner_name, item.run_by ?? "") >= 1
+      shared(row.owner_name, ownerNames.get(item.owner_lead_id) ?? "") >= 1
     ) {
       matches.push({ kind: "property", id: item.property_id, label: `${item.name}, ${item.area}` });
     }
