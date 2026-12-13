@@ -248,7 +248,7 @@ export default async function HowItWorksPage({
           {/* The objects carry pink themselves, so their ground is never pink. */}
           {why.map((card, i) => (
             <div key={card.title}>
-              <div className={`${["grad-sand", "grad-vermilion", "grad-teal"][i % 3]} relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
+              <div className={`bg-skeleton relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
                 <Image
                   src={card.art}
                   alt=""
