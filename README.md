@@ -1952,7 +1952,7 @@ flow, end to end, with nothing live anywhere near it.
     slow store are told to try again. Seen in the harness, not measured in production.
 - ~~**The lead list reads every shortlist file on every page load.**~~ Resolved 13/12/2026, at
   14 renter leads and 4 shortlist files: it asked GitHub for one shortlist per lead in view,
-  nearly all answered 404. `readShortlists` in `src/lib/admin/store.ts` now lists the folder
+  most answered 404. `readShortlists` in `src/lib/admin/store.ts` now lists the folder
   once and reads only the files that exist. Nothing is cached.
 - ~~**`renter-leads.csv` has no `notes` and no `history` column.**~~ Resolved: it has carried
   `history` since 07/12/2026 and the admin reads and adds to it, and the CRM README asks a
