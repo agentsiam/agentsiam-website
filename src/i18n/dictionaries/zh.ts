@@ -1113,7 +1113,7 @@ export const zh: Dictionary = {
   homeProofTitle: "遍布清迈的房源",
   homeProofLanguages: "我们可用英语、泰语和中文回复。",
   homeProofCount: "已上线 {n} 套房源，分布在 {m} 个区域",
-  homeProofBody: "浏览房源，查看照片、比较各个区域。没找到合适的？告诉我们您的日期和预算，我们的团队可以询问合作的私人房东，再回复您。",
+  homeProofBody: "浏览房源，查看照片、比较各个区域。没找到合适的？告诉我们您的日期和预算，我们的团队可以询问合作的私人房东，再回复您，通常当天答复。",
   homeProofCta: "浏览房源",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
@@ -1567,7 +1567,7 @@ export const zh: Dictionary = {
   psWhy1Title: "两种入住方式",
   psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，我们会介绍您认识房东。",
   psWhy2Title: "由真人回复",
-  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人阅读并回复。",
+  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人回复，通常当天就有答复。",
   psWhy3Title: "中间没有平台",
   psWhy3Body: "我们的房子可直接预订；私人房屋可咨询，按您的日期向我们支付一口价。两种方式都不加收平台费用。",
 

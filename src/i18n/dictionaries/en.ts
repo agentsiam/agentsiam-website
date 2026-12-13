@@ -1277,7 +1277,7 @@ export const en = {
   homeProofTitle: "Homes across Chiang Mai",
   homeProofLanguages: "We answer in English, Thai and Chinese.",
   homeProofCount: "{n} homes listed across {m} neighbourhoods",
-  homeProofBody: "Browse the listings to see photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. Our team can ask private owners we work with and get back to you.",
+  homeProofBody: "Browse the listings to see photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. Our team can ask private owners we work with and get back to you, usually the same day.",
   homeProofCta: "Browse the homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
@@ -1801,7 +1801,7 @@ export const en = {
   psWhy1Body: "Book the houses we run directly, or ask about a privately owned home and we introduce you to its owner.",
   psWhy2Title: "A person answers",
   // From askBody on the house pages.
-  psWhy2Body: "Write to us about any house. A person reads it and answers.",
+  psWhy2Body: "Write to us about any house. A person answers, usually the same day.",
   psWhy3Title: "No platform in between",
   // From homeChoiceNightsBody and homeFind3Body.
   psWhy3Body: "Book our houses direct, or ask about a privately owned home and pay us one price for your dates. Either way, no platform fee is added.",
