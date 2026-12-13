@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { localePath } from "@/i18n/config";
 import { useNotFoundStrings } from "@/components/not-found-strings";
-import { FEATURED_PROPERTY } from "@/lib/property";
 import { SITE_NAME } from "@/lib/site";
 
 /**
@@ -25,7 +24,7 @@ export default function NotFound() {
 
   const suggestions = [
     { href: href("/"), label: SITE_NAME },
-    { href: href(`/${FEATURED_PROPERTY.slug}`), label: FEATURED_PROPERTY.title },
+    { href: href("/properties"), label: t.properties },
     { href: href("/how-it-works"), label: t.howItWorks },
     { href: href("/contact"), label: t.contact },
   ];

@@ -375,7 +375,6 @@ const WHEN_TO_VISIT: Article = {
         { label: "Neighbourhoods in Chiang Mai", path: "/destinations" },
         { label: "Chiang Mai for remote work", path: "/chiang-mai-for-remote-work" },
         { label: "Houses we manage", path: "/properties" },
-        { label: "Our local guide for guests", path: "/lotushouse/local-guide" },
       ],
     },
     th: {
@@ -493,7 +492,6 @@ const WHEN_TO_VISIT: Article = {
       related: [
         { label: "ย่านต่าง ๆ ในเชียงใหม่", path: "/destinations" },
         { label: "บ้านที่เราดูแล", path: "/properties" },
-        { label: "คู่มือท้องถิ่นสำหรับผู้เข้าพัก", path: "/lotushouse/local-guide" },
       ],
     },
     zh: {
@@ -609,7 +607,6 @@ const WHEN_TO_VISIT: Article = {
       related: [
         { label: "清迈的各个街区", path: "/destinations" },
         { label: "我们管理的房屋", path: "/properties" },
-        { label: "给房客的本地指南", path: "/lotushouse/local-guide" },
       ],
     },
   },

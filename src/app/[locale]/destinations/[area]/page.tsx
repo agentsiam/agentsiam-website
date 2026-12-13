@@ -274,15 +274,6 @@ export default async function AreaPage({
               </li>
             ))}
           </ul>
-          <Link
-            /* `area` is the local guide's own filter param, checked against that page
-               rather than guessed: a wrong name would render an unfiltered guide and
-               look like it worked. */
-            href={`${href("/lotushouse/local-guide")}?area=${area.slug}`}
-            className="hit mt-5 inline-block text-[14px] font-semibold underline underline-offset-[3px] hover:text-primary"
-          >
-            {t.areaGuideAll.replace("{n}", String(guidePlaces.length))}
-          </Link>
         </section>
       ) : null}
 
@@ -381,9 +372,6 @@ export default async function AreaPage({
           <Link href={href(requestPath) + "#request"} className="pill-arrow pink">
             <span className="pill-body">{t.tellUsWhatYouNeed}</span>
             <span className="pill-tip" aria-hidden="true" />
-          </Link>
-          <Link href={href("/lotushouse/local-guide")} className="pair-link">
-            {t.areaCloseGuide}
           </Link>
         </div>
       </section>

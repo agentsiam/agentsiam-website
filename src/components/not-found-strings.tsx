@@ -34,6 +34,7 @@ export type NotFoundStrings = {
   title: string;
   body: string;
   cta: string;
+  properties: string;
   howItWorks: string;
   contact: string;
 };
@@ -48,6 +49,7 @@ const FALLBACK: NotFoundStrings = {
   title: "That page isn't here.",
   body: "The link may be out of date, or the address may have a typo in it.",
   cta: "Tell us what you need",
+  properties: "All properties",
   howItWorks: "How it works",
   contact: "Contact",
 };

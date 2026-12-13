@@ -6,14 +6,11 @@ import { IconChip } from "@/components/icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
 import { faqSchema } from "@/lib/structured-data";
-import { GUIDE_DISTANCES, GUIDE_PLACES } from "@/lib/guide.generated";
-import { guideStart, guideStartLabel } from "@/lib/guide-start";
-import { categoryIcon, categoryLabel } from "@/lib/guide-vocabulary";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { ShuffledTiles } from "@/components/shuffled-tiles";
-import { FEATURED_PROPERTY, LOTUS_HOUSE, PROPERTIES, unitKey } from "@/lib/property";
+import { PROPERTIES, unitKey } from "@/lib/property";
 import { PropertyTile } from "@/components/property-tile";
 import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
@@ -77,7 +74,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale as Locale, path);
-  const property = FEATURED_PROPERTY;
   // The homepage is for renters in every language (Paul, 03/11/2026). Owners are sent to
   // /how-it-works, which carries the services, so this page signposts it once and no more.
   // The audience fork and the three service cards that used to sit here are gone with that.
@@ -177,21 +173,19 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   // The three checkable facts in the long-stay block. The internet line is the plan speed,
   // 500 Mbps fibre at all three houses, recorded in each property profile (Paul, 07/11/2026);
   // it is worded as the plan, not as a measured result.
+  // What every home shares, counted from the property list rather than written down, so the
+  // band holds for every home and moves when a home is added.
+  const areaCount = new Set(PROPERTIES.map((p) => p.areaSlug)).size;
+  const proofStats = [
+    { value: String(PROPERTIES.length), label: t.homeProofHomes },
+    { value: String(areaCount), label: t.homeProofAreas },
+    { value: "3", label: t.homeProofLanguages },
+  ];
   const longStay = [
     { title: t.longStay1Title, body: t.longStay1Body },
     { title: t.longStay2Title, body: t.longStay2Body },
     { title: t.longStay3Title, body: t.longStay3Body },
   ];
-  // The street around Lotus House: the host's own picks, nearest first, one per category, with
-  // the routed walking time from the guide's start point, never the house (src/lib/guide-start.ts).
-  // Every value comes from the generated guide, so the block cannot say anything the guide does not.
-  const guideDist = GUIDE_DISTANCES[unitKey(LOTUS_HOUSE)] ?? {};
-  const lotusStart = guideStart(unitKey(LOTUS_HOUSE));
-  const seenCats = new Set<string>();
-  const guidePicks = GUIDE_PLACES.filter((p) => p.highlight && p.name !== lotusStart?.name && guideDist[p.name]?.walk != null)
-    .sort((a, b) => (guideDist[a.name].walk ?? 0) - (guideDist[b.name].walk ?? 0))
-    .filter((p) => (seenCats.has(p.category) ? false : (seenCats.add(p.category), true)))
-    .slice(0, 4);
 
   // Objections a guest has before paying, answered with the site's existing wording where it
   // exists, so the homepage and the booking flow cannot say two different things.
@@ -386,6 +380,37 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
+      {/* shape: proof-block
+          -- Evidence for every home, not one: how many homes, in how many neighbourhoods, the
+             three languages we answer in, and who answers. Counted from PROPERTIES, so it holds
+             for every home and cannot go stale. Replaces the reviews band, which showed one
+             house's channel rating as if it spoke for the rest (Paul, 13/12/2026). That house's
+             rating and reviews stay on its own page. */}
+      <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
+        <div className="rounded-[28px] bg-surface px-7 py-10 sm:px-12">
+          <h2 className="font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-text">
+            {t.homeProofTitle}
+          </h2>
+          <ul className="mt-6 grid gap-6 min-[640px]:grid-cols-3">
+            {proofStats.map((stat) => (
+              <li key={stat.label}>
+                <p className="font-headline text-[clamp(32px,5vw,44px)] font-extrabold leading-none tracking-[-0.03em] text-text">
+                  {stat.value}
+                </p>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{stat.label}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-[720px] text-[15.5px] leading-relaxed text-text">{t.homeProofBody}</p>
+          <div className="mt-6">
+            <Link href={href("/properties")} className="pill-arrow pink">
+              <span className="pill-body">{t.homeProofCta.replace("{n}", String(PROPERTIES.length))}</span>
+              <span className="pill-tip" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* shape: long-stay-block
           -- For the guest here a month or more, added 04/11/2026 on Paul's direction after the
              Chiang Mai nomad research in the consulting repo at
@@ -546,11 +571,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* shape: highlight-panel
-          -- Smoke season, its own band, Paul 07/11/2026, positive in tone. The fact and what the
-             house does about it share one sentence (guest-copy-standard GC6), and the PM2.5
-             function is stated for Lotus House only, the one house whose profile records it
-             (disclosure burning-season-air, 23/10/2026). This reverses the 04/11/2026 decision to
-             keep the season off the homepage, at Paul's direction. */}
+          -- Smoke season, its own band, Paul 07/11/2026, positive in tone. It names no house:
+             the PM2.5 function is recorded for one house only, so the band offers the answer per
+             home instead of claiming it for all (Paul, 13/12/2026, the homepage speaks for every
+             home). This reverses the 04/11/2026 decision to keep the season off the homepage. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
         <div className="grid items-center gap-6 rounded-[28px] bg-sky px-7 py-10 sm:px-12 min-[900px]:grid-cols-[auto_1fr]">
           <span aria-hidden="true" className="scale-150 justify-self-start min-[900px]:mx-3">
@@ -587,33 +611,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
 
-      {/* shape: fact-grid
-          -- The street around the house, from the local guide: host picks with the routed
-             walk from the door. G1's evidence slot, shown rather than described. */}
-      {guidePicks.length > 0 ? (
-        <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
-          <h2 className="font-display text-2xl font-bold tracking-[-0.015em]">{t.homeGuideTitle}</h2>
-          <p className="mt-1.5 max-w-[640px] text-sm leading-relaxed text-muted">{t.homeGuideSub.replace("{place}", lotusStart ? guideStartLabel(lotusStart.name) : "")}</p>
-          <ul className="mt-5.5 grid gap-4 min-[640px]:grid-cols-2 min-[900px]:grid-cols-4">
-            {guidePicks.map((place) => (
-              <li key={place.name} className="rounded-panel border border-hairline p-5">
-                <span aria-hidden="true" className="text-[22px]">{categoryIcon(place.category)}</span>
-                <p className="mt-2 font-display text-[16px] font-semibold leading-snug">{place.name}</p>
-                <p className="mt-1 text-[13px] text-muted">{categoryLabel(place.category, locale)}</p>
-                <p className="mt-3 text-[13.5px] font-semibold text-primary">
-                  {t.homeGuideWalk.replace("{n}", String(guideDist[place.name].walk))}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href={href(`/${property.slug}/local-guide`)}
-            className="hit mt-5 inline-block text-[14.5px] font-semibold underline underline-offset-4 hover:text-primary"
-          >
-            {t.guideCardLink} →
-          </Link>
-        </section>
-      ) : null}
 
       {/* shape: numbered-sequence
           -- G2, the introduction to a privately owned home AgentSiam does not run, for any length of

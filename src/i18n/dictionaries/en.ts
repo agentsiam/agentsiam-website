@@ -140,8 +140,8 @@ export const en = {
   weDont: "We do not",
   reportTitle: "What the report actually looks like",
   reportBody: "Six sections, with the recommendation last rather than first. The figures below are hidden because inventing them would be worse than showing nothing. The real figures are calculated for your property.",
-  proofTitle: "House we list",
-  proofBody: "Lotus House, in Chang Khlan. Everything on this page is what we actually do for it: permission, channels, TM30 filings and guest care. More houses are joining us, one at a time, and only where we can look after them properly.",
+  proofTitle: "Houses we run",
+  proofBody: "The houses we run, in Chang Khlan and Mae Rim, looked after by the same team that would look after yours. More houses are joining, one at a time, and only where we can look after them properly.",
   meetTheTeam: "The people who do it",
   faqTitle: "The questions everyone asks",
   startNumbers: "Not sure it is worth doing?",
@@ -391,7 +391,7 @@ export const en = {
   guideAskTitle: "Talk to the AgentSiam local guide",
   guideAskBody: "Ask us anything about Chiang Mai, or about staying here.",
   guideAskCta: "Message us on WhatsApp",
-  guideAskPrefill: "Hello AgentSiam, I am reading the Lotus House local guide and have a question.",
+  guideAskPrefill: "Hello AgentSiam, I am reading your local guide and have a question.",
   guideAskDismiss: "Not now",
   guideReach: "{a} places within a 5-minute drive, {b} within 10, and {c} within a 15-minute walk.",
   guideFavSub: "Where we go ourselves, nearest first.",
@@ -641,7 +641,6 @@ export const en = {
   // Says where the notes come from. The guide comments are English in all three locales because the source sheet is English, so the Thai and Chinese say so.
   areaGuideSub: "From the guide we write for our own guests. The note under each place is the host's own.",
   // Link out to the local guide filtered to this area.
-  areaGuideAll: "See all {n} in the local guide",
   areaWhoTitle: "Who it suits",
   // Marks the block as judgement, not fact.
   areaWhoNote: "Judgement rather than fact. This is how we answer a guest who asks us to choose between neighbourhoods.",
@@ -649,7 +648,6 @@ export const en = {
   areaUnsourced: "This is a general overview; our guest guide does not yet cover this neighbourhood in detail. Contact us with any questions and we'll help where we can.",
   areaCloseTitle: "Not sure this is the right neighbourhood?",
   areaCloseBody: "Tell us who is travelling and what you want inside a ten minute walk. We will say which part of Chiang Mai fits, and we answer on the trip rather than on what we would rather fill.",
-  areaCloseGuide: "Read the local guide",
   // Index card line: how many guide places sit in this area.
   areaGuideCount: "{n} places in our guide",
   areaGuideCountOne: "1 place in our guide",
@@ -1128,7 +1126,7 @@ export const en = {
   hfrAns1Q: "Monthly rate",
   hfrAns1A: "Priced per home for your dates. We send the total for the whole stay before you decide.",
   hfrAns2Q: "What's included",
-  hfrAns2A: "Stated for each home before you book: utilities, cleaning and internet. At the house we run, stays of 28 nights or more include utilities on fair use and one clean a week.",
+  hfrAns2A: "Stated for each home before you book: utilities, cleaning and internet. At the houses we run, stays of 28 nights or more include utilities on fair use and one clean a week.",
   hfrAns3Q: "Deposit and terms",
   hfrAns3A: "Any deposit is agreed per home and stated before you book.",
   hfrAns4Q: "Wi-Fi",
@@ -1145,7 +1143,7 @@ export const en = {
   hfrFaq1Q: "Do you have a private house free for a month in Chiang Mai?",
   hfrFaq1A: "Send your dates through the form on this page. We look for privately owned houses that are free for those dates and reply with the ones that fit, each with the total price.",
   hfrFaq2Q: "What does the monthly rate cover?",
-  hfrFaq2A: "It depends on the home, and we state it for each one before you book: utilities, cleaning and internet. At the house we run, stays of 28 nights or more include utilities on fair use and one clean a week on a fixed day and time. Extra cleans are charged.",
+  hfrFaq2A: "It depends on the home, and we state it for each one before you book: utilities, cleaning and internet. At the houses we run, stays of 28 nights or more include utilities on fair use and one clean a week on a fixed day and time. Extra cleans are charged.",
   hfrFaq3Q: "What is the deposit?",
   hfrFaq3A: "Any deposit is agreed per home and stated before you book, so you know it before you pay anything.",
   hfrFaq4Q: "Is the Wi-Fi fast enough for remote work?",
@@ -1253,9 +1251,6 @@ export const en = {
   homeFind2Body: "Privately owned whole houses, each with the price for your dates, and we introduce you to the owner.",
   homeFind3Title: "You choose, and pay one price",
   homeFind3Body: "You pay us the total for your dates, and the owner looks after the home during your stay.",
-  homeGuideTitle: "The street around the house",
-  homeGuideSub: "Host picks near Lotus House, with the walk from the {place} near the house. Lotus House and Cosmos House each have a guide of their own.",
-  homeGuideWalk: "{n} min walk",
   homeFaqTitle: "Before you book",
   homeFaq1Q: "Is booking direct safe?",
   homeFaq2Q: "What if my plans change?",
@@ -1270,13 +1265,20 @@ export const en = {
   homeMonthlyHouses: "See monthly houses",
   homeSmokeEyebrow: "February to April",
   homeSmokeTitle: "Ready for smoke season",
-  homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning; at Lotus House the air-conditioning has a PM2.5 air-purifying function, so on hazy days you close the windows, let it run and stay comfortable inside.",
+  homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning. If that matters to you, ask us which homes have air purifying or PM2.5 filtering, and we will tell you before you book.",
   longStay1Title: "Matched to how you live",
   longStay1Body: "Tell us your dates, budget, area and whether you need a desk. We point you to the houses that fit.",
   longStay2Title: "Internet and a desk, shown on every listing",
   longStay2Body: "Each listing shows the home's internet and whether it has a proper place to work.",
   longStay3Title: "Close to the centre, or out in a garden",
   longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room. Each listing has a map.",
+  // Homepage proof band: what every home shares, counted from the property list.
+  homeProofTitle: "Homes across Chiang Mai",
+  homeProofHomes: "homes to choose from, for a few nights or a few months",
+  homeProofAreas: "neighbourhoods, in town and further out",
+  homeProofLanguages: "languages we answer in: English, Thai and Chinese",
+  homeProofBody: "Every home has its own photos, facts and map, and a person answers your questions, usually the same day.",
+  homeProofCta: "See all {n} homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "Your Chiang Mai property, run properly.",
@@ -1486,7 +1488,6 @@ export const en = {
   areaPaDaet: "Pa Daet",
   areaCharoenMueang: "Charoen Mueang",
   // Labels a link to ONE house. viewProperty says 'See the houses' and belongs on a link to the collection; it was on both, so a footer link under 'All properties' promised a selection and opened a single townhouse.
-  seeHouse: "See {name}",
 
   // -- the renter request form (sr), on the monthly-stay page and every enquiry-only property page ----
   srPhone: "Phone",
@@ -1615,8 +1616,6 @@ export const en = {
   hubAlsoTitle: "Also worth reading",
   hubRailAreasLabel: "The neighbourhoods",
   hubRailAreasBody: "Chiang Mai area by area: Nimman, the Old City, Santitham, Chang Khlan, Wat Ket, Hang Dong, Mae Rim and Pa Daet, and what each is like.",
-  hubRailGuideLabel: "The local guide",
-  hubRailGuideBody: "Places we have been to ourselves, with how long each one takes to reach from the door.",
   hubRailHousesLabel: "Houses by the month",
   hubRailHousesBody: "Private houses in Chiang Mai for a month or longer, found for you from their owners, each with the total price for your dates.",
   hubRailLicenceLabel: "The licence question",
