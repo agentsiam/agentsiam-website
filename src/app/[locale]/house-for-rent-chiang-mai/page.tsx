@@ -126,9 +126,9 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
               against `fit` and pulled for it. The ground stays underneath as what shows
               if the file fails to load. */}
           {heroPhoto ? (
-            <div className="absolute inset-y-0 left-0 right-[32%] hidden min-[900px]:block">
-              {/* The host photograph fills the text side, darkened toward the copy so the
-                  yellow headline keeps its contrast. */}
+            <div className="absolute inset-y-0 left-[40%] right-[32%] hidden min-[900px]:block">
+              {/* The host photograph sits between the copy and the A, fading into the black
+                  on the copy side so her face never sits behind the headline. */}
               <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
@@ -136,10 +136,10 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
                 placeholder="blur"
                 fill
                 priority
-                sizes="(min-width: 900px) 1000px, 0px"
+                sizes="(min-width: 900px) 600px, 0px"
                 className="object-cover object-[center_30%]"
               />
-              <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-black via-black/85 to-black/25" />
+              <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-black via-black/10 to-transparent" />
             </div>
           ) : null}
           <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
