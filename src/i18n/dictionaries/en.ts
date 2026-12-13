@@ -1891,8 +1891,8 @@ export const en = {
   srFoundOther: "Somewhere else",
   srFoundOtherHint: "Where did you hear about us?",
   srFoundMissing: "Please tell us how you found us.",
-  // The owner enquiry is two screens: the property first, then the owner's details.
-  ctStepOf: "Step {n} of 2",
+  // The owner enquiry is three screens: the property, how it runs today and what they want, then the owner's details.
+  ctStepOf: "Step {n} of 3",
   ctStepProperty: "Your property",
   ctStepYou: "How we reach you",
   // Under each chip question left unanswered, where it is, rather than one sentence at the bottom.
@@ -1903,6 +1903,58 @@ export const en = {
   psShowOne: "Show 1 home",
   psShowN: "Show {n} homes",
   psShowNone: "No homes match",
+
+  // -- owner enquiry: what a first reply needs to pitch --------------------
+  // Second screen of the owner form. Each question is there because the nurture playbook or the proposal builder needs it; see src/lib/owner-enquiry.ts. Owner register: Thai takes ท่าน.
+  ctStepNow: "How it runs today",
+  ctNotSure: "Not sure",
+  ctPickAny: "Choose all that apply.",
+  ctFurnishedQ: "Is it furnished?",
+  ctFurnishedFull: "Fully furnished",
+  ctFurnishedPart: "Partly",
+  ctFurnishedNone: "Not furnished",
+  ctUnitsQ: "How many units would you let?",
+  ctUnits3: "3 or more",
+  ctFeaturesQ: "What does it have?",
+  ctFeatAircon: "Air conditioning in every bedroom",
+  ctFeatFibre: "Fibre internet",
+  ctFeatKitchen: "Full kitchen",
+  ctFeatWasher: "Washing machine",
+  ctFeatParking: "Off-street parking",
+  ctFeatPool: "Private pool",
+  ctFeatDesk: "A desk to work at",
+  // Condo only. Without the juristic person's written permission no proposal is possible.
+  ctCondoPermitQ: "Does the building allow short stays in writing?",
+  ctCondoPermitYes: "Yes, in writing",
+  ctCondoPermitNo: "No",
+  // Listed properties only. The owner's own reading settles the ICP until the 60-night count is done.
+  ctOccupancyQ: "How booked is it, roughly?",
+  ctOccMost: "Most nights",
+  ctOccHalf: "About half",
+  ctOccLess: "Fewer than half",
+  ctAgreementQ: "When does your current agreement end?",
+  ctWithin3: "Within 3 months",
+  ctAgreeLater: "Later than that",
+  ctAgreeNone: "No fixed end",
+  ctOpeningQ: "When would you like to open?",
+  ctOpenAsap: "As soon as possible",
+  ctOpenLater: "Later",
+  ctLicenceQ: "Does it have a short-term rental licence?",
+  ctLicenceYes: "Yes",
+  ctLicenceNo: "No",
+  // Written to the lead's entry_ask as S-codes, see src/lib/owner-enquiry.ts.
+  ctHelpQ: "What would you like help with?",
+  ctHelpManage: "Full management",
+  ctHelpClean: "Cleaning and upkeep",
+  ctHelpLicence: "Getting a licence",
+  ctHelpStudy: "A study of whether it pays",
+  ctHelpPhotos: "Photos",
+  ctHelpUnsure: "Not sure yet",
+  ctLivesQ: "Where do you live?",
+  ctLivesCm: "In Chiang Mai",
+  ctLivesTh: "Elsewhere in Thailand",
+  ctLivesAbroad: "Outside Thailand",
+  ctMessageHint: "Anything we have not asked: a view, a rooftop, a recent renovation",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

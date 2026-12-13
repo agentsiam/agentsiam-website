@@ -46,9 +46,10 @@
  * | `stay_request_step_2` | a renter reached the stay request's second screen, the house |
  * | `stay_request_step_3` | a renter reached its third screen, how we reach them       |
  * | `contact_form_started` | an owner first focused anything in the owner enquiry form |
- * | `contact_form_step_2` | an owner reached the enquiry's second screen, their details |
+ * | `contact_form_step_2` | an owner reached the enquiry's second screen, how it runs today |
+ * | `contact_form_step_3` | an owner reached its third screen, their contact details   |
  *
- * The five form-progress events exist so the multi-screen forms can be judged on where
+ * The six form-progress events exist so the multi-screen forms can be judged on where
  * people stop rather than on taste. Like the clicks, they are interest, not leads.
  *
  * The five homepage clicks exist to test the 06/11/2026 layout: which way in guests choose,
@@ -91,7 +92,8 @@ export type AnalyticsEvent =
   | "stay_request_step_2"
   | "stay_request_step_3"
   | "contact_form_started"
-  | "contact_form_step_2";
+  | "contact_form_step_2"
+  | "contact_form_step_3";
 
 export function trackEvent(event: AnalyticsEvent): void {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
