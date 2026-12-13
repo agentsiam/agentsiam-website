@@ -61,7 +61,7 @@ export const en = {
   whyABody:
     "The total you see before you pay is what is charged: no platform service fee, nothing added at checkout.",
   whyB: "The people who run the house",
-  whyBBody: "We live in Chiang Mai, answer your messages ourselves, and can be at the house when it matters.",
+  whyBBody: "Not a call centre in another timezone. We live in Chiang Mai, answer your messages ourselves, and can be at the house.",
   whyC: "TM30 filed for you",
   whyCBody: "We file the TM30 report to Immigration for every foreign guest ourselves, so it is never left to you.",
 
@@ -1137,7 +1137,7 @@ export const en = {
   hfrHow1: "You send the request below: dates, bedrooms, area, budget and what the home must have.",
   hfrHow2: "We look for privately owned homes that fit.",
   hfrHow3: "We ask each owner for the price for your dates, what is included and the deposit.",
-  hfrHow4: "You get the homes that fit, each with the total price, what is included and the deposit, and decide.",
+  hfrHow4: "You get the homes that fit, each with the total price, what is included and the deposit, and decide. You pay us, and the owner looks after the home during your stay.",
   hfrHaveBody: "We run houses ourselves too, in Chang Khlan and Mae Rim, so a stay booked through us is handled by the same team on the ground.",
   hfrHaveLink: "See our houses",
   hfrFormTitle: "Tell us what you need",
@@ -1252,7 +1252,7 @@ export const en = {
   homeFind2Title: "We find homes that fit",
   homeFind2Body: "Privately owned whole houses, each with the price for your dates, and we introduce you to the owner.",
   homeFind3Title: "You choose, and pay one price",
-  homeFind3Body: "You pay us the total for your dates, and the owner looks after the house during your stay.",
+  homeFind3Body: "You pay us the total for your dates, and the owner looks after the home during your stay.",
   homeGuideTitle: "The street around the house",
   homeGuideSub: "Host picks near Lotus House, with the walk from the {place} near the house. Lotus House and Cosmos House each have a guide of their own.",
   homeGuideWalk: "{n} min walk",
@@ -1261,7 +1261,7 @@ export const en = {
   homeFaq2Q: "What if my plans change?",
   homeFaq3Q: "When do I get the address?",
   homeFaq4Q: "Can you find a house that is not one of yours?",
-  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we come back with privately owned homes that fit, each with one total price for your dates. You pay us that price, and the owner looks after the house during your stay.",
+  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we come back with privately owned homes that fit, each with one total price for your dates. You pay us that price, and the owner looks after the home during your stay.",
 
   // -- Home page: the long-stay block, for guests here a month or more -----
   // Heading of the long-stay block. Guest register: คุณ, never ท่าน.
@@ -1282,7 +1282,7 @@ export const en = {
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "Your Chiang Mai property, run properly.",
-  c2HeroSub: "We run vacation rentals from start to finish: the listings, the pricing, every guest and the permission. Our work is to put your property in front of more of the right guests, and turn more of them into bookings.",
+  c2HeroSub: "We run vacation rentals from start to finish: the listings, the pricing, every guest and the permission. The problem is rarely the price. It is that too few of the right people see a property, and too few of those book. Moving both is the work we do.",
   c2CtaManage: "Have us manage yours",
   c2CtaStart: "Where are you starting from?",
   c2Proof1: "7 channels, plus your own booking site",
