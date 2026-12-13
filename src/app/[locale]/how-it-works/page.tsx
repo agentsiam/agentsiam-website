@@ -246,7 +246,7 @@ export default async function HowItWorksPage({
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
           {/* The objects carry pink themselves, so their ground is never pink. */}
-          {why.map((card, i) => (
+          {why.map((card) => (
             <div key={card.title}>
               <div className={`bg-skeleton relative flex aspect-square items-center justify-center overflow-hidden rounded-[28px]`}>
                 <Image
