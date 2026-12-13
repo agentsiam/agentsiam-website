@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
 import { AREAS, CITIES } from "@/lib/areas";
+import { matchesFacets, type Facets } from "@/lib/search-match";
 import {
   FEATURES,
   GUEST_CHOICES,
@@ -93,11 +94,15 @@ export function PropertyFilters({
   locale,
   state,
   resultCount,
+  facets,
 }: {
   t: Dictionary;
   locale: Locale;
   state: SearchState;
   resultCount: number;
+  /** Every property's filterable facts and nothing else, so Apply can say how many homes
+   * the draft would show before the guest commits to it. See src/lib/search-match.ts. */
+  facets: Facets[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -124,6 +129,7 @@ export function PropertyFilters({
   const titleId = useId();
   // The panel's working copy. Discarded on Close, pushed to the URL on Apply.
   const [draft, setDraft] = useState<SearchState>(state);
+  const draftCount = facets.filter((property) => matchesFacets(property, draft)).length;
 
   function go(next: Partial<SearchState>) {
     const merged = { ...state, ...next };
@@ -733,7 +739,11 @@ export function PropertyFilters({
                 onClick={apply}
                 className="pill-compact cursor-pointer"
               >
-                {t.applyFilters}
+                {draftCount === 0
+                  ? t.psShowNone
+                  : draftCount === 1
+                    ? t.psShowOne
+                    : t.psShowN.replace("{n}", String(draftCount))}
               </button>
             </div>
           </div>

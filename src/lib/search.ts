@@ -1,5 +1,6 @@
 import { AREAS, DEFAULT_CITY, distanceToOldCityKm } from "@/lib/areas";
 import { PROPERTIES, type Property } from "@/lib/property";
+import { matchesFacets, stayNights } from "@/lib/search-match";
 
 /**
  * Search state, and the filtering that turns it into results.
@@ -149,41 +150,10 @@ export function activeFilters(state: SearchState): { key: string; value: string 
   return active;
 }
 
-/**
- * The nights between the search's dates, or null where there are not two valid dates in
- * order. Calendar days in UTC, so no clock and no time zone can move the answer.
- */
-export function stayNights(state: Pick<SearchState, "from" | "to">): number | null {
-  if (!state.from || !state.to) return null;
-  const from = Date.parse(`${state.from}T00:00:00Z`);
-  const to = Date.parse(`${state.to}T00:00:00Z`);
-  if (Number.isNaN(from) || Number.isNaN(to) || to <= from) return null;
-  return Math.round((to - from) / 86_400_000);
-}
-
-function matches(property: Property, state: SearchState): boolean {
-  if (property.citySlug !== state.city) return false;
-  if (state.areas.length && !state.areas.includes(property.areaSlug)) return false;
-  if (state.types.length && !state.types.includes(property.type)) return false;
-  if (state.bedrooms && property.bedrooms < state.bedrooms) return false;
-  // Same shape as the guest filter below: a property whose profile does not state a
-  // bathroom count is not excluded by the bathroom filter, because excluding it would
-  // be answering a question nobody has asked the owner yet.
-  if (state.bathrooms && property.bathrooms !== null && property.bathrooms < state.bathrooms)
-    return false;
-  if (state.guests && property.maxGuests !== null && property.maxGuests < state.guests)
-    return false;
-  if (state.features.length && !state.features.every((f) => property.features.includes(f))) {
-    return false;
-  }
-  // Same shape again: a house with no minimum on record is never dropped (Nils, 07/12/2026).
-  const nights = stayNights(state);
-  if (nights !== null && property.minStay !== null && property.minStay > nights) return false;
-  return true;
-}
+export { stayNights };
 
 export function searchProperties(state: SearchState): Property[] {
-  const results = PROPERTIES.filter((property) => matches(property, state));
+  const results = PROPERTIES.filter((property) => matchesFacets(property, state));
 
   if (state.sort === "price-asc" || state.sort === "price-desc") {
     const direction = state.sort === "price-asc" ? 1 : -1;
