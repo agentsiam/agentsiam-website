@@ -1955,6 +1955,13 @@ export const en = {
   ctLivesTh: "Elsewhere in Thailand",
   ctLivesAbroad: "Outside Thailand",
   ctMessageHint: "Anything we have not asked: a view, a rooftop, a recent renovation",
+
+  // -- review form: per-field prompts and the length countdown -------------
+  // Under the review box while it is shorter than the minimum. Guest register: Thai takes คุณ where a pronoun is needed.
+  reviewTextRemaining: "{n} more characters to go",
+  reviewPickRating: "Please choose a rating.",
+  reviewNeedName: "Please add a name. A first name is fine.",
+  reviewNeedConsent: "Please tick this so we can publish your review.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

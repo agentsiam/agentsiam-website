@@ -48,6 +48,8 @@
  * | `contact_form_started` | an owner first focused anything in the owner enquiry form |
  * | `contact_form_step_2` | an owner reached the enquiry's second screen, how it runs today |
  * | `contact_form_step_3` | an owner reached its third screen, their contact details   |
+ * | `review_started`      | a guest first focused anything in the review form          |
+ * | `review_sent`         | a review reached /api/review and was accepted              |
  *
  * The six form-progress events exist so the multi-screen forms can be judged on where
  * people stop rather than on taste. Like the clicks, they are interest, not leads.
@@ -93,7 +95,9 @@ export type AnalyticsEvent =
   | "stay_request_step_3"
   | "contact_form_started"
   | "contact_form_step_2"
-  | "contact_form_step_3";
+  | "contact_form_step_3"
+  | "review_started"
+  | "review_sent";
 
 export function trackEvent(event: AnalyticsEvent): void {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;

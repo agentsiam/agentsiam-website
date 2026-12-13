@@ -1703,4 +1703,10 @@ export const th: Dictionary = {
   ctLivesTh: "จังหวัดอื่นในไทย",
   ctLivesAbroad: "ต่างประเทศ",
   ctMessageHint: "สิ่งที่เรายังไม่ได้ถาม เช่น วิว ดาดฟ้า หรือการรีโนเวทล่าสุด",
+
+  // -- review form: per-field prompts and the length countdown -------------
+  reviewTextRemaining: "อีก {n} ตัวอักษร",
+  reviewPickRating: "กรุณาให้คะแนน",
+  reviewNeedName: "กรุณาใส่ชื่อ ชื่อต้นก็ได้",
+  reviewNeedConsent: "กรุณาติ๊กช่องนี้เพื่อให้เราเผยแพร่รีวิวของคุณได้",
 };

@@ -1703,4 +1703,10 @@ export const zh: Dictionary = {
   ctLivesTh: "泰国其他地方",
   ctLivesAbroad: "泰国境外",
   ctMessageHint: "我们还没问到的，比如景观、屋顶露台、近期翻新",
+
+  // -- review form: per-field prompts and the length countdown -------------
+  reviewTextRemaining: "还差 {n} 个字",
+  reviewPickRating: "请选择评分。",
+  reviewNeedName: "请填写名字，只写名即可。",
+  reviewNeedConsent: "请勾选此项，以便我们发布您的评价。",
 };
