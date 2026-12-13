@@ -1865,6 +1865,44 @@ export const en = {
   sth2NotTransport: "It is out of town and suits someone with their own car or scooter: about 20 minutes' drive to Central Festival, and 25 to Nimman or the airport, by the owner's estimate.",
   sth2FaqParkingA: "Private parking inside the fully fenced yard.",
   sth2FaqExactA: "The room count and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  // -- the multi-screen forms: stay request, owner enquiry, filter count ----
+  // The stay request is three screens: the stay, the house, how we reach you. Contact comes last because it is the largest ask.
+  srStepOf: "Step {n} of 3",
+  srStepStay: "Your stay",
+  srStepHouse: "The house",
+  srStepReach: "How we reach you",
+  // Shared by the stay request and the owner enquiry, so no pronoun in Thai.
+  srContinue: "Continue",
+  srBack: "Back",
+  // Shown in place of the two date pickers when the renter says only the month is fixed.
+  srMonthStart: "Starting in",
+  srMonthLength: "For about",
+  srMonthOne: "1 month",
+  srMonthsN: "{n} months",
+  srDatesMissing: "Please choose your dates.",
+  // One age select per child, replacing the free-text ages box.
+  srChildN: "Child {n}",
+  srAgeUnderOne: "Under 1",
+  // Under the working-remotely tick, which is no longer a kind of party.
+  srRemoteHint: "We will look for fast wifi and a desk.",
+  // How-did-you-find-us chips. Google and Facebook are not translated.
+  srFoundAi: "ChatGPT or another AI",
+  srFoundFriend: "A friend",
+  srFoundOther: "Somewhere else",
+  srFoundOtherHint: "Where did you hear about us?",
+  srFoundMissing: "Please tell us how you found us.",
+  // The owner enquiry is two screens: the property first, then the owner's details.
+  ctStepOf: "Step {n} of 2",
+  ctStepProperty: "Your property",
+  ctStepYou: "How we reach you",
+  // Under each chip question left unanswered, where it is, rather than one sentence at the bottom.
+  ctPickOne: "Please choose one.",
+  // Appears when an owner picks Elsewhere. Short: the record's area cell is forty characters.
+  ctWhereElse: "Where is it?",
+  // The filter panel's Apply button, counting what the draft filters would show.
+  psShowOne: "Show 1 home",
+  psShowN: "Show {n} homes",
+  psShowNone: "No homes match",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };
