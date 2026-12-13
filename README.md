@@ -2170,7 +2170,7 @@ flow, end to end, with nothing live anywhere near it.
   `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set in Vercel: `src/components/analytics-consent.tsx`
   loads it on page view outside the EEA, UK and Switzerland and asks first inside them, and
   the privacy policy's GA paragraphs and on/off switch render only while the variable is set.
-  The property is agentsiam.com, on Thailand time and Thai baht; its data retention (2 months
+  The property is agentsiam.com, on Thailand time and Thai baht; its data retention (14 months
   event, 14 months user) is what the privacy policy states, so a change there is a change to
   the policy. **Exercised 20/09/2026**, write-up in the consulting repo at
   `as-work/2026-09-20-website-pre-merge-checks/findings.md`.
