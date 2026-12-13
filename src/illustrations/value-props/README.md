@@ -15,7 +15,8 @@ Generated, not drawn, and permitted only by the named exception in the consultin
 `as-context/00-company/decisions-log.md`. Brief, the rejected runs and the reason each
 failed: `agentsiam-consulting/as-work/2026-11-04-value-tile-illustrations/`.
 
-The green screen they were generated on is keyed by `src/key-green.py` in that same work
-folder, which also normalises all four to one optical size by measuring each object's own
-alpha bounding box. Re-generate any single tile and run it through that script, or it will
-sit at a different size from the other three.
+`vp-channels`, `vp-team` and `vp-legal` are generated in Higgsfield with GPT Image 2.6, with Paul's three
+style-reference images attached and a transparent background, then cropped to the object and
+scaled so its longer side is 720px, centred on a 1024px square, so all three sit at one optical
+size. Re-generate a single tile the same way, or it will sit at a different size from the other
+two. `vp-numbers` is the earlier blue set and is not used on the page.
