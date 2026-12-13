@@ -44,6 +44,7 @@ import {
 import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
 import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { emptyOwnerLead, historyEntries, type Contact, type OwnerInquiry } from "@/lib/admin/types";
+import { detailRows } from "@/lib/owner-enquiry";
 
 /** One owner lead, with its history shown beside the form that appends to it. */
 
@@ -330,6 +331,20 @@ export default async function OwnerPage({
         afterSave={queue ? nextInQueue(queue) : undefined}
         stageGuide={stageGuide}
       />
+
+      {inquiry?.details && detailRows(inquiry.details).length > 0 ? (
+        <section className="mt-8">
+          <h2 className="text-sm font-semibold text-text">What the owner told the form</h2>
+          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-panel border border-hairline bg-bg p-5 text-sm">
+            {detailRows(inquiry.details).map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="text-muted">{label}</dt>
+                <dd className="min-w-0 text-text wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       {inquiry ? (
         <section className="mt-8">

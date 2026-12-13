@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 type Labels = {
   rating: string;
@@ -19,11 +20,22 @@ type Labels = {
   errorDecided: string;
   errorDeclined: string;
   errorGeneric: string;
+  textRemaining: string;
+  pickRating: string;
+  needName: string;
+  needConsent: string;
 };
+
+type Gap = "rating" | "text" | "name" | "consent";
 
 /**
  * The review form. Validation here is a courtesy that saves a round trip; /api/review checks
  * every field again and is the one that counts.
+ *
+ * Each gap is marked under its own field, and the first one is brought into view, rather
+ * than one sentence above the button naming all four, the same as the owner and stay forms.
+ * The review's minimum length is counted down as they type, so it is never a surprise at the
+ * end.
  */
 export function ReviewForm({
   token,
@@ -43,16 +55,34 @@ export function ReviewForm({
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [gaps, setGaps] = useState<Gap[]>([]);
+  const started = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const remaining = Math.max(0, limits.textMin - text.trim().length);
+
+  function markStarted() {
+    if (started.current) return;
+    started.current = true;
+    trackEvent("review_started");
+  }
+
+  function clear(gap: Gap) {
+    setGaps((current) => current.filter((item) => item !== gap));
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const valid =
-      rating >= 1 &&
-      text.trim().length >= limits.textMin &&
-      name.trim().length >= 1 &&
-      consent;
-    if (!valid) {
-      setError(labels.errorInvalid);
+    const missing: Gap[] = [];
+    if (rating < 1) missing.push("rating");
+    if (text.trim().length < limits.textMin) missing.push("text");
+    if (name.trim().length < 1) missing.push("name");
+    if (!consent) missing.push("consent");
+    setGaps(missing);
+    if (missing.length > 0) {
+      setError(null);
+      formRef.current
+        ?.querySelector(`[data-gap="${missing[0]}"]`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
     setError(null);
@@ -65,6 +95,8 @@ export function ReviewForm({
       });
       if (response.ok) {
         setState("done");
+        // After the route accepted it, and with no parameters, per src/lib/analytics.ts.
+        trackEvent("review_sent");
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -97,8 +129,14 @@ export function ReviewForm({
     "mt-1.5 w-full rounded-box border border-hairline bg-bg px-3.5 py-3 text-[15px] focus:border-primary focus:outline-none";
 
   return (
-    <form onSubmit={submit} className="mt-8 flex flex-col gap-6" noValidate>
-      <fieldset>
+    <form
+      ref={formRef}
+      onSubmit={submit}
+      onFocus={markStarted}
+      className="mt-8 flex flex-col gap-6"
+      noValidate
+    >
+      <fieldset data-gap="rating" className="scroll-mt-32">
         <legend className="text-[14px] font-semibold">{labels.rating}</legend>
         <div className="mt-2 flex gap-1">
           {[1, 2, 3, 4, 5].map((value) => (
@@ -108,7 +146,10 @@ export function ReviewForm({
                 name="rating"
                 value={value}
                 checked={rating === value}
-                onChange={() => setRating(value)}
+                onChange={() => {
+                  setRating(value);
+                  clear("rating");
+                }}
                 className="peer sr-only"
               />
               <span
@@ -123,30 +164,54 @@ export function ReviewForm({
             </label>
           ))}
         </div>
+        {gaps.includes("rating") ? <Gap text={labels.pickRating} /> : null}
       </fieldset>
 
-      <label className="block">
+      <label data-gap="text" className="block scroll-mt-32">
         <span className="text-[14px] font-semibold">{labels.text}</span>
         <textarea
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => {
+            setText(event.target.value);
+            if (event.target.value.trim().length >= limits.textMin) clear("text");
+          }}
           rows={7}
           maxLength={limits.textMax}
           className={field}
         />
-        <span className="mt-1 block text-[12.5px] text-muted">{labels.textHint}</span>
+        {/* The hint until they start, then the count of what is left, then nothing. Red only
+            once they have tried to send short. */}
+        {text.trim().length === 0 ? (
+          <span className={`mt-1 block text-[12.5px] ${gaps.includes("text") ? "text-deep-red" : "text-muted"}`}>
+            {labels.textHint}
+          </span>
+        ) : remaining > 0 ? (
+          <span
+            aria-live="polite"
+            className={`mt-1 block text-[12.5px] ${gaps.includes("text") ? "text-deep-red" : "text-muted"}`}
+          >
+            {labels.textRemaining.replace("{n}", String(remaining))}
+          </span>
+        ) : null}
       </label>
 
-      <label className="block">
+      <label data-gap="name" className="block scroll-mt-32">
         <span className="text-[14px] font-semibold">{labels.name}</span>
         <input
           value={name}
-          onChange={(event) => setName(event.target.value)}
+          onChange={(event) => {
+            setName(event.target.value);
+            clear("name");
+          }}
           maxLength={limits.nameMax}
           autoComplete="given-name"
           className={field}
         />
-        <span className="mt-1 block text-[12.5px] text-muted">{labels.nameHint}</span>
+        {gaps.includes("name") ? (
+          <Gap text={labels.needName} />
+        ) : (
+          <span className="mt-1 block text-[12.5px] text-muted">{labels.nameHint}</span>
+        )}
       </label>
 
       <label className="block">
@@ -160,15 +225,21 @@ export function ReviewForm({
         />
       </label>
 
-      <label className="flex items-start gap-3 text-[14px] leading-normal">
-        <input
-          type="checkbox"
-          checked={consent}
-          onChange={(event) => setConsent(event.target.checked)}
-          className="mt-0.5 size-5 shrink-0 accent-primary"
-        />
-        <span>{labels.consent}</span>
-      </label>
+      <div data-gap="consent" className="scroll-mt-32">
+        <label className="flex items-start gap-3 text-[14px] leading-normal">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => {
+              setConsent(event.target.checked);
+              clear("consent");
+            }}
+            className="mt-0.5 size-5 shrink-0 accent-primary"
+          />
+          <span>{labels.consent}</span>
+        </label>
+        {gaps.includes("consent") ? <Gap text={labels.needConsent} /> : null}
+      </div>
 
       {error ? (
         <p role="alert" className="text-[14px] font-semibold text-deep-red">
@@ -181,4 +252,8 @@ export function ReviewForm({
       </button>
     </form>
   );
+}
+
+function Gap({ text }: { text: string }) {
+  return <span className="mt-1.5 block text-[12.5px] text-deep-red">{text}</span>;
 }

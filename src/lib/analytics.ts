@@ -42,6 +42,17 @@
  * | `home_bar_find_click` | "Find me a home" on the homepage's mobile bar              |
  * | `home_video_call_click` | "Book a video viewing" in the homepage's long-stay block |
  * | `newsletter_subscribed` | an address reached /api/subscribe from either editorial hub |
+ * | `stay_request_started` | a renter first focused anything in the stay request form   |
+ * | `stay_request_step_2` | a renter reached the stay request's second screen, the house |
+ * | `stay_request_step_3` | a renter reached its third screen, how we reach them       |
+ * | `contact_form_started` | an owner first focused anything in the owner enquiry form |
+ * | `contact_form_step_2` | an owner reached the enquiry's second screen, how it runs today |
+ * | `contact_form_step_3` | an owner reached its third screen, their contact details   |
+ * | `review_started`      | a guest first focused anything in the review form          |
+ * | `review_sent`         | a review reached /api/review and was accepted              |
+ *
+ * The six form-progress events exist so the multi-screen forms can be judged on where
+ * people stop rather than on taste. Like the clicks, they are interest, not leads.
  *
  * The five homepage clicks exist to test the 06/11/2026 layout: which way in guests choose,
  * and whether the mobile bar earns its place. A click is interest, not a lead; the form
@@ -78,7 +89,15 @@ export type AnalyticsEvent =
   | "home_bar_dates_click"
   | "home_bar_find_click"
   | "home_video_call_click"
-  | "newsletter_subscribed";
+  | "newsletter_subscribed"
+  | "stay_request_started"
+  | "stay_request_step_2"
+  | "stay_request_step_3"
+  | "contact_form_started"
+  | "contact_form_step_2"
+  | "contact_form_step_3"
+  | "review_started"
+  | "review_sent";
 
 export function trackEvent(event: AnalyticsEvent): void {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;

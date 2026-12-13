@@ -9,7 +9,8 @@ import { ResultsMap } from "@/components/results-map";
 import { fillCity, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { AREAS, cityBySlug, DEFAULT_CITY, oldCityDistanceLabel } from "@/lib/areas";
-import { stayNote, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
+import { PROPERTIES, stayNote, propertyArea, propertyCoverPhoto, unitKey } from "@/lib/property";
+import { facetsOf } from "@/lib/search-match";
 import {
   activeFilters,
   distanceToCentre,
@@ -215,7 +216,13 @@ export default async function PropertiesPage({
   return (
     <div className="guest-ground">
       {/* shape: page-header -- The filters are this page's header: chrome, carrying no argument. */}
-      <PropertyFilters t={t} locale={locale} state={state} resultCount={results.length} />
+      <PropertyFilters
+        t={t}
+        locale={locale}
+        state={state}
+        resultCount={results.length}
+        facets={PROPERTIES.map(facetsOf)}
+      />
 
       {/* shape: property-grid
           -- Split view: list left, map right and sticky. The handoff's one breakpoint at

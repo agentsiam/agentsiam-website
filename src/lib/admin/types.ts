@@ -1,3 +1,5 @@
+import type { OwnerDetails } from "@/lib/owner-enquiry";
+
 /**
  * The shapes the renter shortlist admin reads and writes.
  *
@@ -539,6 +541,9 @@ export type OwnerInquiry = {
   property_type: string;
   area: string;
   message: string;
+  /** The property and situation questions, added 13/12/2026; absent from enquiries received
+   * before them. Values from src/lib/owner-enquiry.ts. */
+  details?: OwnerDetails;
   icp_suggested: string;
   attribution: Attribution;
 };

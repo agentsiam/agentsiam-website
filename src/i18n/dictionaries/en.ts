@@ -1865,6 +1865,103 @@ export const en = {
   sth2NotTransport: "It is out of town and suits someone with their own car or scooter: about 20 minutes' drive to Central Festival, and 25 to Nimman or the airport, by the owner's estimate.",
   sth2FaqParkingA: "Private parking inside the fully fenced yard.",
   sth2FaqExactA: "The room count and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  // -- the multi-screen forms: stay request, owner enquiry, filter count ----
+  // The stay request is three screens: the stay, the house, how we reach you. Contact comes last because it is the largest ask.
+  srStepOf: "Step {n} of 3",
+  srStepStay: "Your stay",
+  srStepHouse: "The house",
+  srStepReach: "How we reach you",
+  // Shared by the stay request and the owner enquiry, so no pronoun in Thai.
+  srContinue: "Continue",
+  srBack: "Back",
+  // Shown in place of the two date pickers when the renter says only the month is fixed.
+  srMonthStart: "Starting in",
+  srMonthLength: "For about",
+  srMonthOne: "1 month",
+  srMonthsN: "{n} months",
+  srDatesMissing: "Please choose your dates.",
+  // One age select per child, replacing the free-text ages box.
+  srChildN: "Child {n}",
+  srAgeUnderOne: "Under 1",
+  // Under the working-remotely tick, which is no longer a kind of party.
+  srRemoteHint: "We will look for fast wifi and a desk.",
+  // How-did-you-find-us chips. Google and Facebook are not translated.
+  srFoundAi: "ChatGPT or another AI",
+  srFoundFriend: "A friend",
+  srFoundOther: "Somewhere else",
+  srFoundOtherHint: "Where did you hear about us?",
+  srFoundMissing: "Please tell us how you found us.",
+  // The owner enquiry is three screens: the property, how it runs today and what they want, then the owner's details.
+  ctStepOf: "Step {n} of 3",
+  ctStepProperty: "Your property",
+  ctStepYou: "How we reach you",
+  // Under each chip question left unanswered, where it is, rather than one sentence at the bottom.
+  ctPickOne: "Please choose one.",
+  // Appears when an owner picks Elsewhere. Short: the record's area cell is forty characters.
+  ctWhereElse: "Where is it?",
+  // The filter panel's Apply button, counting what the draft filters would show.
+  psShowOne: "Show 1 home",
+  psShowN: "Show {n} homes",
+  psShowNone: "No homes match",
+
+  // -- owner enquiry: what a first reply needs to pitch --------------------
+  // Second screen of the owner form. Each question is there because the nurture playbook or the proposal builder needs it; see src/lib/owner-enquiry.ts. Owner register: Thai takes ท่าน.
+  ctStepNow: "How it runs today",
+  ctNotSure: "Not sure",
+  ctPickAny: "Choose all that apply.",
+  ctFurnishedQ: "Is it furnished?",
+  ctFurnishedFull: "Fully furnished",
+  ctFurnishedPart: "Partly",
+  ctFurnishedNone: "Not furnished",
+  ctUnitsQ: "How many units would you let?",
+  ctUnits3: "3 or more",
+  ctFeaturesQ: "What does it have?",
+  ctFeatAircon: "Air conditioning in every bedroom",
+  ctFeatFibre: "Fibre internet",
+  ctFeatKitchen: "Full kitchen",
+  ctFeatWasher: "Washing machine",
+  ctFeatParking: "Off-street parking",
+  ctFeatPool: "Private pool",
+  ctFeatDesk: "A desk to work at",
+  // Condo only. Without the juristic person's written permission no proposal is possible.
+  ctCondoPermitQ: "Does the building allow short stays in writing?",
+  ctCondoPermitYes: "Yes, in writing",
+  ctCondoPermitNo: "No",
+  // Listed properties only. The owner's own reading settles the ICP until the 60-night count is done.
+  ctOccupancyQ: "How booked is it, roughly?",
+  ctOccMost: "Most nights",
+  ctOccHalf: "About half",
+  ctOccLess: "Fewer than half",
+  ctAgreementQ: "When does your current agreement end?",
+  ctWithin3: "Within 3 months",
+  ctAgreeLater: "Later than that",
+  ctAgreeNone: "No fixed end",
+  ctOpeningQ: "When would you like to open?",
+  ctOpenAsap: "As soon as possible",
+  ctOpenLater: "Later",
+  ctLicenceQ: "Does it have a short-term rental licence?",
+  ctLicenceYes: "Yes",
+  ctLicenceNo: "No",
+  // Written to the lead's entry_ask as S-codes, see src/lib/owner-enquiry.ts.
+  ctHelpQ: "What would you like help with?",
+  ctHelpManage: "Full management",
+  ctHelpClean: "Cleaning and upkeep",
+  ctHelpLicence: "Getting a licence",
+  ctHelpStudy: "A study of whether it pays",
+  ctHelpPhotos: "Photos",
+  ctHelpUnsure: "Not sure yet",
+  ctLivesQ: "Where do you live?",
+  ctLivesCm: "In Chiang Mai",
+  ctLivesTh: "Elsewhere in Thailand",
+  ctLivesAbroad: "Outside Thailand",
+  ctMessageHint: "Anything we have not asked: a view, a rooftop, a recent renovation",
+
+  // -- review form: per-field prompts and the length countdown -------------
+  // Under the review box while it is shorter than the minimum. Guest register: Thai takes คุณ where a pronoun is needed.
+  reviewTextRemaining: "{n} more characters to go",
+  reviewPickRating: "Please choose a rating.",
+  reviewNeedName: "Please add a name. A first name is fine.",
+  reviewNeedConsent: "Please tick this so we can publish your review.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };
