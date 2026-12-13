@@ -126,29 +126,28 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
               against `fit` and pulled for it. The ground stays underneath as what shows
               if the file fails to load. */}
           {heroPhoto ? (
-            <div className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
-              {/* Design system v1: the photograph seen through the A, on yellow. */}
-              <div className="a-window h-full !min-h-0 !rounded-none">
-                <div className="img">
-                  <Image
+            <div className="absolute inset-y-0 left-0 right-[32%] hidden min-[900px]:block">
+              {/* The host photograph fills the text side, darkened toward the copy so the
+                  yellow headline keeps its contrast. */}
+              <Image
                 src={heroPhoto.src}
                 alt={heroPhoto.alt}
                 lang="en"
                 placeholder="blur"
                 fill
                 priority
-                sizes="(min-width: 900px) 460px, 0px"
-                className="object-cover"
+                sizes="(min-width: 900px) 1000px, 0px"
+                className="object-cover object-[center_30%]"
               />
-                </div>
-              </div>
+              <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-black via-black/85 to-black/25" />
             </div>
-          ) : (
-            <div
-              aria-hidden="true"
-              className="absolute inset-y-0 right-0 hidden w-[24%] bg-sand min-[900px]:block"
-            />
-          )}
+          ) : null}
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
+            {/* The A as a solid brown shape on yellow: the brown and yellow pairing. */}
+            <div className="a-window h-full !min-h-0 !rounded-none">
+              <div className="img bg-ink" />
+            </div>
+          </div>
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
             <span className="glass-pill">
               {COPY.eyebrow}
