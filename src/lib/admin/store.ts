@@ -498,7 +498,29 @@ export async function readLead(leadId: string): Promise<Lead | null> {
 }
 
 export async function readShortlist(leadId: string): Promise<Shortlist> {
-  const stored = await readStored(shortlistFile(leadId));
+  return parseShortlist(leadId, await readStored(shortlistFile(leadId)));
+}
+
+/**
+ * The shortlists of many leads at once, in the order asked, for the lead list.
+ *
+ * Most leads never get a shortlist file, so asking for each one by name was one GitHub
+ * request per lead in view, nearly all of them answered 404. This lists the folder once and
+ * reads only the files that are there: one request plus one per shortlist that exists,
+ * however many leads the list shows. Nothing is cached, for the same reason readStored
+ * caches nothing; a lead without a file comes back empty, exactly as readShortlist has it.
+ */
+export async function readShortlists(leadIds: string[]): Promise<Shortlist[]> {
+  const present = new Set(await listStored(`${CRM}/shortlists`));
+  return Promise.all(
+    leadIds.map(async (leadId) => {
+      const path = shortlistFile(leadId);
+      return parseShortlist(leadId, present.has(`${leadId}.json`) ? await readStored(path) : null);
+    }),
+  );
+}
+
+function parseShortlist(leadId: string, stored: Stored | null): Shortlist {
   if (!stored) return { lead_id: leadId, updated_on: "", candidates: [] };
   const parsed = JSON.parse(stored.text) as Shortlist;
   return {

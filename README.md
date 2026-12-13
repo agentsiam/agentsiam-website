@@ -1941,9 +1941,10 @@ flow, end to end, with nothing live anywhere near it.
     parts of one job on one schedule, which a new move cannot.
   - The cleaning store's lock waits five seconds at most, so many writers to one record over a
     slow store are told to try again. Seen in the harness, not measured in production.
-- **The lead list reads every shortlist file on every page load.** Five leads is five extra
-  reads, which is nothing locally and five GitHub requests in production. It is fine at this
-  size and is the first thing to change if the CRM grows to dozens of open renter leads.
+- ~~**The lead list reads every shortlist file on every page load.**~~ Resolved 13/12/2026, at
+  14 renter leads and 4 shortlist files: it asked GitHub for one shortlist per lead in view,
+  nearly all answered 404. `readShortlists` in `src/lib/admin/store.ts` now lists the folder
+  once and reads only the files that exist. Nothing is cached.
 - **`renter-leads.csv` has no `notes` and no `history` column**, although the CRM README says
   every lead row carries both and the owner file `leads.csv` does. That is why G-0003's
   shortlist was living in its `requirements` cell. The admin does not fix it: it reads the

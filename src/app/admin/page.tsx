@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
-import { LEADS_FILE, readLeads, readShortlist, storeProblem } from "@/lib/admin/store";
+import { LEADS_FILE, readLeads, readShortlists, storeProblem } from "@/lib/admin/store";
 import { isReadyToSend, type Lead, type Shortlist } from "@/lib/admin/types";
 import { StagePill } from "@/components/admin/stage-pill";
 import { ViewTabs } from "@/components/admin/view-tabs";
@@ -53,7 +53,7 @@ export default async function AdminHome({
   try {
     all = byDue(await readLeads()).filter((lead) => !mine || lead.owner === session.who);
     leads = all.filter((lead) => inView(lead, view, today));
-    shortlists = await Promise.all(leads.map((lead) => readShortlist(lead.lead_id)));
+    shortlists = await readShortlists(leads.map((lead) => lead.lead_id));
   } catch (error) {
     return (
       <Problem>
