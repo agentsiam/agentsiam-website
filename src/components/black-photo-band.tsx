@@ -1,13 +1,13 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
-import nightHouse from "@/photos/_panels/long-stay-house-at-dusk.webp";
+import nightHouse from "@/photos/_panels/long-stay-house-at-night.webp";
 
 /**
  * The dark-photo band from the design system's "How to use black": a warm photograph after
  * dark under a black fade, a yellow caps headline, white copy and the white A-circle pill.
  * Black appears only in this shape and the other three the design system names, at most
- * once a page. The photograph is the house at dusk by default, because it is a low-light
+ * once a page. The photograph is the house at night by default, because it is a low-light
  * frame: a daylight one turns grey under the fade.
  */
 export function BlackPhotoBand({

@@ -16,8 +16,8 @@ import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
 import heroLandscape from "@/photos/_hero/host_warm_welcome_doorway.png";
-import longStayBackdrop from "@/photos/_panels/long-stay-house-at-dusk.webp";
-import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-dusk-portrait.webp";
+import longStayBackdrop from "@/photos/_panels/long-stay-house-at-night.webp";
+import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-night-portrait.webp";
 import {
   routeOgImage,
   OG_LOCALE,
@@ -449,61 +449,37 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              documents: `sm:` is in rem and sorts after the px variants in the built CSS. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
         <div className="relative overflow-hidden rounded-[28px] bg-ink px-5 py-14 sm:px-10 sm:py-20">
-          {/* The frame behind the panel. Three white cards cover the middle of this block, so
-              the only ink a reader ever sees is a band above them and a band below, and the
-              picture has to carry from those two strips alone. That is why it is a night
-              frame: under this scrim the only things that survive are large silhouettes and
-              light that emits its own, which here is the windows. A lit daytime room would
-              reduce to grey.
+          {/* The frame behind the panel: a two-storey house on a housing estate at night, the
+              long forested ridge behind it and mango trees at the sides, so it reads as the edge
+              of Chiang Mai rather than a beach. Three white cards cover the middle of this
+              block, so the only ink a reader sees is a band above them and a band below, and
+              the picture has to carry from those strips alone. That is why it is a night frame:
+              under this scrim only large silhouettes and light that emits its own survive, which
+              here is the windows. A lit daytime room would reduce to grey.
 
               Held back from the photo manifest in `_panels/`, the way the hero frames sit in
               `_hero/`, because it is one fixed frame a page imports rather than a gallery
-              photo. `alt=""` for the same reason it is decorative: it states nothing the
-              heading and the three cards do not already say.
+              photo. `alt=""` because it is decorative: it states nothing the heading and the
+              three cards do not already say. The same file is the default of BlackPhotoBand.
 
-              Two frames and three states, because the panel changes shape rather than size:
-              it is as wide as the viewport and as tall as its own content, so it runs 2.3 on
-              a wide screen, 1.07 at 820 where the cards have gone three across but the panel
-              is still squat, and 0.31 on a phone. Below 640 the cards stack and the panel is
-              a tall column: the portrait crop. At 1024 and up: the wide frame. Between them,
-              neither, which is the flat ink the block shipped with, and that is measured
-              rather than cautious. At 820 the wide frame puts the booking line over the
-              window glow at 4.2 to 1 where it needs 4.5, and the portrait crop lands the same
-              glow in the same place, because the panel is too short there for the house to
-              clear the line.
+              Two frames and three states, because the panel changes shape rather than size: it
+              runs 2.6 on a wide screen and 0.32 on a phone. Below 640 the cards stack and the
+              panel is a tall column: the portrait crop. At 1024 and up: the wide frame. Between
+              them, the flat ink the block shipped with, because at 820 the panel is too short
+              for the house to clear the cards and the button.
 
-              The phone frame is a 9:16 crop of the same file, 464x825 from x 743 and y 300.
-              The sky comes off the top for the reason it does on the hero: the vertical
-              anchor does nothing once the frame is wider than the panel, so the crop is the
-              only thing that can move the house up. Trimmed there, the lit windows land
-              across the gap between the second and third cards and run down both 20px
-              gutters, which is most of what a phone ever sees of this panel: the cards are
-              opaque and take y 222 to 874 of 1074, and the only other clear ground is a 40px
-              band above the first one.
+              The phone frame is a 9:16 crop of the source, 572x1017 from x 938 and y 519 of
+              2720x1536, centred on the house with most of the sky off the top, so the lit
+              windows run behind the second card and show in the gutters either side of it.
 
-              It survives being that small because of what the frame is. The windows emit
-              their own light, so they read at 45% of the photo through a 20px gap, where a
-              daylight frame would be a grey smear. The same scrim and the same gradient carry
-              both frames: the stops are percentages, and on the taller panel they still land
-              on solid ink over the heading. Measured per line off the files, worst of the
-              three text rows at each end of each band, against AA's 3.0 for the heading and
-              4.5 for the other two. Phone at 375: 11.6, 10.2, 11.1. The same band at its
-              widest, 639: 11.4, 10.1, 7.3. Wide frame at 1440: 10.8, 9.6, 11.9.
+              The wide frame is positioned at 50% 66%, not centred, so the upper windows land in
+              the gap under the cards and the lower row sits beneath the button, where the
+              gradient takes it back to ink.
 
-              Two layers over the photo, not one. The ink at 55% holds the frame back far
-              enough to be a ground rather than a picture, while the palms, the graded sky and
-              the lit windows all still read; the gradient then returns the top third and the
-              last seventh to solid, so the gold heading sits on brand ink rather than on a
-              sky, and the pool reflections dissolve instead of being cut by the panel edge.
-
-              The crop is positioned, not centred, and the numbers are measured at 1440 rather
-              than guessed: the cards end at 72.6% of the panel and the booking line runs 78%
-              to 86.5%, which leaves two visible strips and a 33px gap between them. At 50%
-              the windows land across the booking line and are cut off at the foot, which
-              reads as a row of orange smudges rather than as a house. At 50% 90% they finish
-              at 78%, so the gap under the cards takes the whole band of them, the booking
-              line keeps dark ground behind it, and the house itself is read through what it
-              lights rather than by being shown. */}
+              Contrast, measured off the rendered preview, the brightest background pixel next
+              to each line, against AA's 3.0 for the heading and the button edge and 4.5 for
+              the subline. Wide at 1470: heading 11.0, subline 6.4, button edge 3.6. Phone at
+              375: heading 9.7, subline 7.0, button edge 9.7. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <div className="absolute inset-0 hidden max-[640px]:block">
               <Image
@@ -522,17 +498,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 fill
                 placeholder="blur"
                 sizes="(min-width: 1440px) 1400px, 100vw"
-                className="object-cover object-[50%_90%]"
+                className="object-cover object-[50%_66%]"
               />
             </div>
             <div className="absolute inset-0 bg-ink/55" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--color-ink)_0%,transparent_32%,transparent_86%,var(--color-ink)_100%)]" />
-            {/* Only the phone needs this, and only because of what sits at the foot of the
-                portrait crop. The booking line lands at 82% to 88% of the panel there, and the
-                crop keeps the pool and its reflections, which are the second brightest thing
-                in the frame. Without this the line measures 4.4 to 1 at 639 where it needs
-                4.5. The wide frame has the same foot and does not need it, because on a wide
-                panel the gradient's own 86% stop already covers the line. */}
+            {/* Only the phone needs this: the portrait crop keeps the lower windows at its
+                foot, and this returns the band around the button to ink. */}
             <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,transparent_74%,var(--color-ink)_92%)] max-[640px]:block" />
           </div>
 
