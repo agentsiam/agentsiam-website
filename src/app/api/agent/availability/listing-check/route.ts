@@ -10,6 +10,7 @@ import {
   rowsFromCheck,
   stayOnCalendar,
 } from "@/lib/admin/airbnb-calendar";
+import { otaCheckLinks } from "@/lib/admin/ota-links";
 import type { AvailabilityEntry } from "@/lib/admin/availability";
 import { CsvError } from "@/lib/admin/csv";
 import { daysBetween, isRealDay } from "@/lib/admin/dates";
@@ -34,7 +35,7 @@ export const maxDuration = 120;
  * Check pool houses' Airbnb calendars for one stay, and record what they say, for agents
  * (Paul, 12/12/2026). Behind the same key as /api/agent/availability.
  *
- * POST { from, to, property_ids?, dryRun? }
+ * POST { from, to, property_ids?, dryRun?, adults? }
  *   from: the first night, to: the check-out day, both YYYY-MM-DD, from not before today.
  *   property_ids: the pool rows to check; every pool house with an Airbnb link when left out.
  *   dryRun: true reads the calendars and says what would be added, and writes nothing.
@@ -43,7 +44,9 @@ export const maxDuration = 120;
  * rows to property-availability.csv with source `listing calendar` and channel `Airbnb`, so
  * GET /api/agent/availability and the admin read them like any answer. A row identical to one
  * already added today is not added twice. A house with no Airbnb link is listed under
- * `not_checkable`: ask its owner. A failed check is never read as free.
+ * `not_checkable`: ask its owner. Where it has a Booking.com or Agoda listing, its entry
+ * carries `check_links`, those listings opened with the stay's dates (and `adults`, when
+ * given) filled in, for a person to check by eye. A failed check is never read as free.
  *
  * The calendar's limits are in src/lib/admin/airbnb-calendar.ts.
  */
@@ -102,6 +105,10 @@ export async function POST(request: Request) {
   }
   if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") return refuse("dryRun must be true or false.", 400);
   const dryRun = body.dryRun === true;
+  if (body.adults !== undefined && (typeof body.adults !== "number" || !Number.isInteger(body.adults) || body.adults < 1 || body.adults > 50)) {
+    return refuse("adults must be a whole number from 1 to 50.", 400);
+  }
+  const adults = typeof body.adults === "number" ? body.adults : null;
   let wanted: string[] | null = null;
   if (body.property_ids !== undefined) {
     if (!Array.isArray(body.property_ids) || body.property_ids.some((id) => typeof id !== "string" || !PROPERTY_ID.test(id))) {
@@ -122,7 +129,18 @@ export async function POST(request: Request) {
       .filter((entry): entry is { house: (typeof chosen)[number]; listingId: string } => entry.listingId !== null);
     const notCheckable = chosen
       .filter((house) => airbnbListingId(house) === null)
-      .map((house) => ({ property_id: house.property_id, name: house.name, says: "no Airbnb link on the pool row; ask the owner" }));
+      .map((house) => {
+        const links = otaCheckLinks(house, { checkIn: from, checkOut: to, adults });
+        return {
+          property_id: house.property_id,
+          name: house.name,
+          says:
+            links.length > 0
+              ? "no Airbnb link on the pool row. check_links open its other listings with these dates filled in, for a person to check by eye; until one has, ask the owner"
+              : "no OTA listing link on the pool row; ask the owner",
+          ...(links.length > 0 ? { check_links: links } : {}),
+        };
+      });
 
     // Read the calendars a few at a time: fast enough, and not a burst at Airbnb.
     const results: Checked[] = new Array(checkable.length);

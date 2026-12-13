@@ -45,6 +45,11 @@ export type DeliveryRow = {
   rank?: number;
   /** A thumbnail of its first saved photo, when it has one. */
   photo?: string | null;
+  /** The house's OTA listings, opened with this lead's dates and guests filled in, for a
+   * person to check by eye. Empty when the pool row has no listing link. */
+  checkLinks?: { site: string; url: string }[];
+  /** Whether the links carry the lead's dates, which they do only when both dates read. */
+  checkLinksDated?: boolean;
   /** Set when the row fills a top-five place only because fewer than five passed. */
   nearMiss?: string;
 };
@@ -213,6 +218,22 @@ export function OwnerDeliveryRow({
               .join(", ") || "no details recorded"}
             {row.status ? `. Pool status: ${row.status}` : ""}
           </p>
+          {row.checkLinks && row.checkLinks.length > 0 ? (
+            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <span className="text-muted">{row.checkLinksDated ? "Check these dates on" : "Open the listing on"}</span>
+              {row.checkLinks.map((link) => (
+                <a
+                  key={link.site}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  {link.site}
+                </a>
+              ))}
+            </p>
+          ) : null}
         </div>
       </div>
 

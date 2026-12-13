@@ -42,6 +42,7 @@ import { RENTER } from "@/lib/admin/records";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
+import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
 import { historyEntries, isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
@@ -182,6 +183,16 @@ export default async function LeadPage({
       candidates: (await readShortlist(id).catch(() => null))?.candidates ?? [],
     })),
   );
+  // The lead's stay, for the links that open each house's OTA listing with it filled in.
+  const stayForLinks =
+    requirement.checkIn && requirement.checkOut && requirement.checkIn < requirement.checkOut
+      ? {
+          checkIn: requirement.checkIn,
+          checkOut: requirement.checkOut,
+          adults: requirement.adults,
+          children: requirement.children,
+        }
+      : null;
   const deliveryRows: DeliveryRow[] = matchPool(
     requirement,
     properties,
@@ -195,6 +206,8 @@ export default async function LeadPage({
     channel: match.property.contact_channel,
     handle: match.property.contact_handle,
     status: match.property.status,
+    checkLinks: otaCheckLinks(match.property, stayForLinks),
+    checkLinksDated: stayForLinks !== null,
     fits: match.fits,
     misses: match.misses,
     termsAgreed: match.termsAgreed,
