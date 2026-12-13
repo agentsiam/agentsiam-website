@@ -14,6 +14,10 @@ import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
 import { Hl } from "@/components/hl";
+import artMonthlyRate from "@/illustrations/house-for-rent/monthly-rate.png";
+import artWhatsIncluded from "@/illustrations/house-for-rent/whats-included.png";
+import artDeposit from "@/illustrations/house-for-rent/deposit.png";
+import artWifi from "@/illustrations/house-for-rent/wifi.png";
 
 /**
  * Monthly house rental in Chiang Mai: the template for the guest-demand pages.
@@ -64,10 +68,10 @@ function pageCopy(t: Dictionary) {
     h1: t.hfrH1,
     intro: t.hfrIntro,
     answers: [
-      { q: t.hfrAns1Q, a: t.hfrAns1A },
-      { q: t.hfrAns2Q, a: t.hfrAns2A },
-      { q: t.hfrAns3Q, a: t.hfrAns3A },
-      { q: t.hfrAns4Q, a: t.hfrAns4A },
+      { q: t.hfrAns1Q, a: t.hfrAns1A, art: artMonthlyRate },
+      { q: t.hfrAns2Q, a: t.hfrAns2A, art: artWhatsIncluded },
+      { q: t.hfrAns3Q, a: t.hfrAns3A, art: artDeposit },
+      { q: t.hfrAns4Q, a: t.hfrAns4A, art: artWifi },
     ],
     howTitle: t.hfrHowTitle,
     how: [t.hfrHow1, t.hfrHow2, t.hfrHow3, t.hfrHow4],
@@ -186,8 +190,15 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
       <section className="mx-auto max-w-(--container-prose) px-5 pt-14">
         <dl className="grid gap-4 sm:grid-cols-2">
           {COPY.answers.map((item, i) => (
-            <div key={item.q} className={`tile-grad ${["sand", "sky", "pink", "green"][i % 4]} rounded-[28px] px-6.5 pt-6 pb-7`}>
-              <dt className="flex items-center gap-3">
+            <div key={item.q} className={`tile-grad ${["sand", "sky", "pink", "green"][i % 4]} relative rounded-[28px] px-6.5 pt-6 pb-7 sm:min-h-[200px] sm:pr-[184px]`}>
+              <dt className="flex flex-wrap items-center gap-3">
+                <Image
+                  src={item.art}
+                  alt=""
+                  aria-hidden="true"
+                  sizes="(min-width: 640px) 152px, 120px"
+                  className="mb-2 h-[120px] w-[120px] basis-full object-contain object-left sm:absolute sm:top-1/2 sm:right-6 sm:mb-0 sm:h-[152px] sm:w-[152px] sm:-translate-y-1/2 sm:basis-auto"
+                />
                 <span aria-hidden="true" className="glass-pill">
                   {String(i + 1).padStart(2, "0")}
                 </span>
