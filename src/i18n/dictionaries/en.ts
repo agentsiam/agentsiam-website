@@ -1275,9 +1275,9 @@ export const en = {
   longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room.",
   // Homepage proof band: what every home shares, counted from the property list.
   homeProofTitle: "Homes across Chiang Mai",
-  homeProofLanguages: "We answer in English, Thai and Chinese.",
+  homeProofLanguages: "Our team usually replies the same day. We answer in English, Thai and Chinese.",
   homeProofCount: "{n} homes listed across {m} neighbourhoods",
-  homeProofBody: "Browse the listings to see photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. Our team can ask private owners we work with and get back to you, usually the same day.",
+  homeProofBody: "Browse photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. We can also check with private owners we work with.",
   homeProofCta: "Browse the homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------

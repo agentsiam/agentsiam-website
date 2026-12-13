@@ -378,8 +378,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           -- Evidence for every home, not one: how many homes are listed and in how many
              neighbourhoods, counted from PROPERTIES so it holds as homes are added; what a
              visitor can do with them; and the private owners we can ask, said as something we
-             can do, not as stock. The languages sit on their own line, apart from the count.
-             No reply-time promise: none is measured. Replaces the reviews band, which showed
+             can do, not as stock. The reply time and the languages sit on their own line,
+             apart from the count, and the timing is AgentSiam's reply, never an owner's answer. Replaces the reviews band, which showed
              one house's channel rating (Paul, 13/12/2026, revised on the independent review
              the same day). That house's rating and reviews stay on its own page. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">

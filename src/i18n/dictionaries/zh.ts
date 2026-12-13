@@ -1111,9 +1111,9 @@ export const zh: Dictionary = {
   longStay3Title: "住在市中心附近，或选一套带花园的房子",
   longStay3Body: "有些房子离清迈夜市和湄平河只有一小段车程。有些在更远的地方，带花园，空间更大。",
   homeProofTitle: "遍布清迈的房源",
-  homeProofLanguages: "我们可用英语、泰语和中文回复。",
+  homeProofLanguages: "我们的团队通常当天回复，可用英语、泰语和中文沟通。",
   homeProofCount: "已上线 {n} 套房源，分布在 {m} 个区域",
-  homeProofBody: "浏览房源，查看照片、比较各个区域。没找到合适的？告诉我们您的日期和预算，我们的团队可以询问合作的私人房东，再回复您，通常当天答复。",
+  homeProofBody: "浏览照片，比较各个区域。没找到合适的？告诉我们您的日期和预算，我们也可以向合作的私人房东询问。",
   homeProofCta: "浏览房源",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
