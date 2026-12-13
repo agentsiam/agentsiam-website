@@ -257,9 +257,8 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
                 that location from your IP address and, by its own account, does not store
                 the address. We have not turned on Google&rsquo;s advertising features, so
                 this data is not used for advertising or to follow you across other
-                websites. Google Analytics keeps event-level data for two months and
-                user-level data for fourteen months; the aggregate reports built from it are
-                kept longer. We use it because knowing which pages help people is how we
+                websites. Google Analytics keeps event-level and user-level data for
+                fourteen months; the aggregate reports built from it are kept longer. We use it because knowing which pages help people is how we
                 decide what to improve.
               </p>
             </>

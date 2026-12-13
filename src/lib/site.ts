@@ -221,7 +221,15 @@ export const POLICY_UPDATED = "2026-08-14";
 // It depends on a condition again for LINE, whose paragraph renders only with
 // LINE_RECORDING: a deployment without it shows the text of 22/11/2026, unchanged, and
 // should say so.
-export const PRIVACY_UPDATED = LINE_RECORDING ? "2026-12-03" : "2026-11-22";
+//
+// Google Analytics moves it once more: its retention sentence renders only with
+// GA_MEASUREMENT_ID, and it changed on 13/12/2026 when the property's event data retention
+// went from two months to fourteen. A deployment with Analytics on carries that date.
+export const PRIVACY_UPDATED = GA_MEASUREMENT_ID
+  ? "2026-12-13"
+  : LINE_RECORDING
+    ? "2026-12-03"
+    : "2026-11-22";
 
 /**
  * An ISO date written the way the reader's own locale writes dates.
