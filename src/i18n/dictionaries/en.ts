@@ -55,7 +55,7 @@ export const en = {
   ownerPanelLink: "See how management works",
 
   featuredTitle: "Our properties",
-  featuredSub: "{n} houses in Chiang Mai. Book online, or send us a message and we will take it from there.",
+  featuredSub: "Homes in Chiang Mai. Book online or send us a message. Can't find a fit? We can ask private owners we work with.",
 
   whyA: "Direct rate, no platform markup",
   whyABody:
@@ -140,8 +140,8 @@ export const en = {
   weDont: "We do not",
   reportTitle: "What the report actually looks like",
   reportBody: "Six sections, with the recommendation last rather than first. The figures below are hidden because inventing them would be worse than showing nothing. The real figures are calculated for your property.",
-  proofTitle: "House we list",
-  proofBody: "Lotus House, in Chang Khlan. Everything on this page is what we actually do for it: permission, channels, TM30 filings and guest care. More houses are joining us, one at a time, and only where we can look after them properly.",
+  proofTitle: "Houses we run",
+  proofBody: "The houses we run, in Chang Khlan and Mae Rim, looked after by the same team that would look after yours. More houses are joining, one at a time, and only where we can look after them properly.",
   meetTheTeam: "The people who do it",
   faqTitle: "The questions everyone asks",
   startNumbers: "Not sure it is worth doing?",
@@ -348,7 +348,7 @@ export const en = {
 
   showMap: "Show map",
   hideMap: "Hide map",
-  mapLabel: "Map of the places we manage",
+  mapLabel: "Map of the places to stay",
 
   allProperties: "All properties",
   footAreas: "Areas we manage",
@@ -391,7 +391,7 @@ export const en = {
   guideAskTitle: "Talk to the AgentSiam local guide",
   guideAskBody: "Ask us anything about Chiang Mai, or about staying here.",
   guideAskCta: "Message us on WhatsApp",
-  guideAskPrefill: "Hello AgentSiam, I am reading the Lotus House local guide and have a question.",
+  guideAskPrefill: "Hello AgentSiam, I am reading your local guide and have a question.",
   guideAskDismiss: "Not now",
   guideReach: "{a} places within a 5-minute drive, {b} within 10, and {c} within a 15-minute walk.",
   guideFavSub: "Where we go ourselves, nearest first.",
@@ -431,8 +431,8 @@ export const en = {
   mgmtHowLink: "See how it works",
   metaPropertiesTitle: "Places to stay in Chiang Mai",
   metaPropertiesDesc:
-    "Homes, villas and townhouses in Chiang Mai, managed on the ground. Filter by neighbourhood, type and size, and book direct.",
-  metaLotusTitle: "Lotus House Chiang Mai, near the Night Bazaar",
+    "Houses we run and privately owned homes in Chiang Mai. Filter by neighbourhood, type and size, then book direct or ask about your dates.",
+  metaLotusTitle: "Lotus House Chiang Mai, a townhouse near the Night Bazaar",
   metaLotusDesc:
     "A three-storey townhouse with a rooftop terrace in Chang Khlan, Chiang Mai. Two king bedrooms, two bathrooms, a full kitchen and space for four guests.",
   metaGuideTitle: "{property} local guide",
@@ -561,13 +561,13 @@ export const en = {
   // /business-services hero. The page is footer-linked only and stays that way.
   bsEyebrow: "Consulting · entering the Thai market",
   bsHeroTitle: "Consulting work, alongside the rentals.",
-  bsHeroSub: "A second line of work beside the rental business. Four areas, taken on where we can do them properly and declined where we cannot. Rental management is what we do day to day, which is why this page is linked from the footer rather than from the main navigation.",
+  bsHeroSub: "Planning to enter the Thai market? Tell us what you're working on. We'll help you decide which of our four services you need, if any.",
   bsCtaPrimary: "Tell us what you are planning",
   bsCtaSecondary: "How an engagement starts",
   // Cross-line plain-text route out to the owner page, one tier below the CTA pair.
   bsRentalNote: "Here about renting out a property instead?",
   bsPillarsTitle: "The four areas we work in",
-  bsPillarsIntro: "Each one is a scope of work rather than a package. Most projects need one or two of them, and where a project needs none of them we will say so.",
+  bsPillarsIntro: "Each one is a scope of work rather than a package. Take only the ones your project needs, and where it needs none of them we will say so.",
   // Marks a deliberate gap. Nothing behind this label is a capability claim.
   bsPendingLabel: "On request",
   bsLimitLabel: "What this is not",
@@ -638,10 +638,10 @@ export const en = {
   areaWhatTitle: "What it is like",
   // Section heading above the places pulled from GUIDE_PLACES for this area.
   areaGuideTitle: "Places nearby, from our guide",
+  areaGuideShowAll: "Show all {n} places",
   // Says where the notes come from. The guide comments are English in all three locales because the source sheet is English, so the Thai and Chinese say so.
   areaGuideSub: "From the guide we write for our own guests. The note under each place is the host's own.",
   // Link out to the local guide filtered to this area.
-  areaGuideAll: "See all {n} in the local guide",
   areaWhoTitle: "Who it suits",
   // Marks the block as judgement, not fact.
   areaWhoNote: "Judgement rather than fact. This is how we answer a guest who asks us to choose between neighbourhoods.",
@@ -649,7 +649,6 @@ export const en = {
   areaUnsourced: "This is a general overview; our guest guide does not yet cover this neighbourhood in detail. Contact us with any questions and we'll help where we can.",
   areaCloseTitle: "Not sure this is the right neighbourhood?",
   areaCloseBody: "Tell us who is travelling and what you want inside a ten minute walk. We will say which part of Chiang Mai fits, and we answer on the trip rather than on what we would rather fill.",
-  areaCloseGuide: "Read the local guide",
   // Index card line: how many guide places sit in this area.
   areaGuideCount: "{n} places in our guide",
   areaGuideCountOne: "1 place in our guide",
@@ -736,7 +735,7 @@ export const en = {
   psGuestsN: "{n} guests",
   // Closing CTA at the foot of /properties.
   psCtaTitle: "Not seeing the right place?",
-  psCtaBody: "Tell us your dates and what matters to you. We will say honestly whether we can help, and we will not send you somewhere we do not look after.",
+  psCtaBody: "Tell us your dates and what matters to you. We'll check what's available and send prices for your dates.",
   psOwnerCta: "See how it works for owners",
 
   // -- booking panel: states, errors, calendar labels, hero search ---------
@@ -831,7 +830,7 @@ export const en = {
   // {email} is interpolated so the address stays in one place and renders as a mailto link, not as plain text a phone user has to transcribe.
   ctErrorGeneric: "Something went wrong at our end. Please email {email}.",
   ctErrorNetwork: "We could not reach the server. Check your connection and try again, or email {email}.",
-  ctCondoNote: "Worth knowing up front: most Thai condo buildings prohibit stays under 30 days, and the juristic person has to permit it in writing. We check this before anything is listed. If your building has already refused, the honest answer may be no.",
+  ctCondoNote: "We check for written approval from your building before listing a condo for short stays.",
   // The old label said "Anything else (optional)" on a field the form marks required, so the browser blocked submission on a field the label called optional. The same key is correct as a placeholder on the booking form, which is how the mismatch got in.
   ctMessageLabel: "Anything else",
   ctRequired: "required",
@@ -846,7 +845,7 @@ export const en = {
   cosmosNotOpenBody: "Send us your arrival and departure dates and the number of guests. We'll reply personally with availability and a price for your stay.",
   cosmosEnquire: "Enquire about availability",
 
-  lotusTagline: "Your base for adventure and local living in Chiang Mai",
+  lotusTagline: "A three-storey townhouse with a rooftop terrace, within walking distance of the Night Bazaar.",
   lotusDesc1: "Lotus House is your base for adventure and local living in Chiang Mai. Tucked on a quiet street among friendly neighbours, this three-storey home blends comfort with character, offering spacious rooms and a rooftop terrace to relax after exploring the city's vibrant markets, temples, and nightlife.",
   lotusDesc2: "Lotus House features two king bedrooms, three dining spaces (indoor table, kitchen island, and rooftop terrace), a fully equipped kitchen, and a rooftop soaking tub. Fast Wi-Fi, smart TV, and a safety box are included. Gated parking for one car and motorbike rental are available, with a 7-Eleven a 4-minute walk away.",
   beds: "Beds",
@@ -934,7 +933,7 @@ export const en = {
   hwFaq7Q: "Do you handle tax?",
   hwFaq7A: "We provide the revenue reporting your accountant needs. We are not tax advisers and will not file on your behalf.",
   hwFaq8Q: "My condo says short lets are not allowed. Is that final?",
-  hwFaq8A: "Usually, yes. Most Thai condo buildings prohibit stays under 30 days and the juristic person has to permit it in writing. Where a building refuses, we say so rather than list it and hope.",
+  hwFaq8A: "If your building has refused short stays, we won't list your condo for short stays. We need written approval from the building before we can proceed.",
 
   // -- how it works: inline page copy and the qualifier --------------------
   // Under the menu h2
@@ -1128,16 +1127,16 @@ export const en = {
   hfrAns1Q: "Monthly rate",
   hfrAns1A: "Priced per home for your dates. We send the total for the whole stay before you decide.",
   hfrAns2Q: "What's included",
-  hfrAns2A: "Stated for each home before you book: utilities, cleaning and internet. At the house we run, stays of 28 nights or more include utilities on fair use and one clean a week.",
+  hfrAns2A: "Stated for each home before you book: utilities, cleaning and internet. At the houses we run, stays of 28 nights or more include utilities on fair use and one clean a week.",
   hfrAns3Q: "Deposit and terms",
   hfrAns3A: "Any deposit is agreed per home and stated before you book.",
   hfrAns4Q: "Wi-Fi",
-  hfrAns4A: "Put a fast connection in your must-haves and we look only at homes whose owner says they have one. You rent from the owner, so ask them for a speed test before you commit.",
+  hfrAns4A: "If you need fast Wi-Fi, tell us when you enquire. We'll check with the owner and can ask for a recent speed test before you decide.",
   hfrHowTitle: "How it works",
   hfrHow1: "You send the request below: dates, bedrooms, area, budget and what the home must have.",
   hfrHow2: "We look for privately owned homes that fit.",
   hfrHow3: "We ask each owner for the price for your dates, what is included and the deposit.",
-  hfrHow4: "You get the homes that fit, each with the total price, what is included and the deposit, and decide.",
+  hfrHow4: "For each home, we'll show you the total price for your stay, what's included and the deposit amount. You pay AgentSiam. The owner looks after the home during your stay.",
   hfrHaveBody: "We run houses ourselves too, in Chang Khlan and Mae Rim, so a stay booked through us is handled by the same team on the ground.",
   hfrHaveLink: "See our houses",
   hfrFormTitle: "Tell us what you need",
@@ -1145,15 +1144,15 @@ export const en = {
   hfrFaq1Q: "Do you have a private house free for a month in Chiang Mai?",
   hfrFaq1A: "Send your dates through the form on this page. We look for privately owned houses that are free for those dates and reply with the ones that fit, each with the total price.",
   hfrFaq2Q: "What does the monthly rate cover?",
-  hfrFaq2A: "It depends on the home, and we state it for each one before you book: utilities, cleaning and internet. At the house we run, stays of 28 nights or more include utilities on fair use and one clean a week on a fixed day and time. Extra cleans are charged.",
+  hfrFaq2A: "It depends on the home, and we state it for each one before you book: utilities, cleaning and internet. At the houses we run, stays of 28 nights or more include utilities on fair use and one clean a week on a fixed day and time. Extra cleans are charged.",
   hfrFaq3Q: "What is the deposit?",
   hfrFaq3A: "Any deposit is agreed per home and stated before you book, so you know it before you pay anything.",
   hfrFaq4Q: "Is the Wi-Fi fast enough for remote work?",
-  hfrFaq4A: "It depends on the home. Put it in your must-haves and we look only at homes whose owner says the connection suits remote work. You rent from the owner directly, so ask them for a speed test before you commit.",
+  hfrFaq4A: "It depends on the home. If you need fast Wi-Fi, tell us when you enquire. We'll check with the owner and can ask for a recent speed test before you decide.",
   hfrFaq5Q: "Can you find a house near Nimman, Santitham or the Old City?",
   hfrFaq5A: "Yes, ask. Choose the area in the form, or say anywhere in Chiang Mai, and we tell you plainly if we cannot find a match.",
   hfrFaq6Q: "Do you work with other agents?",
-  hfrFaq6A: "No. We find homes from their owners.",
+  hfrFaq6A: "No. We work directly with owners.",
   hfrFormName: "Your name",
   hfrFormEmail: "Email",
   hfrFormOptional: "optional",
@@ -1251,34 +1250,35 @@ export const en = {
   homeFind1Body: "Your dates, the area and your budget, in one short form.",
   homeFind2Title: "We find homes that fit",
   homeFind2Body: "Privately owned whole houses, each with the price for your dates, and we introduce you to the owner.",
-  homeFind3Title: "You rent from the owner",
-  homeFind3Body: "The stay is the owner's to run, at their price, with no platform in between. You pay us nothing.",
-  homeGuideTitle: "The street around the house",
-  homeGuideSub: "Host picks near Lotus House, with the walk from the {place} near the house. Lotus House and Cosmos House each have a guide of their own.",
-  homeGuideWalk: "{n} min walk",
+  homeFind3Title: "Choose your home",
+  homeFind3Body: "For each home, we'll show you the total price for your stay, what's included and the deposit amount. You pay AgentSiam. The owner looks after the home during your stay.",
   homeFaqTitle: "Before you book",
   homeFaq1Q: "Is booking direct safe?",
   homeFaq2Q: "What if my plans change?",
   homeFaq3Q: "When do I get the address?",
   homeFaq4Q: "Can you find a house that is not one of yours?",
-  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we introduce you to owners of privately owned homes that fit. You rent from the owner directly and pay us nothing.",
+  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we'll check which privately owned homes are available for your dates, each with the total price for your stay and the deposit. You pay AgentSiam, and the owner looks after the home during your stay.",
 
   // -- Home page: the long-stay block, for guests here a month or more -----
   // Heading of the long-stay block. Guest register: คุณ, never ท่าน.
   longStayTitle: "Here for a month or more",
-  longStaySub: "What a stay of 28 nights or more actually includes.",
-  homeVideoCall: "Book a video viewing",
-  homeVideoCallNote: "Before you commit to a month, we walk you through the house on a video call.",
-  homeVideoCallPrefill: "Hello AgentSiam, I would like to book a video call to see one of your houses for a longer stay.",
+  longStaySub: "Homes for people who live and work here for a month or longer.",
+  homeMonthlyHouses: "See monthly houses",
   homeSmokeEyebrow: "February to April",
   homeSmokeTitle: "Ready for smoke season",
-  homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning; at Lotus House the air-conditioning has a PM2.5 air-purifying function, so on hazy days you close the windows, let it run and stay comfortable inside.",
-  longStay1Title: "Utilities and a weekly clean",
-  longStay1Body: "At 28 nights or more, electricity and water are on fair use and the house is cleaned once a week. Both are in the rate, not added at the end.",
-  longStay2Title: "500 Mbps fibre and a real desk",
-  longStay2Body: "If you work remotely, every house has 500 Mbps fibre and somewhere to work: a desk in each bedroom in the Chang Khlan houses, and a separate work room out at Mae Rim.",
+  homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning. If that matters to you, ask us which homes have air purifying or PM2.5 filtering, and we will tell you before you book.",
+  longStay1Title: "Matched to how you live",
+  longStay1Body: "Tell us your dates, budget, area and whether you need a desk. We point you to the houses that fit.",
+  longStay2Title: "Internet and a desk, asked before you book",
+  longStay2Body: "Tell us you work from the house, and we ask about the internet and a place to work for each home we suggest.",
   longStay3Title: "Close to the centre, or out in a garden",
-  longStay3Body: "Chang Khlan is about two kilometres out, with the Night Bazaar and the Ping within walking distance. Mae Rim trades that for a garden and 1,412 m² of land around the house.",
+  longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room.",
+  // Homepage proof band: what every home shares, counted from the property list.
+  homeProofTitle: "Homes across Chiang Mai",
+  homeProofLanguages: "Our team usually replies the same day. We answer in English, Thai and Chinese.",
+  homeProofCount: "{n} homes listed across {m} neighbourhoods",
+  homeProofBody: "Browse photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. We can also check with private owners we work with.",
+  homeProofCta: "Browse the homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "Your Chiang Mai property, run properly.",
@@ -1488,7 +1488,6 @@ export const en = {
   areaPaDaet: "Pa Daet",
   areaCharoenMueang: "Charoen Mueang",
   // Labels a link to ONE house. viewProperty says 'See the houses' and belongs on a link to the collection; it was on both, so a footer link under 'All properties' promised a selection and opened a single townhouse.
-  seeHouse: "See {name}",
 
   // -- the renter request form (sr), on the monthly-stay page and every enquiry-only property page ----
   srPhone: "Phone",
@@ -1617,8 +1616,6 @@ export const en = {
   hubAlsoTitle: "Also worth reading",
   hubRailAreasLabel: "The neighbourhoods",
   hubRailAreasBody: "Chiang Mai area by area: Nimman, the Old City, Santitham, Chang Khlan, Wat Ket, Hang Dong, Mae Rim and Pa Daet, and what each is like.",
-  hubRailGuideLabel: "The local guide",
-  hubRailGuideBody: "Places we have been to ourselves, with how long each one takes to reach from the door.",
   hubRailHousesLabel: "Houses by the month",
   hubRailHousesBody: "Private houses in Chiang Mai for a month or longer, found for you from their owners, each with the total price for your dates.",
   hubRailLicenceLabel: "The licence question",
@@ -1807,7 +1804,7 @@ export const en = {
   psWhy2Body: "Write to us about any house. A person answers, usually the same day.",
   psWhy3Title: "No platform in between",
   // From homeChoiceNightsBody and homeFind3Body.
-  psWhy3Body: "Book direct with us, or rent straight from the owner. An introduction costs you nothing.",
+  psWhy3Body: "Book our houses direct, or ask about a privately owned home and pay us the total price for your stay. Either way, no platform fee is added.",
 
   // -- /properties, the four guest segments from narrative-system.md section 4 ----
   // Short stay segment: couples, families and groups on holiday, and Thai weekenders.

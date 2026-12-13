@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
-import { FEATURED_PROPERTY } from "@/lib/property";
 import {
   CONTACT_EMAIL,
   CONTACT_TELEPHONE,
@@ -35,7 +34,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
   const t = getDictionary(locale);
   const href = (path: string) => localePath(locale as Locale, path);
 
-  const asidePhoto = pickPhoto(FEATURED_PROPERTY.photoSet, "IMG_5724");
+  const asidePhoto = pickPhoto("maerimhouse", "01-exterior");
   const steps = [t.nextStep1, t.nextStep2, t.nextStep3];
 
   return (
@@ -69,17 +68,19 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
         <aside className="overflow-hidden rounded-panel bg-black text-white">
           {/* Design system v1: a photograph on black, the one black shape on this page. */}
           {/* An owner filling in this form is deciding whether we are real. One photograph
-              of a property we actually run answers that faster than the copy does. */}
+              of a property we actually run answers that faster than the copy does: Mae Rim
+              House from outside, unnamed, so the page speaks for no single house (Paul,
+              13/12/2026). Scaled a touch because the file has rounded corners. */}
           {asidePhoto ? (
             <div className="relative aspect-4/3">
               <Image
                 src={asidePhoto.src}
-                alt={asidePhoto.alt || FEATURED_PROPERTY.title}
+                alt={asidePhoto.alt}
                 lang="en"
                 placeholder="blur"
                 fill
                 sizes="(min-width: 900px) 340px, 100vw"
-                className="object-cover"
+                className="scale-105 object-cover"
               />
             </div>
           ) : null}
@@ -106,10 +107,10 @@ export default async function ContactPage({ params }: PageProps<"/[locale]">) {
               <p>
                 {t.guestQnNote}{" "}
                 <Link
-                  href={href(`/${FEATURED_PROPERTY.slug}`)}
+                  href={href("/properties")}
                   className="font-semibold text-white underline decoration-sand underline-offset-4"
                 >
-                  {FEATURED_PROPERTY.title} →
+                  {t.viewProperty} →
                 </Link>
               </p>
               <p>

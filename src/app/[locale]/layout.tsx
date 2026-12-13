@@ -234,6 +234,7 @@ export default async function RootLayout({
             title: t.notFoundTitle,
             body: t.notFoundBody,
             cta: t.notFoundCta,
+            properties: t.allProperties,
             howItWorks: t.footHow,
             contact: t.navContact,
           }}

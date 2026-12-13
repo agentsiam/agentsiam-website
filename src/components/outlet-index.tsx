@@ -86,12 +86,6 @@ const RAIL: Record<OutletSlug, RailItem[]> = {
   journal: [
     { path: "/destinations", icon: "pin", label: "hubRailAreasLabel", body: "hubRailAreasBody" },
     {
-      path: "/lotushouse/local-guide",
-      icon: "walk",
-      label: "hubRailGuideLabel",
-      body: "hubRailGuideBody",
-    },
-    {
       path: "/house-for-rent-chiang-mai",
       icon: "house",
       label: "hubRailHousesLabel",

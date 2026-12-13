@@ -455,10 +455,10 @@ export default async function HowItWorksPage({
       <section className="mx-auto flex max-w-(--container-prose) flex-wrap items-center gap-2.5 px-5 pb-17 pt-8.5">
         <span className="text-sm text-muted">{t.lookingToStay}</span>
         <Link
-          href={href(`/${FEATURED_PROPERTY.slug}`)}
+          href={href("/properties")}
           className="hit text-sm font-semibold text-primary hover:text-text"
         >
-          {t.seeHouse.replace("{name}", FEATURED_PROPERTY.title)} →
+          {t.viewProperty} →
         </Link>
       </section>
     </div>
