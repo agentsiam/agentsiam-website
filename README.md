@@ -414,6 +414,15 @@ read, the way a shortlist candidate's ready to send is computed. Nothing is writ
 Every save from the admin is a commit to that repository, so git history is the audit trail,
 Claude can still read a record, and a person can still edit one by hand.
 
+**What goes where.** A CRM record, anything a person or an agent reads back as the history of a
+lead, an owner, a house or a client, is a file in the document store. Upstash Redis holds what
+is high-volume, short-lived or shared between server instances and is not a record: the WhatsApp
+and LINE conversations, the agent's drafts, sign-in limits and signed-out sessions, and the
+cleaning app's schedules and state. Vercel Blob holds uploaded photos. A new kind of data takes
+the first of the three it fits; moving the CRM itself into a database is for when files no
+longer keep up, such as many people editing at once or reports across records the CSVs cannot
+answer.
+
 **Which is why the writing rule is narrow: a cell nobody edited comes back out byte for
 byte.** These files are worked by hand and by Claude as well, so the admin writes only the
 cells it was asked to change, pads a short row before writing so a value cannot land in the
@@ -1945,14 +1954,12 @@ flow, end to end, with nothing live anywhere near it.
   14 renter leads and 4 shortlist files: it asked GitHub for one shortlist per lead in view,
   nearly all answered 404. `readShortlists` in `src/lib/admin/store.ts` now lists the folder
   once and reads only the files that exist. Nothing is cached.
-- **`renter-leads.csv` has no `notes` and no `history` column**, although the CRM README says
-  every lead row carries both and the owner file `leads.csv` does. That is why G-0003's
-  shortlist was living in its `requirements` cell. The admin does not fix it: it reads the
-  columns that exist. Neither does the request form, which is why the structured answers go into
-  `requirements` as sentences and into `inquiries/G-####.json` as fields. **The consent answer
-  rides in that same cell**, as the clause "Consent to pass this to a property owner or their
-  manager: yes" or "no". It belongs in a column of its own, and a column is a header change to a
-  file in another repository, so it waits for the same decision as `notes` and `history`.
+- ~~**`renter-leads.csv` has no `notes` and no `history` column.**~~ Resolved: it has carried
+  `history` since 07/12/2026 and the admin reads and adds to it, and the CRM README asks a
+  renter lead for no `notes`, the requirement living in `requirements`. **The consent answer
+  still rides in `requirements`**, as the clause "Consent to pass this to a property owner or
+  their co-host: yes" or "no", and as a field in `inquiries/G-####.json`. A column of its own is
+  a header change to `renter-leads.csv` in the document store.
 - **The owner copy pass, and its unreviewed Thai and Chinese (10/11/2026).** The pass that took
   the stated management fee off the site and removed the claims a one-house portfolio cannot
   support was written on 06/11/2026 in all three languages, and both of its commits say the Thai

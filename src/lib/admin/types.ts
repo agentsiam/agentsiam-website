@@ -96,15 +96,14 @@ export type Shortlist = {
 };
 
 /**
- * A renter lead, exactly the seventeen columns of renter-leads.csv.
+ * A renter lead, the columns of renter-leads.csv.
  *
  * Editable in the admin since 12/11/2026. The file is still worked by hand and by Claude,
  * so a save writes only the cells the form changed and leaves the rest of the row as it
  * found it; `updateCsvRow` in ./csv.ts is what guarantees that.
  *
- * There is no notes column and no history column, although the CRM README says every lead
- * row carries both and the owner file leads.csv does. That gap is recorded in the README's
- * own section rather than papered over here.
+ * `history` holds dated contacts, newest last, as on an owner lead. There is no notes
+ * column: the CRM README keeps a renter's requirement in `requirements`.
  */
 /**
  * The one channel AgentSiam uses with a lead now (Paul, 07/12/2026), against
