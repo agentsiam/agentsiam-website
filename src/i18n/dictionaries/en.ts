@@ -55,7 +55,7 @@ export const en = {
   ownerPanelLink: "See how management works",
 
   featuredTitle: "Our properties",
-  featuredSub: "Homes in Chiang Mai, and more from private owners we can ask for you. Book online, or send us a message and we will take it from there.",
+  featuredSub: "Homes in Chiang Mai. Book online or send us a message. Can't find a fit? We can ask private owners we work with.",
 
   whyA: "Direct rate, no platform markup",
   whyABody:
@@ -638,6 +638,7 @@ export const en = {
   areaWhatTitle: "What it is like",
   // Section heading above the places pulled from GUIDE_PLACES for this area.
   areaGuideTitle: "Places nearby, from our guide",
+  areaGuideShowAll: "Show all {n} places",
   // Says where the notes come from. The guide comments are English in all three locales because the source sheet is English, so the Thai and Chinese say so.
   areaGuideSub: "From the guide we write for our own guests. The note under each place is the host's own.",
   // Link out to the local guide filtered to this area.
@@ -1268,16 +1269,15 @@ export const en = {
   homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning. If that matters to you, ask us which homes have air purifying or PM2.5 filtering, and we will tell you before you book.",
   longStay1Title: "Matched to how you live",
   longStay1Body: "Tell us your dates, budget, area and whether you need a desk. We point you to the houses that fit.",
-  longStay2Title: "Internet and a desk, shown on every listing",
-  longStay2Body: "Each listing shows the home's internet and whether it has a proper place to work.",
+  longStay2Title: "Internet and a desk, asked before you book",
+  longStay2Body: "Tell us you work from the house, and we ask about the internet and a place to work for each home we suggest.",
   longStay3Title: "Close to the centre, or out in a garden",
-  longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room. Each listing has a map.",
+  longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room.",
   // Homepage proof band: what every home shares, counted from the property list.
   homeProofTitle: "Homes across Chiang Mai",
-  homeProofHomes: "homes listed here, and more from private owners we can ask for your dates",
-  homeProofAreas: "neighbourhoods, in town and further out",
-  homeProofLanguages: "languages we answer in: English, Thai and Chinese",
-  homeProofBody: "Every home has its own photos, facts and map. Not seeing the right one? We ask the private owners we work with, and a person answers, usually the same day.",
+  homeProofLanguages: "We answer in English, Thai and Chinese.",
+  homeProofCount: "{n} homes listed across {m} neighbourhoods",
+  homeProofBody: "Browse the listings to see photos and compare neighbourhoods. Can't find a fit? Tell us your dates and budget. Our team can ask private owners we work with and get back to you.",
   homeProofCta: "Browse the homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
@@ -1801,7 +1801,7 @@ export const en = {
   psWhy1Body: "Book the houses we run directly, or ask about a privately owned home and we introduce you to its owner.",
   psWhy2Title: "A person answers",
   // From askBody on the house pages.
-  psWhy2Body: "Write to us about any house. A person answers, usually the same day.",
+  psWhy2Body: "Write to us about any house. A person reads it and answers.",
   psWhy3Title: "No platform in between",
   // From homeChoiceNightsBody and homeFind3Body.
   psWhy3Body: "Book our houses direct, or ask about a privately owned home and pay us one price for your dates. Either way, no platform fee is added.",

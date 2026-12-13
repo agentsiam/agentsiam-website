@@ -45,7 +45,7 @@ export const zh: Dictionary = {
   ownerPanelLink: "了解我们如何管理",
 
   featuredTitle: "我们的房源",
-  featuredSub: "清迈的房源，另有私人房东的房子可为您询问。您可以在线预订，也可以发消息联系我们，由我们协助安排。",
+  featuredSub: "清迈的房源，可在线预订或给我们发消息。没找到合适的？我们可以帮您询问合作的私人房东。",
 
   whyA: "官网直订，无平台加价",
   whyABody: "付款前看到的总价就是实际扣款金额：没有平台服务费，结账时也不会另加费用。",
@@ -561,6 +561,7 @@ export const zh: Dictionary = {
   // -- neighbourhood pages -------------------------------------------------
   areaWhatTitle: "这里是什么样子",
   areaGuideTitle: "附近去处，摘自我们的向导手册",
+  areaGuideShowAll: "查看全部 {n} 处",
   areaGuideSub: "摘自我们为自家客人撰写的向导手册。每处下方的备注出自房东本人，原文为英文。",
   areaWhoTitle: "适合谁",
   areaWhoNote: "以下是我们的判断，不是事实陈述。客人问我们该选哪个区时，我们就是这样回答的。",
@@ -1105,15 +1106,14 @@ export const zh: Dictionary = {
   homeSmokeBody: "二月至四月，清迈的空气可能因季节性焚烧而出现雾霾。如果您在意这一点，可以问我们哪些房源配有空气净化或PM2.5过滤功能，我们会在您预订前告诉您。",
   longStay1Title: "按您的生活方式匹配",
   longStay1Body: "告诉我们您的入住日期、预算、区域，以及是否需要书桌。我们会为您推荐合适的房子。",
-  longStay2Title: "网络和书桌，每个房源页都有说明",
-  longStay2Body: "每个房源页都会说明这套房子的网络情况，以及是否有像样的办公空间。",
+  longStay2Title: "网络和书桌，预订前先帮您问清",
+  longStay2Body: "告诉我们您需要在住处办公，我们会为推荐的每套房子询问网络和办公条件。",
   longStay3Title: "住在市中心附近，或选一套带花园的房子",
-  longStay3Body: "有些房子离清迈夜市和湄平河只有一小段车程。有些在更远的地方，带花园，空间更大。每个房源页都附有地图。",
+  longStay3Body: "有些房子离清迈夜市和湄平河只有一小段车程。有些在更远的地方，带花园，空间更大。",
   homeProofTitle: "遍布清迈的房源",
-  homeProofHomes: "套房源已上线，另有私人房东的房子，可按您的日期为您询问",
-  homeProofAreas: "个区域，市区和郊外都有",
-  homeProofLanguages: "种回复语言：英语、泰语和中文",
-  homeProofBody: "每套房源都有自己的照片、信息和地图。没找到合适的？我们会帮您询问合作的私人房东，由真人回复，通常当天答复。",
+  homeProofLanguages: "我们可用英语、泰语和中文回复。",
+  homeProofCount: "已上线 {n} 套房源，分布在 {m} 个区域",
+  homeProofBody: "浏览房源，查看照片、比较各个区域。没找到合适的？告诉我们您的日期和预算，我们的团队可以询问合作的私人房东，再回复您。",
   homeProofCta: "浏览房源",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
@@ -1567,7 +1567,7 @@ export const zh: Dictionary = {
   psWhy1Title: "两种入住方式",
   psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，我们会介绍您认识房东。",
   psWhy2Title: "由真人回复",
-  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人回复，通常当天就有答复。",
+  psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人阅读并回复。",
   psWhy3Title: "中间没有平台",
   psWhy3Body: "我们的房子可直接预订；私人房屋可咨询，按您的日期向我们支付一口价。两种方式都不加收平台费用。",
 

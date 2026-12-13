@@ -140,6 +140,42 @@ export default async function AreaPage({
   const photo = pickPhoto("areas", `${area.slug}.`);
   const ground = areaGradient(AREAS.findIndex((item) => item.slug === area.slug));
 
+  // One place card, shared by the first six and by the rest behind "Show all".
+  const renderPlace = (place: (typeof guidePlaces)[number]) => (
+      <li
+        key={place.name}
+        className="rounded-panel border border-hairline p-4 sm:p-5"
+      >
+        <h3 className="font-display text-[16px] font-bold leading-snug tracking-[-0.015em]">
+          {/* Decorative: the category is written out on the next line, so a screen
+              reader announcing the emoji would only repeat it. */}
+          <span aria-hidden="true" className="mr-1.5">
+            {categoryIcon(place.category)}
+          </span>
+          <span lang={locale === "en" ? undefined : "en"}>{place.name}</span>
+        </h3>
+        {/* The place name and the host's note come from the generated guide,
+            which is built from an English sheet and is never hand-edited, so both
+            stay English on /th and /zh. lang="en" is the honest markup for that: a
+            Thai voice engine reading English aloud in Thai is the failure this
+            attribute exists to prevent. The section intro already says the notes
+            are the hosts' own.
+
+            The category is not one of them. It is a closed set of fifteen values
+            translated in guide-vocabulary.json, so it carries no lang and reads in
+            the guest's own language. */}
+        <p className="eyebrow mt-1.5">{categoryLabel(place.category, locale)}</p>
+        {place.comment ? (
+          <p
+            lang={locale === "en" ? undefined : "en"}
+            className="mt-2 text-[14px] leading-relaxed text-body"
+          >
+            {place.comment}
+          </p>
+        ) : null}
+      </li>
+  );
+
   return (
     /* container-prose, not container-chrome. This is a reading page rather than a grid of
        tiles, and /how-it-works already settles what a reading page is measured at. At
@@ -239,41 +275,20 @@ export default async function AreaPage({
             {t.areaGuideSub}
           </p>
           <ul className="mt-5 grid gap-3 lg:grid-cols-2">
-            {shown.map((place) => (
-              <li
-                key={place.name}
-                className="rounded-panel border border-hairline p-4 sm:p-5"
-              >
-                <h3 className="font-display text-[16px] font-bold leading-snug tracking-[-0.015em]">
-                  {/* Decorative: the category is written out on the next line, so a screen
-                      reader announcing the emoji would only repeat it. */}
-                  <span aria-hidden="true" className="mr-1.5">
-                    {categoryIcon(place.category)}
-                  </span>
-                  <span lang={locale === "en" ? undefined : "en"}>{place.name}</span>
-                </h3>
-                {/* The place name and the host's note come from the generated guide,
-                    which is built from an English sheet and is never hand-edited, so both
-                    stay English on /th and /zh. lang="en" is the honest markup for that: a
-                    Thai voice engine reading English aloud in Thai is the failure this
-                    attribute exists to prevent. The section intro already says the notes
-                    are the hosts' own.
-
-                    The category is not one of them. It is a closed set of fifteen values
-                    translated in guide-vocabulary.json, so it carries no lang and reads in
-                    the guest's own language. */}
-                <p className="eyebrow mt-1.5">{categoryLabel(place.category, locale)}</p>
-                {place.comment ? (
-                  <p
-                    lang={locale === "en" ? undefined : "en"}
-                    className="mt-2 text-[14px] leading-relaxed text-body"
-                  >
-                    {place.comment}
-                  </p>
-                ) : null}
-              </li>
-            ))}
+            {shown.map(renderPlace)}
           </ul>
+          {/* The rest of the area's places, one tap away, so the page itself is the
+              neighbourhood's guide (Paul, 13/12/2026). Absent when six or fewer. */}
+          {guidePlaces.length > GUIDE_PREVIEW ? (
+            <details className="group mt-3">
+              <summary className="hit inline-block cursor-pointer text-[14px] font-semibold underline underline-offset-[3px] hover:text-primary group-open:hidden">
+                {t.areaGuideShowAll.replace("{n}", String(guidePlaces.length))}
+              </summary>
+              <ul className="grid gap-3 lg:grid-cols-2">
+                {guidePlaces.slice(GUIDE_PREVIEW).map(renderPlace)}
+              </ul>
+            </details>
+          ) : null}
         </section>
       ) : null}
 

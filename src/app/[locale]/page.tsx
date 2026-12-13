@@ -173,14 +173,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   // The three checkable facts in the long-stay block. The internet line is the plan speed,
   // 500 Mbps fibre at all three houses, recorded in each property profile (Paul, 07/11/2026);
   // it is worded as the plan, not as a measured result.
-  // What every home shares, counted from the property list rather than written down, so the
-  // band holds for every home and moves when a home is added.
+  // Counted from the property list, so the line moves when a home is added.
   const areaCount = new Set(PROPERTIES.map((p) => p.areaSlug)).size;
-  const proofStats = [
-    { value: String(PROPERTIES.length), label: t.homeProofHomes },
-    { value: String(areaCount), label: t.homeProofAreas },
-    { value: "3", label: t.homeProofLanguages },
-  ];
   const longStay = [
     { title: t.longStay1Title, body: t.longStay1Body },
     { title: t.longStay2Title, body: t.longStay2Body },
@@ -381,29 +375,25 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* shape: proof-block
-          -- Evidence for every home, not one: how many homes are listed here, with the private
-             owners we can ask for more said in the same line so the count never reads as the
-             whole stock (Paul, 13/12/2026), how many neighbourhoods, the three languages we
-             answer in, and who answers. A second ask, "Find me a home", opens the request form. Counted from PROPERTIES, so it holds
-             for every home and cannot go stale. Replaces the reviews band, which showed one
-             house's channel rating as if it spoke for the rest (Paul, 13/12/2026). That house's
-             rating and reviews stay on its own page. */}
+          -- Evidence for every home, not one: how many homes are listed and in how many
+             neighbourhoods, counted from PROPERTIES so it holds as homes are added; what a
+             visitor can do with them; and the private owners we can ask, said as something we
+             can do, not as stock. The languages sit on their own line, apart from the count.
+             No reply-time promise: none is measured. Replaces the reviews band, which showed
+             one house's channel rating (Paul, 13/12/2026, revised on the independent review
+             the same day). That house's rating and reviews stay on its own page. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-14">
         <div className="rounded-[28px] bg-surface px-7 py-10 sm:px-12">
           <h2 className="font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-text">
             {t.homeProofTitle}
           </h2>
-          <ul className="mt-6 grid gap-6 min-[640px]:grid-cols-3">
-            {proofStats.map((stat) => (
-              <li key={stat.label}>
-                <p className="font-headline text-[clamp(32px,5vw,44px)] font-extrabold leading-none tracking-[-0.03em] text-text">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{stat.label}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 max-w-[720px] text-[15.5px] leading-relaxed text-text">{t.homeProofBody}</p>
+          <p className="mt-4 font-headline text-[clamp(24px,4vw,36px)] font-extrabold leading-[1.15] tracking-[-0.03em] text-text">
+            {t.homeProofCount
+              .replace("{n}", String(PROPERTIES.length))
+              .replace("{m}", String(areaCount))}
+          </p>
+          <p className="mt-4 max-w-[720px] text-[15.5px] leading-relaxed text-text">{t.homeProofBody}</p>
+          <p className="mt-2 text-[14.5px] text-muted">{t.homeProofLanguages}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={href("/properties")} className="pill-arrow pink">
               <span className="pill-body">{t.homeProofCta}</span>
