@@ -14,6 +14,7 @@ import type { Attribution, Contact, OwnerInquiry, OwnerLead } from "@/lib/admin/
 import { isClosed, isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/readiness";
 import { today } from "@/lib/admin/types";
 import { ATTRIBUTION_MAX } from "@/lib/attribution";
+import { cleanOwnerDetails, detailRows, entryAskOf, unitsCell } from "@/lib/owner-enquiry";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
 import { callerIp, rateLimit } from "@/lib/rate-limit";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
@@ -162,6 +163,14 @@ export async function POST(request: Request) {
   const bedrooms = clean(body.bedrooms, "bedrooms");
   const listingUrl = clean(body.listingUrl, "listingUrl");
   const icp = icpTag(listed, agency, listingUrl);
+  // The property and the owner's situation in fixed answers, so the first reply can go
+  // straight to a pitch. Every answer is optional here: the form asks for them, and an
+  // enquiry from an older form, or with one skipped, is still a lead. See
+  // src/lib/owner-enquiry.ts for why each one is asked.
+  const details = cleanOwnerDetails(body.details);
+  const detailLine = detailRows(details)
+    .map(([label, value]) => `${label}: ${value}.`)
+    .join(" ");
   // Which language the enquiry was written in, so the reply goes back in that language.
   const locale = clean(body.locale, "locale");
   const page = clean(body.page, "page") || "/contact";
@@ -268,6 +277,7 @@ export async function POST(request: Request) {
         `Website form again from ${page}${asName}, ${listed === "Yes" ? "listed" : "not listed"}, ` +
           `${bedrooms} bed ${propertyType}, ${area}.` +
           (given.length > 0 ? ` Gave ${given.join(", ")}.` : "") +
+          (detailLine ? ` ${detailLine}` : "") +
           ` In their words: ${message || "(no message)"}`,
       );
     } else {
@@ -282,6 +292,7 @@ export async function POST(request: Request) {
         `Listed: ${listed}.`,
         listed === "Yes" ? `With an agency: ${agency || "not answered"}.` : "",
         `Bedrooms: ${bedrooms}.`,
+        detailLine,
         listingUrl ? `Listing: ${listingUrl}.` : "No listing link given.",
         "Full enquiry: owner-inquiries/ in the CRM folder, under this lead ID.",
         message ? `In their words: ${message}` : "",
@@ -294,7 +305,9 @@ export async function POST(request: Request) {
           name,
           property_type: PROPERTY_TYPES[propertyType] ?? propertyType,
           area,
-          units: "1",
+          units: unitsCell(details.units) || "1",
+          // What they asked for, in the CRM's own codes, when they said. Blank otherwise.
+          ...(entryAskOf(details) ? { entry_ask: entryAskOf(details) } : {}),
           contact_channel: channels.join("; "),
           contact_info: contactInfo,
           // Only when given, so a row is never written a column the file may not have yet.
@@ -336,6 +349,7 @@ export async function POST(request: Request) {
         property_type: propertyType,
         area,
         message,
+        details,
         icp_suggested: icp,
         attribution,
       };
@@ -384,6 +398,7 @@ export async function POST(request: Request) {
     ["Bedrooms", bedrooms || "not selected"],
     ["Property type", propertyType || "not selected"],
     ["Neighbourhood", area || "not selected"],
+    ...detailRows(details),
     ["Wrote in", wroteIn],
     ["Form page", page],
     ["Campaign", source || "none"],
