@@ -561,7 +561,7 @@ export const en = {
   // /business-services hero. The page is footer-linked only and stays that way.
   bsEyebrow: "Consulting · entering the Thai market",
   bsHeroTitle: "Consulting work, alongside the rentals.",
-  bsHeroSub: "Four areas of work for businesses entering Thailand, taken on where we can do them properly. Tell us what you are planning and we will say which of them your project needs.",
+  bsHeroSub: "Planning to enter the Thai market? Tell us what you're working on. We'll help you decide which of our four services you need, if any.",
   bsCtaPrimary: "Tell us what you are planning",
   bsCtaSecondary: "How an engagement starts",
   // Cross-line plain-text route out to the owner page, one tier below the CTA pair.
@@ -735,7 +735,7 @@ export const en = {
   psGuestsN: "{n} guests",
   // Closing CTA at the foot of /properties.
   psCtaTitle: "Not seeing the right place?",
-  psCtaBody: "Tell us your dates and what matters to you. We will say honestly whether we can help, and every home we suggest comes with its price for your dates.",
+  psCtaBody: "Tell us your dates and what matters to you. We'll check what's available and send prices for your dates.",
   psOwnerCta: "See how it works for owners",
 
   // -- booking panel: states, errors, calendar labels, hero search ---------
@@ -830,7 +830,7 @@ export const en = {
   // {email} is interpolated so the address stays in one place and renders as a mailto link, not as plain text a phone user has to transcribe.
   ctErrorGeneric: "Something went wrong at our end. Please email {email}.",
   ctErrorNetwork: "We could not reach the server. Check your connection and try again, or email {email}.",
-  ctCondoNote: "Worth knowing up front: most Thai condo buildings prohibit stays under 30 days, and the juristic person has to permit it in writing. We check this before anything is listed. If your building has already refused, the honest answer may be no.",
+  ctCondoNote: "We check for written approval from your building before listing a condo for short stays.",
   // The old label said "Anything else (optional)" on a field the form marks required, so the browser blocked submission on a field the label called optional. The same key is correct as a placeholder on the booking form, which is how the mismatch got in.
   ctMessageLabel: "Anything else",
   ctRequired: "required",
@@ -933,7 +933,7 @@ export const en = {
   hwFaq7Q: "Do you handle tax?",
   hwFaq7A: "We provide the revenue reporting your accountant needs. We are not tax advisers and will not file on your behalf.",
   hwFaq8Q: "My condo says short lets are not allowed. Is that final?",
-  hwFaq8A: "Usually, yes. Most Thai condo buildings prohibit stays under 30 days and the juristic person has to permit it in writing. Where a building refuses, we say so rather than list it and hope.",
+  hwFaq8A: "If your building has refused short stays, we won't list your condo for short stays. We need written approval from the building before we can proceed.",
 
   // -- how it works: inline page copy and the qualifier --------------------
   // Under the menu h2
@@ -1131,12 +1131,12 @@ export const en = {
   hfrAns3Q: "Deposit and terms",
   hfrAns3A: "Any deposit is agreed per home and stated before you book.",
   hfrAns4Q: "Wi-Fi",
-  hfrAns4A: "Put a fast connection in your must-haves and we look only at homes whose owner says they have one. Ask, and we get a speed test from the owner before you commit.",
+  hfrAns4A: "If you need fast Wi-Fi, tell us when you enquire. We'll check with the owner and can ask for a recent speed test before you decide.",
   hfrHowTitle: "How it works",
   hfrHow1: "You send the request below: dates, bedrooms, area, budget and what the home must have.",
   hfrHow2: "We look for privately owned homes that fit.",
   hfrHow3: "We ask each owner for the price for your dates, what is included and the deposit.",
-  hfrHow4: "You get the homes that fit, each with the total price, what is included and the deposit, and decide. You pay us, and the owner looks after the home during your stay.",
+  hfrHow4: "For each home, we'll show you the total price for your stay, what's included and the deposit amount. You pay AgentSiam. The owner looks after the home during your stay.",
   hfrHaveBody: "We run houses ourselves too, in Chang Khlan and Mae Rim, so a stay booked through us is handled by the same team on the ground.",
   hfrHaveLink: "See our houses",
   hfrFormTitle: "Tell us what you need",
@@ -1148,11 +1148,11 @@ export const en = {
   hfrFaq3Q: "What is the deposit?",
   hfrFaq3A: "Any deposit is agreed per home and stated before you book, so you know it before you pay anything.",
   hfrFaq4Q: "Is the Wi-Fi fast enough for remote work?",
-  hfrFaq4A: "It depends on the home. Put it in your must-haves and we look only at homes whose owner says the connection suits remote work. Ask, and we get a speed test from the owner before you commit.",
+  hfrFaq4A: "It depends on the home. If you need fast Wi-Fi, tell us when you enquire. We'll check with the owner and can ask for a recent speed test before you decide.",
   hfrFaq5Q: "Can you find a house near Nimman, Santitham or the Old City?",
   hfrFaq5A: "Yes, ask. Choose the area in the form, or say anywhere in Chiang Mai, and we tell you plainly if we cannot find a match.",
   hfrFaq6Q: "Do you work with other agents?",
-  hfrFaq6A: "We work with owners directly, so every home we send comes from the person who owns it.",
+  hfrFaq6A: "No. We work directly with owners.",
   hfrFormName: "Your name",
   hfrFormEmail: "Email",
   hfrFormOptional: "optional",
@@ -1250,14 +1250,14 @@ export const en = {
   homeFind1Body: "Your dates, the area and your budget, in one short form.",
   homeFind2Title: "We find homes that fit",
   homeFind2Body: "Privately owned whole houses, each with the price for your dates, and we introduce you to the owner.",
-  homeFind3Title: "You choose, and pay one price",
-  homeFind3Body: "You pay us the total for your dates, and the owner looks after the home during your stay.",
+  homeFind3Title: "Choose your home",
+  homeFind3Body: "For each home, we'll show you the total price for your stay, what's included and the deposit amount. You pay AgentSiam. The owner looks after the home during your stay.",
   homeFaqTitle: "Before you book",
   homeFaq1Q: "Is booking direct safe?",
   homeFaq2Q: "What if my plans change?",
   homeFaq3Q: "When do I get the address?",
   homeFaq4Q: "Can you find a house that is not one of yours?",
-  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we come back with privately owned homes that fit, each with one total price for your dates. You pay us that price, and the owner looks after the home during your stay.",
+  homeFaq4A: "Yes, for any length of stay. Tell us your dates, area and budget, and we'll check which privately owned homes are available for your dates, each with the total price for your stay and the deposit. You pay AgentSiam, and the owner looks after the home during your stay.",
 
   // -- Home page: the long-stay block, for guests here a month or more -----
   // Heading of the long-stay block. Guest register: คุณ, never ท่าน.
@@ -1804,7 +1804,7 @@ export const en = {
   psWhy2Body: "Write to us about any house. A person answers, usually the same day.",
   psWhy3Title: "No platform in between",
   // From homeChoiceNightsBody and homeFind3Body.
-  psWhy3Body: "Book our houses direct, or ask about a privately owned home and pay us one price for your dates. Either way, no platform fee is added.",
+  psWhy3Body: "Book our houses direct, or ask about a privately owned home and pay us the total price for your stay. Either way, no platform fee is added.",
 
   // -- /properties, the four guest segments from narrative-system.md section 4 ----
   // Short stay segment: couples, families and groups on holiday, and Thai weekenders.
