@@ -49,8 +49,34 @@ export type Pets = (typeof PETS)[number];
 export const SMOKING = ["no one smokes", "outdoors only"] as const;
 export type Smoking = (typeof SMOKING)[number];
 
+/**
+ * What the record accepts as "who is coming". "remote worker" stays accepted because leads
+ * already carry it, but the form no longer offers it: a family can work remotely too, so it
+ * is asked as a tick that turns on fast wifi and a desk. FORM_PARTY is what is offered.
+ */
 export const PARTY = ["solo", "couple", "family", "group", "remote worker"] as const;
 export type Party = (typeof PARTY)[number];
+
+export const FORM_PARTY = ["solo", "couple", "family", "group"] as const;
+export type FormParty = (typeof FORM_PARTY)[number];
+
+/**
+ * How a renter found us, as chips. The English value is what reaches the record's
+ * found_via cell, which stays free text so "other" can carry the renter's own words.
+ */
+export const FOUND_VIA = [
+  "Google",
+  "ChatGPT or another AI",
+  "Facebook",
+  "Airbnb or Booking.com",
+  "A friend",
+  "other",
+] as const;
+export type FoundVia = (typeof FOUND_VIA)[number];
+
+/** The areas where a car or motorbike is a real question rather than a nice-to-have, so
+ * the form asks it in the open. English area names, as in src/lib/areas.ts. */
+export const OUT_OF_TOWN_AREAS = ["Mae Rim", "Hang Dong", "San Sai"] as const;
 
 /**
  * The must-haves, as fixed choices.
