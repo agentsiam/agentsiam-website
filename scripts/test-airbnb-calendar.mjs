@@ -5,8 +5,9 @@
  */
 import { checker, compile } from "./crm-test-compile.mjs";
 
-const built = compile("airbnb-calendar", ["src/lib/admin/airbnb-calendar.ts", "src/lib/admin/availability.ts"]);
+const built = compile("airbnb-calendar", ["src/lib/admin/airbnb-calendar.ts", "src/lib/admin/availability.ts", "src/lib/admin/ota-links.ts"]);
 const cal = built.load("lib/admin/airbnb-calendar.js");
+const ota = built.load("lib/admin/ota-links.js");
 const { check, failures } = checker();
 
 // The link, wherever sourcing wrote it.
@@ -86,6 +87,27 @@ check("a different shape is 'changed'", throwsKind({ data: { somethingElse: {} }
 check("days without dates are 'changed'", throwsKind({ data: { merlin: { pdpAvailabilityCalendar: { calendarMonths: [{ days: [{ available: true }] }] } } } }, "changed"));
 check("a listing with no calendar is 'not_found'", throwsKind({ data: { merlin: { pdpAvailabilityCalendar: null } } }, "not_found"));
 check("any other error is 'refused'", throwsKind({ errors: [{ message: "Too many requests" }] }, "refused"));
+
+// Booking.com and Agoda links with the dates filled in, for a person to check.
+{
+  const house = {
+    airbnb_url: "https://www.airbnb.com/rooms/31216047",
+    booking_url: "https://www.booking.com/hotel/th/the-nordic-house-pool-villa-chiangmai.html?label=x#map",
+    agoda_url: "https://www.agoda.com/the-nordic-house/hotel/chiang-mai-th.html?cid=1",
+  };
+  const links = ota.otaCheckLinks(house, { checkIn: "2027-01-10", checkOut: "2027-01-17", adults: 4 });
+  const booking = new URL(links.find((l) => l.site === "Booking.com").url);
+  const agoda = new URL(links.find((l) => l.site === "Agoda").url);
+  check("no Airbnb link: its calendar is read automatically", links.length === 2 && !links.some((l) => l.site === "Airbnb"));
+  check("Booking.com keeps its path, drops its own query", booking.pathname === "/hotel/th/the-nordic-house-pool-villa-chiangmai.html" && !booking.searchParams.has("label") && booking.hash === "");
+  check("Booking.com carries the dates and adults", booking.searchParams.get("checkin") === "2027-01-10" && booking.searchParams.get("checkout") === "2027-01-17" && booking.searchParams.get("group_adults") === "4");
+  check("Agoda carries the dates and nights", agoda.searchParams.get("checkIn") === "2027-01-10" && agoda.searchParams.get("los") === "7" && agoda.searchParams.get("adults") === "4");
+  const plain = ota.otaCheckLinks(house, { checkIn: "2027-01-17", checkOut: "2027-01-10" });
+  check("dates out of order: plain links, no dates", plain.length === 2 && plain.every((l) => !new URL(l.url).search));
+  check("no stay: plain links", ota.otaCheckLinks(house, null).every((l) => !new URL(l.url).search));
+  check("a link to another site is not used", ota.otaCheckLinks({ booking_url: "https://evil.example/hotel/x" }, null).length === 0);
+  check("a house with neither link gets none", ota.otaCheckLinks({ airbnb_url: "https://www.airbnb.com/rooms/1" }, null).length === 0);
+}
 
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
