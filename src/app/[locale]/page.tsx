@@ -355,7 +355,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               {t.featuredTitle}
             </h2>
             <p className="mt-1.5 text-sm text-muted">
-              {t.featuredSub.replace("{n}", String(PROPERTIES.length))}
+              {t.featuredSub}
             </p>
           </div>
           <Link
@@ -381,8 +381,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       </section>
 
       {/* shape: proof-block
-          -- Evidence for every home, not one: how many homes, in how many neighbourhoods, the
-             three languages we answer in, and who answers. Counted from PROPERTIES, so it holds
+          -- Evidence for every home, not one: how many homes are listed here, with the private
+             owners we can ask for more said in the same line so the count never reads as the
+             whole stock (Paul, 13/12/2026), how many neighbourhoods, the three languages we
+             answer in, and who answers. A second ask, "Find me a home", opens the request form. Counted from PROPERTIES, so it holds
              for every home and cannot go stale. Replaces the reviews band, which showed one
              house's channel rating as if it spoke for the rest (Paul, 13/12/2026). That house's
              rating and reviews stay on its own page. */}
@@ -402,10 +404,16 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             ))}
           </ul>
           <p className="mt-6 max-w-[720px] text-[15.5px] leading-relaxed text-text">{t.homeProofBody}</p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href={href("/properties")} className="pill-arrow pink">
-              <span className="pill-body">{t.homeProofCta.replace("{n}", String(PROPERTIES.length))}</span>
+              <span className="pill-body">{t.homeProofCta}</span>
               <span className="pill-tip" aria-hidden="true" />
+            </Link>
+            <Link
+              href={href("/house-for-rent-chiang-mai#request")}
+              className="hit text-[14.5px] font-semibold underline underline-offset-4 hover:text-primary"
+            >
+              {t.homeChoiceFindTitle} →
             </Link>
           </div>
         </div>

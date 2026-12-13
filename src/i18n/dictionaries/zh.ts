@@ -45,7 +45,7 @@ export const zh: Dictionary = {
   ownerPanelLink: "了解我们如何管理",
 
   featuredTitle: "我们的房源",
-  featuredSub: "清迈有{n}套可供入住的房源。您可以在线预订，也可以发消息联系我们，由我们协助安排。",
+  featuredSub: "清迈的房源，另有私人房东的房子可为您询问。您可以在线预订，也可以发消息联系我们，由我们协助安排。",
 
   whyA: "官网直订，无平台加价",
   whyABody: "付款前看到的总价就是实际扣款金额：没有平台服务费，结账时也不会另加费用。",
@@ -1110,11 +1110,11 @@ export const zh: Dictionary = {
   longStay3Title: "住在市中心附近，或选一套带花园的房子",
   longStay3Body: "有些房子离清迈夜市和湄平河只有一小段车程。有些在更远的地方，带花园，空间更大。每个房源页都附有地图。",
   homeProofTitle: "遍布清迈的房源",
-  homeProofHomes: "套房源可选，住几晚或几个月都可以",
+  homeProofHomes: "套房源已上线，另有私人房东的房子，可按您的日期为您询问",
   homeProofAreas: "个区域，市区和郊外都有",
   homeProofLanguages: "种回复语言：英语、泰语和中文",
-  homeProofBody: "每套房源都有自己的照片、信息和地图，由真人回答您的问题，通常当天回复。",
-  homeProofCta: "查看全部 {n} 套房源",
+  homeProofBody: "每套房源都有自己的照片、信息和地图。没找到合适的？我们会帮您询问合作的私人房东，由真人回复，通常当天答复。",
+  homeProofCta: "浏览房源",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "您在清迈的房产，用心打理。",

@@ -55,7 +55,7 @@ export const en = {
   ownerPanelLink: "See how management works",
 
   featuredTitle: "Our properties",
-  featuredSub: "{n} houses in Chiang Mai. Book online, or send us a message and we will take it from there.",
+  featuredSub: "Homes in Chiang Mai, and more from private owners we can ask for you. Book online, or send us a message and we will take it from there.",
 
   whyA: "Direct rate, no platform markup",
   whyABody:
@@ -1274,11 +1274,11 @@ export const en = {
   longStay3Body: "Some houses are a short ride from the Night Bazaar and the Ping River. Others are further out, with a garden and more room. Each listing has a map.",
   // Homepage proof band: what every home shares, counted from the property list.
   homeProofTitle: "Homes across Chiang Mai",
-  homeProofHomes: "homes to choose from, for a few nights or a few months",
+  homeProofHomes: "homes listed here, and more from private owners we can ask for your dates",
   homeProofAreas: "neighbourhoods, in town and further out",
   homeProofLanguages: "languages we answer in: English, Thai and Chinese",
-  homeProofBody: "Every home has its own photos, facts and map, and a person answers your questions, usually the same day.",
-  homeProofCta: "See all {n} homes",
+  homeProofBody: "Every home has its own photos, facts and map. Not seeing the right one? We ask the private owners we work with, and a person answers, usually the same day.",
+  homeProofCta: "Browse the homes",
 
   // -- how-it-works Concept 2 (review build, English only) -----------------
   c2HeroTitle: "Your Chiang Mai property, run properly.",
