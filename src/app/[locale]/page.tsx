@@ -16,8 +16,8 @@ import { areaVibe } from "@/i18n/area-vibe";
 import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
 import heroLandscape from "@/photos/_hero/host_warm_welcome_doorway.png";
-import longStayBackdrop from "@/photos/_panels/long-stay-house-at-dusk.webp";
-import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-dusk-portrait.webp";
+import longStayBackdrop from "@/photos/_panels/long-stay-house-at-night.webp";
+import longStayBackdropPortrait from "@/photos/_panels/long-stay-house-at-night-portrait.webp";
 import {
   routeOgImage,
   OG_LOCALE,
@@ -522,7 +522,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 fill
                 placeholder="blur"
                 sizes="(min-width: 1440px) 1400px, 100vw"
-                className="object-cover object-[50%_90%]"
+                className="object-cover object-[50%_66%]"
               />
             </div>
             <div className="absolute inset-0 bg-ink/55" />
