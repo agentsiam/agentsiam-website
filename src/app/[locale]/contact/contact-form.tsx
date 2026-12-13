@@ -8,6 +8,18 @@ import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { trackEvent } from "@/lib/analytics";
 import { attributionForForm } from "@/lib/attribution";
 import { managementCityBySlug } from "@/lib/management-cities";
+import type {
+  AgreementEnd,
+  CondoPermission,
+  Feature,
+  Furnished,
+  Help,
+  Licence,
+  Lives,
+  Occupancy,
+  Opening,
+  Units,
+} from "@/lib/owner-enquiry";
 import { CONTACT_EMAIL, EMAIL_PATTERN } from "@/lib/site";
 
 /**
@@ -58,8 +70,19 @@ type Situation = "not-listed" | "self-run" | "managed";
 
 const stepHeading = "font-display text-[17px] font-bold tracking-[-0.015em] outline-none";
 
-/** The four chip questions an enquiry cannot go without. */
-type Question = "situation" | "propertyType" | "area" | "bedrooms";
+/** The chip questions an enquiry cannot go without. The first four are Nils's, 06/11/2026;
+ * the rest are what a first reply needs to pitch, see src/lib/owner-enquiry.ts. Each has a
+ * "not sure" answer, so required never means stuck. */
+type Question =
+  | "situation"
+  | "propertyType"
+  | "condoPermission"
+  | "area"
+  | "bedrooms"
+  | "furnished"
+  | "occupancy"
+  | "licence"
+  | "help";
 
 /** English values, as every chip here posts, so the record reads the same in any language. */
 const SITUATION_ANSWERS: Record<Situation, { listed: "Yes" | "No"; agency: "" | "Yes" | "No" }> = {
@@ -149,11 +172,85 @@ export function ContactForm({
     ["managed", t.c2Route3When],
   ];
   const bedroomCounts = ["1", "2", "3", "4", "5+"];
+  // The answers below are English values from src/lib/owner-enquiry.ts with the reader's
+  // labels, in the order each list there gives them.
+  const furnishings: [Furnished, string][] = [
+    ["Fully furnished", t.ctFurnishedFull],
+    ["Partly furnished", t.ctFurnishedPart],
+    ["Not furnished", t.ctFurnishedNone],
+  ];
+  const unitChoices: [Units, string][] = [
+    ["1", "1"],
+    ["2", "2"],
+    ["3 or more", t.ctUnits3],
+  ];
+  const featureChoices: [Feature, string][] = [
+    ["Air conditioning in every bedroom", t.ctFeatAircon],
+    ["Fibre internet", t.ctFeatFibre],
+    ["Full kitchen", t.ctFeatKitchen],
+    ["Washing machine", t.ctFeatWasher],
+    ["Off-street parking", t.ctFeatParking],
+    ["Private pool", t.ctFeatPool],
+    ["A desk to work at", t.ctFeatDesk],
+  ];
+  const condoPermissions: [CondoPermission, string][] = [
+    ["Yes, in writing", t.ctCondoPermitYes],
+    ["No", t.ctCondoPermitNo],
+    ["Not sure", t.ctNotSure],
+  ];
+  const occupancies: [Occupancy, string][] = [
+    ["Most nights", t.ctOccMost],
+    ["About half", t.ctOccHalf],
+    ["Fewer than half", t.ctOccLess],
+    ["Not sure", t.ctNotSure],
+  ];
+  const agreementEnds: [AgreementEnd, string][] = [
+    ["Within 3 months", t.ctWithin3],
+    ["Later than that", t.ctAgreeLater],
+    ["No fixed end", t.ctAgreeNone],
+    ["Not sure", t.ctNotSure],
+  ];
+  const openings: [Opening, string][] = [
+    ["As soon as possible", t.ctOpenAsap],
+    ["Within 3 months", t.ctWithin3],
+    ["Later", t.ctOpenLater],
+    ["Not sure", t.ctNotSure],
+  ];
+  const licences: [Licence, string][] = [
+    ["Yes", t.ctLicenceYes],
+    ["No", t.ctLicenceNo],
+    ["Not sure", t.ctNotSure],
+  ];
+  const helps: [Help, string][] = [
+    ["Full management", t.ctHelpManage],
+    ["Cleaning and upkeep", t.ctHelpClean],
+    ["Getting a licence", t.ctHelpLicence],
+    ["A study of whether it pays", t.ctHelpStudy],
+    ["Photos", t.ctHelpPhotos],
+    ["Not sure yet", t.ctHelpUnsure],
+  ];
+  const livesChoices: [Lives, string][] = [
+    ["In Chiang Mai", t.ctLivesCm],
+    ["Elsewhere in Thailand", t.ctLivesTh],
+    ["Outside Thailand", t.ctLivesAbroad],
+  ];
 
-  // Two screens: the property, then who they are. The property comes first so the condo
-  // note lands before anyone has given a name, and because it is the easier half to start.
-  // Both screens stay mounted and are only hidden, so Back loses nothing.
-  const [step, setStep] = useState<0 | 1>(0);
+  // Three screens: the property, how it runs today and what they want, then who they are.
+  // Everything about the property comes before any personal detail, so the condo note lands
+  // before anyone has given a name and the easier half comes first. The screens stay
+  // mounted and are only hidden, so Back loses nothing.
+  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [furnished, setFurnished] = useState("");
+  const [units, setUnits] = useState("");
+  const [features, setFeatures] = useState<string[]>([]);
+  const [condoPermission, setCondoPermission] = useState("");
+  const [occupancy, setOccupancy] = useState("");
+  const [agreementEnd, setAgreementEnd] = useState("");
+  const [opening, setOpening] = useState("");
+  const [licence, setLicence] = useState("");
+  const [help, setHelp] = useState<string[]>([]);
+  const [lives, setLives] = useState("");
+  const isCondo = propertyType === "Condo / apartment";
   const [missing, setMissing] = useState<Question[]>([]);
   const [areaOther, setAreaOther] = useState("");
   const started = useRef(false);
@@ -172,37 +269,56 @@ export function ContactForm({
     trackEvent("contact_form_started");
   }
 
-  function goTo(next: 0 | 1) {
+  function toggle(list: string[], value: string): string[] {
+    return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+  }
+
+  function goTo(next: 0 | 1 | 2) {
     setError(null);
     setStep(next);
-    if (next > step) trackEvent("contact_form_step_2");
+    if (next > step) trackEvent(next === 1 ? "contact_form_step_2" : "contact_form_step_3");
     requestAnimationFrame(() => {
       headingRefs.current[next]?.focus();
       formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     });
   }
 
+  /** The unanswered required questions on one screen. */
+  function gapsOn(screen: 0 | 1): Question[] {
+    const gaps: Question[] = [];
+    if (screen === 0) {
+      if (!situation) gaps.push("situation");
+      if (!propertyType) gaps.push("propertyType");
+      if (isCondo && !condoPermission) gaps.push("condoPermission");
+      if (!area) gaps.push("area");
+      if (!bedrooms) gaps.push("bedrooms");
+      if (!furnished) gaps.push("furnished");
+    } else {
+      if (listed === "Yes" && !occupancy) gaps.push("occupancy");
+      if (!licence) gaps.push("licence");
+      if (help.length === 0) gaps.push("help");
+    }
+    return gaps;
+  }
+
   /** Chips are buttons, not inputs, so the browser cannot enforce them. Each unanswered
    * question is marked where it is and the first is brought into view, rather than one
-   * sentence at the bottom naming all four. Required by Nils, 06/11/2026: listed, property
-   * type, where it is and bedrooms. */
-  function propertyAnswered(): boolean {
-    const gaps: Question[] = [];
-    if (!situation) gaps.push("situation");
-    if (!propertyType) gaps.push("propertyType");
-    if (!area) gaps.push("area");
-    if (!bedrooms) gaps.push("bedrooms");
+   * sentence at the bottom naming them all. */
+  function screenAnswered(screen: 0 | 1): boolean {
+    const gaps = gapsOn(screen);
     setMissing(gaps);
     if (gaps.length === 0) return true;
-    setStep(0);
-    formRef.current
-      ?.querySelector(`[data-question="${gaps[0]}"]`)
-      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    setStep(screen);
+    requestAnimationFrame(() =>
+      formRef.current
+        ?.querySelector(`[data-question="${gaps[0]}"]`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+    );
     return false;
   }
 
   function onContinue() {
-    if (propertyAnswered()) goTo(1);
+    if (step < 2 && screenAnswered(step as 0 | 1)) goTo((step + 1) as 1 | 2);
   }
 
   useEffect(() => {
@@ -213,12 +329,12 @@ export function ContactForm({
     event.preventDefault();
     setError(null);
 
-    // Enter on the first screen moves on rather than sending half a form.
-    if (step === 0) {
+    // Enter on an earlier screen moves on rather than sending half a form.
+    if (step < 2) {
       onContinue();
       return;
     }
-    if (!propertyAnswered()) {
+    if (!screenAnswered(0) || !screenAnswered(1)) {
       setError(t.c2FormNeedDetails);
       return;
     }
@@ -246,6 +362,20 @@ export function ContactForm({
       listed,
       agency: listed === "Yes" ? agency : "",
       bedrooms,
+      // Only what was asked of this owner: an answer to a question the situation hid is
+      // left out, so changing their mind on the first screen cannot post a stale one.
+      details: {
+        furnished,
+        units,
+        features,
+        condo_permission: isCondo ? condoPermission : "",
+        occupancy: listed === "Yes" ? occupancy : "",
+        agreement_end: agency === "Yes" ? agreementEnd : "",
+        opening: listed === "No" ? opening : "",
+        licence,
+        help,
+        lives,
+      },
       locale,
       // Read at submit, never before: see src/lib/attribution.ts.
       page: window.location.pathname,
@@ -336,7 +466,7 @@ export function ContactForm({
       {/* Where they are. The bars are decoration; the line under them is the words. */}
       <div className="mb-5">
         <div aria-hidden="true" className="flex gap-1.5">
-          {[0, 1].map((index) => (
+          {[0, 1, 2].map((index) => (
             <span
               key={index}
               className={`h-1 flex-1 rounded-full ${index <= step ? "bg-ink" : "bg-hairline"}`}
@@ -379,18 +509,6 @@ export function ContactForm({
         ) : null}
       </fieldset>
 
-      {listed === "Yes" ? (
-        <>
-          <label className="mt-5.5 grid gap-1.5 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-              {t.c2FormLinkLabel}{" "}
-              <span className="font-normal normal-case tracking-normal">({t.optional})</span>
-            </span>
-            <input type="url" name="listingUrl" className={field} placeholder="https://" />
-          </label>
-        </>
-      ) : null}
-
       <fieldset data-question="propertyType" className="mt-5.5">
         <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
           {t.propertyType}
@@ -420,6 +538,26 @@ export function ContactForm({
         >
           {t.ctCondoNote}
         </p>
+      ) : null}
+      {isCondo ? (
+      <fieldset data-question="condoPermission" className="mt-4">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctCondoPermitQ}
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {condoPermissions.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={condoPermission === value}
+              onSelect={() => answer("condoPermission", setCondoPermission, value)}
+            />
+          ))}
+        </div>
+        {missing.includes("condoPermission") ? (
+          <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
+        ) : null}
+      </fieldset>
       ) : null}
 
       <fieldset data-question="area" className="mt-5.5">
@@ -466,13 +604,221 @@ export function ContactForm({
           <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
         ) : null}
       </fieldset>
+      <fieldset data-question="furnished" className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctFurnishedQ}
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {furnishings.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={furnished === value}
+              onSelect={() => answer("furnished", setFurnished, value)}
+            />
+          ))}
+        </div>
+        {missing.includes("furnished") ? (
+          <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
+        ) : null}
+      </fieldset>
+      <fieldset className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctUnitsQ}{" "}
+          <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {unitChoices.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={units === value}
+              onSelect={() => setUnits(units === value ? "" : value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctFeaturesQ}{" "}
+          <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+        </legend>
+        <p className="mt-1 text-[12.5px] text-muted">{t.ctPickAny}</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {featureChoices.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={features.includes(value)}
+              onSelect={() => {
+                setFeatures((current) => toggle(current, value));
+              }}
+            />
+          ))}
+        </div>
+      </fieldset>
       </div>
 
-      {/* -- Screen 2: who they are ------------------------------------------------- */}
+      {/* -- Screen 2: how it runs today, and what they want --------------------------- */}
       <div data-step="1" hidden={step !== 1}>
         <h2
           ref={(node) => {
             headingRefs.current[1] = node;
+          }}
+          tabIndex={-1}
+          className={stepHeading}
+        >
+          {t.ctStepNow}
+        </h2>
+
+      {listed === "Yes" ? (
+        <>
+          <label className="mt-4 grid gap-1.5 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+              {t.c2FormLinkLabel}{" "}
+              <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+            </span>
+            <input type="url" name="listingUrl" className={field} placeholder="https://" />
+          </label>
+      <fieldset data-question="occupancy" className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctOccupancyQ}
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {occupancies.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={occupancy === value}
+              onSelect={() => answer("occupancy", setOccupancy, value)}
+            />
+          ))}
+        </div>
+        {missing.includes("occupancy") ? (
+          <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
+        ) : null}
+      </fieldset>
+        </>
+      ) : null}
+      {agency === "Yes" ? (
+      <fieldset className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctAgreementQ}{" "}
+          <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {agreementEnds.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={agreementEnd === value}
+              onSelect={() => setAgreementEnd(agreementEnd === value ? "" : value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      ) : null}
+      {listed === "No" ? (
+      <fieldset className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctOpeningQ}{" "}
+          <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {openings.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={opening === value}
+              onSelect={() => setOpening(opening === value ? "" : value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      ) : null}
+      <fieldset data-question="licence" className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctLicenceQ}
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {licences.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={licence === value}
+              onSelect={() => answer("licence", setLicence, value)}
+            />
+          ))}
+        </div>
+        {missing.includes("licence") ? (
+          <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
+        ) : null}
+      </fieldset>
+      <fieldset data-question="help" className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctHelpQ}
+        </legend>
+        <p className="mt-1 text-[12.5px] text-muted">{t.ctPickAny}</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {helps.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={help.includes(value)}
+              onSelect={() => {
+                setHelp((current) => toggle(current, value));
+                setMissing((current) => current.filter((item) => item !== "help"));
+              }}
+            />
+          ))}
+        </div>
+        {missing.includes("help") ? (
+          <p className="mt-2 text-[12.5px] text-deep-red">{t.ctPickOne}</p>
+        ) : null}
+      </fieldset>
+      <fieldset className="mt-5.5">
+        <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctLivesQ}{" "}
+          <span className="font-normal normal-case tracking-normal">({t.optional})</span>
+        </legend>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {livesChoices.map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              selected={lives === value}
+              onSelect={() => setLives(lives === value ? "" : value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      {/* The label said "Anything else (optional)" on a field carrying `required`, so the
+          browser refused the form over a field the label called optional. The field stays
+          optional since 06/11/2026: the ICP answers carry the lead, and a required free-text box is where people on phones give up.
+          maxLength matches the server, which silently truncated at 4,000 characters and
+          returned success. */}
+      <label className="mt-5.5 grid gap-2.5 text-sm">
+        <span className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+          {t.ctMessageLabel}{" "}
+          <span className="font-normal normal-case tracking-normal">
+            ({t.optional})
+          </span>
+        </span>
+        <textarea
+          maxLength={4000}
+          name="message"
+          rows={4}
+          className={`${field} resize-y`}
+          placeholder={t.ctMessageHint}
+        />
+      </label>
+      </div>
+
+      {/* -- Screen 3: who they are ------------------------------------------------- */}
+      <div data-step="2" hidden={step !== 2}>
+        <h2
+          ref={(node) => {
+            headingRefs.current[2] = node;
           }}
           tabIndex={-1}
           className={stepHeading}
@@ -538,26 +884,6 @@ export function ContactForm({
 
       <p className="mt-2 text-xs text-muted">{t.c2FormReachHint}</p>
 
-      {/* The label said "Anything else (optional)" on a field carrying `required`, so the
-          browser refused the form over a field the label called optional. The field stays
-          optional since 06/11/2026: the ICP answers carry the lead, and a required free-text box is where people on phones give up.
-          maxLength matches the server, which silently truncated at 4,000 characters and
-          returned success. */}
-      <label className="mt-5.5 grid gap-2.5 text-sm">
-        <span className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-          {t.ctMessageLabel}{" "}
-          <span className="font-normal normal-case tracking-normal">
-            ({t.optional})
-          </span>
-        </span>
-        <textarea
-          maxLength={4000}
-          name="message"
-          rows={4}
-          className={`${field} resize-y`}
-          placeholder={t.contactMsgHint}
-        />
-      </label>
 
       </div>
 
@@ -576,16 +902,16 @@ export function ContactForm({
       ) : null}
 
       <div className="mt-6 flex items-center gap-3">
-        {step === 1 ? (
+        {step > 0 ? (
           <button
             type="button"
-            onClick={() => goTo(0)}
+            onClick={() => goTo((step - 1) as 0 | 1)}
             className="cursor-pointer rounded-full px-4 py-3.5 text-[15px] font-semibold text-body hover:text-ink"
           >
             {t.srBack}
           </button>
         ) : null}
-        {step === 0 ? (
+        {step < 2 ? (
           <button
             type="button"
             onClick={onContinue}
@@ -604,7 +930,7 @@ export function ContactForm({
         )}
       </div>
 
-      <p hidden={step !== 1} className="mt-3 text-xs leading-relaxed text-muted">
+      <p hidden={step !== 2} className="mt-3 text-xs leading-relaxed text-muted">
         {t.formConsent}{" "}
         <Link className="underline hover:text-primary" href={privacyHref}>
           {t.privacy}
