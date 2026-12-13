@@ -82,6 +82,10 @@ export default async function ReviewPage({ params }: PageProps<"/[locale]/review
           errorDecided: t.reviewErrorDecided,
           errorDeclined: t.reviewErrorDeclined,
           errorGeneric: t.reviewErrorGeneric,
+          textRemaining: t.reviewTextRemaining,
+          pickRating: t.reviewPickRating,
+          needName: t.reviewNeedName,
+          needConsent: t.reviewNeedConsent,
         }}
       />
     </section>
