@@ -1699,7 +1699,7 @@ export const zh: Dictionary = {
   ctHelpPhotos: "房源摄影",
   ctHelpUnsure: "还不确定",
   ctLivesQ: "您目前住在哪里？",
-  ctLivesCm: "清迈",
+  ctLivesCm: "在清迈",
   ctLivesTh: "泰国其他地方",
   ctLivesAbroad: "泰国境外",
   ctMessageHint: "我们还没问到的，比如景观、屋顶露台、近期翻新",
