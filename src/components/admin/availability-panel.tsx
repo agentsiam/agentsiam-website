@@ -12,6 +12,7 @@ import {
   type AvailabilityEntry,
 } from "@/lib/admin/availability";
 import { ADDED_PARAM } from "@/lib/admin/saved";
+import { otaCheckLinks, type OtaLink } from "@/lib/admin/ota-links";
 
 /**
  * A pool house's availability on its own page: every answer the owner or the listing gave,
@@ -35,6 +36,7 @@ export function AvailabilityPanel({
   unreadable,
   today,
   problem,
+  listings,
 }: {
   propertyId: string;
   /** This house's answers, newest first. */
@@ -44,6 +46,8 @@ export function AvailabilityPanel({
   today: string;
   /** Why the answers could not be read, when they could not. */
   problem: string | null;
+  /** The house's Booking.com and Agoda listing links, to open for a person to read. */
+  listings?: { booking_url?: string; agoda_url?: string };
 }) {
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState("");
@@ -55,6 +59,8 @@ export function AvailabilityPanel({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Opened with the dates being recorded, once both are in and in order.
+  const links = listings ? otaCheckLinks(listings, from && to && from < to ? { checkIn: from, checkOut: to } : null) : [];
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -134,6 +140,8 @@ export function AvailabilityPanel({
         </p>
       ) : null}
 
+      {links.length > 0 && !open ? <ListingLinks links={links} label="Read it on" /> : null}
+
       {!problem && !open ? (
         <button
           type="button"
@@ -160,6 +168,11 @@ export function AvailabilityPanel({
               </label>
               <input id="av-to" type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required />
             </div>
+            {links.length > 0 ? (
+              <div className="sm:col-span-2 -mt-2">
+                <ListingLinks links={links} label={from && to && from < to ? "Check these dates on" : "Put in the dates, then check on"} />
+              </div>
+            ) : null}
             <fieldset className="sm:col-span-2">
               <legend className={LABEL}>What the owner said</legend>
               <div className="mt-1 flex gap-4">
@@ -240,5 +253,19 @@ export function AvailabilityPanel({
         </form>
       ) : null}
     </section>
+  );
+}
+
+/** The house's Booking.com and Agoda links on one quiet line. Opened by a person, never fetched. */
+function ListingLinks({ links, label }: { links: OtaLink[]; label: string }) {
+  return (
+    <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+      <span className="text-muted">{label}</span>
+      {links.map((link) => (
+        <a key={link.site} href={link.url} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+          {link.site}
+        </a>
+      ))}
+    </p>
   );
 }

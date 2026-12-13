@@ -25,8 +25,6 @@ import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/avail
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
-import { otaCheckLinks } from "@/lib/admin/ota-links";
-import { INPUT } from "@/components/admin/fields";
 
 /** One pool property. `offered_to` is shown and not edited: it is written when the property
  * is put to a renter lead, on the shortlist rather than here. */
@@ -38,7 +36,7 @@ export default async function PropertyPage({
   searchParams,
 }: {
   params: Promise<{ propertyId: string }>;
-  searchParams: Promise<{ owner?: string; from?: string; to?: string; adults?: string }>;
+  searchParams: Promise<{ owner?: string }>;
 }) {
   await requireSession();
   const { propertyId } = await params;
@@ -51,8 +49,7 @@ export default async function PropertyPage({
 
   let values = emptyPoolProperty();
   // A new property added from an owner lead's page arrives with that lead as its owner.
-  const query = await searchParams;
-  const fromOwner = query.owner ?? "";
+  const fromOwner = (await searchParams).owner ?? "";
   if (isNew && OWNER_ID.test(fromOwner)) values = { ...values, owner_lead_id: fromOwner };
   if (!isNew) {
     const property = await readProperty(propertyId);
@@ -61,12 +58,6 @@ export default async function PropertyPage({
   }
 
   const offered = offeredTo(values.offered_to);
-  // Dates typed in the check form below, carried in the address so the links are shareable.
-  const checkFrom = /^\d{4}-\d{2}-\d{2}$/.test(query.from ?? "") ? query.from! : "";
-  const checkTo = /^\d{4}-\d{2}-\d{2}$/.test(query.to ?? "") ? query.to! : "";
-  const checkAdults = /^\d{1,2}$/.test(query.adults ?? "") ? Number(query.adults) : null;
-  const checkStay = checkFrom && checkTo && checkFrom < checkTo ? { checkIn: checkFrom, checkOut: checkTo, adults: checkAdults } : null;
-  const checkLinks = isNew ? [] : otaCheckLinks(values, checkStay);
   const ownerId = (values.owner_lead_id ?? "").trim();
   const owner =
     !isNew && OWNER_ID.test(ownerId) ? await readOwnerLead(ownerId).catch(() => null) : null;
@@ -176,44 +167,6 @@ export default async function PropertyPage({
         </p>
       ) : null}
 
-      {checkLinks.length > 0 ? (
-        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-          <h2 className="text-base font-semibold text-text">Check dates on Booking.com and Agoda</h2>
-          <p className="mt-1 text-xs text-muted">
-            Opens each listing with the dates filled in. Read what it shows, then record the answer below. Its Airbnb calendar, if it has one, is read automatically.
-          </p>
-          {/* A plain GET form: the dates go into the address and the links are drawn on the server. */}
-          <form method="get" className="mt-3 flex flex-wrap items-end gap-2">
-            <label className="text-xs text-muted">
-              Check-in
-              <input type="date" name="from" defaultValue={checkFrom} className={INPUT} />
-            </label>
-            <label className="text-xs text-muted">
-              Check-out
-              <input type="date" name="to" defaultValue={checkTo} className={INPUT} />
-            </label>
-            <label className="text-xs text-muted">
-              Adults
-              <input type="number" name="adults" min={1} max={50} defaultValue={checkAdults ?? ""} className={INPUT} />
-            </label>
-            <button type="submit" className="rounded-full border border-hairline px-3 py-1.5 text-sm text-text hover:bg-surface-2">
-              Fill in
-            </button>
-          </form>
-          <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
-            <span className="text-muted">{checkStay ? `${checkFrom} to ${checkTo} on` : "Open the listing on"}</span>
-            {checkLinks.map((link) => (
-              <a key={link.site} href={link.url} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
-                {link.site}
-              </a>
-            ))}
-          </p>
-          {checkFrom && checkTo && !checkStay ? (
-            <p className="mt-2 text-xs text-deep-red">Check-out has to be after check-in.</p>
-          ) : null}
-        </section>
-      ) : null}
-
       {!isNew ? (
         <AvailabilityPanel
           propertyId={values.property_id}
@@ -221,6 +174,7 @@ export default async function PropertyPage({
           unreadable={unreadableAvailability}
           today={today()}
           problem={availabilityProblem}
+          listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
         />
       ) : null}
 
