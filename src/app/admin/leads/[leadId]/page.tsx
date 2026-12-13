@@ -184,14 +184,16 @@ export default async function LeadPage({
     })),
   );
   // The lead's stay, for the links that open each house's OTA listing with it filled in.
+  // Exact dates when the lead has them; otherwise the two dates typed on the row, such as
+  // "about 2027-02-01 to 2027-02-21", which are good enough for a person to look at a listing,
+  // though never for an owner message.
+  const typedDates = requirement.checkIn ? [] : (requirement.datesAsTyped.match(/\d{4}-\d{2}-\d{2}/g) ?? []);
+  const linkIn = requirement.checkIn || (typedDates.length === 2 ? typedDates[0] : "");
+  const linkOut = requirement.checkOut || (typedDates.length === 2 ? typedDates[1] : "");
+  const linksApproximate = !requirement.checkIn && Boolean(linkIn);
   const stayForLinks =
-    requirement.checkIn && requirement.checkOut && requirement.checkIn < requirement.checkOut
-      ? {
-          checkIn: requirement.checkIn,
-          checkOut: requirement.checkOut,
-          adults: requirement.adults,
-          children: requirement.children,
-        }
+    linkIn && linkOut && linkIn < linkOut
+      ? { checkIn: linkIn, checkOut: linkOut, adults: requirement.adults, children: requirement.children }
       : null;
   const deliveryRows: DeliveryRow[] = matchPool(
     requirement,
@@ -461,6 +463,23 @@ export default async function LeadPage({
                   <p className={`mt-2 rounded-[10px] px-3 py-2 text-xs ${VERDICT_TONE[verdict.state]}`}>
                     {verdict.state === "booked" ? "Not free for these dates: " : "On the house's record: "}
                     {verdict.says}
+                  </p>
+                ) : null}
+
+                {owner?.checkLinks && owner.checkLinks.length > 0 ? (
+                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    <span className="text-muted">
+                      {!owner.checkLinksDated
+                        ? "No dates on this lead yet. Open the listing on"
+                        : linksApproximate
+                          ? "Check this lead's rough dates on"
+                          : "Check this lead's dates on"}
+                    </span>
+                    {owner.checkLinks.map((link) => (
+                      <a key={link.site} href={link.url} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+                        {link.site}
+                      </a>
+                    ))}
                   </p>
                 ) : null}
 

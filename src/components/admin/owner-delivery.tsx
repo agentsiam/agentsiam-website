@@ -218,22 +218,6 @@ export function OwnerDeliveryRow({
               .join(", ") || "no details recorded"}
             {row.status ? `. Pool status: ${row.status}` : ""}
           </p>
-          {row.checkLinks && row.checkLinks.length > 0 ? (
-            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-              <span className="text-muted">{row.checkLinksDated ? "Check these dates on" : "Open the listing on"}</span>
-              {row.checkLinks.map((link) => (
-                <a
-                  key={link.site}
-                  href={link.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-primary hover:underline"
-                >
-                  {link.site}
-                </a>
-              ))}
-            </p>
-          ) : null}
         </div>
       </div>
 
