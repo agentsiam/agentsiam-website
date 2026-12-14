@@ -97,6 +97,11 @@ const nextConfig: NextConfig = {
       { source: "/oem", destination: "/business-services", permanent: true },
       { source: "/ecommerce", destination: "/business-services", permanent: true },
       { source: "/growth", destination: "/business-services", permanent: true },
+
+      // Uncorqt (a Barcelona wine bar AgentSiam consults for) keeps its stock app on Google
+      // Apps Script. This is a short address for it. Not permanent: the Apps Script URL
+      // changes if the app is ever redeployed as a new deployment.
+      { source: "/uncorqtstock", destination: "https://script.google.com/macros/s/AKfycbyXfsk_GOYEYxW5_3Lg85HvrbU8VfYiZ8k7kkjG7qYdz-nIRa9unDJUks5SC1Gvqs-RWQ/exec", permanent: false },
     ];
   },
 };
