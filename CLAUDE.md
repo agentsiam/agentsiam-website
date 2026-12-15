@@ -167,6 +167,26 @@ owns the procedure and the provenance; do not restate them here.
 
 ## 7. Traps
 
+- **A `git worktree` created from the Cowork VM is broken on Paul's Mac.** The repo is mounted
+  in the VM at `/sessions/<id>/mnt/agentsiam/agentsiam-website`, and `git worktree add` writes
+  that absolute path into the new worktree's `.git` file. That path does not exist on the Mac,
+  so every git command Paul runs in the worktree answers `fatal: not a git repository: (null)`.
+  Cost him a round trip on 15/12/2026.
+  Two things follow, and the second matters more than the first:
+  1. After `git worktree add` from the VM, rewrite the pointer to a relative path, which
+     resolves from both sides because the worktrees are siblings of the repo:
+     `printf 'gitdir: ../agentsiam-website/.git/worktrees/<name>\n' > <worktree>/.git`, and put
+     the Mac path in `.git/worktrees/<name>/gitdir`.
+  2. **Never give Paul a command to run inside a worktree.** A branch committed in a worktree
+     exists as an ordinary ref in the main repo, because worktrees share one object store and
+     one set of refs. `git push origin <branch>` from
+     `/Users/paulb/code/agentsiam/agentsiam-website` pushes it without checking it out and
+     without touching whatever he has in progress there. That is the command to hand him, and
+     it works whether or not the worktree pointer was ever fixed.
+  Pushing from the VM is not an option to retry: Cowork's egress allows clone and fetch from
+  GitHub and refuses push with a 403, and the cloud container has no write credential for this
+  repo either. A push is one of the few things that genuinely has to go back to him.
+
 - `AGENTS.md` was a single generated block fenced by `BEGIN:nextjs-agent-rules` and
   `END:nextjs-agent-rules`, so anything written inside it was one scaffold run from being destroyed.
   It is now the import and this file is authored. **If the fence reappears, re-reduce `AGENTS.md` to
