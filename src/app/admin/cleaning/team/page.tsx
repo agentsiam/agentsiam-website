@@ -68,12 +68,12 @@ export default async function AdminCleaningTeamPage() {
         Revoking one stops it opening the app and touches no lock.
       </p>
       {failure ? (
-        <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+        <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {failure}
         </p>
       ) : null}
       {!failure && rows.length === 0 ? (
-        <p className="mt-4 rounded-box border border-hairline bg-surface p-4 text-sm text-muted">
+        <p className="mt-4 rounded-panel border border-hairline bg-surface p-4 text-sm text-muted">
           Nothing is published yet, so there is nobody to enrol. The cleaning-schedule skill
           publishes a document per person on every run; until it has, this screen has no rows.
         </p>

@@ -21,7 +21,17 @@ import { shrinkPhoto } from "@/lib/cleaning/shrink";
  * English, like the rest of the admin. The team's screens are Thai because the team reads
  * Thai; this one has two readers and they wrote the rules file.
  */
-export function JobComment({ person, slug }: { person: string; slug: string }) {
+export function JobComment({
+  person,
+  slug,
+  placeholder = "Reply to her about this clean",
+}: {
+  person: string;
+  slug: string;
+  /** What the box is for, where the screen knows. The job screen is opened to pay, so it
+   * says so; everywhere else this is a reply to a conversation and keeps the old words. */
+  placeholder?: string;
+}) {
   const router = useRouter();
   const picker = useRef<HTMLInputElement>(null);
   const [body, setBody] = useState("");
@@ -118,9 +128,9 @@ export function JobComment({ person, slug }: { person: string; slug: string }) {
         onChange={(event) => setBody(event.target.value)}
         maxLength={MAX_COMMENT_LENGTH}
         rows={2}
-        placeholder="Reply to her about this clean"
+        placeholder={placeholder}
         // A placeholder is a hint and goes the moment he types, so it is not the box's name.
-        aria-label="Reply to her about this clean"
+        aria-label={placeholder}
         className="w-full rounded-box border border-hairline bg-bg px-3 py-2 text-sm text-text placeholder:text-muted"
       />
       {photos.length > 0 ? (

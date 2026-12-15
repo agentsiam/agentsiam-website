@@ -32,12 +32,7 @@ export function CleaningTabs({ current }: { current: "board" | "team" }) {
 }
 
 export function CleaningHeading() {
-  return (
-    <h1
-      className="text-xl font-semibold text-text"
-      style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-    >
-      Cleaning
-    </h1>
-  );
+  // No size, weight or family here. src/app/admin/admin.css sets every h1 in the admin,
+  // which is why it exists: eighteen pages each carried their own and had drifted apart.
+  return <h1>Cleaning</h1>;
 }
