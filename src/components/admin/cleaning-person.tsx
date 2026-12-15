@@ -128,7 +128,7 @@ export function CleaningPerson({
           {devices.map((device) => (
             <li
               key={device.device}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-box border border-hairline bg-surface px-3 py-2 text-sm"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-inner border border-hairline bg-surface px-3 py-2 text-sm"
             >
               {/* First on the row, because it is the only thing here that answers which
                   phone this is. The field is the display as well as the editor: a name
@@ -151,7 +151,7 @@ export function CleaningPerson({
                   (names[device.device] ?? device.label ?? "").trim() === (device.label ?? "")
                 }
                 onClick={() => saveName(device.device, names[device.device] ?? "")}
-                className="rounded-box border border-ink px-2 py-1 text-xs font-semibold text-text disabled:opacity-50"
+                className="rounded-full border border-ink px-3 py-1 text-xs font-semibold text-text disabled:opacity-50"
               >
                 Save name
               </button>
@@ -174,7 +174,7 @@ export function CleaningPerson({
                 type="button"
                 disabled={busy}
                 onClick={() => act({ action: "revoke", device: device.device })}
-                className="ml-auto rounded-box border border-deep-red px-3 py-1 text-xs font-semibold text-deep-red disabled:opacity-50"
+                className="ml-auto rounded-full border border-deep-red px-3 py-1 text-xs font-semibold text-deep-red disabled:opacity-50"
               >
                 Revoke this phone
               </button>
@@ -211,7 +211,7 @@ export function CleaningPerson({
           type="button"
           disabled={busy || pin.length < 4}
           onClick={() => act({ action: "pin", pin }).then(() => setPin(""))}
-          className="rounded-box border border-ink px-3 py-2 text-sm font-semibold text-text disabled:opacity-50"
+          className="rounded-full border border-ink px-4 py-2 text-sm font-semibold text-text disabled:opacity-50"
         >
           Save PIN
         </button>

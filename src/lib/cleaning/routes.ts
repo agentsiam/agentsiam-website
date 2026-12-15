@@ -152,6 +152,29 @@ export const ADMIN_CLEANING = "/admin/cleaning";
  * person route beside it, and a person keyed `team` could never have a messages page. */
 export const ADMIN_CLEANING_TEAM = `${ADMIN_CLEANING}/team`;
 
+/**
+ * One clean, from Paul's end: everyone on it, the photographs of the work, and the box the
+ * payment slip goes in.
+ *
+ * Paul, 15/12/2026: paying for a clean meant three screens. The board says a clean happened
+ * and links to a person; her page lists every job she has ever had, newest first, and the
+ * photographs and the payslip box are somewhere down it; and the laundry on the same
+ * turnover is a different person's page again. The two things he does before paying, look
+ * at the work and send the slip, were never on one screen.
+ *
+ * **Keyed on the slug, not on a person**, which is what lets one screen hold both halves of
+ * a turnover: the cleaner and the laundry share the slug, the thread and the ledger row. It
+ * is the same grouping the board's cards already use.
+ *
+ * A static segment, so it wins over the person route beside it, exactly as `team` does, and
+ * a person keyed `job` could never have a messages page.
+ */
+export const ADMIN_CLEANING_JOB = `${ADMIN_CLEANING}/job`;
+
+export function adminCleaningJobPath(slug: string): string {
+  return `${ADMIN_CLEANING_JOB}/${slug}`;
+}
+
 /** One person's cleans and the conversation about each, which is Paul's end of the thread
  * her job screen shows. Its own screen rather than a section of the phones screen, which
  * deliberately carries no schedule at all. */
