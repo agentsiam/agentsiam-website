@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { agreedShape, clearAnswer } from "@/lib/cleaning/accept";
 import { clearMove, moveKey, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
+import { syncCancelled } from "@/lib/cleaning/cancelled";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
 import { amongPastCleans, forgetAhead } from "@/lib/cleaning/history";
 import {
@@ -375,6 +376,9 @@ function visitsOf(person: string): () => Promise<Visit[]> {
  */
 async function tidyLeaving(person: string, slug: string, today: string): Promise<void> {
   try {
+    // First, because her yes is what says she had accepted the clean she has just lost, and the
+    // clear takes it away. If this fails the yes stays, and her next screen finds it.
+    await syncCancelled(person);
     await clearAnswer(person, visitsOf(person), slug);
   } catch {
     // Pruned on her next answer instead.

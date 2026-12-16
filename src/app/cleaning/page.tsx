@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { CancelledKept } from "@/components/cleaning/cancelled";
 import { Message, RemarksBlock, RenderedBlock } from "@/components/cleaning/blocks";
 import { HouseCodes } from "@/components/cleaning/house-codes";
 import { MonthGrid, type MonthView } from "@/components/cleaning/month-grid";
@@ -9,6 +10,7 @@ import { SeenRecorder } from "@/components/cleaning/seen-recorder";
 import { DayList, NextVisitCard } from "@/components/cleaning/visits";
 import { acceptState, hidingDeclined } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
+import { syncCancelled, unseen } from "@/lib/cleaning/cancelled";
 import { pinSetAt } from "@/lib/cleaning/devices";
 import {
   builtAtDigits,
@@ -104,6 +106,11 @@ export default async function SchedulePage() {
     redirect(CLEANING_NEW);
   }
 
+  // A clean she had accepted and lost holds her there too, until she says she knows. Paul,
+  // 16/12/2026. Whatever its date: one cancelled while she did not look is still news to her.
+  const cancelled = await syncCancelled(holder.person);
+  if (unseen(cancelled).length > 0) redirect(CLEANING_NEW);
+
   // **What she turned down is not her schedule.** Paul, 18/11/2026, after watching Aun decline
   // three cleans and still see all three. Everything below this line reads `visits` and never
   // the document's own list, so the list, the next-visit card and the month grid's counts
@@ -121,8 +128,9 @@ export default async function SchedulePage() {
   // Anything the document still carries wins, because it is the published row; the ledger
   // fills in behind it. src/lib/cleaning/history.ts says why the app may hold this at all.
   const live = new Set(visits.map((visit) => visitSlug(visit)));
+  const lost = new Set(cancelled.map((one) => one.slug));
   const past = before(await pastVisits(holder.person), today).filter(
-    (one) => !live.has(one.slug),
+    (one) => !live.has(one.slug) && !lost.has(one.slug),
   );
   const pastHouses = new Map(past.map((one) => [one.slug, one.house]));
   const remembered = past.map(asVisit);
@@ -236,6 +244,8 @@ export default async function SchedulePage() {
         }
         calendar={<MonthGrid months={months} marks={marks} lang={lang} start={openAt} />}
       />
+
+      <CancelledKept rows={cancelled} lang={lang} />
 
       {document.contact ? <RenderedBlock block={document.contact} lang={lang} /> : null}
       {document.remarks ? <RemarksBlock block={document.remarks} lang={lang} /> : null}

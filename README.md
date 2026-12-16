@@ -1249,6 +1249,14 @@ agreeing to turn up at a particular house on a particular day. It is the brand b
 the ink the rest of the app is built on, at Paul's instruction in the same message, and the blue
 is also what says this is not a schedule before she has read a word.
 
+**A clean she accepted cannot just disappear.** Paul, 16/12/2026: they are freelancers who plan around
+it. When a clean she said yes to leaves her schedule before its day, because the booking was cancelled
+or changed dates or Paul gave it to somebody else, `/cleaning/new` holds her until she acknowledges
+it, and it stays in a cancelled list on her schedule for ninety days after its date.
+`cleaning:cancelled:<person>` holds them, `/admin/cleaning` lists who has not acknowledged, and a
+nightly cron writes them down for a person who has not opened the app. The app sends no alert.
+`src/lib/cleaning/cancelled.ts` says how one is told from a clean that was done.
+
 **Answering is never a reassignment.** Nothing in this app decides who does what: that is the
 skill's, and the rule is still Monday to Friday Da, the weekend Aun, Ting on every laundry.
 

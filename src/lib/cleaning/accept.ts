@@ -1,4 +1,4 @@
-import { visitSlug, type Visit } from "./document";
+import { todayInBangkok, visitSlug, type Visit } from "./document";
 import { acceptKey, getJson, set, withLock } from "./store";
 
 /**
@@ -156,6 +156,52 @@ export function hidingDeclined(visits: Visit[], state: AcceptState): Visit[] {
   return visits.filter((visit) => !state.declinedAt.has(visitSlug(visit)));
 }
 
+/** One clean she said yes to: its slug, the day and hour it stood at, and when she said it. */
+export type Accepted = { slug: string; date: string; time: string; at: string };
+
+/** The day and hour of an accepted clean, out of its own record: the hour Paul moved it to where
+ * he had, and the slug otherwise. */
+function accepted([slug, shape, at]: AcceptEntry): Accepted {
+  const moved = /^(\d{4}-\d{2}-\d{2}) (\S+)$/.exec(shape.split(SHAPE)[2] ?? "");
+  const digits = slug.split("-")[3] ?? "";
+  return {
+    slug,
+    date: moved ? moved[1] : slug.slice(0, 10),
+    time: moved ? moved[2] : digits.replace(/(\d{2})$/, ".$1"),
+    at,
+  };
+}
+
+/** Every clean she has said yes to that this record still holds, on her schedule or not. */
+export async function acceptedBy(person: string): Promise<Accepted[]> {
+  return (await read(person)).taken.map(accepted);
+}
+
+/** Run something under the one lock her answers are written under. */
+export function withAnswers<T>(person: string, work: () => Promise<T>): Promise<T> {
+  return withLock(lockOf(person), work);
+}
+
+/** Drop her yes to one clean. Only inside `withAnswers`. */
+export async function dropAccepted(person: string, slug: string): Promise<void> {
+  const record = await read(person);
+  const taken = record.taken.filter(([one]) => one !== slug);
+  if (taken.length === record.taken.length) return;
+  await set(acceptKey(person), JSON.stringify({ ...record, taken } satisfies AcceptRecord), ACCEPT_TTL);
+}
+
+/**
+ * Whether a yes is kept when her answers are written back.
+ *
+ * **A clean she accepted and has not reached yet is kept even when it has left her schedule**,
+ * because that yes is the only evidence that something was cancelled on her. Until 16/12/2026 the
+ * next answer she gave pruned it, and the clean had never existed. src/lib/cleaning/cancelled.ts
+ * reads it and drops it once she has acknowledged.
+ */
+function keepYes(entry: AcceptEntry, live: Set<string>): boolean {
+  return live.has(entry[0]) || accepted(entry).date >= todayInBangkok();
+}
+
 /** What she still has to answer, and how she answered the rest. */
 export async function acceptState(person: string, visits: Visit[]): Promise<AcceptState> {
   const record = await read(person);
@@ -200,10 +246,11 @@ export async function clearAnswer(
   await withLock(lockOf(person), async () => {
     const record = await read(person);
     const live = new Set((await now(visits)).map((one) => visitSlug(one)));
-    const keep = (list: AcceptEntry[]) => list.filter(([one]) => live.has(one) && one !== slug);
+    const taken = record.taken.filter((one) => keepYes(one, live) && one[0] !== slug);
+    const declined = record.declined.filter(([one]) => live.has(one) && one !== slug);
     await set(
       acceptKey(person),
-      JSON.stringify({ taken: keep(record.taken), declined: keep(record.declined) } satisfies AcceptRecord),
+      JSON.stringify({ taken, declined } satisfies AcceptRecord),
       ACCEPT_TTL,
     );
   });
@@ -260,10 +307,8 @@ export async function answerVisit(
 
     const record = await read(person);
     const live = new Set(list.map((one) => visitSlug(one)));
-    const keep = (entries: AcceptEntry[]) =>
-      entries.filter(([one]) => live.has(one) && one !== slug);
-    const taken = keep(record.taken);
-    const declined = keep(record.declined);
+    const taken = record.taken.filter((one) => keepYes(one, live) && one[0] !== slug);
+    const declined = record.declined.filter(([one]) => live.has(one) && one !== slug);
     (answer === "yes" ? taken : declined).push([slug, agreedShape(visit), new Date().toISOString()]);
     await set(
       acceptKey(person),

@@ -121,6 +121,13 @@ export const historyKey = (person: string) => `cleaning:history:${person}`;
  */
 export const WHEN_KEY = "cleaning:when";
 
+/**
+ * The cleans she had accepted that then left her schedule, and when she acknowledged each.
+ *
+ * Reserved for this app, and the skill never writes it. src/lib/cleaning/cancelled.ts.
+ */
+export const cancelledKey = (person: string) => `cleaning:cancelled:${person}`;
+
 /** One enrolled phone. Deleting this is what revokes that phone, which is how Paul kills a
  * device without touching the lock. */
 export const deviceKey = (device: string) => `cleaning:device:${device}`;

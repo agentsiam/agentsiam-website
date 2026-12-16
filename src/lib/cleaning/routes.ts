@@ -118,6 +118,8 @@ export const CLEANING_API_LANG = "/api/cleaning/lang";
  * other under /api/.
  */
 export const CLEANING_API_CODES = "/api/cleaning/codes";
+/** She says she knows a clean she had accepted is cancelled. */
+export const CLEANING_API_CANCELLED = "/api/cleaning/cancelled";
 export const CLEANING_API_COMMENT = "/api/cleaning/comment";
 
 /** Where a photograph goes before the comment that carries it. Two requests rather than

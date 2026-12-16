@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/airbnb-calendar",
       "schedule": "40 1 * * *"
+    },
+    {
+      "path": "/api/cron/cleaning-cancelled",
+      "schedule": "0 15 * * *"
     }
   ]
 }

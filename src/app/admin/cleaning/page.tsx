@@ -15,6 +15,7 @@ import {
   scheduleFor,
   type Assignment,
 } from "@/lib/cleaning/assign";
+import { syncCancelled, unseen, type Cancelled } from "@/lib/cleaning/cancelled";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -200,6 +201,14 @@ export default async function AdminCleaningBoardPage() {
       }))
       .sort((a, b) => Number(b.self) - Number(a.self));
 
+  // Cleans somebody had accepted that are gone, and who has not said she knows.
+  const unacknowledged: { person: string; one: Cancelled }[] = [];
+  for (const person of schedules.keys()) {
+    const rows = await syncCancelled(person).catch(nothing(`${person}'s cancelled cleans`, [] as Cancelled[]));
+    for (const one of unseen(rows)) unacknowledged.push({ person, one });
+  }
+  unacknowledged.sort((a, b) => a.one.date.localeCompare(b.one.date) || a.person.localeCompare(b.person));
+
   // The board, and the waiting list, out of the schedules in force.
   const cards = new Map<string, Card>();
   const waitingLater: Array<{
@@ -381,6 +390,10 @@ export default async function AdminCleaningBoardPage() {
           <span className={waitingCount ? "font-semibold text-deep-gold" : "text-muted"}>
             {waitingCount} waiting for an answer
           </span>
+          <span className="text-muted"> · </span>
+          <span className={unacknowledged.length ? "font-semibold text-deep-red" : "text-muted"}>
+            {unacknowledged.length} cancelled, not acknowledged
+          </span>
           <span className="text-muted"> · {moved.length} moved by you</span>
         </p>
       ) : null}
@@ -407,6 +420,26 @@ export default async function AdminCleaningBoardPage() {
                   on {stamp(one.at)}
                 </p>
                 <CleaningMove slug={one.slug} from={one.person} candidates={one.candidates} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {unacknowledged.length > 0 ? (
+        <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
+          <h2 className="text-sm font-semibold text-deep-red">Cancelled, and they have not said they know</h2>
+          <p className="mt-1 max-w-[60ch] text-xs text-deep-red">
+            Each had accepted the clean. The app asks them the next time they open it and sends no
+            alert, so message anyone whose date is close.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {unacknowledged.map(({ person, one }) => (
+              <li key={`${person}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
+                <p className="font-semibold text-text">{shown(person)}: {shortDay(one.date)}, {one.time}</p>
+                <p className="mt-1 text-xs text-muted">
+                  {one.house ? `${one.house} · ` : ""}accepted {stamp(one.acceptedAt)}, found cancelled {stamp(one.at)}
+                </p>
               </li>
             ))}
           </ul>
