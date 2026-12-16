@@ -5,7 +5,7 @@ import {
   CleaningWhen,
   type Candidate,
 } from "@/components/admin/cleaning-move";
-import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
+import { CleaningHeading } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
 import {
@@ -138,7 +138,6 @@ export default async function AdminCleaningBoardPage() {
     return (
       <div>
         <CleaningHeading />
-        <CleaningTabs current="board" />
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
@@ -351,7 +350,6 @@ export default async function AdminCleaningBoardPage() {
   return (
     <div>
       <CleaningHeading />
-      <CleaningTabs current="board" />
 
       {failure ? (
         <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">

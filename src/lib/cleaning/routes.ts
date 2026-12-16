@@ -160,6 +160,11 @@ export function adminCleaningPersonPath(person: string): string {
 }
 export const ADMIN_API_CLEANING = "/api/admin/cleaning";
 
+/** Airport pickups and drop-offs still ahead, read off the invoices. The admin alone has it: a
+ * driver is booked each time and never opens this app. A static segment, like `team`. */
+export const ADMIN_CLEANING_TRANSFERS = `${ADMIN_CLEANING}/transfers`;
+export const ADMIN_API_TRANSFERS = "/api/admin/transfers";
+
 /** Where Paul's photograph of a payment goes, before the comment that carries it. Her
  * photographs go to CLEANING_API_PHOTO; the store and the month are the same, and what is
  * checked before the upload is not. */

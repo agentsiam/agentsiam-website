@@ -1,5 +1,4 @@
 import { CleaningPerson, type DeviceRow } from "@/components/admin/cleaning-person";
-import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { parseDocument } from "@/lib/cleaning/document";
 import { ADMIN_CLEANING_TEAM } from "@/lib/cleaning/routes";
@@ -59,8 +58,7 @@ export default async function AdminCleaningTeamPage() {
 
   return (
     <div>
-      <CleaningHeading />
-      <CleaningTabs current="team" />
+      <h1>Team and phones</h1>
       <p className="mt-4 max-w-[60ch] text-sm text-muted">
         One block per person, from {storeDescription()}. Set her PIN first: the enrolment link
         opens with it, and then enrols every browser she opens it in for thirty days. A phone

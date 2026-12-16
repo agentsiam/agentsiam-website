@@ -20,6 +20,7 @@
  */
 
 import { LOTUS_HOUSE } from "@/lib/property";
+import type { InvoicedBooking } from "@/lib/transfers/lines";
 
 const API_BASE = "https://api.beds24.com/v2";
 
@@ -717,6 +718,37 @@ export async function findStaleHolds(): Promise<
       // than searching for it. See the note in release-holds.
       paymentIntentId: (booking.custom1 ?? "").slice("stripe:".length),
     }));
+}
+
+/**
+ * Every booking still to leave, with its invoice lines. What the admin's airport transfers are
+ * read from, live, so a line added to an invoice is on that screen the next time it opens.
+ *
+ * **A list that may be incomplete throws.** A booking without its invoice, or a page this did
+ * not fetch, would read as a guest who has no car coming.
+ */
+export async function bookingsWithInvoices(from: string): Promise<InvoicedBooking[]> {
+  const all: InvoicedBooking[] = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const payload = await apiGetUncached<{
+      data?: InvoicedBooking[];
+      pages?: { nextPageExists?: boolean };
+    }>("/bookings", {
+      propertyId: PROPERTY_ID,
+      departureFrom: from,
+      includeInvoiceItems: true,
+      page,
+    });
+    if (!Array.isArray(payload.data)) throw new Beds24Error("The bookings could not be read.");
+    all.push(...payload.data);
+    if (!payload.pages?.nextPageExists) {
+      if (all.some((booking) => !Array.isArray(booking.invoiceItems))) {
+        throw new Beds24Error("A booking came back without its invoice.");
+      }
+      return all;
+    }
+  }
+  throw new Beds24Error("There are more bookings than this screen reads.");
 }
 
 /**
