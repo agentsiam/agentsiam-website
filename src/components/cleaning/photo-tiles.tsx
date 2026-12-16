@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { cleaningPhotoSrc } from "@/lib/cleaning/routes";
+import { ISSUE_PHOTO_PREFIX, issuePhotoSrc } from "@/lib/issues/routes";
+
+/** An issue's photographs are the admin's alone and have their own route; see lib/issues. */
+const srcOf = (path: string) =>
+  path.startsWith(ISSUE_PHOTO_PREFIX) ? issuePhotoSrc(path) : cleaningPhotoSrc(path);
 
 /**
  * The photographs on one comment, as tiles.
@@ -64,7 +69,7 @@ export function PhotoTiles({ paths }: { paths: string[] }) {
                   fetch them nor have anything to gain by it. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={cleaningPhotoSrc(path)}
+                src={srcOf(path)}
                 alt=""
                 loading="lazy"
                 className="aspect-square w-full object-cover"
@@ -84,7 +89,7 @@ export function PhotoTiles({ paths }: { paths: string[] }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={cleaningPhotoSrc(shown)}
+            src={srcOf(shown)}
             alt=""
             className="max-h-full max-w-full rounded-box object-contain"
           />

@@ -16,6 +16,7 @@ import {
   ADMIN_ROOT,
   ADMIN_TODAY,
 } from "@/lib/admin/routes";
+import { ADMIN_BOOKINGS, ADMIN_ISSUES } from "@/lib/issues/routes";
 import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@/lib/cleaning/routes";
 
 /**
@@ -47,6 +48,8 @@ type Counts = {
   reviews: number | null;
   registrations: number | null;
   drafts: number | null;
+  /** Open issues. Optional, like `fresh`. */
+  issues?: number | null;
 };
 
 type Badge = { value: number; tone: "red" | "gold"; says: string };
@@ -131,6 +134,13 @@ const GUESTS: Panel = {
       href: ADMIN_CLEANING_TRANSFERS,
       label: "Airport transfers",
       match: startsWith(ADMIN_CLEANING_TRANSFERS),
+    },
+    { href: ADMIN_BOOKINGS, label: "Bookings", match: startsWith(ADMIN_BOOKINGS) },
+    {
+      href: ADMIN_ISSUES,
+      label: "Issues",
+      match: startsWith(ADMIN_ISSUES),
+      badge: (counts) => waitingBadge(counts.issues ?? null, "open issues"),
     },
     {
       href: ADMIN_REVIEWS,

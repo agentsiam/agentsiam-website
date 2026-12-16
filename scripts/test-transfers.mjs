@@ -48,30 +48,33 @@ try {
   const read = (...args) => readTransfers([stay(...args)], TODAY);
   const shape = (r) => [r.transfers.map((t) => [t.id, t.way, t.date, t.charge]), r.unreadable.length];
 
-  check("a free pickup", shape(read("Airport pickup, complimentary, 15/01/2027")), [[[71, "pickup", "2027-01-15", 0]], 0]);
+  check("a free pickup", shape(read("Shuttle airport pick-up, complimentary, 15/01/2027")), [[[71, "pickup", "2027-01-15", 0]], 0]);
   check("a paid drop-off, any capitals", shape(read("airport Drop-off, 20/01/2027", { amount: 500 })), [[[71, "drop-off", "2027-01-20", 500]], 0]);
   check("a night flight the day after checkout", shape(read("Airport drop-off, 21/01/2027"))[0].length, 1);
-  check("a bare shuttle fee has no way and no date", shape(read("Shuttle fee", { amount: 500 })), [[[71, null, null, 500]], 0]);
+  for (const [text, way, date] of [["Shuttle", "pickup", "2027-01-15"], ["Shuttle fee", "pickup", "2027-01-15"],
+    ["Shuttle airport pick-up", "pickup", "2027-01-15"], ["Shuttle airport drop-off", "drop-off", "2027-01-20"],
+    ["Airport drop-off", "drop-off", "2027-01-20"]]) {
+    check(`"${text}" is the ${way}, on the day of the stay`, shape(read(text))[0][0].slice(1, 3), [way, date]);
+  }
   check("a clean is not a transfer", shape(read("Extra clean, no laundry, 16/01/2027")), [[], 0]);
   check("a cot is neither", shape(read("cot")), [[], 0]);
-  for (const [why, ...args] of [["other wording", "Taxi from airport"], ["no such date", "Airport pickup, 31/02/2027"],
-    ["free with a charge", "Airport pickup, complimentary, 15/01/2027", { amount: 500 }],
-    ["far from arrival", "Airport pickup, 19/01/2027"], ["two trips on a line", "Airport pickup, 15/01/2027", { qty: 2 }]]) {
+  check("the date makes a shuttle the pickup", shape(read("Shuttle, 15/01/2027"))[0][0].slice(1, 3), ["pickup", "2027-01-15"]);
+  check("the date makes a shuttle the drop-off", shape(read("Shuttle, 20/01/2027"))[0][0].slice(1, 3), ["drop-off", "2027-01-20"]);
+  check("a middle date says neither", shape(read("Shuttle, 17/01/2027")), [[], 1]);
+  for (const [why, ...args] of [["other wording", "Taxi from airport"], ["no such date", "Shuttle airport pick-up, 31/02/2027"],
+    ["free with a charge", "Shuttle airport pick-up, complimentary, 15/01/2027", { amount: 500 }],
+    ["far from arrival", "Shuttle airport pick-up, 19/01/2027"], ["two trips on a line", "Shuttle airport pick-up, 15/01/2027", { qty: 2 }]]) {
     check(`${why} is shown as unreadable, never dropped`, shape(read(...args)), [[], 1]);
   }
-  check("a cancelled booking has none", shape(read("Airport pickup, 15/01/2027", {}, { status: "cancelled" })), [[], 0]);
+  check("a cancelled booking has none", shape(read("Shuttle airport pick-up, 15/01/2027", {}, { status: "cancelled" })), [[], 0]);
 
-  const pickup = read("Airport pickup, complimentary, 15/01/2027").transfers[0];
-  const shuttle = read("Shuttle").transfers[0];
+  const pickup = read("Shuttle airport pick-up, complimentary, 15/01/2027").transfers[0];
   const typed = { flight: "tg 102", time: "14:35", car: "sedan", driver: " Somchai ", phone: "081 234 5678" };
-  const clean = d.cleanDetails(typed, pickup);
+  const clean = d.cleanDetails(typed);
   check("details are tidied", [clean.flight, clean.driver], ["TG102", "Somchai"]);
-  check("a line that says its day ignores a typed one", d.cleanDetails({ ...typed, way: "drop-off", date: "2027-01-20" }, pickup).date, "");
   for (const [what, bad] of [["flight", "hello"], ["time", "25:00"], ["phone", "call me"]]) {
-    check(`a bad ${what} is refused`, typeof d.cleanDetails({ ...typed, [what]: bad }, pickup), "string");
+    check(`a bad ${what} is refused`, typeof d.cleanDetails({ ...typed, [what]: bad }), "string");
   }
-  check("a shuttle takes a way and a day", d.cleanDetails({ way: "pickup", date: "2027-01-15" }, shuttle).date, "2027-01-15");
-  check("a shuttle day far from the stay is refused", typeof d.cleanDetails({ way: "pickup", date: "2027-01-19" }, shuttle), "string");
 
   check("nothing saved reads as empty", await d.readDetails(71), d.NO_DETAILS);
   await d.saveDetails(pickup, clean, TODAY);

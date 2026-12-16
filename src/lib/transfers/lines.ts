@@ -7,13 +7,15 @@
  * The wording is the one `invoice_extras.py` reads, in agentsiam-consulting's
  * cleaning-schedule skill, which owns it:
  *
- *   Airport pickup, complimentary, 15/01/2027
+ *   Shuttle airport pick-up, complimentary, 15/01/2027
  *   Airport drop-off, 20/01/2027
  *
- * A bare `Shuttle` or `Shuttle fee`, which Booking.com adds itself, is a transfer whose
- * direction and day nobody wrote down. **A line about a transfer in any other wording is
- * returned as unreadable and shown, never skipped**: a guest standing at an airport is what a
- * skipped line costs.
+ * Paul's wording, 16/12/2026. **`Shuttle` on its own is a pickup**, and so is `Shuttle fee`, the
+ * line Booking.com adds itself. The date is optional: a pickup without one is on the arrival day, a
+ * drop-off on the departure day. Where a bare `Shuttle` has a date, the date decides.
+ *
+ * **A line about a transfer in any other wording is returned as unreadable and shown, never
+ * skipped**: a guest standing at an airport is what a skipped line costs.
  *
  * No imports, so the test compiles it alone.
  */
@@ -30,6 +32,9 @@ export type InvoiceLine = {
 
 export type InvoicedBooking = {
   id?: number;
+  propertyId?: number;
+  /** The channel the booking came through, in the booking's own words. */
+  referer?: string;
   status?: string;
   arrival?: string;
   departure?: string;
@@ -48,9 +53,8 @@ export type Transfer = {
   guests: number;
   arrival: string;
   departure: string;
-  /** Null where the line does not say. */
-  way: Way | null;
-  date: string | null;
+  way: Way;
+  date: string;
   /** What the line charges the guest, in baht. */
   charge: number;
 };
@@ -59,8 +63,7 @@ export type UnreadableLine = { id: number; booking: number; guest: string; text:
 
 const LIVE = new Set(["confirmed", "new", "request"]);
 const TRANSFER =
-  /^airport (pickup|drop-off)(, complimentary)?, (\d{1,2})\/(\d{1,2})\/(\d{4})$/i;
-const SHUTTLE = /^shuttle( fee)?$/i;
+  /^(shuttle(?: fee)?|(?:shuttle )?airport (?:pick-?up|drop-?off))(, complimentary)?(?:, (\d{1,2})\/(\d{1,2})\/(\d{4}))?$/i;
 const NEAR = /airport|pick-?\s?up|drop-?\s?off|transfer|shuttle|taxi|\bcar\b/i;
 
 function isoDate(day: string, month: string, year: string): string | null {
@@ -71,6 +74,14 @@ function isoDate(day: string, month: string, year: string): string | null {
 
 export function daysApart(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** Pickup next to the arrival, drop-off next to the departure, null when it is neither or both. */
+export function wayOn(date: string, arrival: string, departure: string): Way | null {
+  const a = Math.abs(daysApart(arrival, date));
+  const b = Math.abs(daysApart(departure, date));
+  if (Math.min(a, b) > 1 || a === b) return null;
+  return a < b ? "pickup" : "drop-off";
 }
 
 export function readTransfers(
@@ -99,20 +110,21 @@ export function readTransfers(
         departure: b.departure,
         charge: line.amount ?? 0,
       };
-      if (SHUTTLE.test(text)) {
-        if (b.departure >= today) transfers.push({ ...base, way: null, date: null });
-        continue;
-      }
       const m = TRANSFER.exec(text);
       if (!m) {
         if (NEAR.test(text)) refuse("It is not in the agreed wording.");
         continue;
       }
-      const way = m[1].toLowerCase() as Way;
-      const date = isoDate(m[3], m[4], m[5]);
+      const what = m[1].toLowerCase();
+      const off = what.includes("drop");
+      const date = m[3] ? isoDate(m[3], m[4], m[5]) : off ? b.departure : b.arrival;
+      const way: Way | null = what.includes("airport")
+        ? off ? "drop-off" : "pickup"
+        : date ? wayOn(date, b.arrival, b.departure) : null;
       if (!date) refuse("That date is not on the calendar.");
       else if (m[2] && line.amount) refuse("It says complimentary and carries a charge.");
       else if ((line.qty ?? 1) !== 1) refuse("A transfer is one trip, on its own line.");
+      else if (!way) refuse("The date is not next to the arrival or the departure.");
       // A night flight can land the day before check-in or leave the day after checkout.
       else if (Math.abs(daysApart(way === "pickup" ? b.arrival : b.departure, date)) > 1) {
         refuse(`The ${way} is not next to the ${way === "pickup" ? "arrival" : "departure"}.`);

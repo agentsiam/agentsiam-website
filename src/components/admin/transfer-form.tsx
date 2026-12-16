@@ -7,17 +7,14 @@ import type { Details } from "@/lib/transfers/details";
 
 const FIELD = "mt-1 block w-full rounded-box border border-hairline bg-bg px-2 py-1.5 text-sm text-text";
 
-/** The flight, the car and the driver of one transfer, saved together. The way and the day are
- * asked for only where the invoice line does not say them. */
+/** The flight, the car and the driver of one transfer, saved together. */
 export function TransferForm({
   id,
   details,
-  askWay,
   timeLabel,
 }: {
   id: number;
   details: Details;
-  askWay: boolean;
   timeLabel: string;
 }) {
   const router = useRouter();
@@ -52,22 +49,6 @@ export function TransferForm({
   return (
     <form onSubmit={save} className="mt-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {askWay ? (
-          <>
-            <label className="text-xs text-muted">
-              Pickup or drop-off
-              <select name="way" defaultValue={details.way} className={FIELD}>
-                <option value="">Not known yet</option>
-                <option value="pickup">Pickup</option>
-                <option value="drop-off">Drop-off</option>
-              </select>
-            </label>
-            <label className="text-xs text-muted">
-              Date
-              <input name="date" type="date" defaultValue={details.date} className={FIELD} />
-            </label>
-          </>
-        ) : null}
         <label className="text-xs text-muted">
           Flight number
           <input name="flight" defaultValue={details.flight} autoComplete="off" className={FIELD} />

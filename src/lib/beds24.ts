@@ -720,6 +720,19 @@ export async function findStaleHolds(): Promise<
     }));
 }
 
+/** One booking with its invoice, or null when there is none of ours by that id. */
+export async function bookingWithInvoice(id: number): Promise<InvoicedBooking | null> {
+  const payload = await apiGetUncached<{ data?: InvoicedBooking[] }>("/bookings", {
+    id,
+    includeInvoiceItems: true,
+  });
+  const booking = payload.data?.find((one) => one.id === id && one.propertyId === PROPERTY_ID);
+  if (booking && !Array.isArray(booking.invoiceItems)) {
+    throw new Beds24Error("The booking came back without its invoice.");
+  }
+  return booking ?? null;
+}
+
 /**
  * Every booking still to leave, with its invoice lines. What the admin's airport transfers are
  * read from, live, so a line added to an invoice is on that screen the next time it opens.

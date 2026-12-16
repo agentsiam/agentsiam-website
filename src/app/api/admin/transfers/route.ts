@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       { status: 404 },
     );
   }
-  const details = cleanDetails(body, transfer);
+  const details = cleanDetails(body);
   if (typeof details === "string") return NextResponse.json({ error: details }, { status: 400 });
   try {
     await saveDetails(transfer, details, today);

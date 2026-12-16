@@ -52,11 +52,7 @@ export default async function AdminTransfersPage() {
       return { transfer, details, now: standing(transfer, details ?? NO_DETAILS, today) };
     }),
   );
-  const ahead = rows
-    .filter(({ now }) => !now.date || now.date >= today)
-    .sort((a, b) =>
-      (a.now.date ?? a.transfer.arrival).localeCompare(b.now.date ?? b.transfer.arrival),
-    );
+  const ahead = rows.sort((a, b) => a.transfer.date.localeCompare(b.transfer.date));
 
   return (
     <div>
@@ -73,7 +69,7 @@ export default async function AdminTransfersPage() {
             ))}
           </ul>
           <p className="mt-2">
-            Write it as &ldquo;Airport pickup, 15/01/2027&rdquo; or &ldquo;Airport drop-off, 20/01/2027&rdquo;.
+            Write it as &ldquo;Shuttle airport pick-up, 15/01/2027&rdquo; or &ldquo;Airport drop-off, 20/01/2027&rdquo;.
           </p>
         </section>
       ) : null}
@@ -87,9 +83,7 @@ export default async function AdminTransfersPage() {
           <li key={transfer.id} className="rounded-panel border border-hairline bg-bg p-4">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="text-base font-semibold text-text">
-                {now.way === "pickup" ? "Pickup" : now.way === "drop-off" ? "Drop-off" : "Transfer"}
-                {", "}
-                {now.date ? shownDay(now.date) : "date not known"}
+                {transfer.way === "pickup" ? "Pickup" : "Drop-off"}, {shownDay(transfer.date)}
               </h2>
               <span className="text-sm text-text">{transfer.guest}</span>
             </div>
@@ -108,8 +102,7 @@ export default async function AdminTransfersPage() {
                 <TransferForm
                   id={transfer.id}
                   details={details}
-                  askWay={transfer.way === null}
-                  timeLabel={now.way === "drop-off" ? "Departure time" : now.way ? "Landing time" : "Flight time"}
+                  timeLabel={transfer.way === "drop-off" ? "Departure time" : "Landing time"}
                 />
               </>
             ) : (
