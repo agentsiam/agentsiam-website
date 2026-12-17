@@ -7,12 +7,13 @@ import { SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 
 /**
- * Writes down each person's cancelled cleans, and tells her on LINE, every hour from 08.00 to 21.00
- * in Chiang Mai. Not through the night: nobody should be woken by it.
+ * Writes down each person's cancelled cleans, and tells her on LINE, once a day at 09.00 in Chiang
+ * Mai. Paul, 17/12/2026: once a day is enough. In the morning, so that a clean cancelled the evening
+ * before still reaches her ahead of a noon start.
  *
  * Her screens write them down too whenever she opens the app. This is for the person who does not:
  * once the day of a cancelled clean has passed it cannot be told from one that was done, so it has
- * to be on record before then. A failed send is tried again the next hour.
+ * to be on record before then. A failed send is tried again the next day.
  *
  * Then it tells her about new cleans waiting for her answer, and reminds her once after a day.
  * Cancellations first, because they are the ones she would otherwise travel for. The address keeps

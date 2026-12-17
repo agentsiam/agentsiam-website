@@ -141,7 +141,7 @@ function lineWords(one: Cancelled, linked: boolean, today: string): string {
   if (one.date < today) return "Its date has passed, so no LINE message goes out";
   if (!linked) return "Not told: no LINE linked. Link it under Team and phones";
   if (one.tellError) return `LINE not sent: ${one.tellError}`;
-  return "LINE goes out at the next hour";
+  return "LINE goes out at the next 09.00 run";
 }
 
 function stamp(iso: string | null): string {
@@ -476,8 +476,8 @@ export default async function AdminCleaningBoardPage({
         <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
           <h2 className="text-sm font-semibold text-deep-red">Cancelled, and they have not said they know</h2>
           <p className="mt-1 max-w-[60ch] text-xs text-deep-red">
-            Each had accepted the clean. LINE messages go out on the hour, 08.00 to 21.00 in Chiang
-            Mai. Call anyone whose clean is today, or who could not be reached.
+            Each had accepted the clean. LINE messages go out once a day, at 09.00 in Chiang Mai.
+            Call anyone whose clean is today or tomorrow morning, or who could not be reached.
           </p>
           <ul className="mt-3 space-y-2">
             {unacknowledged.map(({ person, one, line }) => (

@@ -1256,7 +1256,7 @@ it, and it stays in a cancelled list on her schedule for ninety days after its d
 `cleaning:cancelled:<person>` holds them, `/admin/cleaning` lists who has not acknowledged, and a
 cron writes them down for a person who has not opened the app.
 
-**She is told on LINE.** Paul, 17/12/2026. The same cron, hourly from 08.00 to 21.00 in Chiang Mai, sends
+**She is told on LINE.** Paul, 17/12/2026. The same cron, once a day at 09.00 in Chiang Mai, sends
 one message from `@555ampnu` naming the cancelled cleans, through `src/lib/cleaning/line.ts`. It needs
 `LINE_CHANNEL_ACCESS_TOKEN`, and each person linked once on `/admin/cleaning/team`, where Paul picks them
 from the people who have messaged the account (`cleaning:line:<person>`). The board says whether it

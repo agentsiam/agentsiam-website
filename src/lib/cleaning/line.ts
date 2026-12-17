@@ -126,7 +126,7 @@ type Asked = { slug: string; shape: string; askedAt: string; remindedAt: string 
  * second message and not a retry of the first. */
 type AskedRecord = { rows: Asked[]; round: number; error?: string };
 
-/** A day, less the half hour by which an hourly job may come round early. */
+/** A day, less half an hour, because the daily run may come round a little early. */
 const REMIND_MS = 23.5 * 60 * 60 * 1000;
 const ASKED_TTL = 60 * 60 * 24 * 400;
 
@@ -215,6 +215,6 @@ export async function askedWords(person: string): Promise<(slug: string) => stri
     if (row) return `LINE sent ${builtAtDigits(row.askedAt) ?? ""}`;
     if (!link) return "no LINE linked";
     if (record.error) return `LINE not sent: ${record.error}`;
-    return "LINE goes out at the next hour";
+    return "LINE goes out at the next 09.00 run";
   };
 }

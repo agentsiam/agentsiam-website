@@ -4,7 +4,7 @@
  *   npm run test:cleaning-cancelled
  *
  * Runs the app's own modules against a throwaway local store. It does not prove anything on a
- * screen, that the hourly job is called, or that LINE delivers anything: LINE is stood in for here.
+ * screen, that the daily job is called, or that LINE delivers anything: LINE is stood in for here.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
