@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { addMonths, monthOf, monthWeeks, todayInBangkok } from "@/lib/cleaning/document";
+import { askedWords } from "@/lib/cleaning/line";
 import { monthBoard, type MonthBoard, type MonthJob, type MonthStatus } from "@/lib/cleaning/month";
 import { ADMIN_CLEANING, adminCleaningJobPath } from "@/lib/cleaning/routes";
 
@@ -93,6 +94,9 @@ export async function CleaningMonth({ view, month, person, house, answer }: Mont
   }
   const href = (change: Partial<MonthQuery>) => monthHref({ view, month, person, house, answer, ...change });
   const jobs = answer ? board.jobs.filter((job) => standing(job) === answer) : board.jobs;
+  // Whether LINE has told each person about what she has not answered. Without it the list still stands.
+  const line = new Map<string, (slug: string) => string>();
+  for (const one of board.people) line.set(one, await askedWords(one).catch(() => () => ""));
   const on = new Map<string, MonthJob[]>();
   for (const job of jobs) on.set(job.date, [...(on.get(job.date) ?? []), job]);
   const having = (status: MonthStatus) => board.jobs.filter((job) => standing(job) === status).length;
@@ -194,7 +198,7 @@ export async function CleaningMonth({ view, month, person, house, answer }: Mont
               {named(DAY_NAME, date)}
             </h3>
             <div className="mt-1.5 space-y-2 sm:mt-0">
-              {those.map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} wide />)}
+              {those.map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} wide line={line} />)}
             </div>
           </section>
         ))}
@@ -264,7 +268,15 @@ function Filter({
   );
 }
 
-function Job({ job, wide = false }: { job: MonthJob; wide?: boolean }) {
+function Job({
+  job,
+  wide = false,
+  line,
+}: {
+  job: MonthJob;
+  wide?: boolean;
+  line?: Map<string, (slug: string) => string>;
+}) {
   const status = standing(job);
   const body = (
     <>
@@ -277,7 +289,12 @@ function Job({ job, wide = false }: { job: MonthJob; wide?: boolean }) {
             {MARK[seat.status] ? <span aria-hidden>{MARK[seat.status]} </span> : null}
             {shown(seat.person)}
             {wide ? (
-              <span className="font-normal"> {seat.role}, {WORD[seat.status]}</span>
+              <span className="font-normal">
+                {" "}
+                {[seat.role, WORD[seat.status], seat.status === "waiting" ? line?.get(seat.person)?.(job.slug) : ""]
+                  .filter(Boolean)
+                  .join(", ")}
+              </span>
             ) : (
               <span className="sr-only"> {WORD[seat.status]}</span>
             )}

@@ -4,7 +4,7 @@
  *   npm run test:cleaning-cancelled
  *
  * Runs the app's own modules against a throwaway local store. It does not prove anything on a
- * screen, that the hourly job is called, or that LINE delivers anything: LINE is stood in for here.
+ * screen, that the daily job is called, or that LINE delivers anything: LINE is stood in for here.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -130,7 +130,7 @@ try {
   // LINE, stood in for. Dates of its own: Paul moved a clean on A above.
   const C = addDays(today, 12);
   const D = addDays(today, 14);
-  const { tellCancelled } = load(join(out, "cleaning/line.js"));
+  const { askedWords, tellCancelled, tellNew } = load(join(out, "cleaning/line.js"));
   const { set } = load(join(out, "cleaning/store.js"));
   const sent = [];
   let answer = () => new Response(JSON.stringify({ sentMessages: [{ id: "1" }] }), { status: 200 });
@@ -159,6 +159,46 @@ try {
   publish({ hom: [visit(C)] });
   await syncCancelled("hom");
   check("a clean that comes back after she was told is asked again", (await acceptState("hom", await visits("hom"))).waiting.has(slug(C)), true);
+
+  // New work, and one reminder.
+  const E = addDays(today, 20);
+  const F = addDays(today, 21);
+  const G = addDays(today, 22);
+  const HOUR = 3600_000;
+  const now = Date.now();
+  const last = () => sent[sent.length - 1]?.messages[0].text;
+  const good = () => new Response(JSON.stringify({ sentMessages: [{ id: "1" }] }), { status: 200 });
+  answer = good;
+  publish({ ivy: [visit(E), { ...visit(F), type: "midstay" }] });
+  let n = sent.length;
+  check("new: somebody not linked is not told", [await tellNew("ivy", app, now), sent.length - n], ["unlinked", 0]);
+  check("new: the admin says why", (await askedWords("ivy"))(slug(E)), "no LINE linked");
+  await set("cleaning:line:ivy", JSON.stringify({ userId: "U2", name: "Ivy", linkedAt: "x" }));
+  answer = () => new Response(JSON.stringify({ message: "monthly limit" }), { status: 429 });
+  check("new: a refusal is kept for the admin", [await tellNew("ivy", app, now), (await askedWords("ivy"))(slug(E))], ["failed", "LINE not sent: monthly limit"]);
+  answer = good;
+  check("new: told on the next run, under the same key", [await tellNew("ivy", app, now), sent.at(-1).key === sent.at(-2).key], ["told", true]);
+  check("new: one message, every clean, and the guest staying", last(),
+    `งานใหม่รอคำตอบ\n\n- L${E} - 12.00, Test House\n- L${F} - 12.00, Test House, มีแขกพักอยู่\n\n${app}`);
+  n = sent.length;
+  check("new: nothing more within the day", [await tellNew("ivy", app, now + 5 * HOUR), sent.length - n], ["nothing", 0]);
+  await yes("ivy", E);
+  publish({ ivy: [visit(E), { ...visit(F), type: "midstay" }, visit(G)] });
+  check("new: a later clean goes alone", [await tellNew("ivy", app, now + 6 * HOUR), last().includes(`L${G}`), last().includes(`L${F}`)], ["told", true, false]);
+  check("new: a day later, one reminder about what is unanswered", [await tellNew("ivy", app, now + 24 * HOUR), last().includes(`L${F}`), last().includes(`L${E}`), last().includes(`L${G}`)], ["told", true, false, false]);
+  await tellNew("ivy", app, now + 30 * HOUR);
+  n = sent.length;
+  check("new: and only one", [await tellNew("ivy", app, now + 72 * HOUR), sent.length - n], ["nothing", 0]);
+  check("new: every message had its own key", new Set(sent.slice(-4).map((one) => one.key)).size, 4);
+  publish({ ivy: [visit(E), { ...visit(F), type: "midstay", note: "cot" }, visit(G)] });
+  check("new: a clean that changed is asked about again", [await tellNew("ivy", app, now + 73 * HOUR), last().includes("cot")], ["told", true]);
+  await answerVisit("ivy", await visits("ivy"), slug(F), "no");
+  n = sent.length;
+  check("new: one she turned down is left alone", [await tellNew("ivy", app, now + 200 * HOUR), sent.length - n], ["nothing", 0]);
+  const start = Date.parse(`${E}T12:00:00+07:00`);
+  publish({ joy: [visit(E)] });
+  await set("cleaning:line:joy", JSON.stringify({ userId: "U3", name: "Joy", linkedAt: "x" }));
+  check("new: nothing about a clean that has started", await tellNew("joy", app, start + 1000), "nothing");
 } finally {
   rmSync(out, { recursive: true, force: true });
 }
