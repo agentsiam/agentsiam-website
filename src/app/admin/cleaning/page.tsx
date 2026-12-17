@@ -5,6 +5,7 @@ import {
   CleaningWhen,
   type Candidate,
 } from "@/components/admin/cleaning-move";
+import { CleaningMonth, CleaningViews } from "@/components/admin/cleaning-month";
 import { CleaningHeading } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
@@ -21,6 +22,7 @@ import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
   addDays,
+  monthOf,
   parseDocument,
   propertyOf,
   sortVisits,
@@ -35,6 +37,7 @@ import {
   adminCleaningJobPath,
   adminCleaningPersonPath,
 } from "@/lib/cleaning/routes";
+import { PERSON_KEY } from "@/lib/cleaning/session";
 import { readNote, storeProblem } from "@/lib/cleaning/store";
 import { dayWordsOf } from "@/lib/cleaning/thai-date";
 import { applyWhen, readWhenMoves, type WhenMove } from "@/lib/cleaning/when";
@@ -145,8 +148,14 @@ function stamp(iso: string | null): string {
   return iso ? iso.slice(0, 16).replace("T", " ") : "";
 }
 
-export default async function AdminCleaningBoardPage() {
+export default async function AdminCleaningBoardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession(ADMIN_CLEANING);
+  const query = await searchParams;
+  const asked = (name: string) => (typeof query[name] === "string" ? (query[name] as string) : "");
 
   const problem = storeProblem();
   if (problem) {
@@ -156,6 +165,22 @@ export default async function AdminCleaningBoardPage() {
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
+      </div>
+    );
+  }
+
+  // Everybody's cleans a month at a time. Paul, 17/12/2026. src/lib/cleaning/month.ts.
+  if (asked("view") === "month") {
+    const month = /^20\d{2}-(0[1-9]|1[0-2])$/.test(asked("month")) ? asked("month") : monthOf(todayInBangkok());
+    return (
+      <div>
+        <CleaningHeading />
+        <CleaningViews month />
+        <CleaningMonth
+          month={month}
+          person={PERSON_KEY.test(asked("person")) ? asked("person") : ""}
+          house={asked("house")}
+        />
       </div>
     );
   }
@@ -376,6 +401,7 @@ export default async function AdminCleaningBoardPage() {
   return (
     <div>
       <CleaningHeading />
+      <CleaningViews month={false} />
 
       {failure ? (
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
