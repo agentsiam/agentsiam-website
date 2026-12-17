@@ -4,29 +4,51 @@ import { monthBoard, type MonthBoard, type MonthJob, type MonthStatus } from "@/
 import { ADMIN_CLEANING, adminCleaningJobPath } from "@/lib/cleaning/routes";
 
 /**
- * Everybody's cleans a month at a time, by person and by house. A grid on a computer; on a phone,
- * where a seventh of the width holds no name, the same jobs as a list of the days that have any.
+ * Everybody's cleans a month at a time, as a calendar or a list, and above all **which are accepted
+ * and which are not**: Paul, 17/12/2026, that is what he opens it for. So a job wears the colour of
+ * its least settled answer, red over gold over green, with a mark beside every name for an eye that
+ * does not tell the colours apart, and the counts at the top are the filters.
+ *
+ * On a phone a seventh of the width holds no name, so the calendar there is coloured marks, each day
+ * a link down to its jobs in the list beneath.
  *
  * It only shows. Giving a clean to somebody else is on the job, one tap away.
  */
 
-export type MonthQuery = { month: string; person: string; house: string };
+export type MonthView = "calendar" | "list";
+export type MonthAnswer = "" | "accepted" | "waiting" | "declined";
+export type MonthQuery = { view: MonthView; month: string; person: string; house: string; answer: MonthAnswer };
 
 const pill = (on: boolean) =>
   `whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
     on ? "border-ink bg-ink text-bg" : "border-hairline bg-bg text-muted hover:bg-surface-2 hover:text-text"
   }`;
 
-/** The board or the month, on one address. */
-export function CleaningViews({ month }: { month: boolean }) {
+/** The address of a month with its filters. */
+function monthHref(query: MonthQuery): string {
+  const sent = new URLSearchParams({ view: query.view, month: query.month });
+  if (query.person) sent.set("person", query.person);
+  if (query.house) sent.set("house", query.house);
+  if (query.answer) sent.set("answer", query.answer);
+  return `${ADMIN_CLEANING}?${sent}`;
+}
+
+/** The board, the calendar or the list, on one address. The calendar and the list keep each other's
+ * month and filters. */
+export function CleaningViews({ current, query }: { current: "board" | MonthView; query?: MonthQuery }) {
+  const to = (view: MonthView) => (query ? monthHref({ ...query, view }) : `${ADMIN_CLEANING}?view=${view}`);
+  const views = [
+    ["board", "Next 14 days", ADMIN_CLEANING],
+    ["calendar", "Calendar", to("calendar")],
+    ["list", "List", to("list")],
+  ] as const;
   return (
     <nav aria-label="Views" className="mt-4 flex gap-1.5">
-      <Link href={ADMIN_CLEANING} aria-current={month ? undefined : "page"} className={pill(!month)}>
-        Next 14 days
-      </Link>
-      <Link href={`${ADMIN_CLEANING}?view=month`} aria-current={month ? "page" : undefined} className={pill(month)}>
-        Month
-      </Link>
+      {views.map(([key, label, address]) => (
+        <Link key={key} href={address} aria-current={key === current ? "page" : undefined} className={pill(key === current)}>
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }
@@ -39,15 +61,25 @@ const shown = (person: string) => person.charAt(0).toUpperCase() + person.slice(
 const WORD: Record<MonthStatus, string> = {
   accepted: "accepted", waiting: "not answered", declined: "declined", past: "past", cancelled: "cancelled",
 };
-const TONE: Record<MonthStatus, string> = {
-  accepted: "bg-wash-green text-deep-green",
-  waiting: "bg-wash-gold text-deep-gold",
-  declined: "bg-wash-red text-deep-red",
-  past: "bg-surface-2 text-muted",
-  cancelled: "bg-surface-2 text-muted",
+const MARK: Record<MonthStatus, string> = { accepted: "✓", waiting: "?", declined: "✕", past: "", cancelled: "" };
+const TEXT: Record<MonthStatus, string> = {
+  accepted: "text-deep-green", waiting: "text-deep-gold", declined: "text-deep-red", past: "text-muted", cancelled: "text-muted",
+};
+const BOX: Record<MonthStatus, string> = {
+  accepted: "border-deep-green/40 bg-wash-green",
+  waiting: "border-deep-gold/50 bg-wash-gold",
+  declined: "border-deep-red/50 bg-wash-red",
+  past: "border-hairline bg-surface",
+  cancelled: "border-hairline bg-surface",
 };
 
-export async function CleaningMonth({ month, person, house }: MonthQuery) {
+/** A job stands at its least settled answer: accepted only when everybody on it has said yes. */
+function standing(job: MonthJob): MonthStatus {
+  const order: MonthStatus[] = ["declined", "waiting", "accepted", "past", "cancelled"];
+  return order.find((status) => job.seats.some((seat) => seat.status === status)) ?? "past";
+}
+
+export async function CleaningMonth({ view, month, person, house, answer }: MonthQuery) {
   const today = todayInBangkok();
   let board: MonthBoard;
   try {
@@ -59,18 +91,17 @@ export async function CleaningMonth({ month, person, house }: MonthQuery) {
       </p>
     );
   }
-  const href = (change: Partial<MonthQuery>) => {
-    const next = { month, person, house, ...change };
-    const query = new URLSearchParams({ view: "month", month: next.month });
-    if (next.person) query.set("person", next.person);
-    if (next.house) query.set("house", next.house);
-    return `${ADMIN_CLEANING}?${query}`;
-  };
+  const href = (change: Partial<MonthQuery>) => monthHref({ view, month, person, house, answer, ...change });
+  const jobs = answer ? board.jobs.filter((job) => standing(job) === answer) : board.jobs;
   const on = new Map<string, MonthJob[]>();
-  for (const job of board.jobs) on.set(job.date, [...(on.get(job.date) ?? []), job]);
-  const live = board.jobs.filter((job) => !job.cancelled);
-  const having = (status: MonthStatus) =>
-    live.filter((job) => job.seats.some((seat) => seat.status === status)).length;
+  for (const job of jobs) on.set(job.date, [...(on.get(job.date) ?? []), job]);
+  const having = (status: MonthStatus) => board.jobs.filter((job) => standing(job) === status).length;
+  const answers = [
+    ["", "All", board.jobs.length, "text-text border-border bg-bg"],
+    ["accepted", "✓ Accepted", having("accepted"), `${TEXT.accepted} ${BOX.accepted}`],
+    ["waiting", "? Not answered", having("waiting"), `${TEXT.waiting} ${BOX.waiting}`],
+    ["declined", "✕ Declined", having("declined"), `${TEXT.declined} ${BOX.declined}`],
+  ] as const;
   const until = board.publishedUntil;
 
   return (
@@ -103,14 +134,22 @@ export async function CleaningMonth({ month, person, house }: MonthQuery) {
         </p>
       ) : null}
 
-      <p className="mt-4 text-sm text-muted">
-        {live.length} {live.length === 1 ? "job" : "jobs"}
-        {" · "}
-        <span className={having("waiting") ? "font-semibold text-deep-gold" : ""}>{having("waiting")} not answered</span>
-        {" · "}
-        <span className={having("declined") ? "font-semibold text-deep-red" : ""}>{having("declined")} declined</span>
-        {" · "}
-        {board.jobs.length - live.length} cancelled
+      <nav aria-label="Answer" className="mt-4 grid grid-cols-2 gap-2 sm:flex">
+        {answers.map(([key, label, count, tone]) => (
+          <Link
+            key={key}
+            href={href({ answer: key })}
+            aria-current={key === answer ? "true" : undefined}
+            className={`rounded-inner border px-4 py-2 sm:min-w-36 ${tone} ${key === answer ? "ring-2 ring-ink" : ""}`}
+          >
+            <span className="block text-xl font-semibold">{count}</span>
+            <span className="block text-xs font-semibold">{label}</span>
+          </Link>
+        ))}
+      </nav>
+      <p className="mt-2 max-w-[60ch] text-xs text-muted">
+        Jobs, not people. A job is accepted when everybody on it has said yes. Past and cancelled jobs
+        are grey, and only under All.
       </p>
       {until && until < `${month}-31` && month >= monthOf(today) ? (
         <p className="mt-1 text-sm text-muted">
@@ -120,59 +159,85 @@ export async function CleaningMonth({ month, person, house }: MonthQuery) {
       ) : null}
       {!until ? <p className="mt-1 text-sm text-muted">No schedule with a job in it is published.</p> : null}
 
-      <table className="mt-4 hidden w-full table-fixed border-collapse md:table">
-        <thead>
-          <tr>
-            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-              <th key={day} scope="col" className="px-2 pb-1 text-left text-xs font-semibold text-muted">{day}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {monthWeeks([], month, today).map((week, row) => (
-            <tr key={row}>
-              {week.map((cell, column) => (
-                <td
-                  key={column}
-                  className={`h-24 border border-hairline p-1.5 align-top ${cell.date ? "bg-bg" : "bg-surface"}`}
-                >
-                  {cell.date ? (
-                    <>
-                      <span
-                        className={`inline-block rounded-full px-1.5 text-xs font-semibold ${
-                          cell.isToday ? "bg-ink text-bg" : "text-muted"
-                        }`}
-                      >
-                        {cell.day}
-                        {cell.isToday ? <span className="sr-only"> today</span> : null}
-                      </span>
-                      <div className="mt-1 space-y-1.5">
-                        {(on.get(cell.date) ?? []).map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} />)}
-                      </div>
-                    </>
-                  ) : null}
-                </td>
+      {view === "calendar" ? (
+        <table className="mt-4 w-full table-fixed border-collapse">
+          <thead>
+            <tr>
+              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+                <th key={day} scope="col" className="px-1 pb-1 text-left text-xs font-semibold text-muted">{day}</th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {monthWeeks([], month, today).map((week, row) => (
+              <tr key={row}>
+                {week.map((cell, column) => (
+                  <td
+                    key={column}
+                    className={`h-14 border border-hairline p-1 align-top md:h-24 md:p-1.5 ${cell.date ? "bg-bg" : "bg-surface"}`}
+                  >
+                    {cell.date ? <Day date={cell.date} day={cell.day} isToday={cell.isToday} jobs={on.get(cell.date) ?? []} /> : null}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
 
-      <div className="mt-4 space-y-4 md:hidden">
-        {on.size === 0 ? <p className="text-sm text-muted">No jobs this month.</p> : null}
-        {[...on].map(([date, jobs]) => (
-          <section key={date}>
-            <h3 className="text-sm font-semibold text-text">
+      <div className={`mt-5 space-y-4 ${view === "calendar" ? "md:hidden" : "max-w-3xl"}`}>
+        {on.size === 0 ? <p className="text-sm text-muted">No jobs here this month.</p> : null}
+        {[...on].map(([date, those]) => (
+          <section key={date} id={`day-${date}`} className="scroll-mt-32 gap-4 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)]">
+            <h3 className="text-sm font-semibold text-text sm:pt-2">
               {date === today ? "Today · " : ""}
               {named(DAY_NAME, date)}
             </h3>
-            <div className="mt-1.5 space-y-2">
-              {jobs.map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} />)}
+            <div className="mt-1.5 space-y-2 sm:mt-0">
+              {those.map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} wide />)}
             </div>
           </section>
         ))}
       </div>
     </div>
+  );
+}
+
+/** One day of the calendar: the jobs on a computer, a coloured mark for each on a phone. */
+function Day({ date, day, isToday, jobs }: { date: string; day: number | null; isToday: boolean; jobs: MonthJob[] }) {
+  const number = (
+    <span className={`inline-block rounded-full px-1.5 text-xs font-semibold ${isToday ? "bg-ink text-bg" : "text-muted"}`}>
+      {day}
+      {isToday ? <span className="sr-only"> today</span> : null}
+    </span>
+  );
+  if (jobs.length === 0) return number;
+  return (
+    <>
+      <a href={`#day-${date}`} className="block h-full md:hidden">
+        {number}
+        <span className="mt-0.5 flex flex-wrap gap-0.5">
+          {jobs.map((job) => {
+            const status = standing(job);
+            return (
+              <span
+                key={`${job.slug}${job.cancelled}`}
+                className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs font-bold ${BOX[status]} ${TEXT[status]}`}
+              >
+                <span aria-hidden>{MARK[status] || "·"}</span>
+                <span className="sr-only">{WORD[status]}</span>
+              </span>
+            );
+          })}
+        </span>
+      </a>
+      <div className="hidden md:block">
+        {number}
+        <div className="mt-1 space-y-1.5">
+          {jobs.map((job) => <Job key={`${job.slug}${job.cancelled}`} job={job} />)}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -199,31 +264,33 @@ function Filter({
   );
 }
 
-function Job({ job }: { job: MonthJob }) {
+function Job({ job, wide = false }: { job: MonthJob; wide?: boolean }) {
+  const status = standing(job);
   const body = (
     <>
-      <span className={`block text-xs font-semibold text-text ${job.cancelled ? "line-through" : ""}`}>
+      <span className={`block font-semibold text-text ${wide ? "text-sm" : "text-xs"} ${job.cancelled ? "line-through" : ""}`}>
         {[job.time, job.house].filter(Boolean).join(" · ")}
       </span>
-      <span className="mt-1 flex flex-wrap gap-1">
+      <span className={wide ? "mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm" : "mt-0.5 block text-xs"}>
         {job.seats.map((seat) => (
-          <span key={seat.person} className={`rounded-full px-1.5 py-0.5 text-[0.7rem] font-semibold ${TONE[seat.status]}`}>
+          <span key={seat.person} className={`font-semibold ${wide ? "" : "block"} ${TEXT[seat.status]}`}>
+            {MARK[seat.status] ? <span aria-hidden>{MARK[seat.status]} </span> : null}
             {shown(seat.person)}
-            {seat.status === "accepted" || seat.status === "past" ? (
-              <span className="sr-only"> {WORD[seat.status]}</span>
+            {wide ? (
+              <span className="font-normal"> {seat.role}, {WORD[seat.status]}</span>
             ) : (
-              ` ${WORD[seat.status]}`
+              <span className="sr-only"> {WORD[seat.status]}</span>
             )}
           </span>
         ))}
       </span>
     </>
   );
-  const box = "block rounded-box border border-hairline p-1.5";
+  const box = `block rounded-box border ${wide ? "p-3" : "p-1.5"} ${BOX[status]}`;
   // A cancelled clean has no job page to open.
   return job.cancelled ? (
-    <div className={`${box} bg-surface`}>{body}</div>
+    <div className={box}>{body}</div>
   ) : (
-    <Link href={adminCleaningJobPath(job.slug)} className={`${box} bg-bg hover:bg-surface-2`}>{body}</Link>
+    <Link href={adminCleaningJobPath(job.slug)} className={`${box} transition-opacity duration-150 hover:opacity-80`}>{body}</Link>
   );
 }

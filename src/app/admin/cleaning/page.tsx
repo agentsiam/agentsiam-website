@@ -5,7 +5,7 @@ import {
   CleaningWhen,
   type Candidate,
 } from "@/components/admin/cleaning-move";
-import { CleaningMonth, CleaningViews } from "@/components/admin/cleaning-month";
+import { CleaningMonth, CleaningViews, type MonthQuery } from "@/components/admin/cleaning-month";
 import { CleaningHeading } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
@@ -170,17 +170,20 @@ export default async function AdminCleaningBoardPage({
   }
 
   // Everybody's cleans a month at a time. Paul, 17/12/2026. src/lib/cleaning/month.ts.
-  if (asked("view") === "month") {
-    const month = /^20\d{2}-(0[1-9]|1[0-2])$/.test(asked("month")) ? asked("month") : monthOf(todayInBangkok());
+  const view = asked("view");
+  if (view === "calendar" || view === "list") {
+    const month: MonthQuery = {
+      view,
+      month: /^20\d{2}-(0[1-9]|1[0-2])$/.test(asked("month")) ? asked("month") : monthOf(todayInBangkok()),
+      person: PERSON_KEY.test(asked("person")) ? asked("person") : "",
+      house: asked("house"),
+      answer: (["accepted", "waiting", "declined"] as const).find((one) => one === asked("answer")) ?? "",
+    };
     return (
       <div>
         <CleaningHeading />
-        <CleaningViews month />
-        <CleaningMonth
-          month={month}
-          person={PERSON_KEY.test(asked("person")) ? asked("person") : ""}
-          house={asked("house")}
-        />
+        <CleaningViews current={view} query={month} />
+        <CleaningMonth {...month} />
       </div>
     );
   }
@@ -401,7 +404,7 @@ export default async function AdminCleaningBoardPage({
   return (
     <div>
       <CleaningHeading />
-      <CleaningViews month={false} />
+      <CleaningViews current="board" />
 
       {failure ? (
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
