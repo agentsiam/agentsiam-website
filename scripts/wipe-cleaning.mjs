@@ -100,6 +100,7 @@ const KINDS = [
   ["cleaning:note:", "schedules, one per person, republished by every skill run"],
   ["cleaning:cancelled:", "cleans a person had accepted that were cancelled, and when she acknowledged"],
   ["cleaning:line:", "whose LINE account is whose, picked by Paul"],
+  ["cleaning:asked:", "the new cleans LINE told a person about and when"],
   ["cleaning:transfer:", "the flight, car and driver typed in for an airport transfer"],
   ["cleaning:devices:", "the index of phones enrolled to a person"],
   ["cleaning:device:", "an enrolled phone"],

@@ -1261,6 +1261,12 @@ one message from `@555ampnu` naming the cancelled cleans, through `src/lib/clean
 `LINE_CHANNEL_ACCESS_TOKEN`, and each person linked once on `/admin/cleaning/team`, where Paul picks them
 from the people who have messaged the account (`cleaning:line:<person>`). The board says whether it
 went, and why not. If the clean comes back after she was told, she is asked to accept it again.
+
+**New work goes out the same way.** Paul, 17/12/2026. The same run sends one message naming every
+clean waiting for her answer that she has not been told about, and one reminder when a day passes
+without an answer. `cleaning:asked:<person>` holds what was sent; the admin's List says it beside each
+unanswered name.
+
 `src/lib/cleaning/cancelled.ts` says how one is told from a clean that was done.
 
 **Answering is never a reassignment.** Nothing in this app decides who does what: that is the

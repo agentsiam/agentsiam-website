@@ -328,6 +328,9 @@ export const TEAM_STRINGS_TH = {
    * over the list kept on her schedule; the button is one per clean; the last is what the list says
    * beside one she has acknowledged. The intro is Paul's own wording, 17/12/2026, and he had the rest.
    */
+  /** On a LINE message about new work, after a clean with a guest in the house. The skill's own
+   * words from the job line, which Paul approved in that message on 17/12/2026. */
+  lineOccupied: "มีแขกพักอยู่",
   cancelledHeading: "งานที่ถูกยกเลิก",
   cancelledIntro: "งานที่กดรับไว้นี้ถูกยกเลิกแล้ว กรุณากดรับทราบ",
   cancelledButton: "รับทราบ",
@@ -400,6 +403,7 @@ export const TEAM_STRINGS_EN: Record<TeamStringKey, string> = {
   rejectButton: "Decline",
   rejectFailed: "Not sent. Try again",
   acceptedCancel: "You have taken this job. To cancel it, contact Paul on LINE",
+  lineOccupied: "guest staying",
   cancelledHeading: "Cancelled jobs",
   cancelledIntro: "The job you accepted has been cancelled. Please confirm.",
   cancelledButton: "I know it is cancelled",

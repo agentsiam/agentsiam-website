@@ -131,6 +131,8 @@ export const cancelledKey = (person: string) => `cleaning:cancelled:${person}`;
 /** Her LINE account, picked by Paul, so a cancellation reaches her. src/lib/cleaning/line.ts. */
 export const lineKey = (person: string) => `cleaning:line:${person}`;
 export const LINE_PREFIX = "cleaning:line:";
+/** The new cleans LINE has told her about and she has not answered. src/lib/cleaning/line.ts. */
+export const askedKey = (person: string) => `cleaning:asked:${person}`;
 
 /** One enrolled phone. Deleting this is what revokes that phone, which is how Paul kills a
  * device without touching the lock. */
