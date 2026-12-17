@@ -98,6 +98,9 @@ const keys = (await keysUnder("cleaning:")).sort();
 /** What each key is, in the words the admin screen and the app use for it. */
 const KINDS = [
   ["cleaning:note:", "schedules, one per person, republished by every skill run"],
+  ["cleaning:cancelled:", "cleans a person had accepted that were cancelled, and when she acknowledged"],
+  ["cleaning:line:", "whose LINE account is whose, picked by Paul"],
+  ["cleaning:transfer:", "the flight, car and driver typed in for an airport transfer"],
   ["cleaning:devices:", "the index of phones enrolled to a person"],
   ["cleaning:device:", "an enrolled phone"],
   ["cleaning:pin:", "a person's PIN, hashed"],

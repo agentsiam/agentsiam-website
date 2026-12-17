@@ -83,3 +83,10 @@ if (!sweep) {
   );
   process.exit(1);
 }
+
+/** Writes down cancelled cleans before their day passes, and tells the cleaner on LINE. */
+const CANCELLED_CRON_PATH = "/api/cron/cleaning-cancelled";
+if (!config.crons?.some((c) => c.path === CANCELLED_CRON_PATH)) {
+  console.error(`\n  vercel.json has no cron for ${CANCELLED_CRON_PATH}.\n  Nobody would be told a clean was cancelled, and it would read as one she did.\n`);
+  process.exit(1);
+}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { JobComment } from "@/components/admin/job-comment";
 import { CleaningMove, CleaningWhen, type Candidate } from "@/components/admin/cleaning-move";
 import { englishLine } from "@/lib/cleaning/english";
+import { syncCancelled, type Cancelled } from "@/lib/cleaning/cancelled";
 import { acceptState } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
 import { dayWordsOf } from "@/lib/cleaning/thai-date";
@@ -84,7 +85,13 @@ export default async function AdminCleaningPersonPage({
   // this there is no row to put the payslip on, which is the half of that flow that lives on
   // this screen. src/lib/cleaning/history.ts says why the app keeps them. A clean the
   // document still carries wins, because it is the published row.
-  const live = new Set((document?.visits ?? []).map((visit) => visitSlug(visit)));
+  const cancelled = document
+    ? await syncCancelled(person).catch(nothing("her cancelled cleans", [] as Cancelled[]))
+    : [];
+  const live = new Set([
+    ...(document?.visits ?? []).map((visit) => visitSlug(visit)),
+    ...cancelled.map((one) => one.slug),
+  ]);
   const remembered = document
     ? before(await pastVisits(person).catch(nothing("her past cleans", [])), today).filter(
         (one) => !live.has(one.slug),
@@ -181,6 +188,23 @@ export default async function AdminCleaningPersonPage({
           Nothing is published for {person}, so there are no jobs to talk about. The
           cleaning-schedule skill publishes a document per person on every run.
         </p>
+      ) : null}
+
+      {cancelled.length > 0 ? (
+        <section className="mt-4 rounded-box border border-hairline p-4">
+          <h2>Cancelled after she accepted</h2>
+          <ul className="mt-2 space-y-1 text-sm text-text">
+            {cancelled.map((one) => (
+              <li key={one.slug}>
+                {one.date.split("-").reverse().join("/")}, {one.time}
+                {one.house ? `, ${one.house}` : ""}:{" "}
+                <span className={one.seenAt ? "text-muted" : "font-semibold text-deep-red"}>
+                  {one.seenAt ? `acknowledged ${builtAtDigits(one.seenAt)}` : "not acknowledged"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <div className="mt-4 space-y-4">

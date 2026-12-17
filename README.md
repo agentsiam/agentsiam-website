@@ -1147,6 +1147,9 @@ screen rather than the team's; it says so on itself and nothing links to it.
 | `/cleaning/check` | the device cookie, deliberately not the PIN | The service worker diagnostic: what this browser thinks of its own worker, and no schedule, address or door code. Paul's screen, in English, and linked from nowhere |
 | `/cleaning/no-access` | nothing | The one thing a phone with no working access is ever told: ask Paul for a new link in LINE. Where a wrong code is the trouble she is sent back to the link instead, which says so in her own language |
 | `/admin/cleaning` | the admin session | Paul's board: the next fourteen days, one card per job with the cleaner and the laundry run on it and how each answered, a folded control on each to give it to someone else or move its day and hour; above it every clean somebody turned down, and below it what is still unanswered later and every clean he has moved, with a way to give it back |
+| `/admin/cleaning/transfers` | the admin session | Airport pickups and drop-offs ahead, read live off the lines of each booking's invoice, with the flight, the car and the driver typed in beside each and what is still missing. A transfer line in any other wording than the skill's is listed as unreadable. Nothing here reaches the team's phones or the booking. `cleaning:transfer:<invoice line id>` holds what was typed and deletes itself 30 days after checkout |
+| `/admin/bookings` and `/admin/bookings/<booking id>` | the admin session | Stays ahead and 60 days back; one stay on one page, with its invoice extras, its cleans and answers, its transfers, what the team wrote and its issues. Read live, stored nowhere |
+| `/admin/issues` | the admin session | The issue log, open ones first. `guests:issue:<id>` has no expiry and nothing deletes one; its photographs are under `issues/` in the private store, outside the monthly sweep, and answer only to the admin session |
 | `/admin/cleaning/team` | the admin session | The team's phones: each person, her enrolled browsers with a name and a revoke on each one, a PIN each, a fresh link each |
 | `/admin/cleaning/<person>` | the admin session | One person's cleans still ahead of her, whether she accepted or declined each and when, the control to give her a clean, and the thread about each clean, which is the other end of the one on her phone |
 
@@ -1245,6 +1248,20 @@ schedule for good. One pair of buttons per clean and never one pair over a list,
 agreeing to turn up at a particular house on a particular day. It is the brand blue rather than
 the ink the rest of the app is built on, at Paul's instruction in the same message, and the blue
 is also what says this is not a schedule before she has read a word.
+
+**A clean she accepted cannot just disappear.** Paul, 16/12/2026: they are freelancers who plan around
+it. When a clean she said yes to leaves her schedule before its day, because the booking was cancelled
+or changed dates or Paul gave it to somebody else, `/cleaning/new` holds her until she acknowledges
+it, and it stays in a cancelled list on her schedule for ninety days after its date.
+`cleaning:cancelled:<person>` holds them, `/admin/cleaning` lists who has not acknowledged, and a
+cron writes them down for a person who has not opened the app.
+
+**She is told on LINE.** Paul, 17/12/2026. The same cron, hourly from 08.00 to 21.00 in Chiang Mai, sends
+one message from `@555ampnu` naming the cancelled cleans, through `src/lib/cleaning/line.ts`. It needs
+`LINE_CHANNEL_ACCESS_TOKEN`, and each person linked once on `/admin/cleaning/team`, where Paul picks them
+from the people who have messaged the account (`cleaning:line:<person>`). The board says whether it
+went, and why not. If the clean comes back after she was told, she is asked to accept it again.
+`src/lib/cleaning/cancelled.ts` says how one is told from a clean that was done.
 
 **Answering is never a reassignment.** Nothing in this app decides who does what: that is the
 skill's, and the rule is still Monday to Friday Da, the weekend Aun, Ting on every laundry.

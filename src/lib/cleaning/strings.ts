@@ -321,6 +321,18 @@ export const TEAM_STRINGS_TH = {
    * person, and a message in the thread under this very line is the other way to do it.
    */
   acceptedCancel: "รับงานนี้แล้ว หากต้องการยกเลิก กรุณาติดต่อพอลทางไลน์",
+
+  /**
+   * A clean she had accepted that was cancelled. Paul, 16/12/2026: it cannot just disappear, and
+   * she has to acknowledge it. The heading stands over them on the screen she cannot walk past and
+   * over the list kept on her schedule; the button is one per clean; the last is what the list says
+   * beside one she has acknowledged. The intro is Paul's own wording, 17/12/2026, and he had the rest.
+   */
+  cancelledHeading: "งานที่ถูกยกเลิก",
+  cancelledIntro: "งานที่กดรับไว้นี้ถูกยกเลิกแล้ว กรุณากดรับทราบ",
+  cancelledButton: "รับทราบ",
+  cancelledFailed: "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง",
+  cancelledSeen: "รับทราบแล้ว",
 } as const;
 
 /**
@@ -388,6 +400,11 @@ export const TEAM_STRINGS_EN: Record<TeamStringKey, string> = {
   rejectButton: "Decline",
   rejectFailed: "Not sent. Try again",
   acceptedCancel: "You have taken this job. To cancel it, contact Paul on LINE",
+  cancelledHeading: "Cancelled jobs",
+  cancelledIntro: "The job you accepted has been cancelled. Please confirm.",
+  cancelledButton: "I know it is cancelled",
+  cancelledFailed: "Not sent. Try again",
+  cancelledSeen: "Confirmed",
 };
 
 /**

@@ -14,10 +14,13 @@ export type DeviceRow = {
   label?: string;
 };
 
+/** Somebody who has messaged the LINE account, to pick from. */
+export type LineOption = { userId: string; name: string; lastBody: string };
+
 /**
  * One person's row on the revocation screen: her phones, her PIN, and a fresh link.
  *
- * Four actions and nothing else. There is no door code on this screen and no schedule:
+ * Five actions and nothing else, the fifth being which LINE account is hers. There is no door code on this screen and no schedule:
  * both live in her published document, which only her own phone can open.
  *
  * **A row is one browser, not one phone**, so a handset that opens the app in LINE and in
@@ -38,15 +41,20 @@ export function CleaningPerson({
   devices,
   pinSetAt,
   hasDocument,
+  line,
+  onLine,
 }: {
   person: string;
   devices: DeviceRow[];
   pinSetAt: string | null;
   hasDocument: boolean;
+  line: { name: string } | null;
+  onLine: LineOption[];
 }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [pin, setPin] = useState("");
+  const [chosen, setChosen] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   /** What he has typed into one phone's name field, until it saves. Keyed by device id
@@ -215,6 +223,53 @@ export function CleaningPerson({
         >
           Save PIN
         </button>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {line ? (
+          <>
+            <span className="text-sm text-text">
+              LINE: <span className="font-semibold">{line.name || "no name on their profile"}</span>
+            </span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => act({ action: "line", line: "" })}
+              className="rounded-full border border-deep-red px-3 py-1 text-xs font-semibold text-deep-red disabled:opacity-50"
+            >
+              Unlink LINE
+            </button>
+          </>
+        ) : (
+          <>
+            <label htmlFor={`line-${person}`} className="text-xs font-semibold text-muted">
+              Link their LINE
+            </label>
+            <select
+              id={`line-${person}`}
+              value={chosen}
+              disabled={busy || onLine.length === 0}
+              onChange={(event) => setChosen(event.target.value)}
+              className="w-full max-w-xs rounded-box border border-border bg-bg px-3 py-2 text-sm text-text"
+            >
+              <option value="">{onLine.length ? "Pick a person" : "Nobody has messaged the account yet"}</option>
+              {onLine.map((one) => (
+                <option key={one.userId} value={one.userId}>
+                  {one.name || "No name"}
+                  {one.lastBody ? `: ${one.lastBody}` : ""}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={busy || !chosen}
+              onClick={() => act({ action: "line", line: chosen }).then((ok) => ok && setChosen(""))}
+              className="rounded-full border border-ink px-4 py-2 text-sm font-semibold text-text disabled:opacity-50"
+            >
+              Link LINE
+            </button>
+          </>
+        )}
       </div>
 
       {link ? (

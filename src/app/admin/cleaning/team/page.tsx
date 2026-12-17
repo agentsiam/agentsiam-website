@@ -1,9 +1,10 @@
 import { CleaningPerson, type DeviceRow } from "@/components/admin/cleaning-person";
-import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { parseDocument } from "@/lib/cleaning/document";
 import { ADMIN_CLEANING_TEAM } from "@/lib/cleaning/routes";
 import { knownPeople, listDevices, pinSetAt } from "@/lib/cleaning/devices";
+import { lineOf, linePeople, type LineLink, type LinePerson } from "@/lib/cleaning/line";
+import { LINE_BASIC_ID } from "@/lib/site";
 import { readNote, storeDescription, storeProblem } from "@/lib/cleaning/store";
 
 /**
@@ -44,7 +45,10 @@ export default async function AdminCleaningTeamPage() {
     devices: DeviceRow[];
     pinSetAt: string | null;
     hasDocument: boolean;
+    line: LineLink | null;
   }> = [];
+  // A LINE record that does not answer costs the picker and nothing else on this screen.
+  const onLine = failure ? [] : await linePeople().catch(() => [] as LinePerson[]);
   for (const person of people) {
     // readNote rather than a bare key read, because the local fixture keeps the documents
     // in the file CLEANING_LOCAL_PATH names and not in the state beside it.
@@ -54,18 +58,22 @@ export default async function AdminCleaningTeamPage() {
       devices: await listDevices(person),
       pinSetAt: await pinSetAt(person),
       hasDocument: Boolean(document),
+      line: await lineOf(person),
     });
   }
 
   return (
     <div>
-      <CleaningHeading />
-      <CleaningTabs current="team" />
+      <h1>Team and phones</h1>
       <p className="mt-4 max-w-[60ch] text-sm text-muted">
         One block per person, from {storeDescription()}. Set her PIN first: the enrolment link
         opens with it, and then enrols every browser she opens it in for thirty days. A phone
         that opens the app in LINE and in its own browser shows as two rows, so name them.
         Revoking one stops it opening the app and touches no lock.
+      </p>
+      <p className="mt-2 max-w-[60ch] text-sm text-muted">
+        To tell somebody on LINE when a clean is cancelled, ask them to add {LINE_BASIC_ID} and send
+        it any message, then pick them below.
       </p>
       {failure ? (
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
@@ -85,6 +93,8 @@ export default async function AdminCleaningTeamPage() {
           devices={row.devices}
           pinSetAt={row.pinSetAt}
           hasDocument={row.hasDocument}
+          line={row.line ? { name: row.line.name } : null}
+          onLine={onLine.filter((one) => !rows.some((other) => other.line?.userId === one.userId))}
         />
       ))}
     </div>

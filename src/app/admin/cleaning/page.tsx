@@ -5,7 +5,7 @@ import {
   CleaningWhen,
   type Candidate,
 } from "@/components/admin/cleaning-move";
-import { CleaningHeading, CleaningTabs } from "@/components/admin/cleaning-tabs";
+import { CleaningHeading } from "@/components/admin/cleaning-tabs";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
 import {
@@ -15,6 +15,8 @@ import {
   scheduleFor,
   type Assignment,
 } from "@/lib/cleaning/assign";
+import { syncCancelled, unseen, type Cancelled } from "@/lib/cleaning/cancelled";
+import { lineOf } from "@/lib/cleaning/line";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -130,6 +132,15 @@ function dayRange(from: string, until: string): string {
   return `${start} to ${shortDay(until)}`;
 }
 
+/** Where the LINE message about a cancelled clean stands. */
+function lineWords(one: Cancelled, linked: boolean, today: string): string {
+  if (one.toldAt) return `LINE sent ${stamp(one.toldAt)}`;
+  if (one.date < today) return "Its date has passed, so no LINE message goes out";
+  if (!linked) return "Not told: no LINE linked. Link it under Team and phones";
+  if (one.tellError) return `LINE not sent: ${one.tellError}`;
+  return "LINE goes out at the next hour";
+}
+
 function stamp(iso: string | null): string {
   return iso ? iso.slice(0, 16).replace("T", " ") : "";
 }
@@ -142,7 +153,6 @@ export default async function AdminCleaningBoardPage() {
     return (
       <div>
         <CleaningHeading />
-        <CleaningTabs current="board" />
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
@@ -204,6 +214,17 @@ export default async function AdminCleaningBoardPage() {
         self: one === owner,
       }))
       .sort((a, b) => Number(b.self) - Number(a.self));
+
+  // Cleans somebody had accepted that are gone, and who has not said she knows.
+  const unacknowledged: { person: string; one: Cancelled; line: string }[] = [];
+  for (const person of schedules.keys()) {
+    const rows = await syncCancelled(person).catch(nothing(`${person}'s cancelled cleans`, [] as Cancelled[]));
+    const left = unseen(rows);
+    if (left.length === 0) continue;
+    const linked = await lineOf(person).catch(() => null);
+    for (const one of left) unacknowledged.push({ person, one, line: lineWords(one, Boolean(linked), today) });
+  }
+  unacknowledged.sort((a, b) => a.one.date.localeCompare(b.one.date) || a.person.localeCompare(b.person));
 
   // The board, and the waiting list, out of the schedules in force.
   const cards = new Map<string, Card>();
@@ -355,7 +376,6 @@ export default async function AdminCleaningBoardPage() {
   return (
     <div>
       <CleaningHeading />
-      <CleaningTabs current="board" />
 
       {failure ? (
         <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
@@ -387,6 +407,10 @@ export default async function AdminCleaningBoardPage() {
           <span className={waitingCount ? "font-semibold text-deep-gold" : "text-muted"}>
             {waitingCount} waiting for an answer
           </span>
+          <span className="text-muted"> · </span>
+          <span className={unacknowledged.length ? "font-semibold text-deep-red" : "text-muted"}>
+            {unacknowledged.length} cancelled, not acknowledged
+          </span>
           <span className="text-muted"> · {moved.length} moved by you</span>
         </p>
       ) : null}
@@ -413,6 +437,27 @@ export default async function AdminCleaningBoardPage() {
                   on {stamp(one.at)}
                 </p>
                 <CleaningMove slug={one.slug} from={one.person} candidates={one.candidates} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {unacknowledged.length > 0 ? (
+        <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
+          <h2 className="text-sm font-semibold text-deep-red">Cancelled, and they have not said they know</h2>
+          <p className="mt-1 max-w-[60ch] text-xs text-deep-red">
+            Each had accepted the clean. LINE messages go out on the hour, 08.00 to 21.00 in Chiang
+            Mai. Call anyone whose clean is today, or who could not be reached.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {unacknowledged.map(({ person, one, line }) => (
+              <li key={`${person}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
+                <p className="font-semibold text-text">{shown(person)}: {shortDay(one.date)}, {one.time}</p>
+                <p className="mt-1 text-xs text-muted">
+                  {one.house ? `${one.house} · ` : ""}accepted {stamp(one.acceptedAt)}, found cancelled {stamp(one.at)}
+                </p>
+                <p className={`mt-1 text-xs ${one.toldAt ? "text-muted" : "font-semibold text-deep-red"}`}>{line}</p>
               </li>
             ))}
           </ul>

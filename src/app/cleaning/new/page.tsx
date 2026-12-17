@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { AcceptChoice } from "@/components/cleaning/accept-choice";
+import { CancelledToConfirm } from "@/components/cleaning/cancelled";
 import { OfflineNotice } from "@/components/cleaning/offline-notice";
 import { VisitMeta } from "@/components/cleaning/visits";
 import { acceptState } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
+import { syncCancelled, unseen, type Cancelled } from "@/lib/cleaning/cancelled";
 import { propertyOf, todayInBangkok, visitSlug } from "@/lib/cleaning/document";
 import { visitLine } from "@/lib/cleaning/english";
 import { pinGiven, requireHolder } from "@/lib/cleaning/guard";
@@ -39,6 +41,10 @@ import { teamStrings, written } from "@/lib/cleaning/strings";
  * **Each clean is answered on its own.** One pair of buttons under three cleans would be an
  * agreement to whatever happened to be in the list, and two houses can want her on the same
  * day at different hours.
+ *
+ * **What was cancelled comes first.** Paul, 16/12/2026: a clean she had accepted cannot just
+ * disappear, so it stands here, above the new work, until she says she knows. One per clean, the
+ * same way and for the same reason.
  *
  * Nothing here composes a Thai word. The line is the document's own on a Thai phone and
  * composed from its structure on an English one, which src/lib/cleaning/english.ts owns, and
@@ -76,7 +82,8 @@ export default async function NewWorkPage() {
   const toAnswer = document.visits.filter(
     (visit) => visit.date >= today && waiting.has(visitSlug(visit)),
   );
-  if (toAnswer.length === 0) redirect(CLEANING_SCHEDULE);
+  const gone = unseen(await syncCancelled(holder.person).catch(() => [] as Cancelled[]));
+  if (toAnswer.length === 0 && gone.length === 0) redirect(CLEANING_SCHEDULE);
 
   const marks = houseMarks(document);
 
@@ -86,7 +93,10 @@ export default async function NewWorkPage() {
     <main lang={lang}>
       <OfflineNotice lang={lang} />
 
-      <header className="mt-3">
+      <CancelledToConfirm rows={gone} lang={lang} />
+
+      {toAnswer.length > 0 ? (
+      <header className={gone.length > 0 ? "mt-9" : "mt-3"}>
         {written(t.acceptHeading) ? (
           <h1 className="text-[26px] font-semibold leading-9 text-text">
             {written(t.acceptHeading)}
@@ -108,6 +118,7 @@ export default async function NewWorkPage() {
           <p className="mt-2 text-[15px] font-semibold leading-6 text-muted">{document.title}</p>
         ) : null}
       </header>
+      ) : null}
 
       <ul className="mt-5 space-y-4">
         {toAnswer.map((visit) => {

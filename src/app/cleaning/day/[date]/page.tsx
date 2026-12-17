@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, HouseMark, JobType, Occupied } from "@/compo
 import { OfflineNotice } from "@/components/cleaning/offline-notice";
 import { acceptState, hidingDeclined } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
+import { syncCancelled, unseen } from "@/lib/cleaning/cancelled";
 import { englishDay, visitLine } from "@/lib/cleaning/english";
 import {
   dayLabelOn,
@@ -71,10 +72,14 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   // calendar can reach two months back now, and a day it marks has to open. Read only for a
   // day the document no longer carries, so a live day is never drawn twice and a day ahead
   // of her never touches the store at all.
+  const cancelled = await syncCancelled(holder.person);
+  const lost = new Set(cancelled.map((one) => one.slug));
   const remembered =
     published.length > 0 || date >= today
       ? []
-      : before(await pastVisits(holder.person), today).filter((one) => one.date === date);
+      : before(await pastVisits(holder.person), today).filter(
+          (one) => one.date === date && !lost.has(one.slug),
+        );
   const visits = [...published, ...remembered.map(asVisit)];
   const houses = new Map(
     remembered.filter((one) => one.house).map((one) => [one.slug, one.house]),
@@ -88,7 +93,10 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   // New work holds her on its own screen before any of this, the same cut-off and the same
   // reason as the schedule screen: the calendar is where she tapped to get here, and letting
   // this screen through would be a way around the one screen Paul asked to be unavoidable.
-  if (document.visits.some((one) => one.date >= today && state.waiting.has(visitSlug(one)))) {
+  if (
+    unseen(cancelled).length > 0 ||
+    document.visits.some((one) => one.date >= today && state.waiting.has(visitSlug(one)))
+  ) {
     redirect(CLEANING_NEW);
   }
 

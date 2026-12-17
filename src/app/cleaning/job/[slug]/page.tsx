@@ -16,6 +16,7 @@ import { OfflineNotice } from "@/components/cleaning/offline-notice";
 import { findVisit, propertyOf, todayInBangkok } from "@/lib/cleaning/document";
 import { acceptState, hidingDeclined } from "@/lib/cleaning/accept";
 import { scheduleFor } from "@/lib/cleaning/assign";
+import { syncCancelled } from "@/lib/cleaning/cancelled";
 import { visitLine } from "@/lib/cleaning/english";
 import { listComments } from "@/lib/cleaning/comments";
 import { pinGiven, requireHolder } from "@/lib/cleaning/guard";
@@ -82,6 +83,12 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   if (document && state && state.declinedAt.has(slug)) redirect(CLEANING_SCHEDULE);
 
   const live = document && state ? findVisit(hidingDeclined(document.visits, state), slug) : null;
+
+  // A link she kept to a clean that was cancelled. Her schedule says so, and this screen would
+  // offer an address she must not go to.
+  if (document && !live && (await syncCancelled(holder.person)).some((one) => one.slug === slug)) {
+    redirect(CLEANING_SCHEDULE);
+  }
 
   // **A clean she has already done is still hers to open.** Paul, 19/11/2026: she checks last
   // month's cleans to see whether she has been paid, and the payslip is a photograph in the

@@ -16,7 +16,8 @@ import {
   ADMIN_TODAY,
   NEW_RECORD,
 } from "@/lib/admin/routes";
-import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
+import { ADMIN_BOOKINGS, ADMIN_ISSUES } from "@/lib/issues/routes";
+import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@/lib/cleaning/routes";
 import { isCommand, isSlash } from "@/components/admin/keys";
 import { KIND_WORD, rankEntries, type SearchEntry } from "@/lib/admin/search";
 
@@ -49,6 +50,10 @@ const PAGES: SearchEntry[] = [
   page("Follow-ups", ADMIN_DRAFTS),
   page("Guest reviews", ADMIN_REVIEWS),
   page("Cleaning", ADMIN_CLEANING),
+  page("Airport transfers", ADMIN_CLEANING_TRANSFERS, "Flight, car and driver for each pickup and drop-off"),
+  page("Bookings", ADMIN_BOOKINGS, "One page per stay: extras, cleans, transfers and issues"),
+  page("Issues", ADMIN_ISSUES, "What went wrong, who is fixing it and what it cost"),
+  page("Team and phones", ADMIN_CLEANING_TEAM, "PINs, phones and links for the cleaning team"),
   page("Blocked operators", ADMIN_BLOCKED),
   page("Add a renter lead", `${ADMIN_ROOT}/leads/${NEW_RECORD}`),
   page("Add an owner lead", `${ADMIN_OWNERS}/${NEW_RECORD}`),

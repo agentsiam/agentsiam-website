@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 import "../globals.css";
 import "./admin.css";
 import { Suspense } from "react";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminNav, PanelSwitch } from "@/components/admin/admin-nav";
 import { CommandPalette, FindButton } from "@/components/admin/command-palette";
 import { FocusRoom } from "@/components/admin/focus-room";
 import { SavedNotice } from "@/components/admin/saved-notice";
@@ -87,6 +87,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
             {session ? (
               <>
+                <PanelSwitch className="hidden sm:block" />
                 <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                   <FindButton />
                   {/* The initial is the first thing to go on a phone, where Find and Sign out
@@ -105,9 +106,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               </>
             ) : null}
           </div>
-          {/* The tabs have a row of their own at every width. Ten labels and their counts are
-              wider than the space between the logo and the person signed in, even at 1240px,
-              and squeezed in beside them they ran under the sign-out button. The row is
+          {/* On a phone the switch between the two panels has its own row: the logo, Find and
+              Sign out leave no room for it. */}
+          {session ? (
+            <div className="px-4 pb-2 sm:hidden">
+              <PanelSwitch />
+            </div>
+          ) : null}
+          {/* The tabs have a row of their own at every width, one panel's at a time. The row is
               `relative` so a count's hidden words for a screen reader scroll with it: without
               that they escape the row and widen the whole page on a phone. */}
           {session ? (

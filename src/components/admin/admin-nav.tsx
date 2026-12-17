@@ -16,15 +16,17 @@ import {
   ADMIN_ROOT,
   ADMIN_TODAY,
 } from "@/lib/admin/routes";
-import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
+import { ADMIN_BOOKINGS, ADMIN_ISSUES } from "@/lib/issues/routes";
+import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@/lib/cleaning/routes";
 
 /**
  * The admin's sections, as pill tabs with the current one filled in ink.
  *
- * Two groups with a hairline between them: the sales records first, opening with Today, then
- * in the order a lead moves through them (renter, owner, the houses we can offer, signed
- * clients) and the follow-ups the agent has drafted for them, then the day-to-day operations.
- * The page you are on is marked, which the old row of identical blue links never did.
+ * **Two panels, and a page belongs to one of them.** Paul, 16/12/2026: the Lead CRM and the
+ * Guest Service panel are separate, so each has the row to itself. The CRM opens with Today, then
+ * goes in the order a lead moves (renter, owner, the houses we can offer, signed clients), then the
+ * follow-ups the agent has drafted. Guest Service is everything about a stay that is booked. The
+ * address decides the panel, so no URL changed and a link lands in the right one.
  *
  * A number beside a tab is work waiting there: on Today, the new leads and what is overdue or due today, red
  * while anything is new or overdue; on the others, what is waiting to be decided. The counts are read
@@ -32,8 +34,8 @@ import { ADMIN_CLEANING } from "@/lib/cleaning/routes";
  * and read again on moving between sections at most once every thirty seconds.
  *
  * The tabs sit in a row of their own under the logo at every width. On a phone that row
- * scrolls sideways rather than folding into a menu: ten short labels, and one swipe shows them
- * all, where a menu would hide them behind a tap.
+ * scrolls sideways rather than folding into a menu: one swipe shows every label, where a menu
+ * would hide them behind a tap.
  */
 
 type Counts = {
@@ -46,6 +48,8 @@ type Counts = {
   reviews: number | null;
   registrations: number | null;
   drafts: number | null;
+  /** Open issues. Optional, like `fresh`. */
+  issues?: number | null;
 };
 
 type Badge = { value: number; tone: "red" | "gold"; says: string };
@@ -63,8 +67,13 @@ const startsWith = (prefix: string) => (path: string) =>
 const waitingBadge = (value: number | null, says: string): Badge | null =>
   value ? { value, tone: "gold", says } : null;
 
-const GROUPS: Section[][] = [
-  [
+type Panel = { key: "crm" | "guests"; label: string; home: string; sections: Section[] };
+
+const CRM: Panel = {
+  key: "crm",
+  label: "Lead CRM",
+  home: ADMIN_TODAY,
+  sections: [
     {
       href: ADMIN_TODAY,
       label: "Today",
@@ -102,18 +111,64 @@ const GROUPS: Section[][] = [
       match: startsWith(ADMIN_DRAFTS),
       badge: (counts) => waitingBadge(counts.drafts, "drafts waiting"),
     },
+    { href: ADMIN_BLOCKED, label: "Blocked operators", match: startsWith(ADMIN_BLOCKED) },
   ],
-  [
+};
+
+const GUESTS: Panel = {
+  key: "guests",
+  label: "Guest Service",
+  home: ADMIN_CLEANING,
+  sections: [
+    {
+      href: ADMIN_CLEANING,
+      label: "Cleaning",
+      // Everything under the board except the two screens with a tab of their own, so a person's
+      // messages and a single job keep this tab marked.
+      match: (path) =>
+        startsWith(ADMIN_CLEANING)(path) &&
+        !startsWith(ADMIN_CLEANING_TRANSFERS)(path) &&
+        !startsWith(ADMIN_CLEANING_TEAM)(path),
+    },
+    {
+      href: ADMIN_CLEANING_TRANSFERS,
+      label: "Airport transfers",
+      match: startsWith(ADMIN_CLEANING_TRANSFERS),
+    },
+    { href: ADMIN_BOOKINGS, label: "Bookings", match: startsWith(ADMIN_BOOKINGS) },
+    {
+      href: ADMIN_ISSUES,
+      label: "Issues",
+      match: startsWith(ADMIN_ISSUES),
+      badge: (counts) => waitingBadge(counts.issues ?? null, "open issues"),
+    },
     {
       href: ADMIN_REVIEWS,
       label: "Guest reviews",
       match: startsWith(ADMIN_REVIEWS),
       badge: (counts) => waitingBadge(counts.reviews, "reviews to decide"),
     },
-    { href: ADMIN_CLEANING, label: "Cleaning", match: startsWith(ADMIN_CLEANING) },
-    { href: ADMIN_BLOCKED, label: "Blocked operators", match: startsWith(ADMIN_BLOCKED) },
+    { href: ADMIN_CLEANING_TEAM, label: "Team and phones", match: startsWith(ADMIN_CLEANING_TEAM) },
   ],
-];
+};
+
+const PANELS = [CRM, GUESTS];
+
+const panelOf = (path: string): Panel =>
+  GUESTS.sections.some((section) => section.match(path)) ? GUESTS : CRM;
+
+/** What is waiting in a whole panel, for the switch to it. Null when nothing is. */
+function panelBadge(panel: Panel, counts: Counts): Badge | null {
+  const badges = panel.sections
+    .map((section) => section.badge?.(counts) ?? null)
+    .filter((badge): badge is Badge => badge !== null);
+  if (badges.length === 0) return null;
+  return {
+    value: badges.reduce((sum, badge) => sum + badge.value, 0),
+    tone: badges.some((badge) => badge.tone === "red") ? "red" : "gold",
+    says: badges.map((badge) => badge.says).join(", "),
+  };
+}
 
 const BADGE_TONE: Record<Badge["tone"], string> = {
   red: "bg-wash-red text-deep-red",
@@ -152,11 +207,8 @@ export function recount(): void {
   void readCounts();
 }
 
-export function AdminNav({ className = "" }: { className?: string }) {
-  const path = usePathname() ?? "";
-  const ref = useRef<HTMLElement>(null);
+function useCounts(path: string): Counts | null {
   const [counts, setCounts] = useState<Counts | null>(lastCounts);
-
   useEffect(() => {
     listeners.add(setCounts);
     void readCounts();
@@ -164,6 +216,58 @@ export function AdminNav({ className = "" }: { className?: string }) {
       listeners.delete(setCounts);
     };
   }, [path]);
+  return counts;
+}
+
+function Count({ badge }: { badge: Badge }) {
+  return (
+    <span
+      className={`min-w-5 rounded-full px-1.5 text-center text-[0.76rem] font-semibold leading-5 ${BADGE_TONE[badge.tone]}`}
+    >
+      {badge.value}
+      <span className="sr-only">, {badge.says}</span>
+    </span>
+  );
+}
+
+/** The switch between the two panels. The other panel carries its own count, so work waiting
+ * there is not hidden by being on this side. */
+export function PanelSwitch({ className = "" }: { className?: string }) {
+  const path = usePathname() ?? "";
+  const counts = useCounts(path);
+  const current = panelOf(path);
+  return (
+    <nav aria-label="Admin panels" className={className}>
+      <ul className="flex items-center gap-1 rounded-full bg-surface-2 p-1">
+        {PANELS.map((panel) => {
+          const active = panel === current;
+          const badge = !active && counts ? panelBadge(panel, counts) : null;
+          return (
+            <li key={panel.key} className="flex-1">
+              <Link
+                href={panel.home}
+                aria-current={active ? "true" : undefined}
+                title={badge ? badge.says : undefined}
+                className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1 text-sm font-semibold transition-colors duration-150 ${
+                  active ? "bg-bg text-text" : "text-muted hover:text-text"
+                }`}
+              >
+                {panel.label}
+                {badge ? <Count badge={badge} /> : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+export function AdminNav({ className = "" }: { className?: string }) {
+  const path = usePathname() ?? "";
+  const ref = useRef<HTMLElement>(null);
+  const counts = useCounts(path);
+  const panel = panelOf(path);
 
   // On a phone the row scrolls sideways, so the current tab can start off-screen. Bring it
   // into view without moving the page vertically.
@@ -177,41 +281,27 @@ export function AdminNav({ className = "" }: { className?: string }) {
   }, [path]);
 
   return (
-    <nav ref={ref} aria-label="Admin sections" className={className}>
+    <nav ref={ref} aria-label={`${panel.label} sections`} className={className}>
       <ul className="flex items-center gap-1">
-        {GROUPS.map((group, index) => (
-          <li key={index} className="flex items-center gap-1">
-            {index > 0 ? <span aria-hidden className="mx-2 h-5 w-px shrink-0 bg-hairline" /> : null}
-            <ul className="flex items-center gap-1">
-              {group.map((section) => {
-                const active = section.match(path);
-                const badge = counts && section.badge ? section.badge(counts) : null;
-                return (
-                  <li key={section.href}>
-                    <Link
-                      href={section.href}
-                      aria-current={active ? "page" : undefined}
-                      title={badge ? badge.says : undefined}
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
-                        active ? "bg-ink text-bg" : "text-muted hover:bg-surface-2 hover:text-text"
-                      }`}
-                    >
-                      {section.label}
-                      {badge ? (
-                        <span
-                          className={`min-w-5 rounded-full px-1.5 text-center text-[0.76rem] font-semibold leading-5 ${BADGE_TONE[badge.tone]}`}
-                        >
-                          {badge.value}
-                          <span className="sr-only">, {badge.says}</span>
-                        </span>
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </li>
-        ))}
+        {panel.sections.map((section) => {
+          const active = section.match(path);
+          const badge = counts && section.badge ? section.badge(counts) : null;
+          return (
+            <li key={section.href}>
+              <Link
+                href={section.href}
+                aria-current={active ? "page" : undefined}
+                title={badge ? badge.says : undefined}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                  active ? "bg-ink text-bg" : "text-muted hover:bg-surface-2 hover:text-text"
+                }`}
+              >
+                {section.label}
+                {badge ? <Count badge={badge} /> : null}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
