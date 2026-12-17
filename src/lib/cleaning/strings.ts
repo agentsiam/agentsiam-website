@@ -326,10 +326,10 @@ export const TEAM_STRINGS_TH = {
    * A clean she had accepted that was cancelled. Paul, 16/12/2026: it cannot just disappear, and
    * she has to acknowledge it. The heading stands over them on the screen she cannot walk past and
    * over the list kept on her schedule; the button is one per clean; the last is what the list says
-   * beside one she has acknowledged. Drafts of mine, sent to Paul the same day.
+   * beside one she has acknowledged. The intro is Paul's own wording, 17/12/2026, and he had the rest.
    */
   cancelledHeading: "งานที่ถูกยกเลิก",
-  cancelledIntro: "งานที่รับไว้ต่อไปนี้ถูกยกเลิกแล้ว ไม่ต้องไปทำงาน กรุณากดรับทราบทุกงาน",
+  cancelledIntro: "งานที่กดรับไว้นี้ถูกยกเลิกแล้ว กรุณากดรับทราบ",
   cancelledButton: "รับทราบ",
   cancelledFailed: "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง",
   cancelledSeen: "รับทราบแล้ว",
@@ -401,7 +401,7 @@ export const TEAM_STRINGS_EN: Record<TeamStringKey, string> = {
   rejectFailed: "Not sent. Try again",
   acceptedCancel: "You have taken this job. To cancel it, contact Paul on LINE",
   cancelledHeading: "Cancelled jobs",
-  cancelledIntro: "You had accepted these jobs and they are cancelled. Do not go. Confirm each one.",
+  cancelledIntro: "The job you accepted has been cancelled. Please confirm.",
   cancelledButton: "I know it is cancelled",
   cancelledFailed: "Not sent. Try again",
   cancelledSeen: "Confirmed",
