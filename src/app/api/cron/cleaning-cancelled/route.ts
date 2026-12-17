@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
-import { syncCancelled, unseen } from "@/lib/cleaning/cancelled";
 import { knownPeople } from "@/lib/cleaning/devices";
+import { tellCancelled } from "@/lib/cleaning/line";
+import { CLEANING_SCHEDULE } from "@/lib/cleaning/routes";
+import { SITE_URL } from "@/lib/site";
 
 export const runtime = "nodejs";
 
 /**
- * Writes down each person's cancelled cleans every evening in Chiang Mai.
+ * Writes down each person's cancelled cleans, and tells her on LINE, every hour from 08.00 to 21.00
+ * in Chiang Mai. Not through the night: nobody should be woken by it.
  *
- * Her screens do it whenever she opens the app. This is for the person who does not: once the day
- * of a cancelled clean has passed it cannot be told from one that was done, so it has to be on
- * record before then. Authenticated the way the other crons are.
+ * Her screens write them down too whenever she opens the app. This is for the person who does not:
+ * once the day of a cancelled clean has passed it cannot be told from one that was done, so it has
+ * to be on record before then. A failed send is tried again the next hour. Authenticated the way the other crons are.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -17,7 +20,7 @@ export async function GET(request: Request) {
   if (request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Not authorised." }, { status: 401 });
   }
-  let waiting = 0;
+  const count = { nothing: 0, told: 0, unlinked: 0, failed: 0 };
   const failed: string[] = [];
   let people: string[];
   try {
@@ -27,11 +30,11 @@ export async function GET(request: Request) {
   }
   for (const person of people) {
     try {
-      waiting += unseen(await syncCancelled(person)).length;
+      count[await tellCancelled(person, `${SITE_URL}${CLEANING_SCHEDULE}`)] += 1;
     } catch {
       failed.push(person);
     }
   }
-  console.log(`[cron/cleaning-cancelled] ${waiting} not acknowledged, ${failed.length} people not read`);
-  return NextResponse.json({ ok: failed.length === 0, waiting, failed }, { status: failed.length ? 500 : 200 });
+  console.log(`[cron/cleaning-cancelled] ${JSON.stringify(count)}, ${failed.length} people not read`);
+  return NextResponse.json({ ok: failed.length === 0, ...count, unread: failed }, { status: failed.length ? 500 : 200 });
 }

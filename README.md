@@ -1254,7 +1254,13 @@ it. When a clean she said yes to leaves her schedule before its day, because the
 or changed dates or Paul gave it to somebody else, `/cleaning/new` holds her until she acknowledges
 it, and it stays in a cancelled list on her schedule for ninety days after its date.
 `cleaning:cancelled:<person>` holds them, `/admin/cleaning` lists who has not acknowledged, and a
-nightly cron writes them down for a person who has not opened the app. The app sends no alert.
+cron writes them down for a person who has not opened the app.
+
+**She is told on LINE.** Paul, 17/12/2026. The same cron, hourly from 08.00 to 21.00 in Chiang Mai, sends
+one message from `@555ampnu` naming the cancelled cleans, through `src/lib/cleaning/line.ts`. It needs
+`LINE_CHANNEL_ACCESS_TOKEN`, and each person linked once on `/admin/cleaning/team`, where Paul picks them
+from the people who have messaged the account (`cleaning:line:<person>`). The board says whether it
+went, and why not. If the clean comes back after she was told, she is asked to accept it again.
 `src/lib/cleaning/cancelled.ts` says how one is told from a clean that was done.
 
 **Answering is never a reassignment.** Nothing in this app decides who does what: that is the

@@ -16,6 +16,7 @@ import {
   type Assignment,
 } from "@/lib/cleaning/assign";
 import { syncCancelled, unseen, type Cancelled } from "@/lib/cleaning/cancelled";
+import { lineOf } from "@/lib/cleaning/line";
 import { knownPeople } from "@/lib/cleaning/devices";
 import {
   accessFor,
@@ -29,7 +30,11 @@ import {
   type Visit,
 } from "@/lib/cleaning/document";
 import { englishLine } from "@/lib/cleaning/english";
-import { ADMIN_CLEANING, adminCleaningPersonPath } from "@/lib/cleaning/routes";
+import {
+  ADMIN_CLEANING,
+  adminCleaningJobPath,
+  adminCleaningPersonPath,
+} from "@/lib/cleaning/routes";
 import { readNote, storeProblem } from "@/lib/cleaning/store";
 import { dayWordsOf } from "@/lib/cleaning/thai-date";
 import { applyWhen, readWhenMoves, type WhenMove } from "@/lib/cleaning/when";
@@ -127,6 +132,15 @@ function dayRange(from: string, until: string): string {
   return `${start} to ${shortDay(until)}`;
 }
 
+/** Where the LINE message about a cancelled clean stands. */
+function lineWords(one: Cancelled, linked: boolean, today: string): string {
+  if (one.toldAt) return `LINE sent ${stamp(one.toldAt)}`;
+  if (one.date < today) return "Its date has passed, so no LINE message goes out";
+  if (!linked) return "Not told: no LINE linked. Link it under Team and phones";
+  if (one.tellError) return `LINE not sent: ${one.tellError}`;
+  return "LINE goes out at the next hour";
+}
+
 function stamp(iso: string | null): string {
   return iso ? iso.slice(0, 16).replace("T", " ") : "";
 }
@@ -139,7 +153,7 @@ export default async function AdminCleaningBoardPage() {
     return (
       <div>
         <CleaningHeading />
-        <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+        <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
       </div>
@@ -202,10 +216,13 @@ export default async function AdminCleaningBoardPage() {
       .sort((a, b) => Number(b.self) - Number(a.self));
 
   // Cleans somebody had accepted that are gone, and who has not said she knows.
-  const unacknowledged: { person: string; one: Cancelled }[] = [];
+  const unacknowledged: { person: string; one: Cancelled; line: string }[] = [];
   for (const person of schedules.keys()) {
     const rows = await syncCancelled(person).catch(nothing(`${person}'s cancelled cleans`, [] as Cancelled[]));
-    for (const one of unseen(rows)) unacknowledged.push({ person, one });
+    const left = unseen(rows);
+    if (left.length === 0) continue;
+    const linked = await lineOf(person).catch(() => null);
+    for (const one of left) unacknowledged.push({ person, one, line: lineWords(one, Boolean(linked), today) });
   }
   unacknowledged.sort((a, b) => a.one.date.localeCompare(b.one.date) || a.person.localeCompare(b.person));
 
@@ -361,21 +378,21 @@ export default async function AdminCleaningBoardPage() {
       <CleaningHeading />
 
       {failure ? (
-        <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+        <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {failure}
         </p>
       ) : null}
       {unread.length > 0 ? (
         <p
           role="alert"
-          className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red"
+          className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red"
         >
           The store did not answer for {[...new Set(unread)].join(", ")}, so this board is
           missing them. Nothing was changed. Reload the page before moving anything.
         </p>
       ) : null}
       {!failure && schedules.size === 0 ? (
-        <p className="mt-4 rounded-box border border-hairline bg-surface p-4 text-sm text-muted">
+        <p className="mt-4 rounded-panel border border-hairline bg-surface p-4 text-sm text-muted">
           Nothing is published yet. The cleaning-schedule skill publishes a schedule per person
           on every run; until it has, there is no board.
         </p>
@@ -399,7 +416,7 @@ export default async function AdminCleaningBoardPage() {
       ) : null}
 
       {turnedDown.length > 0 ? (
-        <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
+        <section className="mt-4 rounded-panel border border-deep-red/30 bg-wash-red p-4">
           <h2 className="text-sm font-semibold text-deep-red">
             Turned down, waiting for you to reassign
           </h2>
@@ -410,7 +427,7 @@ export default async function AdminCleaningBoardPage() {
           </p>
           <ul className="mt-3 space-y-2">
             {turnedDown.map((one) => (
-              <li key={`${one.person}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
+              <li key={`${one.person}-${one.slug}`} className="rounded-inner bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
                   {one.house ? `${one.house} · ` : ""}declined by{" "}
@@ -430,16 +447,17 @@ export default async function AdminCleaningBoardPage() {
         <section className="mt-4 rounded-box border border-deep-red/30 bg-wash-red p-4">
           <h2 className="text-sm font-semibold text-deep-red">Cancelled, and they have not said they know</h2>
           <p className="mt-1 max-w-[60ch] text-xs text-deep-red">
-            Each had accepted the clean. The app asks them the next time they open it and sends no
-            alert, so message anyone whose date is close.
+            Each had accepted the clean. LINE messages go out on the hour, 08.00 to 21.00 in Chiang
+            Mai. Call anyone whose clean is today, or who could not be reached.
           </p>
           <ul className="mt-3 space-y-2">
-            {unacknowledged.map(({ person, one }) => (
+            {unacknowledged.map(({ person, one, line }) => (
               <li key={`${person}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{shown(person)}: {shortDay(one.date)}, {one.time}</p>
                 <p className="mt-1 text-xs text-muted">
                   {one.house ? `${one.house} · ` : ""}accepted {stamp(one.acceptedAt)}, found cancelled {stamp(one.at)}
                 </p>
+                <p className={`mt-1 text-xs ${one.toldAt ? "text-muted" : "font-semibold text-deep-red"}`}>{line}</p>
               </li>
             ))}
           </ul>
@@ -472,7 +490,7 @@ export default async function AdminCleaningBoardPage() {
       </div>
 
       {waitingLater.length > 0 ? (
-        <section className="mt-6 rounded-box border border-hairline bg-surface p-4">
+        <section className="mt-6 rounded-panel border border-hairline bg-surface p-4">
           <h2 className="text-sm font-semibold text-text">Later, still waiting for an answer</h2>
           <ul className="mt-2 space-y-1 text-sm">
             {waitingLater.map((one) => (
@@ -489,7 +507,7 @@ export default async function AdminCleaningBoardPage() {
       ) : null}
 
       {moved.length > 0 ? (
-        <section className="mt-6 rounded-box border border-hairline bg-surface p-4">
+        <section className="mt-6 rounded-panel border border-hairline bg-surface p-4">
           <h2 className="text-sm font-semibold text-text">Moved to somebody else</h2>
           <p className="mt-1 max-w-[60ch] text-xs text-muted">
             The second name has these now. The skill still publishes them under the first, so
@@ -497,7 +515,7 @@ export default async function AdminCleaningBoardPage() {
           </p>
           <ul className="mt-3 space-y-2">
             {moved.map((one) => (
-              <li key={`${one.from}-${one.slug}`} className="rounded-box bg-bg p-3 text-sm">
+              <li key={`${one.from}-${one.slug}`} className="rounded-inner bg-bg p-3 text-sm">
                 <p className="font-semibold text-text">{one.line}</p>
                 <p className="mt-1 text-xs text-muted">
                   {one.house ? `${one.house} · ` : ""}
@@ -541,7 +559,7 @@ function JobCard({
   const needsYou = card.seats.some((seat) => seat.status !== "accepted");
   return (
     <article
-      className={`rounded-box border bg-bg p-3 ${
+      className={`rounded-panel border bg-bg p-4 ${
         card.seats.some((seat) => seat.status === "declined")
           ? "border-deep-red/40"
           : needsYou
@@ -549,11 +567,18 @@ function JobCard({
             : "border-hairline"
       }`}
     >
-      <p className="text-sm font-semibold text-text">
+      {/* The headline opens the clean: the photographs of the work and the box the payment
+          slip goes in are one tap from the board, which is what Paul asked for on 15/12/2026.
+          The card cannot be one big link, because it already holds a disclosure and two
+          forms, and an anchor around those swallows them. */}
+      <Link
+        href={adminCleaningJobPath(card.slug)}
+        className="block text-sm font-semibold text-text underline decoration-hairline underline-offset-4 hover:decoration-text"
+      >
         {card.time || "No hour"}
         {card.house ? ` · ${card.house}` : ""}
         {card.type ? <span className="font-normal text-muted"> · {card.type}</span> : null}
-      </p>
+      </Link>
       {card.note ? <p className="mt-1 text-xs text-text">{card.note}</p> : null}
       <ul className="mt-2 space-y-1.5">
         {card.seats.map((seat) => {

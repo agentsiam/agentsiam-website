@@ -23,7 +23,11 @@ import {
   type TeamDocument,
   type Visit,
 } from "@/lib/cleaning/document";
-import { ADMIN_CLEANING, adminCleaningPersonPath } from "@/lib/cleaning/routes";
+import {
+  ADMIN_CLEANING,
+  adminCleaningJobPath,
+  adminCleaningPersonPath,
+} from "@/lib/cleaning/routes";
 import { PERSON_KEY } from "@/lib/cleaning/session";
 import { storeProblem } from "@/lib/cleaning/store";
 
@@ -155,12 +159,8 @@ export default async function AdminCleaningPersonPage({
       <Link href={ADMIN_CLEANING} className="text-sm font-semibold text-muted">
         Cleaning board
       </Link>
-      <h1
-        className="mt-2 text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        Messages with {person}
-      </h1>
+      {/* No size or family: src/app/admin/admin.css sets every h1 in the admin. */}
+      <h1 className="mt-2">Messages with {person}</h1>
       <p className="mt-2 max-w-[60ch] text-sm text-muted">
         Her jobs, newest first, each with the conversation about it. She sees the same thread
         on the job screen in her app, and anything sent here is signed AgentSiam. No door code
@@ -168,7 +168,7 @@ export default async function AdminCleaningPersonPage({
       </p>
 
       {problem ? (
-        <p className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+        <p className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {problem}
         </p>
       ) : null}
@@ -176,7 +176,7 @@ export default async function AdminCleaningPersonPage({
       {unread.length > 0 ? (
         <p
           role="alert"
-          className="mt-4 rounded-box border border-hairline bg-wash-red p-4 text-sm text-deep-red"
+          className="mt-4 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red"
         >
           The store did not answer for {[...new Set(unread)].join(", ")}, so this page is
           missing them. Nothing was changed. Reload the page before moving anything.
@@ -184,7 +184,7 @@ export default async function AdminCleaningPersonPage({
       ) : null}
 
       {!problem && !document && unread.length === 0 ? (
-        <p className="mt-4 rounded-box border border-hairline bg-surface p-4 text-sm text-muted">
+        <p className="mt-4 rounded-panel border border-hairline bg-surface p-4 text-sm text-muted">
           Nothing is published for {person}, so there are no jobs to talk about. The
           cleaning-schedule skill publishes a document per person on every run.
         </p>
@@ -215,13 +215,18 @@ export default async function AdminCleaningPersonPage({
           return (
             <section
               key={slug}
-              className={`rounded-box border border-hairline p-4 ${
+              className={`rounded-panel border border-hairline bg-bg p-4 ${
                 visit.date < today ? "opacity-60" : ""
               }`}
             >
               {/* The English line: his screen is English throughout, and a clean moved to
                   another day has no published line left that names its date. */}
-              <p className="text-sm font-semibold text-text">{englishLine(visit)}</p>
+              <Link
+                href={adminCleaningJobPath(slug)}
+                className="block text-sm font-semibold text-text underline decoration-hairline underline-offset-4 hover:decoration-text"
+              >
+                {englishLine(visit)}
+              </Link>
               <p className="mt-1 text-xs text-muted">
                 {visit.date}
                 {house ? ` · ${house.name}` : ""}
@@ -277,7 +282,7 @@ export default async function AdminCleaningPersonPage({
                   {comments.map((comment) => (
                     <li
                       key={comment.id}
-                      className={`rounded-box p-3 text-sm ${
+                      className={`rounded-inner p-3 text-sm ${
                         comment.by === "agentsiam" ? "bg-wash-gold" : "bg-surface"
                       }`}
                     >

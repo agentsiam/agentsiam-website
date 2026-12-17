@@ -20,7 +20,8 @@ import { dayWordsOf } from "./thai-date";
  *
  * **A clean that comes back is not cancelled.** A run that left a house out and the run that put it
  * right give her back the same clean: the row goes, and her yes still stands unless she had already
- * acknowledged losing it, when she is asked again.
+ * acknowledged losing it, when she is asked again. **She is also asked again when LINE had told her**,
+ * because she may have read that message and taken other work without opening the app.
  *
  * **Written down before its day passes**, because after it a clean that was cancelled and a clean
  * that was done look the same. Her own screens, Paul's board and a nightly job all call
@@ -39,6 +40,10 @@ export type Cancelled = {
   at: string;
   /** When she said she knows, ISO, or null. */
   seenAt: string | null;
+  /** When LINE accepted the message telling her, ISO. src/lib/cleaning/line.ts. */
+  toldAt?: string;
+  /** Why the last attempt to tell her did not go, in words for Paul's board. */
+  tellError?: string;
 };
 
 const CANCELLED_TTL = 60 * 60 * 24 * 400;
@@ -80,6 +85,9 @@ export async function syncCancelled(person: string): Promise<Cancelled[]> {
 
     const today = todayInBangkok();
     const live = new Set(document.visits.map(visitSlug));
+    for (const one of before) {
+      if (live.has(one.slug) && one.toldAt) await dropAccepted(person, one.slug);
+    }
     const after = new Map(before.filter((one) => !live.has(one.slug)).map((one) => [one.slug, one]));
     const lost = (await acceptedBy(person)).filter((one) => {
       if (live.has(one.slug) || !wasAhead(one.date, one.time, document, today)) return false;
@@ -117,6 +125,20 @@ export async function syncCancelled(person: string): Promise<Cancelled[]> {
 
 /** The ones she has not said she knows about. */
 export const unseen = (rows: Cancelled[]): Cancelled[] => rows.filter((one) => one.seenAt === null);
+
+/** Write down what came of telling her, on the rows the message was about. */
+export async function recordTold(person: string, slugs: string[], error: string | null): Promise<void> {
+  await withAnswers(person, async () => {
+    const rows = await read(person);
+    await write(
+      person,
+      rows.map((one) => {
+        if (!slugs.includes(one.slug)) return one;
+        return error ? { ...one, tellError: error } : { ...one, toldAt: new Date().toISOString(), tellError: undefined };
+      }),
+    );
+  });
+}
 
 /** She knows this one is cancelled. False when it is not one of hers. Tapping twice is once. */
 export async function acknowledge(person: string, slug: string): Promise<boolean> {

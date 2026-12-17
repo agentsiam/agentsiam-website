@@ -22,6 +22,7 @@ import {
   clearWhen,
   moveWhen,
 } from "@/lib/cleaning/when";
+import { linkLine, unlinkLine } from "@/lib/cleaning/line";
 import { ourPhotoPaths } from "@/lib/cleaning/photos";
 import { cleaningEnrolPath } from "@/lib/cleaning/routes";
 import { PERSON_KEY } from "@/lib/cleaning/session";
@@ -30,10 +31,10 @@ import { CleaningStoreError, storeProblem } from "@/lib/cleaning/store";
 export const runtime = "nodejs";
 
 /**
- * The eight things Paul does to the cleaning app: issue a link, revoke a phone, name a
+ * The nine things Paul does to the cleaning app: issue a link, revoke a phone, name a
  * phone, set a PIN, answer somebody about a clean, give a clean somebody turned down to
  * another cleaner, give it back, which includes giving it back to the person who turned it
- * down, and move a clean to another date or hour.
+ * down, move a clean to another date or hour, and say which LINE account is hers.
  *
  * Behind the admin session, because Paul is already signed in to one and a second sign-in
  * for the same person is a second thing to lose. **No door code passes through here.** The
@@ -57,6 +58,8 @@ export async function POST(request: Request) {
     action?: unknown;
     person?: unknown;
     device?: unknown;
+    /** A LINE user id to link to this person. Empty unlinks. */
+    line?: unknown;
     label?: unknown;
     pin?: unknown;
     date?: unknown;
@@ -324,6 +327,23 @@ export async function POST(request: Request) {
       });
       if (result !== "ok") {
         return NextResponse.json({ error: `The comment was not stored: ${result}.` }, { status: 409 });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.action === "line") {
+      const userId = typeof body.line === "string" ? body.line : "";
+      if (!userId) {
+        await unlinkLine(person);
+        return NextResponse.json({ ok: true });
+      }
+      const result = await linkLine(person, userId);
+      if (result !== "ok") {
+        const error =
+          result === "taken"
+            ? "That LINE account is already linked to somebody else."
+            : "That person has not messaged the AgentSiam LINE account, or has blocked it.";
+        return NextResponse.json({ error }, { status: 409 });
       }
       return NextResponse.json({ ok: true });
     }

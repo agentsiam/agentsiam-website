@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/cron/cleaning-cancelled",
-      "schedule": "0 15 * * *"
+      "schedule": "0 1-14 * * *"
     }
   ]
 }

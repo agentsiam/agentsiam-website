@@ -128,6 +128,10 @@ export const WHEN_KEY = "cleaning:when";
  */
 export const cancelledKey = (person: string) => `cleaning:cancelled:${person}`;
 
+/** Her LINE account, picked by Paul, so a cancellation reaches her. src/lib/cleaning/line.ts. */
+export const lineKey = (person: string) => `cleaning:line:${person}`;
+export const LINE_PREFIX = "cleaning:line:";
+
 /** One enrolled phone. Deleting this is what revokes that phone, which is how Paul kills a
  * device without touching the lock. */
 export const deviceKey = (device: string) => `cleaning:device:${device}`;
