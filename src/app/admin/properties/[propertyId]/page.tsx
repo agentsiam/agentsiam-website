@@ -19,12 +19,13 @@ import {
   readProperty,
   storeProblem,
 } from "@/lib/admin/store";
-import { PoolPhotos } from "@/components/admin/pool-photos";
+import { PoolPhotos, SitePhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
 import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/availability";
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
+import { photoSet } from "@/lib/photos";
 
 /** One pool property. `offered_to` is shown and not edited: it is written when the property
  * is put to a renter lead, on the shortlist rather than here. */
@@ -69,6 +70,10 @@ export default async function PropertyPage({
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
+  // A house listed on agentsiam.com keeps its photos with its page, and nothing files a second
+  // copy in the pool folder, so an empty folder falls back to the listing's own photos.
+  const sitePhotos = photos.length === 0 && siteHouse ? photoSet(siteHouse.photoSet) : [];
+  const photoCount = photos.length || sitePhotos.length;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
   let availabilityProblem: string | null = null;
@@ -181,9 +186,16 @@ export default async function PropertyPage({
       {!isNew ? (
         <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
           <h2 className="text-base font-semibold text-text">
-            {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
+            {photoCount === 0 ? "Photos" : `Photos (${photoCount})`}
           </h2>
-          <PoolPhotos propertyId={values.property_id} names={photos} />
+          {sitePhotos.length > 0 ? (
+            <>
+              <p className="mt-2 text-sm text-muted">From the house&apos;s page on agentsiam.com.</p>
+              <SitePhotos photos={sitePhotos} />
+            </>
+          ) : (
+            <PoolPhotos propertyId={values.property_id} names={photos} />
+          )}
         </section>
       ) : null}
 
