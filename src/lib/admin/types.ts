@@ -213,7 +213,6 @@ export type Inquiry = {
   pets: string;
   pets_count: number | null;
   pets_species: string;
-  smoking: string;
   notes: string;
   found_via: string;
   /** `yes` or `no`, and the exact words the renter was shown when they answered, in the

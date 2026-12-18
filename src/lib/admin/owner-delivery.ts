@@ -85,7 +85,6 @@ export type Requirement = {
   pets: string;
   petsCount: number | null;
   petsSpecies: string;
-  smoking: string;
   mustHaves: string[];
   replyLanguage: string;
   consent: "yes" | "no" | "not recorded";
@@ -165,7 +164,6 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
       pets: "",
       petsCount: null,
       petsSpecies: "",
-      smoking: "",
       mustHaves: [],
       replyLanguage: "",
       consent: "not recorded",
@@ -226,7 +224,6 @@ export function requirementOf(lead: Lead, inquiry: Inquiry | null): Requirement 
     pets: textOf(inquiry.pets),
     petsCount: countOf(inquiry.pets_count),
     petsSpecies: textOf(inquiry.pets_species),
-    smoking: textOf(inquiry.smoking),
     mustHaves: textsOf(inquiry.must_haves),
     replyLanguage: textOf(inquiry.reply_language),
     consent: inquiry.consent_to_pass_to_owner === "yes" ? "yes" : "no",
@@ -497,12 +494,6 @@ export function askOwnerMessage(
     lines.push(th ? `- สัตว์เลี้ยง: ${kind} ${count} ตัว` : `- Pets: ${count} ${inline(kind)}`);
   } else if (requirement.pets === "none") {
     lines.push(th ? `- สัตว์เลี้ยง: ${labels.pets.none}` : `- Pets: ${labels.pets.none}`);
-  }
-
-  if (requirement.smoking) {
-    const smoking =
-      labels.smoking[requirement.smoking as keyof typeof labels.smoking] ?? requirement.smoking;
-    lines.push(th ? `- การสูบบุหรี่: ${smoking}` : `- Smoking: ${smoking}`);
   }
 
   if (requirement.mustHaves.length > 0) {

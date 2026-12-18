@@ -1526,7 +1526,7 @@ export const en = {
   srMustAircon: "Air conditioning in every room",
   srMustWasher: "A washing machine",
   srMustWalkable: "Walking distance to shops",
-  // The disclosure the minority-case questions sit behind: pets, children's ages, smoking, a vehicle. The majority is not asked to read them.
+  // The disclosure the minority-case questions sit behind: pets, children's ages, a vehicle. The majority is not asked to read them.
   srMoreTitle: "More about your stay",
   srMoreHint: "All optional, and the more we know the fewer questions we come back with.",
   srPartyLabel: "Who is coming?",
@@ -1543,9 +1543,6 @@ export const en = {
   srPetsOther: "Another animal",
   srPetsCount: "How many",
   srPetsSpecies: "Which animal",
-  srSmokingLabel: "Will anyone smoke?",
-  srSmokingNo: "No one smokes",
-  srSmokingOutdoors: "Outdoors only",
   srNotes: "Anything else we should know",
   srNotesHint: "A quiet street, close to a school, a bathtub, anything that matters to you.",
   // The consent record. The recipient is named in the words of the form, because nothing may be delivered to an owner without it, and the exact string shown is stored on the inquiry record in the language it was shown in. Unticked is a real answer and is recorded as one.
@@ -1555,7 +1552,7 @@ export const en = {
   srSentBody: "A person reads it and answers on the channel you gave us. If it is urgent, write to",
 
   // -- the renter request form: the unanswered option ----------------------
-  // The first and default option on the four questions behind the disclosure: who is coming, a vehicle, pets, smoking. They are selected rather than typed, and most renters never open that block, so a default of "a couple" or "no pets" would write an answer nobody gave into the lead row. Blank is a real state in the CRM files and is stored as one.
+  // The first and default option on the three questions behind the disclosure: who is coming, a vehicle, pets. They are selected rather than typed, and most renters never open that block, so a default of "a couple" or "no pets" would write an answer nobody gave into the lead row. Blank is a real state in the CRM files and is stored as one.
   srNotSaid: "Not said",
 
   // -- the renter request form: no way to reach them -----------------------

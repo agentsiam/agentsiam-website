@@ -108,11 +108,6 @@ export function stayRequestLabels(t: Dictionary): StayRequestLabels {
     },
     petsCount: t.srPetsCount,
     petsSpecies: t.srPetsSpecies,
-    smokingLabel: t.srSmokingLabel,
-    smoking: {
-      "no one smokes": t.srSmokingNo,
-      "outdoors only": t.srSmokingOutdoors,
-    },
     notSaid: t.srNotSaid,
     notes: t.srNotes,
     notesHint: t.srNotesHint,

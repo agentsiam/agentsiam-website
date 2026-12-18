@@ -21,7 +21,6 @@ import {
   MUST_HAVES,
   OUT_OF_TOWN_AREAS,
   PETS,
-  SMOKING,
   nightsBetween,
   type BudgetUnit,
   type ContactKind,
@@ -30,7 +29,6 @@ import {
   type FoundVia,
   type MustHave,
   type Pets,
-  type Smoking,
 } from "@/lib/stay-request";
 
 /**
@@ -44,7 +42,7 @@ import {
  *
  * WHAT IS REQUIRED IS DELIBERATELY SHORT: a name, one way to reach them, the dates, and how
  * they found us. Everything else is offered and optional, and the answers that only some
- * renters have, pets, smoking, a vehicle in town, sit behind one disclosure rather than in
+ * renters have, pets, a vehicle in town, sit behind one disclosure rather than in
  * front of everyone.
  *
  * THREE SCREENS, CONTACT LAST. The stay, then the house, then how we reach you. The form
@@ -139,8 +137,6 @@ export type StayRequestLabels = {
   pets: Record<Pets, string>;
   petsCount: string;
   petsSpecies: string;
-  smokingLabel: string;
-  smoking: Record<Smoking, string>;
   notSaid: string;
   notes: string;
   notesHint: string;
@@ -560,7 +556,6 @@ export function StayRequestForm({
       pets: text("pets"),
       petsCount: text("petsCount"),
       petsSpecies: text("petsSpecies"),
-      smoking: text("smoking"),
       message: text("message"),
       // The chip's English value, or their own words behind "somewhere else".
       foundVia: foundVia === "other" ? foundViaOther.trim() : foundVia,
@@ -1046,17 +1041,6 @@ export function StayRequestForm({
                 <input name="petsSpecies" maxLength={40} className={field} />
               </label>
             ) : null}
-            <label className="grid min-w-0 gap-1.5 text-sm">
-              <span className={labelQuiet}>{labels.smokingLabel}</span>
-              <select name="smoking" defaultValue="" className={field}>
-                <option value="">{labels.notSaid}</option>
-                {SMOKING.map((value) => (
-                  <option key={value} value={value}>
-                    {labels.smoking[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
           <label className="mt-3.5 grid gap-1.5 text-sm">
             <span className={labelQuiet}>{labels.notes}</span>
