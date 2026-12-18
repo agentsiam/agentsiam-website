@@ -983,10 +983,9 @@ export const HANG_DONG_GARDEN_HOUSE: Property = {
  * is a field in as-operations/properties/pending_CondoNearCentralAirport/ in the consulting repo,
  * read off the agent's post and her LINE replies; nothing has been checked on site.
  *
- * The one house whose month is not all in (Nils, 11/12/2026): the agent's commission is shared
- * with AgentSiam on the owner's side, and AgentSiam charges the renter a further 10% commission
- * separately from the rent. So the month is the rent alone and reads "plus 10% commission", and
- * the nightly figure is that rent over 30 with no commission in it.
+ * Let as a co-agent: AgentSiam takes a share of the agent's commission on the owner's side and the
+ * rest of its fee on the renter's, as the pool row's fee columns say. The renter sees one all-in
+ * price and no fee, as for every other house (price-book.md, renter_introduction_co_agent).
  */
 export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   slug: "condonearcentralairport",
@@ -1003,11 +1002,10 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
   type: "apartment",
   bedrooms: 2,
   bathrooms: 2,
-  // 20,000 over 30, rounded up to the next 10. No commission inside it: see above.
-  fromPrice: 670,
-  // The rent for the whole month, before the renter's 10% commission.
-  monthlyPrice: 20000,
-  monthlySuffixKey: "plusCommission10",
+  // 22,000 over 30, rounded up to the next 10.
+  fromPrice: 740,
+  // All in: the 20,000 rent plus the renter's 10% share of the fee.
+  monthlyPrice: 22000,
   // No "kitchen": the photographs show a sink, a microwave and a kettle, and the agent's post an
   // electric stove, which is less than the "Full kitchen" the label reads.
   features: ["washer"],

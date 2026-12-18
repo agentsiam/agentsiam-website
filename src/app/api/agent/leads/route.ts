@@ -23,6 +23,10 @@ import {
   readContactsIfAny,
   updateContact,
   addProperty,
+  addPartner,
+  PARTNER_ID,
+  readPartners,
+  updatePartner,
   historyLine,
   LEAD_ID,
   linesWithId,
@@ -65,15 +69,15 @@ export const dynamic = "force-dynamic";
  * - every write can be sent with `dryRun: true` first, which validates it and answers with
  *   what would be written, and writes nothing.
  *
- * GET    ?kind=renter|owner|property            every row
- * GET    ?kind=renter|owner|property&id=G-0010  one row, and its inquiry record when there is one
+ * GET    ?kind=renter|owner|property|contact|partner            every row
+ * GET    ?kind=renter|owner|property|contact|partner&id=G-0010  one row, and its inquiry record when there is one
  * POST   { kind, changes, inquiry?, historyEntry?, notADuplicate?, dryRun? } add a row
  * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
  *
  * `inquiry` (a new renter lead, the enquiry as one object or as that object in JSON text) and
  * `inquiryChanges` (an existing renter lead, an object of top-level fields) carry the
  * structured enquiry; both refuse contact handles and values of the wrong type.
- * `historyEntry` is a lead's dated history line, owner or renter, the first one when adding.
+ * `historyEntry` is a dated history line on an owner lead, a renter lead or a partner, the first one when adding.
  *
  * A row is read by its id, so an id that two rows of the file carry is refused with both line
  * numbers rather than answered with the first. An enquiry file that cannot be read does not
@@ -96,7 +100,7 @@ export const dynamic = "force-dynamic";
  * `contact` with `contactChanged`. The lead's own cells stay as they were.
  */
 
-type Kind = "renter" | "owner" | "property" | "contact";
+type Kind = "renter" | "owner" | "property" | "contact" | "partner";
 
 function refuse(error: string, status: number, extra: Record<string, unknown> = {}) {
   return NextResponse.json({ error, ...extra }, { status });
@@ -135,16 +139,26 @@ function gate(request: Request): { who: string } | NextResponse {
   return { who: `${agent} through the agent API` };
 }
 
-const KIND_REFUSAL = "kind must be renter, owner, property or contact.";
+const KIND_REFUSAL = "kind must be renter, owner, property, contact or partner.";
 
 function kindOf(value: unknown): { kind: Kind; spec: RecordSpec } | null {
-  if (value !== "renter" && value !== "owner" && value !== "property" && value !== "contact") return null;
+  if (value !== "renter" && value !== "owner" && value !== "property" && value !== "contact" && value !== "partner") {
+    return null;
+  }
   const spec = recordSpec(value);
   return spec ? { kind: value, spec } : null;
 }
 
 function idPattern(kind: Kind): RegExp {
-  return kind === "renter" ? LEAD_ID : kind === "owner" ? OWNER_ID : kind === "contact" ? CONTACT_ID : PROPERTY_ID;
+  return kind === "renter"
+    ? LEAD_ID
+    : kind === "owner"
+      ? OWNER_ID
+      : kind === "contact"
+        ? CONTACT_ID
+        : kind === "partner"
+          ? PARTNER_ID
+          : PROPERTY_ID;
 }
 
 /**
@@ -159,6 +173,7 @@ const NOT_YET_LIVE: Record<Kind, readonly string[]> = {
   owner: ["opportunity_id", "converted_on", "assigned_to"],
   property: [],
   contact: [],
+  partner: [],
 };
 
 function withoutNotYetLive(kind: Kind, row: Record<string, string>): Record<string, string> {
@@ -175,7 +190,9 @@ async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
         ? await readOwnerLeads()
         : kind === "contact"
           ? await readContacts()
-          : await readProperties();
+          : kind === "partner"
+            ? await readPartners()
+            : await readProperties();
   return (rows as unknown as Record<string, string>[]).map((row) => withoutNotYetLive(kind, row));
 }
 
@@ -191,6 +208,14 @@ function propertyRefusal(body: Record<string, unknown>): string | null {
   if (carries(body.inquiry)) return "A property has no structured enquiry; inquiry is only for a renter lead.";
   if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
   if (carries(body.historyEntry)) return "A property has no history column; put it in notes instead.";
+  return null;
+}
+
+/** Why a partner request carries something only a lead takes, or null. An agent or agency who
+ * supplies a house is a partner record, never an owner lead (CRM README, "Working a lead"). */
+function partnerRefusal(body: Record<string, unknown>): string | null {
+  if (carries(body.inquiry)) return "A partner has no structured enquiry; inquiry is only for a renter lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
   return null;
 }
 
@@ -317,6 +342,10 @@ export async function POST(request: Request) {
     const refusal = contactRefusal(body);
     if (refusal) return refuse(refusal, 400);
   }
+  if (which.kind === "partner") {
+    const refusal = partnerRefusal(body);
+    if (refusal) return refuse(refusal, 400);
+  }
   const input = body.changes as Record<string, unknown>;
   const unknown = unknownKeys(which.spec, input);
   if (unknown.length > 0) {
@@ -336,7 +365,7 @@ export async function POST(request: Request) {
   // without a word, and the add answered as if it had been kept.
   const historyEntry = historyEntryOf(body);
   if (historyEntry instanceof NextResponse) return historyEntry;
-  if (historyEntry && isLead) {
+  if (historyEntry && (isLead || which.kind === "partner")) {
     cleaned.changes.history = appendHistory(cleaned.changes.history ?? "", historyLine(historyEntry, gated.who));
   }
 
@@ -397,7 +426,7 @@ export async function POST(request: Request) {
       return refuse(
         isProperty
           ? `${found} Update that row, or send notADuplicate: true if this is a different property.`
-          : `${found} Update that ${isLead && !matches.some((id) => CONTACT_ID.test(id)) ? "lead" : isLead ? "record" : "contact"}, or send notADuplicate: true if this is a different person.`,
+          : `${found} Update that ${isLead && !matches.some((id) => CONTACT_ID.test(id)) ? "lead" : isLead ? "record" : which.kind === "partner" ? "partner" : "contact"}, or send notADuplicate: true if this is a different ${which.kind === "partner" ? "agent or agency" : "person"}.`,
         409,
         { matches },
       );
@@ -419,7 +448,9 @@ export async function POST(request: Request) {
         ? await addLead(cleaned.changes, gated.who)
         : which.kind === "owner"
           ? await addOwnerLead(cleaned.changes, gated.who)
-          : await addProperty(cleaned.changes, gated.who);
+          : which.kind === "partner"
+            ? await addPartner(cleaned.changes, gated.who)
+            : await addProperty(cleaned.changes, gated.who);
     if (parsed.inquiry) {
       try {
         await writeManualInquiry(id, parsed.inquiry, gated.who);
@@ -462,6 +493,10 @@ export async function PATCH(request: Request) {
     const refusal = contactRefusal(body);
     if (refusal) return refuse(refusal, 400);
   }
+  if (which.kind === "partner") {
+    const refusal = partnerRefusal(body);
+    if (refusal) return refuse(refusal, 400);
+  }
 
   const input =
     body.changes === undefined ? {} : (body.changes as Record<string, unknown> | null);
@@ -477,7 +512,7 @@ export async function PATCH(request: Request) {
 
   const historyEntry = historyEntryOf(body);
   if (historyEntry instanceof NextResponse) return historyEntry;
-  if (historyEntry && which.kind !== "owner" && which.kind !== "renter") {
+  if (historyEntry && which.kind !== "owner" && which.kind !== "renter" && which.kind !== "partner") {
     return refuse(`A ${which.spec.one} has no history column; put it in notes instead.`, 400);
   }
   // Null is a tool sending the key with nothing in it, as for the other fields.
@@ -577,7 +612,15 @@ export async function PATCH(request: Request) {
           ? await updateLead(id, changed, gated.who, { check }, historyEntry)
           : which.kind === "owner"
             ? await updateOwnerLead(id, changed, gated.who, historyEntry, { check })
-            : await updateProperty(id, changed, gated.who);
+            : which.kind === "partner"
+              ? await updatePartner(
+                  id,
+                  historyEntry
+                    ? { ...changed, history: appendHistory(current.history ?? "", historyLine(historyEntry, gated.who)) }
+                    : changed,
+                  gated.who,
+                )
+              : await updateProperty(id, changed, gated.who);
     }
     const wroteInquiry = hasInquiry ? await updateInquiryFields(id, inquiryPatch, gated.who) : false;
     // Answered from what was written, not from what was asked: changes that only repeat what
