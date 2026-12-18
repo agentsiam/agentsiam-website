@@ -24,9 +24,12 @@ import {
 } from "@/lib/admin/registrations";
 import {
   PARTNER_ID,
+  PROPERTY_ID,
+  readOwnerLead,
   readOwnerLeads,
   readPartner,
   readProperties,
+  readProperty,
   readRegistrations,
   REGISTRATION_ID,
   storeProblem,
@@ -48,7 +51,7 @@ export default async function RegistrationPage({
   searchParams,
 }: {
   params: Promise<{ registrationId: string }>;
-  searchParams: Promise<{ partner?: string }>;
+  searchParams: Promise<{ partner?: string; property?: string }>;
 }) {
   await requireSession();
   const { registrationId } = await params;
@@ -59,8 +62,25 @@ export default async function RegistrationPage({
   if (problem) return <Problem>{problem}</Problem>;
 
   let values = emptyRow(REGISTRATION);
-  const fromPartner = (await searchParams).partner ?? "";
-  if (isNew) values = { ...values, status: "pending", partner_id: PARTNER_ID.test(fromPartner) ? fromPartner : "" };
+  const query = await searchParams;
+  const fromPartner = query.partner ?? "";
+  const fromProperty = query.property ?? "";
+  if (isNew) {
+    values = { ...values, status: "pending", partner_id: PARTNER_ID.test(fromPartner) ? fromPartner : "" };
+    // Registered from a house the partner supplied, on their page: the pool row already names
+    // the house, so the form opens with it instead of having it typed again. The owner's name
+    // comes from the row's owner lead, because a pool house's owner is named there and never
+    // on the pool row itself, which is how the pre-check reads it too. The address is not
+    // prefilled at all: no column of a pool row is an address, and the address on a
+    // registration is the one the partner gave.
+    const row = PROPERTY_ID.test(fromProperty) ? await readProperty(fromProperty).catch(() => null) : null;
+    if (row) {
+      values = { ...values, property_id: row.property_id };
+      const ownerLeadId = (row.owner_lead_id ?? "").trim();
+      const owner = ownerLeadId ? await readOwnerLead(ownerLeadId).catch(() => null) : null;
+      if (owner && owner.name.trim()) values = { ...values, owner_name: owner.name.trim() };
+    }
+  }
 
   const all = await readRegistrations().catch(() => [] as Registration[]);
   if (!isNew) {
