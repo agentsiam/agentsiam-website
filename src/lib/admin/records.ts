@@ -52,6 +52,10 @@ import { isRealDay } from "./dates";
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
 const AREA_KEYS = AREAS.map((area) => area.slug);
 
+/** A share of something, as a bare number of percent: nothing above 100, and at most one
+ * decimal place, so 12.5 is a share and 7% and 150 are not. */
+const PERCENT = "100|\\d{1,2}(?:\\.\\d)?";
+
 export type FieldKind = "text" | "textarea" | "select" | "multiselect" | "date" | "number";
 
 /** How a `multiselect` is written into one CSV cell: its choices in list order. */
@@ -471,7 +475,16 @@ export const PROPERTY: RecordSpec = {
       title: "Next step",
       hint: "Where things stand with this owner, and whether they have accepted the introduction terms.",
       next: true,
-      keys: ["status", "g2_terms_agreed", "fee_paid_by", "last_contact_date", "first_contact_date"],
+      keys: [
+        "status",
+        "g2_terms_agreed",
+        "fee_paid_by",
+        "fee_pct_owner",
+        "fee_pct_renter",
+        "fee_basis",
+        "last_contact_date",
+        "first_contact_date",
+      ],
     },
     {
       title: "Owner and contact",
@@ -668,6 +681,37 @@ export const PROPERTY: RecordSpec = {
       kind: "select",
       options: ["owner", "renter"],
       hint: "Renter: the renter pays the fee on top of the rent, and the owner gets their full rent from us",
+    },
+    {
+      key: "fee_pct_owner",
+      label: "Fee from the owner, %",
+      kind: "number",
+      hint: "Only where this house is not on the standard terms. Blank is the price book's rate",
+      pattern: {
+        source: PERCENT,
+        says:
+          "It is AgentSiam's share taken from the owner's side, in digits only, such as 5. " +
+          "Left blank, the rate is the price book's.",
+      },
+    },
+    {
+      key: "fee_pct_renter",
+      label: "Fee from the renter, %",
+      kind: "number",
+      hint: "Only where this house is not on the standard terms. A co-agent let can carry both",
+      pattern: {
+        source: PERCENT,
+        says:
+          "It is the share charged to the renter, in digits only, such as 10. Left blank, the " +
+          "rate is the price book's.",
+      },
+    },
+    {
+      key: "fee_basis",
+      label: "Fee basis",
+      kind: "select",
+      options: ["inside_rent", "on_top"],
+      hint: "Whether the fee sits inside the rent or is added to it. Blank is the price book's basis",
     },
     {
       key: "airbnb_url",

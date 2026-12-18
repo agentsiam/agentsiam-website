@@ -631,7 +631,8 @@ export type PoolProperty = {
   /** Who pays the introduction fee: `owner` (the default, the standard terms) or `renter`
    * (the renter-paid alternative, where AgentSiam collects the rent and pays the owner theirs
    * in full). Read through `feePaidBy()` in owner-delivery.ts, which takes anything else as
-   * `owner`. */
+   * `owner`. It is the one-word summary; the rate itself, where this house is not on the
+   * standard terms, is in `fee_pct_owner`, `fee_pct_renter` and `fee_basis`. */
   fee_paid_by: string;
   source: string;
   /** The house's own listing on each OTA, as its full link, or blank when it has none or
@@ -650,6 +651,17 @@ export type PoolProperty = {
    * row, and the registration pre-check reads it from here. */
   owner_contact_id?: string;
   partner_id?: string;
+  /** This house's own commission, filled only where its terms are not the standard let:
+   * AgentSiam's share taken from the owner's side and the share charged to the renter, each a
+   * bare number of percent, and `inside_rent` or `on_top` for whether the fee sits inside the
+   * rent or is added to it. A co-agent let can carry both shares at once, which `fee_paid_by`
+   * alone cannot say. All three blank means the rate and basis in the document store's
+   * as-context/00-company/price-book.md, on the side
+   * `fee_paid_by` names, so the standard rate is never written on a row. Optional for the same
+   * reason as the columns above. */
+  fee_pct_owner?: string;
+  fee_pct_renter?: string;
+  fee_basis?: string;
 };
 
 /** `offered_to` lists the `G-####` leads a property was put to, comma separated. */
