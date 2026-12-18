@@ -16,6 +16,7 @@ import {
   readContactsIfAny,
   readOwnerLead,
   readOwnerLeads,
+  readPartners,
   readProperty,
   storeProblem,
 } from "@/lib/admin/store";
@@ -80,26 +81,41 @@ export default async function PropertyPage({
     }
   }
   const ownAvailability = entriesOf(availability, values.property_id);
-  // Owner lead is picked from the owner leads, shown with each owner's name, rather than typed.
-  // Soft: if they cannot be read the field stays a text box, and the save still checks the ID.
-  const ownerLeads = await readOwnerLeads().catch(() => null);
-  const spec = ownerLeads
-    ? {
-        ...PROPERTY,
-        fields: PROPERTY.fields.map((field) =>
-          field.key === "owner_lead_id"
-            ? {
-                ...field,
-                kind: "select" as const,
-                options: ownerLeads.map((lead) => lead.lead_id),
-                optionLabels: Object.fromEntries(
-                  ownerLeads.map((lead) => [lead.lead_id, `${lead.lead_id} ${lead.name}`.trim()]),
-                ),
-              }
-            : field,
-        ),
-      }
-    : PROPERTY;
+  // Owner lead and partner are picked from their own records, each shown with its name, rather
+  // than typed: an ID typed from memory is the one way either link is silently wrong. Soft, and
+  // one list at a time: a list that cannot be read leaves its own field a text box, and the
+  // save still checks the ID against the field's pattern either way.
+  const [ownerLeads, partners] = await Promise.all([
+    readOwnerLeads().catch(() => null),
+    readPartners().catch(() => null),
+  ]);
+  const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
+  if (ownerLeads) {
+    choices.owner_lead_id = {
+      options: ownerLeads.map((lead) => lead.lead_id),
+      optionLabels: Object.fromEntries(
+        ownerLeads.map((lead) => [lead.lead_id, `${lead.lead_id} ${lead.name}`.trim()]),
+      ),
+    };
+  }
+  if (partners) {
+    choices.partner_id = {
+      options: partners.map((partner) => partner.partner_id),
+      optionLabels: Object.fromEntries(
+        partners.map((partner) => [partner.partner_id, `${partner.partner_id} ${partner.name}`.trim()]),
+      ),
+    };
+  }
+  const spec =
+    Object.keys(choices).length === 0
+      ? PROPERTY
+      : {
+          ...PROPERTY,
+          fields: PROPERTY.fields.map((field) => {
+            const choice = choices[field.key];
+            return choice ? { ...field, kind: "select" as const, ...choice } : field;
+          }),
+        };
   const unreadableAvailability = availability
     .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
     .map((entry) => entry.availability_id);
