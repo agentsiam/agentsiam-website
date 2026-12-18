@@ -472,9 +472,12 @@ export const PROPERTY: RecordSpec = {
   file: `${CRM}/property-pool.csv`,
   sections: [
     {
-      title: "Next step",
-      hint: "Where things stand with this owner, and whether they have accepted the introduction terms.",
-      next: true,
+      // Not a next step. Work moves on a person, so a next action and the contact dates belong
+      // to the owner lead, the renter lead or the partner, never to a house. What is left here
+      // is the standing terms on which this house is let, which are facts about the house and
+      // can differ between two houses of one owner.
+      title: "Letting terms",
+      hint: "The standing terms this house is let on, and whether the owner has accepted them.",
       keys: [
         "status",
         "g2_terms_agreed",
@@ -482,8 +485,6 @@ export const PROPERTY: RecordSpec = {
         "fee_pct_owner",
         "fee_pct_renter",
         "fee_basis",
-        "last_contact_date",
-        "first_contact_date",
       ],
     },
     {
@@ -744,8 +745,10 @@ export const PROPERTY: RecordSpec = {
       },
     },
     { key: "source", label: "Source", kind: "text", hint: "Where it was found. A listing link goes in OTA listings", wide: true },
-    { key: "first_contact_date", label: "First contact", kind: "date" },
-    { key: "last_contact_date", label: "Last contact", kind: "date" },
+    // first_contact_date and last_contact_date are deliberately absent: a pool row no longer
+    // offers them, because when we spoke to someone is a fact about that person. The columns
+    // stay in the CSV, and `addProperty` and the owner-delivery route still stamp them, until
+    // those two writers are moved to the lead and the partner. Nothing is being dropped here.
     { key: "notes", label: "Notes", kind: "textarea", wide: true },
   ],
 };
