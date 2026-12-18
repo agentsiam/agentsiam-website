@@ -35,6 +35,8 @@ console.log("\nthe pool's fixed fields");
   check("run_by refuses a name", !ok({ run_by: "owner, Kritsada" }));
   check("owner_lead_id takes L-0004", ok({ owner_lead_id: "L-0004" }));
   check("owner_lead_id refuses a name", !ok({ owner_lead_id: "Kritsada" }));
+  check("partner_id takes PT-0001", ok({ partner_id: "PT-0001" }));
+  check("partner_id refuses an agency's name", !ok({ partner_id: "Nimman Property" }));
   check("property_type takes villa", ok({ property_type: "villa" }));
   check("property_type refuses free words", !ok({ property_type: "private pool villa, whole house" }));
   check("bedrooms takes 3 and studio", ok({ bedrooms: "3" }) && ok({ bedrooms: "studio" }));
@@ -44,6 +46,23 @@ console.log("\nthe pool's fixed fields");
   check("airbnb_url refuses a Booking.com link", !ok({ airbnb_url: "https://www.booking.com/hotel/th/x.html" }));
   check("booking_url takes a hotel link", ok({ booking_url: "https://www.booking.com/hotel/th/the-nordic-house-pool-villa-chiangmai.html" }));
   check("agoda_url takes an agoda link", ok({ agoda_url: "https://www.agoda.com/some-villa/hotel/chiang-mai-th.html" }));
+
+  // The commission a house carries where its terms are not the standard let. All three blank
+  // is the standard, so every one of them takes a blank and none is filled in by a save.
+  check("the fee shares take a bare percentage", ok({ fee_pct_owner: "5", fee_pct_renter: "10" }));
+  check("a fee share takes a half percent", ok({ fee_pct_owner: "12.5" }));
+  check("a fee share refuses the per-cent sign", !ok({ fee_pct_owner: "5%" }));
+  check("a fee share refuses more than the whole rent", !ok({ fee_pct_renter: "150" }));
+  check("fee_basis takes on_top and inside_rent", ok({ fee_basis: "on_top" }) && ok({ fee_basis: "inside_rent" }));
+  check("fee_basis refuses the words", !ok({ fee_basis: "on top of the rent" }));
+  const blanked = clean(pool, { fee_pct_owner: "", fee_pct_renter: "", fee_basis: "" });
+  check(
+    "all three stay blank, which is the price book's rate",
+    "changes" in blanked &&
+      blanked.changes.fee_pct_owner === "" &&
+      blanked.changes.fee_pct_renter === "" &&
+      blanked.changes.fee_basis === "",
+  );
 }
 
 console.log("\nan owner lead with a contact");

@@ -150,12 +150,14 @@ function idPattern(kind: Kind): RegExp {
 /**
  * Columns phase 1 of the CRM migration added to the files, blank, before anything fills them.
  * Left out of every answer until the phase that fills them, so a blank column is never read as
- * "unassigned". contact_id and owner_contact_id are answered from phase 3a.
+ * "unassigned". contact_id and owner_contact_id are answered from phase 3a, and a pool row's
+ * partner_id from the day the admin could set it: a column a person can fill is one an agent
+ * may read.
  */
 const NOT_YET_LIVE: Record<Kind, readonly string[]> = {
   renter: [],
   owner: ["opportunity_id", "converted_on", "assigned_to"],
-  property: ["partner_id"],
+  property: [],
   contact: [],
 };
 

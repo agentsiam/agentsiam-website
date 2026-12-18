@@ -311,7 +311,15 @@ export function precheckMatches(
       shared(address, place) >= 2 ||
       shared(row.owner_name, ownerNames.get(item.owner_lead_id) ?? "") >= 1
     ) {
-      matches.push({ kind: "property", id: item.property_id, label: `${item.name}, ${item.area}` });
+      // The supplying partner goes first, as a registration match's label writes it: a house
+      // whose pool row names the partner registering it is a different case from one that
+      // names nobody or names somebody else, and the pre-check cannot see that unless it is
+      // shown. A blank partner leaves the label as the house alone rather than a stray comma.
+      matches.push({
+        kind: "property",
+        id: item.property_id,
+        label: [text(item.partner_id), text(item.name), text(item.area)].filter(Boolean).join(", "),
+      });
     }
   }
   for (const lead of owners) {
