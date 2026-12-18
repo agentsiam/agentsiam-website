@@ -73,9 +73,17 @@ export default async function PartnerPage({
       (row) => (row.partner_id ?? "").trim() === partnerId,
     );
   }
-  const shortfall = isNew
-    ? null
-    : acceptanceShortfall({ status: values.status ?? "", agreement_signed_date: values.agreement_signed_date ?? "" });
+  // Only once they have registered something. A partner row is every agent and agency we deal
+  // with, so most of them supply houses and never join the referral programme, and telling one
+  // of those that their partner agreement is unsigned is nagging them about paperwork they will
+  // never sign. A registration is the one signal on today's data that says they are acting in
+  // the programme at all. It is not the real test: that is an active partner-referral Deal,
+  // which nothing can write yet, and this gate goes when that arrives. The registration's own
+  // page keeps the warning whatever happens here, because accepting is decided there.
+  const shortfall =
+    isNew || registrations.length === 0
+      ? null
+      : acceptanceShortfall({ status: values.status ?? "", agreement_signed_date: values.agreement_signed_date ?? "" });
   const activity = isNew ? null : await readActivity(PARTNERS_FILE, partnerId);
 
   return (
