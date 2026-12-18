@@ -19,7 +19,7 @@
  * a fact about what the renter has not said yet, and nothing here fills it in.
  */
 
-import { PETS, SMOKING } from "@/lib/stay-request";
+import { PETS } from "@/lib/stay-request";
 
 /** Keys that name a handle rather than a channel. `contact_channels` (kinds only) is
  * allowed. */
@@ -96,9 +96,9 @@ export type ManualInquiry = Record<string, unknown>;
 /** The counts, which are whole numbers. `budget_amount` is a number too but need not be whole. */
 const COUNT_KEYS = new Set(["nights", "adults", "children", "pets_count"]);
 
-/** Two answers the owner message translates word for word, so a word outside the form's list
+/** An answer the owner message translates word for word, so a word outside the form's list
  * has nothing to be translated to and printed as "undefined". */
-const FIXED_WORDS: Record<string, readonly string[]> = { pets: PETS, smoking: SMOKING };
+const FIXED_WORDS: Record<string, readonly string[]> = { pets: PETS };
 
 /**
  * Why a field of the enquiry has the wrong kind of value, or null. Each field of `BLANK`
@@ -204,7 +204,6 @@ const BLANK: Record<string, unknown> = {
   pets: "",
   pets_count: null,
   pets_species: "",
-  smoking: "",
   notes: "",
   found_via: "",
   consent_to_pass_to_owner: "",

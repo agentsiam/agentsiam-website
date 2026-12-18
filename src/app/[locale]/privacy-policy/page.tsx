@@ -130,7 +130,7 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
             area, the number of bedrooms and the budget you are looking for, the number of
             adults and children and, if you give them, the children&rsquo;s ages, what the
             home must have, who is travelling, whether you will have a vehicle, any pets,
-            whether anyone smokes, how you found us, your message, and the page you sent it
+            how you found us, your message, and the page you sent it
             from. We use it for one purpose: to find you a home that fits and to answer you.
             We also keep a coded fingerprint of your email address, phone or WhatsApp number
             and LINE ID, made with a secret key so that it cannot be turned back into the

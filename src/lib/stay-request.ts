@@ -44,11 +44,6 @@ export type ContactKind = (typeof CONTACT_KINDS)[number];
 export const PETS = ["none", "dog", "cat", "other"] as const;
 export type Pets = (typeof PETS)[number];
 
-/** No "indoors": smoking indoors is never allowed in any house AgentSiam offers (Paul, 02/12/2026),
- * so the form does not offer it as an answer. */
-export const SMOKING = ["no one smokes", "outdoors only"] as const;
-export type Smoking = (typeof SMOKING)[number];
-
 /**
  * What the record accepts as "who is coming". "remote worker" stays accepted because leads
  * already carry it, but the form no longer offers it: a family can work remotely too, so it

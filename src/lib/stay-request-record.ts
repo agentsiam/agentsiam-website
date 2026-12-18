@@ -89,7 +89,6 @@ export function requirementsCell(inquiry: Inquiry): string {
   }
   const petLine = pets(inquiry);
   if (petLine) clauses.push(petLine);
-  if (inquiry.smoking) clauses.push(`Smoking: ${inquiry.smoking}`);
   clauses.push(`Answer in ${languageName(inquiry.reply_language)}`);
   clauses.push(
     `Consent to pass this to a property owner or their co-host: ${inquiry.consent_to_pass_to_owner}`,
@@ -207,7 +206,6 @@ export function notificationRows(
   rows.push(["Who is coming", inquiry.party || "not given"]);
   rows.push(["Vehicle", inquiry.vehicle || "not given"]);
   rows.push(["Pets", pets(inquiry) || "not given"]);
-  rows.push(["Smoking", inquiry.smoking || "not given"]);
   rows.push(["How they found us", inquiry.found_via]);
   rows.push(["Sent from page", inquiry.from_page]);
   rows.push(["Wrote in", inquiry.wrote_in]);

@@ -22,7 +22,6 @@ import {
   MUST_HAVES,
   PARTY,
   PETS,
-  SMOKING,
   YES_NO,
   nightsBetween,
   type RoutingCase,
@@ -110,8 +109,8 @@ function choice<T extends string>(value: unknown, allowed: readonly T[], fallbac
 /**
  * A fixed choice that is allowed to be unanswered, and is unanswered by default.
  *
- * The four questions behind the form's disclosure, who is coming, a vehicle, pets and
- * smoking, are selected rather than typed, and most renters never open that block. A
+ * The three questions behind the form's disclosure, who is coming, a vehicle and pets,
+ * are selected rather than typed, and most renters never open that block. A
  * fallback of "a couple" or "no pets" would write an answer nobody gave into a lead row
  * somebody then sources a property against, so blank stays blank.
  */
@@ -325,7 +324,6 @@ export async function POST(request: Request) {
     pets,
     pets_count: pets === "" || pets === "none" ? null : petsCount,
     pets_species: pets === "other" ? withoutHandles(clean(body.petsSpecies, "petsSpecies")) : "",
-    smoking: optionalChoice(body.smoking, SMOKING),
     notes: withoutHandles(message),
     found_via: withoutHandles(foundVia),
     consent_to_pass_to_owner: body.consentOwner === true || body.consentOwner === "yes" ? "yes" : "no",
