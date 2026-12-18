@@ -478,9 +478,12 @@ export const PROPERTY: RecordSpec = {
   file: `${CRM}/property-pool.csv`,
   sections: [
     {
-      title: "Next step",
-      hint: "Where things stand with this owner, and whether they have accepted the introduction terms.",
-      next: true,
+      // Not a next step. Work moves on a person, so a next action and the contact dates belong
+      // to the owner lead, the renter lead or the partner, never to a house. What is left here
+      // is the standing terms on which this house is let, which are facts about the house and
+      // can differ between two houses of one owner.
+      title: "Letting terms",
+      hint: "The standing terms this house is let on, and whether the owner has accepted them.",
       keys: [
         "status",
         "g2_terms_agreed",
