@@ -644,8 +644,10 @@ export type PoolProperty = {
   offered_to: string;
   status: string;
   notes: string;
-  /** The owner's Contact and the agency running the house, from the CRM migration. Optional
-   * for the same reason as the owner lead's new columns. */
+  /** The owner's Contact and the partner who brought the house to us. Optional for the same
+   * reason as the owner lead's new columns. A referral attaches to the property rather than
+   * to the owner (Paul, 17/12/2026), so the partner who supplied a house is named on the pool
+   * row, and the registration pre-check reads it from here. */
   owner_contact_id?: string;
   partner_id?: string;
 };

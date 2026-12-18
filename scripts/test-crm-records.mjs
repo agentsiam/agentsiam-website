@@ -35,6 +35,8 @@ console.log("\nthe pool's fixed fields");
   check("run_by refuses a name", !ok({ run_by: "owner, Kritsada" }));
   check("owner_lead_id takes L-0004", ok({ owner_lead_id: "L-0004" }));
   check("owner_lead_id refuses a name", !ok({ owner_lead_id: "Kritsada" }));
+  check("partner_id takes PT-0001", ok({ partner_id: "PT-0001" }));
+  check("partner_id refuses an agency's name", !ok({ partner_id: "Nimman Property" }));
   check("property_type takes villa", ok({ property_type: "villa" }));
   check("property_type refuses free words", !ok({ property_type: "private pool villa, whole house" }));
   check("bedrooms takes 3 and studio", ok({ bedrooms: "3" }) && ok({ bedrooms: "studio" }));

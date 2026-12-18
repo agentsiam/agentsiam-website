@@ -476,7 +476,17 @@ export const PROPERTY: RecordSpec = {
     {
       title: "Owner and contact",
       hint: "Who runs it and the handles found on the listing. A linked owner's own details are on their contact.",
-      keys: ["property_id", "name", "owner_property_name", "run_by", "owner_lead_id", "contact_channel", "contact_handle", "line_id"],
+      keys: [
+        "property_id",
+        "name",
+        "owner_property_name",
+        "run_by",
+        "owner_lead_id",
+        "partner_id",
+        "contact_channel",
+        "contact_handle",
+        "line_id",
+      ],
     },
     {
       title: "The house",
@@ -507,6 +517,7 @@ export const PROPERTY: RecordSpec = {
   filters: [
     { key: "area_key", label: "Area" },
     { key: "bedrooms", label: "Beds" },
+    { key: "partner_id", label: "Partner" },
   ],
   fields: [
     { key: "property_id", label: "Property ID", kind: "text", readOnly: true },
@@ -539,6 +550,16 @@ export const PROPERTY: RecordSpec = {
       pattern: {
         source: "L-\\d{4,}",
         says: "It is an owner lead's ID, such as L-0004, chosen from Owner leads.",
+      },
+    },
+    {
+      key: "partner_id",
+      label: "Partner",
+      kind: "text",
+      hint: "The partner who brought this house to us, from Partners. Blank where none did",
+      pattern: {
+        source: "PT-\\d{4,}",
+        says: "It is a partner's ID, such as PT-0001, chosen from Partners.",
       },
     },
     {
