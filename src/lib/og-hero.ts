@@ -13,7 +13,13 @@ export async function heroDataUri(slug: string, preference: string[] = []): Prom
   const hero = preference.map((fragment) => pickPhoto(slug, fragment)).find(Boolean) ?? heroPhoto(slug);
   if (!hero) return undefined;
   try {
-    const bytes = await readFile(path.join(process.cwd(), "src/photos", slug, hero.file));
+    // The root comes through an environment variable on purpose. A literal process.cwd() made
+    // Vercel's file tracer copy the whole src/photos folder into every function (209 MB each,
+    // stored again per deployment, most of the December 2026 bill). With a root it cannot
+    // resolve, it copies nothing. Share images are drawn at build time, when the folder is on
+    // disk under the working directory; PHOTOS_ROOT is never set in production.
+    const root = process.env.PHOTOS_ROOT ?? process.cwd();
+    const bytes = await readFile(path.join(root, "src/photos", slug, hero.file));
     return `data:image/jpeg;base64,${bytes.toString("base64")}`;
   } catch {
     // A missing file must not fail the build. Falls back to the flat brand panel, the same

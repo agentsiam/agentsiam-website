@@ -27,17 +27,6 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
-  // Keeps src/photos (about 430 MB of originals) out of every Vercel Function. og-hero.ts reads
-  // a photo with readFile(process.cwd() + "src/photos/..."), and that open-ended path made the
-  // tracer copy the whole folder into each of the ~360 functions: 197 MB apiece, stored again
-  // for every retained deployment, which was most of the Vercel bill in December 2026. The
-  // pages use the photos through static imports, which become static assets and are untouched
-  // by this. The share images are drawn at build time, when the folder is on disk; a share
-  // image drawn at runtime finds no file and falls back to the brand panel, as og-hero.ts
-  // already handles.
-  outputFileTracingExcludes: {
-    "/**": ["./src/photos/**/*"],
-  },
   async headers() {
     return [
       { source: "/admin", headers: NEVER_FRAMED },
