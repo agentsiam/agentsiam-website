@@ -281,7 +281,7 @@ runs is a copy review across all three languages, per R9.
 
 # CLAUDE core rules
 
-Version 3.14. This line is bumped on every edit to this file, no exceptions, and it travels inside
+Version 3.15. This line is bumped on every edit to this file, no exceptions, and it travels inside
 every pasted block, so any repo's copy says which core it came from. Byte-identity against the
 canonical file is verified by diffing the pasted block against
 `/Users/paulb/Documents/LTD OS/_standards/CLAUDE-core.md` directly; no hash is needed.
@@ -292,7 +292,7 @@ one repo's files, people or product is a repo rule: it goes in that repo's secti
 never in here. `_standards/sync-core.sh` does every sync, and each repo's pre-commit hook rejects a
 block that matches no committed core version.
 
-Rule IDs are stable, currently C1 to C50. A new rule takes the next free number and sits in the
+Rule IDs are stable, currently C1 to C51. A new rule takes the next free number and sits in the
 section it belongs to, so numbers are unique but not strictly ordered within a section. A retired
 rule keeps its number and is marked RETIRED. Numbers are never reused. Repo-specific rules are
 numbered R1 upward in the repo's own file and never collide with these.
@@ -555,6 +555,17 @@ that is a copy of a live source says so and is temporary: deleted once used, rep
 that regenerates it. Nothing references a file that might be deleted. Work that was acted on is
 kept, and superseded deliverables are archived rather than binned: the target is intermediates, not
 history.
+
+**C51. No session creates hosting, and deploys go through git.** A session never creates, links or
+deploys a Vercel project: no `vercel deploy`, no bare `vercel`, no `--prod`, no `vercel link`, no
+`vercel project add`, and no script that runs them. A change reaches the existing project by a git
+push. A test runs as a branch preview of that project, on a branch name the repo actually builds,
+and a preview may read and write live data. The one exception is a deploy script a repo names in its
+own R rule, which publishes into one existing project and runs only on Paul's yes. A new project,
+account or hosted service is Paul's to create. Anything temporary a session puts on hosting is
+removed before the session ends and listed in the hand-over, because a forgotten copy keeps running
+its scheduled jobs and keeps billing. Each repo's `.claude/settings.json` blocks these commands as a
+backstop; what the block misses is still forbidden.
 
 **C35. Live state never lives in the rules file.** Open decisions, known deviations, current status
 and struck-through resolved items belong in the repo's live record, which the rules file points at.
