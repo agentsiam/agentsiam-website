@@ -269,6 +269,15 @@ owns the procedure and the provenance; do not restate them here.
   offset. Anything that reads it on the client has to receive it as a prop, because
   `whatsapp-cta.tsx` is a client component and the value belongs on the server side of the
   boundary.
+- **Vercel packaged the repo's own `.git` into every function, 199 MB each.** Found 19/12/2026:
+  175 MB of each bundle was `.git/objects/pack`, and with every preview kept a week it was most
+  of the AgentSiam Vercel bill. Cause: file paths built from `process.cwd()` or an empty env var
+  (`og-hero.ts`, the CRM, cleaning and reviews stores) make Turbopack trace the whole project.
+  Fix, in `next.config.ts` and those files: `outputFileTracingExcludes` drops `src/photos` and
+  `.git`, and `/* turbopackIgnore: true */` marks those paths. Keep both. After touching file
+  reads or `next.config.ts`, check one deployment's Resources tab: functions stay near 12 MB. If
+  they jump, add `VERCEL_ANALYZE_BUILD_OUTPUT=1` for Preview only, push a test branch, read the
+  largest files in the build log, then delete the variable.
 
 ## 8. Cadence
 
