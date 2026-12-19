@@ -27,6 +27,16 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  // Keeps the photo originals (src/photos, about 166 MB in git) out of every Vercel Function.
+  // The photo manifest imports every photo, and the tracer was copying the originals into all
+  // 363 functions: 197 MB each, stored again for every retained deployment, which was most of
+  // the Vercel bill in December 2026. Pages serve the photos as static assets, untouched by
+  // this. Paired with the turbopackIgnore comments in og-hero.ts and the three stores; without
+  // them a whole-project trace brings the photos back in. Check after a change: every function
+  // under a deployment's Resources tab should stay near 30 MB.
+  outputFileTracingExcludes: {
+    "/**": ["./src/photos/**/*"],
+  },
   async headers() {
     return [
       { source: "/admin", headers: NEVER_FRAMED },

@@ -245,7 +245,7 @@ type LocalState = Record<string, LocalEntry>;
 /** The state file sits beside the documents file it belongs to, so one variable names
  * both and a fixture directory can be thrown away in one move. */
 function localStatePath(): string {
-  return join(dirname(LOCAL), `${basename(LOCAL, ".json")}.state.json`);
+  return join(/* turbopackIgnore: true */ dirname(LOCAL), `${basename(LOCAL, ".json")}.state.json`);
 }
 
 /**
@@ -318,7 +318,7 @@ async function writeLocalState(state: LocalState): Promise<void> {
 async function localDocument(person: string): Promise<unknown | null> {
   let raw: string;
   try {
-    raw = await readFile(LOCAL, "utf8");
+    raw = await readFile(/* turbopackIgnore: true */ LOCAL, "utf8");
   } catch {
     throw new CleaningStoreError(
       `CLEANING_LOCAL_PATH points at ${LOCAL}, which cannot be read. It should be the file ` +
@@ -342,7 +342,7 @@ async function localDocument(person: string): Promise<unknown | null> {
 
 async function localPeople(): Promise<string[]> {
   try {
-    const raw = await readFile(LOCAL, "utf8");
+    const raw = await readFile(/* turbopackIgnore: true */ LOCAL, "utf8");
     const parsed = JSON.parse(raw) as { people?: Record<string, unknown> };
     return Object.keys(parsed.people ?? {});
   } catch {

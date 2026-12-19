@@ -47,7 +47,7 @@ async function readAll(): Promise<GuestReview[]> {
       return ((await response.json()) as GuestReviewFile).reviews ?? [];
     }
     if (LOCAL) {
-      const text = await readFile(resolve(join(LOCAL, FILE)), "utf8");
+      const text = await readFile(resolve(/* turbopackIgnore: true */ join(LOCAL, FILE)), "utf8");
       return (JSON.parse(text) as GuestReviewFile).reviews ?? [];
     }
     console.warn("[guest-reviews] The document store is not configured, so no reviews are shown.");

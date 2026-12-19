@@ -206,7 +206,7 @@ function requireStore(): StoreMode {
 type Stored = { text: string; sha: string | null };
 
 function localPath(path: string): string {
-  const root = resolve(LOCAL);
+  const root = resolve(/* turbopackIgnore: true */ LOCAL);
   const full = resolve(join(root, path));
   // Belt and braces behind LEAD_ID: a path that escapes the checkout is a bug, not a file.
   if (full !== root && !full.startsWith(`${root}/`)) {
@@ -2230,7 +2230,7 @@ export async function readActivity(
       return { entries: entries.sort(newestFirst), problem: null, more: reads.some((read) => read.more) };
     }
     if (mode === "local") {
-      const root = resolve(LOCAL);
+      const root = resolve(/* turbopackIgnore: true */ LOCAL);
       if (!existsSync(join(root, ".git"))) {
         return {
           entries: [],
