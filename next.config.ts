@@ -34,8 +34,13 @@ const nextConfig: NextConfig = {
   // this. Paired with the turbopackIgnore comments in og-hero.ts and the three stores; without
   // them a whole-project trace brings the photos back in. Check after a change: every function
   // under a deployment's Resources tab should stay near 30 MB.
+  //
+  // .git is excluded too. The CRM store's history reader looks for a git checkout beside the
+  // document store, and the tracer answered by copying this repo's own .git (175 MB of pack
+  // files) into every function. Measured with VERCEL_ANALYZE_BUILD_OUTPUT on 19/12/2026: each
+  // function was 199 MB, of which .git/objects/pack was 175.65 MB.
   outputFileTracingExcludes: {
-    "/**": ["./src/photos/**/*"],
+    "/**": ["./src/photos/**/*", "./.git/**/*"],
   },
   async headers() {
     return [
