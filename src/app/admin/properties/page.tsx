@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
@@ -17,6 +18,15 @@ import type { PoolProperty } from "@/lib/admin/types";
  */
 
 export const dynamic = "force-dynamic";
+
+/** The query parameter that brings eliminated houses back into the list. */
+const ELIMINATED_PARAM = "eliminated";
+
+/** A house ruled out for good: its status starts with "eliminated". The row stays in the file,
+ * because renter leads and shortlists point at it, but the list leaves it out unless asked. */
+function isEliminated(row: Record<string, string>): boolean {
+  return (row.status ?? "").trim().toLowerCase().startsWith("eliminated");
+}
 
 /** Long text in a cell, held to two lines with the whole of it on hover and on the house page. */
 function Clamp({ text }: { text: string }) {
@@ -40,6 +50,7 @@ export default async function PropertiesPage({
     const value = params[key];
     if (typeof value === "string" && value) active[key] = value;
   }
+  const showEliminated = params[ELIMINATED_PARAM] === "show";
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
@@ -55,10 +66,31 @@ export default async function PropertiesPage({
     );
   }
 
+  const all = properties as unknown as Record<string, string>[];
+  const eliminated = all.filter(isEliminated).length;
+  const rows = showEliminated ? all : all.filter((row) => !isEliminated(row));
+  const keep: Record<string, string> = showEliminated ? { [ELIMINATED_PARAM]: "show" } : {};
+  const switchQuery = new URLSearchParams(active);
+  if (!showEliminated) switchQuery.set(ELIMINATED_PARAM, "show");
+
   return (
     <RecordList
       spec={PROPERTY}
-      rows={properties as unknown as Record<string, string>[]}
+      rows={rows}
+      total={all.length}
+      keep={keep}
+      tabs={
+        eliminated > 0 ? (
+          <p className="mt-3 text-xs text-muted">
+            {showEliminated
+              ? `Showing the ${eliminated} eliminated ${eliminated === 1 ? "house" : "houses"}. `
+              : `${eliminated} eliminated ${eliminated === 1 ? "house is" : "houses are"} hidden. `}
+            <Link href={`?${switchQuery.toString()}`} className="font-semibold text-primary hover:underline">
+              {showEliminated ? "Hide eliminated" : "Show eliminated"}
+            </Link>
+          </p>
+        ) : null
+      }
       pathFor={adminPropertyPath}
       active={active}
       blurb="Kept after a lead closes, so the next renter lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."
