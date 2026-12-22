@@ -1589,7 +1589,6 @@ export const zh: Dictionary = {
   cncaPriceNote: "电费、水费和网费由租客支付。",
   cncaFaqPetsA: "这套公寓不允许携带宠物。",
   cncaFaqExactA: "卧室、卫浴和面积均为房东代理给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
-  plusCommission10: "另加 10% 佣金",
   nearWatSriSuphan: "Wat Sri Suphan 银庙",
   twoQueenBeds: "2 张大床",
   cncaFaqGuestsA: "4 人，两间卧室各配一张大床。",
