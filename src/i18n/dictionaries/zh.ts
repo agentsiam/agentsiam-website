@@ -712,7 +712,7 @@ export const zh: Dictionary = {
 
   // -- contact form states -------------------------------------------------
   ctSentTitle: "已收到。",
-  ctSentBody: "我们会认真阅读，而不是发一封自动回复。若事情紧急，请写信至",
+  ctSentBody: "我们会查看您提交的信息并与您联系，通常当天回复，最迟不超过两个工作日。若事情紧急，请写信至",
   ctErrorGeneric: "我们这边出了问题。请发邮件至 {email}。",
   ctErrorNetwork: "无法连接服务器。请检查网络后重试，或发邮件至 {email}。",
   ctCondoNote: "发布公寓短租信息前，我们会核实您是否已取得公寓管理方的书面许可。",

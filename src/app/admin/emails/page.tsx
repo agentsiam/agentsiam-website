@@ -11,7 +11,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 
 /**
  * The emails the site can send by itself, as they will look, with a test send to our own
- * mailbox and the sends that did not go. Nothing on this screen reaches a customer.
+ * mailbox and the sends that did not go. No button on this screen reaches a customer.
  */
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,7 @@ export default async function EmailsAdminPage({
         Automatic emails
       </h1>
       <p className="mt-2 text-sm text-muted">
-        How each one looks on a phone. None of them goes to a customer yet.
+        How each one looks on a phone. The first two go out by themselves when somebody sends a form and gives an email address, at most one a day to each address.
       </p>
 
       <nav aria-label="Language" className="mt-5 flex gap-2 text-sm">

@@ -826,7 +826,7 @@ export const en = {
   // -- contact form states -------------------------------------------------
   // The success and error states were hardcoded English on the owner conversion point: a Thai owner who submitted successfully was answered with "Got it."
   ctSentTitle: "Got it.",
-  ctSentBody: "We will read this properly rather than send you an autoresponder sequence. If it is urgent, write to",
+  ctSentBody: "Our team will go through the details and get back to you, usually the same day and within two working days at the latest. If it is urgent, write to",
   // {email} is interpolated so the address stays in one place and renders as a mailto link, not as plain text a phone user has to transcribe.
   ctErrorGeneric: "Something went wrong at our end. Please email {email}.",
   ctErrorNetwork: "We could not reach the server. Check your connection and try again, or email {email}.",
