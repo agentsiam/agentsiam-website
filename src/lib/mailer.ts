@@ -2,21 +2,12 @@ import nodemailer, { type Transporter } from "nodemailer";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 /**
- * One way out for every email the site sends, server side only.
+ * The way out for the team's notifications and the booking emails, server side only. The
+ * emails the site sends by itself from `hi@agentsiam.com` go through `src/lib/email/send.ts`.
  *
- * There are two transports because the domain forced it. `agentsiam.com` is registered at
- * Wix, Wix does not permit nameserver changes, and Resend needs an MX record on a `send`
- * subdomain that the Wix DNS editor cannot create -- so Resend cannot verify this domain
- * while it stays where it is. Zoho already holds the mailboxes and its SPF already
- * authorises it, so SMTP works today with no DNS change at all. See DNS-EMAIL-RUNBOOK.md.
- *
- * Both transports live here so that swapping is a config change rather than a code change:
- * set the SMTP variables and mail goes via Zoho, set RESEND_API_KEY instead and it goes via
- * Resend. If the domain is ever transferred and Resend verified, nothing in this file or
- * its callers needs editing -- drop the SMTP variables and Resend takes over.
- *
- * SMTP wins when both are set, on the grounds that whoever configured the more specific
- * thing meant it.
+ * Zoho over SMTP carries these, and wins when both transports are set, which they are in
+ * production: RESEND_API_KEY is there for the automatic emails. Without the SMTP variables
+ * these go through Resend too. See DNS-EMAIL-RUNBOOK.md.
  */
 
 const SMTP_HOST = process.env.SMTP_HOST ?? "";

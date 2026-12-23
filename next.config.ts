@@ -73,6 +73,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "private, no-store" }],
       },
       {
+        // The pictures and fonts a sent email loads. A mail app fetches a font from another
+        // origin, and drops it without this header.
+        source: "/email/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
         // A service worker a browser holds for a day is a day of the app not updating.
         source: "/cleaning-sw.js",
         headers: [
