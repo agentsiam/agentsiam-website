@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getDictionary } from "@/i18n";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { lineIdAsWritten, withoutHandles } from "@/lib/admin/contact-keys";
@@ -7,6 +7,7 @@ import { addLeadFromRequestForm, readLeads, readRecentInquiries, writeInquiry } 
 import type { Inquiry, Lead } from "@/lib/admin/types";
 import { today } from "@/lib/admin/types";
 import { AREAS } from "@/lib/areas";
+import { acknowledge } from "@/lib/email/acknowledge";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
 import { PROPERTIES, propertyByKey, unitKey } from "@/lib/property";
 import { callerIp, rateLimit } from "@/lib/rate-limit";
@@ -428,6 +429,12 @@ export async function POST(request: Request) {
     console.error(
       `[stay-request] ${inquiry.lead_id} is recorded but no notification was sent`,
     );
+  }
+
+  // Only for a lead that is in the CRM, in the language they asked to be answered in, and after
+  // the answer has gone: the page neither waits for it nor hears that it failed.
+  if (inquiry.lead_id && emailOk) {
+    after(() => acknowledge({ reader: "renter", locale: replyLanguage, email: reachable.email }));
   }
 
   return NextResponse.json({ ok: true });

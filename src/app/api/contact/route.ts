@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { contactHandleKeys, contactsSharingHandle, handleKeys, leadHandleKeys, lineIdAsWritten, lineIdKey } from "@/lib/admin/contact-keys";
 import {
   addOwnerLeadFromForm,
@@ -15,6 +15,7 @@ import { isClosed, isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/rea
 import { today } from "@/lib/admin/types";
 import { ATTRIBUTION_MAX } from "@/lib/attribution";
 import { cleanOwnerDetails, detailRows, entryAskOf, unitsCell } from "@/lib/owner-enquiry";
+import { acknowledge } from "@/lib/email/acknowledge";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
 import { callerIp, rateLimit } from "@/lib/rate-limit";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
@@ -443,6 +444,10 @@ export async function POST(request: Request) {
     }
     console.error(`[contact] ${leadId} is recorded but no notification was sent`);
   }
+
+  // Only for a lead that is in the CRM, and after the answer has gone: the page neither waits
+  // for it nor hears that it failed.
+  if (leadId && emailOk) after(() => acknowledge({ reader: "owner", locale: wroteIn, email }));
 
   return NextResponse.json({ ok: true });
 }

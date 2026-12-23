@@ -11,6 +11,7 @@
 
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import type { RenderedEmail } from "./render";
+import { redis } from "./store";
 
 export const AUTOMATIC_FROM = `${SITE_NAME} <${CONTACT_EMAIL}>`;
 
@@ -73,30 +74,14 @@ export async function sendAutomatic({ kind, to, email, idempotencyKey }: Automat
 
 // The record of what did not go, in the same Upstash store as the conversations.
 
-const STORE_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const STORE_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-
 const REFUSED = "email:refused";
 const KEEP = 200;
 const KEEP_SECONDS = 60 * 60 * 24 * 30;
 
 export type RefusedSend = { kind: AutomaticKind; reason: string; ts: number };
 
-async function redis<T>(command: (string | number)[]): Promise<T> {
-  if (!STORE_URL || !STORE_TOKEN) throw new Error("The store is not configured on this deployment.");
-  const response = await fetch(STORE_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${STORE_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  const json = (await response.json()) as { result?: T; error?: string };
-  if (!response.ok || json.error) throw new Error(`redis ${command[0]}: ${json.error ?? response.status}`);
-  return json.result as T;
-}
-
 /** Logged and kept for 30 days, without the address it was for: Resend's reason can quote one. */
-async function refused(kind: AutomaticKind, why: string): Promise<SendResult> {
+export async function recordRefused(kind: AutomaticKind, why: string): Promise<string> {
   const reason = why.replace(/[^\s@<>"']+@[^\s@<>"']+/g, "[address]");
   console.error(`[email] ${kind} not sent:`, reason);
   try {
@@ -107,7 +92,11 @@ async function refused(kind: AutomaticKind, why: string): Promise<SendResult> {
   } catch (error) {
     console.error("[email] the refused send could not be recorded", error);
   }
-  return { ok: false, reason };
+  return reason;
+}
+
+async function refused(kind: AutomaticKind, why: string): Promise<SendResult> {
+  return { ok: false, reason: await recordRefused(kind, why) };
 }
 
 /** Sends that did not go in the last 30 days, newest first. Throws when the store cannot be read. */

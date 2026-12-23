@@ -200,6 +200,7 @@ through Zoho. `src/lib/email/` holds them:
 | `template.ts` | The design system's Email component, byte for byte. Changed there, then copied in with its new hash |
 | `render.ts` | Fills it, per reader and language, and writes the plain-text version from the same words |
 | `acknowledgement.ts` | The words for a form that arrived, in three languages, written from the Thai |
+| `acknowledge.ts` | When the acknowledgement goes, and to whom |
 | `send.ts` | The Resend call, and the 30-day record of any send it refused |
 | `samples.ts` | One email per head, for the preview and the test |
 
@@ -208,10 +209,16 @@ what Resend refused. It is in the admin's Find box, not in its menu. `npm run te
 the template, the words and the sending, and sends nothing. The pictures and fonts are in
 `public/email/`: an email already sent keeps loading them, so none is ever renamed or removed.
 
-**Nothing sends to a customer yet.** The acknowledgement is written and not connected to the forms.
-A bounce after Resend has accepted an email is not recorded here either: that needs a Resend
-webhook. Both are later steps of
-`agentsiam-consulting/as-work/2026-12-23-catch-every-enquiry/build-brief.md`.
+**One email goes to a customer by itself: the acknowledgement.** `/api/contact` and
+`/api/stay-request` send it once the lead is in the CRM and only when the person gave an email
+address, the owner form in the language of the page and the renter form in the language they asked
+to be answered in. One address gets at most one in 24 hours, and all together at most 50 go in a
+day. It writes nothing to the lead and is not our first reply. When the store does not answer, or
+Resend refuses, the person sees the same page as always and the team's own notification still
+goes. A preview never sends one, because it has no key.
+
+A bounce after Resend has accepted an email is not recorded: that needs a Resend webhook, a later
+step of `agentsiam-consulting/as-work/2026-12-23-catch-every-enquiry/build-brief.md`.
 
 ## Booking
 

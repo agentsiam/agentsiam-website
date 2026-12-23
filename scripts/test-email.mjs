@@ -11,17 +11,31 @@ process.env.KV_REST_API_URL = "https://store.invalid";
 process.env.KV_REST_API_TOKEN = "test-token";
 delete process.env.NEXT_PUBLIC_SITE_URL;
 
-const { load, done } = compile("email", ["src/lib/email/samples.ts", "src/lib/email/send.ts"], { images: true });
+const { load, done } = compile("email", ["src/lib/email/samples.ts", "src/lib/email/acknowledge.ts", "src/i18n/index.ts"], { images: true });
 const { check, failures } = checker();
 
 let resend = () => ({ status: 200, body: { id: "sent-1" } });
 const sent = [];
 const kept = [];
+const keys = new Map();
+let storeDown = false;
 globalThis.fetch = async (url, init) => {
   const body = JSON.parse(init.body);
   if (String(url).startsWith("https://store.invalid")) {
-    if (body[0] === "LPUSH") kept.unshift(body[2]);
-    return Response.json({ result: body[0] === "LRANGE" ? kept : 1 });
+    if (storeDown) throw new Error("store down");
+    const [command, key, value] = body;
+    if (command === "LPUSH") kept.unshift(value);
+    if (command === "SET") {
+      if (keys.has(key)) return Response.json({ result: null });
+      keys.set(key, value);
+      return Response.json({ result: "OK" });
+    }
+    if (command === "DEL") keys.delete(key);
+    if (command === "INCR") {
+      keys.set(key, (keys.get(key) ?? 0) + 1);
+      return Response.json({ result: keys.get(key) });
+    }
+    return Response.json({ result: command === "LRANGE" ? kept : 1 });
   }
   sent.push({ url: String(url), headers: init.headers, body });
   const answer = resend();
@@ -96,6 +110,33 @@ try {
   const list = await readRefused();
   check("both are recorded, newest first", list.length === 2 && list[0].kind === "morning-list" && list[1].kind === "acknowledgement");
   check("without the address", !JSON.stringify(list).includes("someone@"));
+
+  console.log("acknowledging a form");
+  const { acknowledge, DAILY_MAX } = load("lib/email/acknowledge.js");
+  const { getDictionary } = load("i18n/index.js");
+  resend = () => ({ status: 200, body: { id: "ack" } });
+  const goes = async (input) => {
+    const before = sent.length;
+    await acknowledge(input);
+    return sent.slice(before);
+  };
+  const first = await goes({ reader: "renter", locale: "th", email: "Renter@Example.com" });
+  check("goes once, to them, in their language", first.length === 1 && first[0].body.to[0] === "Renter@Example.com" && first[0].body.subject === acknowledgement("renter", "th").headingMarked);
+  check("not again within a day, however the address is typed or whichever form", (await goes({ reader: "owner", locale: "en", email: " renter@example.com" })).length === 0);
+  check("a language that is not ours is answered in English", (await goes({ reader: "owner", locale: "de", email: "o@example.com" }))[0].body.subject === "We've received your message");
+  check("the address is not in the store", ![...keys.keys()].some((k) => /@|example/.test(k)));
+  resend = () => ({ status: 500, body: { message: "down" } });
+  await goes({ reader: "owner", locale: "en", email: "retry@example.com" });
+  resend = () => ({ status: 200, body: { id: "ack" } });
+  const again = await goes({ reader: "owner", locale: "en", email: "retry@example.com" });
+  check("one that did not go can go with the next form, under the same key", again.length === 1 && again[0].headers["Idempotency-Key"] === sent.at(-2).headers["Idempotency-Key"]);
+  storeDown = true;
+  check("nothing goes when the store does not answer", (await goes({ reader: "owner", locale: "en", email: "x@example.com" })).length === 0);
+  storeDown = false;
+  let total = 0;
+  for (let i = 0; i < DAILY_MAX + 5; i += 1) total += (await goes({ reader: "renter", locale: "en", email: `n${i}@example.com` })).length;
+  check("stops at the daily limit, and says so", total < DAILY_MAX && (await readRefused())[0].reason.includes("forms in one day"));
+  check("the owner form's own page no longer says we send no automatic reply", ["en", "th", "zh"].every((l) => !/autoresponder|ระบบอัตโนมัติ|自动回复/.test(getDictionary(l).ctSentBody)));
 } finally {
   done();
 }
