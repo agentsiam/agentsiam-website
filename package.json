@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/check-cron.mjs && npm run photos",
     "build": "next build",
+    "postbuild": "node scripts/check-function-size.mjs",
     "start": "next start",
     "lint": "eslint",
     "guide": "node scripts/build-guide.mjs",
