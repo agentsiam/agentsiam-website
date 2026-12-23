@@ -5,14 +5,10 @@ WHOIS, not assumed. Re-check before acting if much time has passed.
 
 ---
 
-## ⚠️ Do this first, whatever else you decide
+## Renewal
 
-**`agentsiam.com` expires 23 September 2026.** Registered 23 Sep 2025 on a one-year term.
-If it lapses the website, the Zoho mail and the booking flow all stop at once. Renew it,
-and turn on auto-renew.
-
-The expiry is also the natural decision point for everything below, because a domain
-transfer adds a year — see Path 2.
+`agentsiam.com` renews at Wix on **23/09/2027**, read off the Wix domains page on 23/12/2026. If it
+lapses the website, the mailboxes and the booking flow all stop at once.
 
 ---
 
@@ -26,7 +22,7 @@ transfer adds a year — see Path 2.
 | Mail | **Zoho EU** (`mx.zoho.eu`) |
 | SPF | `v=spf1 include:zohomail.eu ~all` |
 | DKIM | **present**, selector `zmail._domainkey` (corrected 24/08/2026) |
-| DMARC | **none** |
+| DMARC | `v=DMARC1; p=none;`, monitoring only |
 | Locks | `clientTransferProhibited`, `clientUpdateProhibited` |
 
 > **The September registrar transfer did not happen.** Checked 31/10/2026: `agentsiam.com`
@@ -43,9 +39,26 @@ transfer adds a year — see Path 2.
 Note the SPF include is `zohomail.eu`, **not** `zoho.com`. Zoho's EU tenant. Getting this
 wrong breaks all outbound mail, so copy it exactly.
 
-### The complete zone — 12 records
+### Resend, verified 23/12/2026 with the domain still at Wix
 
-Everything that exists today. Needed if you ever recreate the zone elsewhere.
+Resend now asks for CNAME records and no `MX` on a subdomain, so Wix accepts them. Four records
+were added and none was changed. Any rebuilt zone has to carry them:
+
+| Type | Name | Value |
+|---|---|---|
+| TXT | `resend._domainkey` | the key shown in Resend, **copy live, do not transcribe** |
+| CNAME | `send` | `send.forge.rmta.net` |
+| CNAME | `rsend` | `rsend-euw1.forge.rmta.net` |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` |
+
+The account is AgentSiam's own, signed in with the `agentsiam` GitHub. It sends the emails the
+site sends by itself, from `hi@agentsiam.com` (README, "Automatic emails"). The team's
+notifications stay on Zoho. Receiving is off in Resend, and has to stay off: the `MX` records are
+Zoho's.
+
+### The zone before Resend: 12 records
+
+Needed, with the four above, if you ever recreate the zone elsewhere.
 
 > **Corrected twice on 24/08/2026. This table said 9 records and there are 12.** Missing were
 > `property.agentsiam.com`, `www.property.agentsiam.com` and, most importantly, the **DKIM
@@ -102,8 +115,8 @@ Wix domain."* It is not self-service and support cannot do it either. The only r
 external DNS is transferring the domain away.
 
 Wix's DNS editor **does** allow A, CNAME, TXT and root MX. What it does not allow is
-**MX on a subdomain** — and that is precisely what Resend requires (`MX` on `send`). Hence
-Resend's rejection.
+**MX on a subdomain**, which Resend used to require. It no longer does: see "Resend, verified
+23/12/2026" above.
 
 ### What this does *not* block
 
@@ -180,6 +193,9 @@ Settings, confirmed for the EU tenant:
 
 ## Path 2 — Transfer the domain, then Cloudflare DNS, then Resend.
 
+> **Resend no longer needs this.** It was verified at Wix on 23/12/2026. What is left here is only
+> about moving the registrar, and the Resend records in step 6 are the old ones.
+
 Best if you want a proper email setup and full DNS control. Also the moment to fix the
 missing DMARC. DKIM already exists on `zmail._domainkey` and must be carried over, not
 recreated.
@@ -240,21 +256,8 @@ Both are deliverability gaps that put booking confirmations in spam folders.
   DKIM record, which was checked only at the apex. It is a subdomain TXT and a plain apex
   query cannot see it. **It must be carried into any new zone**, and the key is long enough
   that transcribing it by hand is how it gets broken: copy the live value.
-- **No DMARC.** Start in monitor mode and tighten later:
+- **DMARC is in monitor mode**, without a reporting address. To receive the reports:
 
   ```
   TXT   _dmarc   v=DMARC1; p=none; rua=mailto:hi@agentsiam.com
   ```
-
----
-
-## Recommendation
-
-**Path 1 now, Path 2 at renewal.** Zoho SMTP gets notifications working this week for
-nothing, with no risk to live mail. Then, when the domain comes up for renewal in
-September, transferring to Cloudflare Registrar is cheaper than renewing at Wix *and*
-brings free DNS, Resend, DKIM and DMARC with it — one decision, at the moment you have to
-make a decision anyway.
-
-Doing Path 2 purely to unblock email would mean a domain transfer and a DNS migration to
-solve a problem Zoho already solves for free.

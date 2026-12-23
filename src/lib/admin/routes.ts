@@ -19,6 +19,9 @@ export const ADMIN_REGISTRATIONS = "/admin/registrations";
 export const ADMIN_REVIEWS = "/admin/reviews";
 export const ADMIN_DRAFTS = "/admin/drafts";
 
+/** The emails the site sends by itself: how each looks, and a test send to our own mailbox. */
+export const ADMIN_EMAILS = "/admin/emails";
+
 /** Everything due across the lead files, in the order to work it. */
 export const ADMIN_TODAY = "/admin/today";
 

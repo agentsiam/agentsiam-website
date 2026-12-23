@@ -15,6 +15,7 @@
     "keys": "node scripts/add-dictionary-keys.mjs",
     "typecheck": "tsc --noEmit",
     "check:csv": "node scripts/check-csv-roundtrip.mjs",
+    "test:email": "node scripts/test-email.mjs",
     "test:contact-keys": "node scripts/test-contact-keys.mjs",
     "test:crm-records": "node scripts/test-crm-records.mjs",
     "test:crm-store": "node scripts/test-crm-store.mjs",

@@ -27,7 +27,7 @@ three languages.
 | `/lotushouse` | Real. Live Beds24 availability, prices, instant booking and requests. |
 | `/lotushouse/local-guide` | Real. The guest guide, filterable. Place prose is English on every locale. |
 | `/management/<city>` | Real. Owner pages for Phuket and Bangkok, from `src/lib/management-cities.ts`. |
-| `/contact` | Real. Owner intake, submits through `/api/contact` to Resend. |
+| `/contact` | Real. Owner intake, submits through `/api/contact`. |
 | `/journal` + `/host-newsletter` | Real. The two editorial hubs: masthead, lead piece, email sign-up through `/api/subscribe`, a rail into the rest of the site. One article each. |
 | `/business-services` | Real. The four non-STR service pillars. Footer-linked only. |
 | `/terms-and-conditions` | Real text, **not reviewed by counsel**. |
@@ -180,16 +180,38 @@ property.
 
 ## DNS and transactional email
 
-`agentsiam.com` is registered at Wix, and **Wix does not permit nameserver changes**, so
-Resend cannot verify the domain (it needs an `MX` record on a `send` subdomain, which the
-Wix DNS editor cannot create). The domain also **expires 23 September 2026**.
+`agentsiam.com` is registered at Wix, and **Wix does not permit nameserver changes**. It
+renews on 23/09/2027. Two services send for it: Zoho carries the mailboxes and the team's
+notifications, and Resend the emails the site sends by itself.
 
-`DNS-EMAIL-RUNBOOK.md` has the full picture: the complete current zone, the two ways
-forward (send via Zoho with no DNS changes, or transfer the domain and use Cloudflare +
-Resend), and the missing DKIM/DMARC records. Read it before touching DNS or email config.
+`DNS-EMAIL-RUNBOOK.md` has the records for both, and which must never be touched. Read it
+before touching DNS or email config.
 
 Note that pointing the domain at Vercel does **not** require moving DNS — Wix handles the
 root A record and the `www` CNAME fine.
+
+### Automatic emails
+
+Emails the site sends by itself come from `AgentSiam <hi@agentsiam.com>` through Resend, never
+through Zoho. `src/lib/email/` holds them:
+
+| File | Holds |
+|---|---|
+| `template.ts` | The design system's Email component, byte for byte. Changed there, then copied in with its new hash |
+| `render.ts` | Fills it, per reader and language, and writes the plain-text version from the same words |
+| `acknowledgement.ts` | The words for a form that arrived, in three languages, written from the Thai |
+| `send.ts` | The Resend call, and the 30-day record of any send it refused |
+| `samples.ts` | One email per head, for the preview and the test |
+
+`/admin/emails` shows each one as it looks on a phone, sends a test to `hi@agentsiam.com` and lists
+what Resend refused. It is in the admin's Find box, not in its menu. `npm run test:email` checks
+the template, the words and the sending, and sends nothing. The pictures and fonts are in
+`public/email/`: an email already sent keeps loading them, so none is ever renamed or removed.
+
+**Nothing sends to a customer yet.** The acknowledgement is written and not connected to the forms.
+A bounce after Resend has accepted an email is not recorded here either: that needs a Resend
+webhook. Both are later steps of
+`agentsiam-consulting/as-work/2026-12-23-catch-every-enquiry/build-brief.md`.
 
 ## Booking
 
@@ -2053,8 +2075,8 @@ flow, end to end, with nothing live anywhere near it.
   nothing in March has been told something untrue by this site. Three things come with a real
   sending path and none of them is built: double opt-in, an unsubscribe link, and a suppression
   list. Unsubscribing today is replying to an issue, which works only because a person reads the
-  mailbox. Resend cannot verify this domain while it stays at Wix (`DNS-EMAIL-RUNBOOK.md`), so the
-  provider decision is not a free one.
+  mailbox. Resend is verified for this domain (`DNS-EMAIL-RUNBOOK.md`), so it could carry an issue
+  once those three exist.
 - **The privacy policy's newsletter paragraph is drafted and not signed off (15/11/2026).**
   Written the same day on Paul's instruction, after the gap was raised: a paragraph under "What we
   collect, and why" naming the address, which hub it came from and the language read in, the single
