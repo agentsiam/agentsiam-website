@@ -767,7 +767,7 @@ const OCCUPANCY_FORECAST: Article = {
       related: [
         { label: "บริการจัดการทำงานอย่างไร", path: "/how-it-works" },
         { label: "ท่านต้องมีใบอนุญาตให้เช่าระยะสั้นหรือไม่", path: "/short-term-rental-licence-chiang-mai" },
-        { label: "ขอการศึกษาความเป็นไปได้สำหรับทรัพย์สินของท่าน", path: "/contact" },
+        { label: "ขอการศึกษาความเป็นไปได้สำหรับทรัพย์สินของท่าน", path: "/contact?for=owner" },
       ],
     },
     en: {
@@ -889,7 +889,7 @@ const OCCUPANCY_FORECAST: Article = {
       related: [
         { label: "How management works", path: "/how-it-works" },
         { label: "Do you need a short-term rental licence?", path: "/short-term-rental-licence-chiang-mai" },
-        { label: "Request a property-specific feasibility study", path: "/contact" },
+        { label: "Request a property-specific feasibility study", path: "/contact?for=owner" },
       ],
     },
     zh: {
@@ -1011,7 +1011,7 @@ const OCCUPANCY_FORECAST: Article = {
       related: [
         { label: "管理服务如何运作", path: "/how-it-works" },
         { label: "您是否需要短租许可证", path: "/short-term-rental-licence-chiang-mai" },
-        { label: "获取针对您物业的可行性分析", path: "/contact" },
+        { label: "获取针对您物业的可行性分析", path: "/contact?for=owner" },
       ],
     },
   },

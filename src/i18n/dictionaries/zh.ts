@@ -141,7 +141,6 @@ export const zh: Dictionary = {
   step6Name: "室内设计与房产升级",
   step6Meta: "当房产尚未发挥全部收益潜力时",
 
-  contactEyebrow: "给房东",
   contactTitle: "说说您的房产。",
   contactSub: "先提供四项信息，其他内容可在电话中沟通。",
   yourName: "您的姓名",
@@ -159,7 +158,6 @@ export const zh: Dictionary = {
   nextStep2: "先通一次电话，如果看起来可行，再实地看房。",
   nextStep3: "一份书面方案，只包含您的房源真正需要的服务；如果我们认为您哪一项都不需要，也会直说。",
   businessNote: "如果您想咨询商务服务而非房产，请发送邮件至",
-  guestQnNote: "住客如需咨询预订，请使用房源页上的预订面板，系统会一并提交您选择的日期。",  // adapted from the handoff
 
   typeHouse: "独栋住宅",
   typeTownhouse: "联排住宅",
@@ -394,7 +392,8 @@ export const zh: Dictionary = {
   metaAreaTitle: "住在清迈{area}",
   metaAreaDesc: "{area}：{vibe}。了解这个区域，以及我们在当地管理的房源。",
   metaContactTitle: "联系我们",
-  metaContactDesc: "告诉我们您在清迈的房产，我们会就可行性研究、短租许可办理或全面托管与您联系。",
+  metaContactDesc:
+    "在清迈找住处，或在清迈拥有房产？告诉我们，由真人回复。",
   metaBusinessTitle: "企业服务",
   metaBusinessDesc: "为进入泰国市场的企业提供公司设立与合规、OEM与供应链、在LINE、TikTok、Shopee和Lazada启动电商业务及增长支持。",
   metaTermsTitle: "条款与条件",
@@ -1071,7 +1070,6 @@ export const zh: Dictionary = {
   areaFaqMonthQ: "可以在{area}按月租房吗？",
   areaFaqMonthA: "可以。通过我们的月租需求表单发送您的日期、户型和预算，我们会在{area}寻找合适的私人房屋。如果找不到，我们会直接告诉您。",
   areaFaqMonthLink: "申请月租房屋",
-  contactGuestNote: "如果您是想找住处，请通过我们的月租需求表单发送日期、户型、区域和预算。",
 
   // -- homepage, renter hero choices ---------------------------------------
   homeChoiceNightsTitle: "住几晚",
@@ -1701,4 +1699,13 @@ export const zh: Dictionary = {
   reviewPickRating: "请选择评分。",
   reviewNeedName: "请填写名字，只写名即可。",
   reviewNeedConsent: "请勾选此项，以便我们发布您的评价。",
+
+  // -- /contact, one question for both sides -------------------------------
+  contactAsk: "有什么可以帮您？",
+  contactAskSub: "请选择一项，我们只会询问答复所需的信息。",
+  contactPickGuest: "我在找住处",
+  contactPickGuestSub: "住几晚、一个月或更久。",
+  contactPickOwner: "我是房东",
+  contactPickOwnerSub: "托管、办理许可，或评估可行性与收益。",
+  contactBookingNote: "已经在我们这里预订了？",
 };

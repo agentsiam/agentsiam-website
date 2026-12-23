@@ -160,7 +160,6 @@ export const en = {
   step3Meta: "The day-to-day, no lock-in",
 
   // -- /contact -----------------------------------------------------------
-  contactEyebrow: "For owners",
   contactTitle: "Tell us about your property.",
   contactSub: "Four things to start. Everything else we can cover on a call.",
   yourName: "Your name",
@@ -180,7 +179,6 @@ export const en = {
   nextStep3: "A written proposal covering only the services your property needs, including where we think you need none of them.",
   businessNote:
     "Asking about business services rather than a property? Write to",
-  guestQnNote: "Guest with a question about a booking? Use the booking panel on the property page instead. It carries your dates with it.",  // adapted from the handoff
 
   // -- shared vocabulary --------------------------------------------------
   typeHouse: "House",
@@ -445,7 +443,7 @@ export const en = {
     "{area}: {vibe}. What the neighbourhood is like, and the places we manage there.",
   metaContactTitle: "Contact",
   metaContactDesc:
-    "Tell us about your property in Chiang Mai and we will come back to you about a feasibility study, a permission filing or full management.",
+    "Looking for a place to stay in Chiang Mai, or own a property there? Tell us which, and a person replies.",
   metaBusinessTitle: "Business services",
   metaBusinessDesc:
     "For businesses entering Thailand: company setup and compliance, OEM and supply chain, ecommerce launch on LINE, TikTok, Shopee and Lazada, and growth.",
@@ -1229,8 +1227,6 @@ export const en = {
   areaFaqMonthQ: "Can I rent a house in {area} by the month?",
   areaFaqMonthA: "Yes, ask. Send your dates, size and budget through our monthly request form, and we look for privately owned homes in {area} that fit. If we cannot find one, we tell you plainly.",
   areaFaqMonthLink: "Ask for a monthly house",
-  // /contact is the owner form; this points guests to the monthly request form instead.
-  contactGuestNote: "Looking for a place to stay instead? Send your dates, size, area and budget through our monthly request form.",
 
   // -- homepage, renter hero choices ---------------------------------------
   // Hero choice one of three, by length of stay. Links to Lotus House.
@@ -1955,6 +1951,16 @@ export const en = {
   reviewPickRating: "Please choose a rating.",
   reviewNeedName: "Please add a name. A first name is fine.",
   reviewNeedConsent: "Please tick this so we can publish your review.",
+
+  // -- /contact, one question for both sides -------------------------------
+  // Read by renters and owners alike, so the Thai uses neither pronoun.
+  contactAsk: "What can we help you with?",
+  contactAskSub: "Pick one and we will ask only what we need to answer you.",
+  contactPickGuest: "I'm looking for a place to stay",
+  contactPickGuestSub: "For a few nights, a month or longer.",
+  contactPickOwner: "I own a property",
+  contactPickOwnerSub: "Management, a licence, or a study of whether it pays.",
+  contactBookingNote: "Already have a booking with us?",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

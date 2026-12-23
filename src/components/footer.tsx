@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
 import { AREAS } from "@/lib/areas";
 import { areaName } from "@/lib/area-content";
+import { contactPath } from "@/lib/contact-route";
 import { MANAGEMENT_CITIES } from "@/lib/management-cities";
 import {
   CONTACT_EMAIL,
@@ -83,7 +84,7 @@ export function Footer({ locale }: { locale: Locale }) {
       heading: t.footOwners,
       links: [
         { href: href("/how-it-works"), label: t.footHow },
-        { href: href("/contact"), label: t.navContact },
+        { href: href(contactPath("owner")), label: t.navListProperty },
         { href: href("/business-services"), label: t.businessServices },
         { href: href("/host-newsletter"), label: t.footHostNews },
       ],

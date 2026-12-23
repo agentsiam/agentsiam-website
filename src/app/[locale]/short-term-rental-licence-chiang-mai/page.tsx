@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { getDictionary, type Dictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
+import { contactPath } from "@/lib/contact-route";
 import { pageMeta } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type Crumb } from "@/lib/structured-data";
 import { Hl } from "@/components/hl";
@@ -175,7 +176,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
               <Link href={href("/how-it-works")} className="pill-arrow yellow"><span className="pill-body">{COPY.helpLink}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
-                href={href("/contact")}
+                href={href(contactPath("owner"))}
                 className="hit inline-block text-[14.5px] text-white underline underline-offset-4"
               >
                 {COPY.contactLink}
@@ -266,7 +267,7 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
               <span className="pill-body">{COPY.helpLink}</span>
               <span className="pill-tip" aria-hidden="true" />
             </Link>
-            <Link href={href("/contact")} className="pair-link">
+            <Link href={href(contactPath("owner"))} className="pair-link">
               {COPY.contactLink}
             </Link>
           </div>

@@ -45,6 +45,8 @@
  * | `stay_request_started` | a renter first focused anything in the stay request form   |
  * | `stay_request_step_2` | a renter reached the stay request's second screen, the house |
  * | `stay_request_step_3` | a renter reached its third screen, how we reach them       |
+ * | `contact_choose_guest` | on /contact, a visitor said they are looking for a place to stay |
+ * | `contact_choose_owner` | on /contact, a visitor said they own a property            |
  * | `contact_form_started` | an owner first focused anything in the owner enquiry form |
  * | `contact_form_step_2` | an owner reached the enquiry's second screen, how it runs today |
  * | `contact_form_step_3` | an owner reached its third screen, their contact details   |
@@ -93,6 +95,8 @@ export type AnalyticsEvent =
   | "stay_request_started"
   | "stay_request_step_2"
   | "stay_request_step_3"
+  | "contact_choose_guest"
+  | "contact_choose_owner"
   | "contact_form_started"
   | "contact_form_step_2"
   | "contact_form_step_3"
