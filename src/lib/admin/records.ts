@@ -461,6 +461,11 @@ export const OWNER: RecordSpec = {
  * `offered_to` and `property_id` are not editable here. The first is written when a property
  * is put to a lead, which happens on the shortlist rather than on this form, and typing a
  * lead ID into it by hand would let the two disagree.
+ *
+ * Nor are the five contact columns, `contact_channel`, `contact_handle`, `line_id`,
+ * `first_contact_date` and `last_contact_date` (Paul, 23/12/2026). Contact details live on the
+ * person, and the property page shows them from there (property-person.ts). The columns stay
+ * in the file, blank, until removing them is decided.
  */
 export const PROPERTY: RecordSpec = {
   kind: "property",
@@ -482,24 +487,12 @@ export const PROPERTY: RecordSpec = {
         "fee_pct_owner",
         "fee_pct_renter",
         "fee_basis",
-        "last_contact_date",
-        "first_contact_date",
       ],
     },
     {
-      title: "Owner and contact",
-      hint: "Who runs it and the handles found on the listing. A linked owner's own details are on their contact.",
-      keys: [
-        "property_id",
-        "name",
-        "owner_property_name",
-        "run_by",
-        "owner_lead_id",
-        "partner_id",
-        "contact_channel",
-        "contact_handle",
-        "line_id",
-      ],
+      title: "Owner and partner",
+      hint: "Who runs it. Their contact details and contact dates live on the owner lead or partner, never here.",
+      keys: ["property_id", "name", "owner_property_name", "run_by", "owner_lead_id", "partner_id"],
     },
     {
       title: "The house",
@@ -553,7 +546,7 @@ export const PROPERTY: RecordSpec = {
       label: "Run by",
       kind: "select",
       options: RUN_BY,
-      hint: "Their name goes on their owner lead, not here",
+      hint: "Their name and details go on their owner lead or partner, not here",
     },
     {
       key: "owner_lead_id",
@@ -574,20 +567,6 @@ export const PROPERTY: RecordSpec = {
         source: "PT-\\d{4,}",
         says: "It is a partner's ID, such as PT-0001, chosen from Partners.",
       },
-    },
-    {
-      key: "contact_channel",
-      label: "Contact channel",
-      kind: "multiselect",
-      options: CONTACT_CHANNELS,
-      hint: "Every channel they use",
-    },
-    { key: "contact_handle", label: "Contact handle", kind: "text" },
-    {
-      key: "line_id",
-      label: "LINE ID",
-      kind: "text",
-      hint: "As they gave it, such as somchai123. Not the LINE user ID, which lives on their owner lead",
     },
     { key: "area", label: "Area", kind: "text" },
     {
@@ -744,8 +723,6 @@ export const PROPERTY: RecordSpec = {
       },
     },
     { key: "source", label: "Source", kind: "text", hint: "Where it was found. A listing link goes in OTA listings", wide: true },
-    { key: "first_contact_date", label: "First contact", kind: "date" },
-    { key: "last_contact_date", label: "Last contact", kind: "date" },
     { key: "notes", label: "Notes", kind: "textarea", wide: true },
   ],
 };

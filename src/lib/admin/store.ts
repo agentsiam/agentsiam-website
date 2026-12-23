@@ -72,6 +72,7 @@ import { parseStageTable, type StageGuideRow } from "./stage-guide";
 import { availabilityInputProblem, type AvailabilityEntry, type AvailabilityInput } from "./availability";
 import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
+import type { People } from "./property-person";
 import {
   CLIENT,
   CONTACT,
@@ -1320,7 +1321,6 @@ export async function linkCandidateToPool(
         // both: what we call it for now, and what its owner calls it.
         owner_property_name: facts.name ?? "",
         offered_to: leadId,
-        first_contact_date: today(),
         // The pool's status is the owner's latest answer about the building, which is not
         // the candidate's status on one shortlist. Seeded once from what is known today and
         // never overwritten from a candidate afterwards.
@@ -1392,9 +1392,7 @@ async function mergeIntoPoolRow(
  * The cells a candidate's facts change in its pool row.
  *
  * A value the row already holds is not a change. `offered_to` gains the lead and loses
- * nothing. The contact channel is added to the row's list rather than written over it: the
- * row lists every channel the owner uses and a candidate names the one it is worked in, so
- * writing "phone" over "phone; WhatsApp; email" lost two ways of reaching the owner.
+ * nothing. No contact cell is among the facts: those live on the person linked to the row.
  */
 function poolChanges(
   row: Record<string, string>,
@@ -1404,24 +1402,11 @@ function poolChanges(
   const changes: Record<string, string> = {};
   for (const [column, value] of Object.entries(facts)) {
     if (typeof value !== "string") continue;
-    const current = row[column] ?? "";
-    const next = column === "contact_channel" ? withChannel(current, value) : value;
-    if (next !== current) changes[column] = next;
+    if (value !== (row[column] ?? "")) changes[column] = value;
   }
   const offered = addOfferedTo(row.offered_to ?? "", leadId);
   if (offered !== (row.offered_to ?? "")) changes.offered_to = offered;
   return changes;
-}
-
-/** A channel list with one more channel in it, or the list unchanged when it already names
- * that channel. The pool separates channels with semicolons. */
-function withChannel(list: string, channel: string): string {
-  const channels = list
-    .split(/[;,]/)
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  if (channels.some((entry) => entry.toLowerCase() === channel.trim().toLowerCase())) return list;
-  return [...channels, channel.trim()].join("; ");
 }
 
 /* ---------------------------------------------------------------------------------------
@@ -1758,6 +1743,15 @@ export async function addClient(
 // from a route yet; phase 3 wires them in. They follow the functions above them: one commit
 // per save, the sha check and three tries, `expect` held inside each try.
 // ---------------------------------------------------------------------------------------
+
+/** The owner leads, partners and Contacts a pool property's person is read from, for
+ * personOfProperty and linkedHandles in property-person.ts. Throws when any of the three cannot
+ * be read: the blocked check must not pass a house on a partial read. A screen that only shows
+ * the details catches it. */
+export async function readPeople(): Promise<People> {
+  const [leads, partners, contacts] = await Promise.all([readOwnerLeads(), readPartners(), readContactsIfAny()]);
+  return { leads, partners, contacts };
+}
 
 export async function readContacts(): Promise<Contact[]> {
   const rows = await readRows(CONTACTS_FILE, "contacts");

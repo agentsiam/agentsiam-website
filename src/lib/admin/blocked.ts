@@ -298,13 +298,25 @@ export function poolFacts(row: PoolRowFacts): CandidateFacts {
  * The first outlet a pool row matches, worded as the pool row's, or null.
  *
  * One check for every way a pool house reaches a lead: Add from pool, a candidate typed by
- * name that the save links to the row, and the top five on the lead's page. A candidate
+ * name that the save links to the row, and the top five on the lead's page. `personHandles`
+ * is every handle of everyone linked to the row, from `linkedHandles` in property-person.ts. A candidate
  * typed with no contact used to pass while Add from pool refused the same house, because
  * only the candidate's own fields were checked.
  */
-export function findBlockedPoolRow(list: BlockedList, row: PoolRowFacts): BlockedMatch | null {
+export function findBlockedPoolRow(
+  list: BlockedList,
+  row: PoolRowFacts,
+  personHandles: string[],
+): BlockedMatch | null {
   const match = findBlocked(list, poolFacts(row));
-  return match ? { ...match, field: `${match.field} on pool row ${row.property_id}` } : null;
+  if (match) return { ...match, field: `${match.field} on pool row ${row.property_id}` };
+  // The house's contact details live on its owner lead, partner or Contact, so those are where
+  // a blocked operator's handle now sits. The row's own cells above are still read until the
+  // last of them is blank.
+  const personal = findBlocked(list, { propertyName: "", links: [], handles: personHandles });
+  return personal
+    ? { ...personal, field: `the contact of the person linked to pool row ${row.property_id}` }
+    : null;
 }
 
 /**

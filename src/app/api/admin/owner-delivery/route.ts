@@ -3,13 +3,17 @@ import { currentSession } from "@/lib/admin/guard";
 import { NEW_CANDIDATE } from "@/lib/admin/routes";
 import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
 import { candidateFromPool } from "@/lib/admin/owner-delivery";
+import { linkedHandles, personOfProperty } from "@/lib/admin/property-person";
 import {
   LEAD_ID,
   PROPERTY_ID,
   readBlocked,
   readLead,
+  readPeople,
   readProperty,
   recordOffer,
+  updateOwnerLead,
+  updatePartner,
   updateProperty,
   updateShortlist,
 } from "@/lib/admin/store";
@@ -27,7 +31,8 @@ export const runtime = "nodejs";
  *          pool link a candidate typed into the form goes through
  *   asked  the owner was asked today: `asked_on`, and `contacted` if it was still `to contact`
  *   terms  the owner accepted the introduction terms: `g2_terms_agreed` yes on the pool row,
- *          which is what lets the admin offer the renter's details for that property
+ *          which is what lets the admin offer the renter's details for that property, and
+ *          today as the last contact on the owner lead or partner linked to it
  */
 
 type Body = { action?: unknown; leadId?: unknown; propertyId?: unknown; candidateId?: unknown };
@@ -84,8 +89,20 @@ export async function POST(request: Request) {
       return bad(error instanceof Error ? error.message : "The blocked list is not readable.", 503);
     }
     // The whole pool row, not only what the candidate made from it keeps: the same check a
-    // candidate typed by name gets when its save links it to this row.
-    const match = findBlockedPoolRow(blocked, property);
+    // candidate typed by name gets when its save links it to this row, with every handle of
+    // the people linked to it. Read in full or not at all.
+    let handles: string[];
+    try {
+      handles = linkedHandles(property, await readPeople());
+    } catch (error) {
+      return bad(
+        `Not added, because the owner leads, partners or contacts could not be read for the blocked check. ${
+          error instanceof Error ? error.message : ""
+        }`.trim(),
+        503,
+      );
+    }
+    const match = findBlockedPoolRow(blocked, property, handles);
     if (match) return bad(refusalReason(match), 422);
 
     // The shortlist first, because it is the decision, then the pool row's note that the
@@ -192,15 +209,37 @@ export async function POST(request: Request) {
     if (!PROPERTY_ID.test(propertyId)) return bad("That is not a property ID.");
     const property = await readProperty(propertyId);
     if (!property) return bad(`No property ${propertyId} in the pool.`, 404);
+    // The contact date goes on the person, never on the property. Read first, so a house with
+    // nobody linked is said rather than recorded half.
+    let person;
     try {
-      await updateProperty(
-        propertyId,
-        { g2_terms_agreed: "yes", last_contact_date: today() },
-        session.who,
-      );
-      return NextResponse.json({ ok: true });
+      person = personOfProperty(property, await readPeople());
+    } catch (error) {
+      return failed(error, "The owner leads, partners or contacts could not be read.");
+    }
+    try {
+      await updateProperty(propertyId, { g2_terms_agreed: "yes" }, session.who);
     } catch (error) {
       return failed(error, "The acceptance was not recorded.");
+    }
+    const record = person?.record ?? null;
+    if (!record) {
+      return NextResponse.json({
+        ok: true,
+        warning: `Terms recorded on ${propertyId}. No owner lead or partner is linked to it, so no last contact date was written. Link one on the property.`,
+      });
+    }
+    try {
+      const on = today();
+      if (record.kind === "owner lead") await updateOwnerLead(record.id, { last_contact_date: on }, session.who);
+      else await updatePartner(record.id, { last_contact_date: on }, session.who);
+      return NextResponse.json({ ok: true });
+    } catch (error) {
+      const why = error instanceof Error ? ` ${error.message.trim().replace(/\.?$/, ".")}` : "";
+      return bad(
+        `Terms recorded on ${propertyId}, but the last contact date on ${record.kind} ${record.id} was not.${why} Set it on ${record.id} by hand.`,
+        502,
+      );
     }
   }
 

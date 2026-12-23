@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { adminLeadPath, adminPropertyPath } from "@/lib/admin/routes";
+import { personLine, type PropertyPerson } from "@/lib/admin/property-person";
 import {
   CANDIDATE_STATUSES,
-  CONTACT_CHANNELS,
   LICENCES,
   POOL_KINDS,
   WALKABLE,
@@ -48,10 +48,15 @@ export function CandidateForm({
   leadId,
   candidate,
   isNew,
+  person,
+  personProblem,
 }: {
   leadId: string;
   candidate: Candidate;
   isNew: boolean;
+  /** The person linked to the candidate's pool row, whose details the owner messages go to. */
+  person: PropertyPerson | null;
+  personProblem: string;
 }) {
   const [form, setForm] = useState<Candidate>(candidate);
   const [photos, setPhotos] = useState(candidate.photo_links.join("\n"));
@@ -196,31 +201,42 @@ export function CandidateForm({
             />
           </div>
 
-          <div>
-            <Label htmlFor="contact_channel" label="Owner or manager channel" />
-            <select
-              id="contact_channel"
-              className={INPUT}
-              value={form.contact_channel}
-              onChange={(event) => set("contact_channel", event.target.value)}
-            >
-              <option value="">not recorded</option>
-              {CONTACT_CHANNELS.map((channel) => (
-                <option key={channel} value={channel}>
-                  {channel}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <Label htmlFor="contact_handle" label="Handle on that channel" />
-            <input
-              id="contact_handle"
-              className={INPUT}
-              value={form.contact_handle}
-              onChange={(event) => set("contact_handle", event.target.value)}
-            />
+          {/* Not typed here: a candidate's owner is the person linked to its pool row, and the
+              details are edited on that person. A candidate saved before that keeps its old
+              contact on the file, shown so nothing is lost from view. */}
+          <div className="sm:col-span-2">
+            <span className="block text-xs font-semibold text-muted">Owner or manager</span>
+            <p className="mt-1 text-sm text-text wrap-anywhere">
+              {personProblem ? (
+                <span className="text-deep-red">{personProblem}</span>
+              ) : person ? (
+                <>
+                  <a href={person.holder.href} className="text-primary hover:underline">
+                    {person.holder.id} {person.holder.name}
+                  </a>
+                  {person.mainChannel || person.channels ? `, ${person.mainChannel || person.channels}` : ""}
+                  {personLine(person) ? `: ${personLine(person)}` : ""}
+                </>
+              ) : form.property_id ? (
+                <>
+                  No owner or partner linked to{" "}
+                  <a href={adminPropertyPath(form.property_id)} className="text-primary hover:underline">
+                    {form.property_id}
+                  </a>
+                  . Link one there.
+                </>
+              ) : (
+                <span className="text-muted">
+                  Saved to the pool first; link its owner lead or partner on the property afterwards.
+                </span>
+              )}
+            </p>
+            {form.contact_channel || form.contact_handle ? (
+              <p className="mt-1 text-xs text-muted wrap-anywhere">
+                Saved on this candidate before details moved to the person:{" "}
+                {[form.contact_channel, form.contact_handle].filter(Boolean).join(", ")}
+              </p>
+            ) : null}
           </div>
 
           <div>

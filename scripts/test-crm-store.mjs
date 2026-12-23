@@ -130,8 +130,16 @@ function reset() {
  * The checks.
  * -------------------------------------------------------------------------- */
 
-const built = compile("crm-store", ["src/lib/admin/store.ts", "src/lib/admin/readiness.ts", "src/lib/admin/work-order.ts"]);
+const built = compile("crm-store", [
+  "src/lib/admin/store.ts",
+  "src/lib/admin/readiness.ts",
+  "src/lib/admin/work-order.ts",
+  "src/lib/admin/property-person.ts",
+  "src/lib/admin/blocked.ts",
+]);
 const store = built.load("lib/admin/store.js");
+const person = built.load("lib/admin/property-person.js");
+const blockedCheck = built.load("lib/admin/blocked.js");
 const readiness = built.load("lib/admin/readiness.js");
 const queue = built.load("lib/admin/work-order.js");
 const types = built.load("lib/admin/types.js");
@@ -337,6 +345,111 @@ check("overdue up to a week, most recently missed first", ids(buckets.overdue) =
 check("over a week overdue is stale", ids(buckets.stale) === "L-old", ids(buckets.stale));
 check("a new lead is listed once only", !ids(buckets.overdue).includes("new") && !ids(buckets.upcoming).includes("new"));
 check("work through runs new, overdue, stale, today", ids(queue.workOrder(buckets)) === "L-older-new,G-new,L-new,L-2d,L-5d,L-old,L-today", ids(queue.workOrder(buckets)));
+
+console.log("\ncontact details live on the person (Paul, 23/12/2026)");
+{
+  const contacts = [
+    { contact_id: "CT-0001", name: "Kritsada", status: "active", email: "k@example.com", phone: "081 111 1111", line_id: "kritsada", contact_notes: "" },
+    { contact_id: "CT-0002", name: "Jenny", status: "active", email: "", phone: "", line_id: "", contact_notes: "facebook.com/jenny" },
+    { contact_id: "CT-0003", name: "Agency desk", status: "archived", email: "", phone: "082 333 3333", line_id: "", contact_notes: "" },
+  ];
+  const leads = [
+    { lead_id: "L-0001", name: "Kritsada", contact_channel: "LINE", main_channel: "LINE (AgentSiam Admin)", contact_info: "", email: "", line_id: "", contact_id: "CT-0001", last_contact_date: "2026-12-20" },
+    { lead_id: "L-0002", name: "Lookpla", contact_channel: "phone; LINE", main_channel: "", contact_info: "089 999 9999", email: "", line_id: "lookpla", contact_id: "", last_contact_date: "" },
+  ];
+  const partners = [
+    { partner_id: "PT-0001", name: "Hatairat", contact_channel: "LINE", contact_info: "LINE hatairat99", contact_id: "", last_contact_date: "2026-12-01" },
+    { partner_id: "PT-0002", name: "Big agency", contact_channel: "phone", contact_info: "", contact_id: "CT-0003", last_contact_date: "" },
+  ];
+  const people = { leads, partners, contacts };
+  const of = (links) => person.personOfProperty({ owner_lead_id: "", owner_contact_id: "", partner_id: "", ...links }, people);
+
+  const one = of({ owner_lead_id: "L-0001", owner_contact_id: "CT-0002", partner_id: "PT-0001" });
+  check("1. an owner lead with a Contact: the Contact, ahead of everything else", one?.case === "owner lead contact" && one.holder.id === "CT-0001" && one.record?.id === "L-0001");
+  check("   with the lead's channels, main channel and last contact", one?.channels === "LINE" && one.mainChannel === "LINE (AgentSiam Admin)" && one.lastContactDate === "2026-12-20");
+  const two = of({ owner_lead_id: "L-0002", partner_id: "PT-0001" });
+  check("2. an owner lead without a Contact: its own cells", two?.case === "owner lead" && two.holder.id === "L-0002" && two.details.some(([, value]) => value === "089 999 9999"));
+  const three = of({ owner_contact_id: "CT-0002", partner_id: "PT-0001" });
+  check("3. no owner lead: the row's owner_contact_id, ahead of the partner", three?.case === "owner contact" && three.holder.id === "CT-0002" && three.record === null);
+  const four = of({ partner_id: "PT-0002" });
+  check("4. a partner with a Contact: the Contact, through the partner", four?.case === "partner contact" && four.holder.id === "CT-0003" && four.record?.id === "PT-0002" && four.channels === "phone");
+  check("   and an archived Contact is said to be", four?.status === "archived");
+  const five = of({ partner_id: "PT-0001" });
+  check("5. a partner without a Contact: the partner row's own cells", five?.case === "partner" && five.holder.id === "PT-0001" && five.handles.join() === "LINE hatairat99");
+  check("6. nobody linked: none", of({}) === null);
+  check("   an owner lead ID not in the file is nobody, not a crash", of({ owner_lead_id: "L-0099" }) === null);
+  check("the email mailbox as main channel writes the owner messages as email", person.messageChannel({ ...two, mainChannel: "Email (hi@agentsiam.com)" }) === "email");
+  check("with no main channel the messages read every channel", person.messageChannel(two) === "phone; LINE");
+  check(
+    "linkedHandles reads the partner as well as the owner lead",
+    person.linkedHandles({ owner_lead_id: "L-0001", owner_contact_id: "", partner_id: "PT-0001" }, people).includes("LINE hatairat99"),
+  );
+  check(
+    "a write to a removed property column is refused, saying where it belongs",
+    /contact_handle belongs in the Contact/.test(person.removedColumnRefusal(["name", "contact_handle"]) ?? "") &&
+      person.removedColumnRefusal(["name", "notes"]) === null,
+  );
+
+  // The blocked check, once the property's own cells are blank.
+  const list = {
+    operators: [
+      { operator: "Blocked Co", blocked_since: "2026-11-01", outlets: [{ kind: "handle", value: "hatairat99" }, { kind: "phone", value: "082 333 3333" }] },
+    ],
+  };
+  const row = { property_id: "P-0027", name: "House", source: "", map_link: "", contact_handle: "", line_id: "" };
+  const viaPartner = blockedCheck.findBlockedPoolRow(list, row, person.linkedHandles({ owner_lead_id: "L-0002", owner_contact_id: "", partner_id: "PT-0001" }, people));
+  check("blocked: the only match is on the partner, and the house is refused", viaPartner?.operator === "Blocked Co" && /person linked to pool row P-0027/.test(viaPartner.field), viaPartner?.field);
+  const viaContact = blockedCheck.findBlockedPoolRow(list, row, person.linkedHandles({ owner_lead_id: "", owner_contact_id: "", partner_id: "PT-0002" }, people));
+  check("blocked: the only match is on the partner's Contact, and the house is refused", viaContact?.operator === "Blocked Co", JSON.stringify(viaContact));
+  check("blocked: nobody linked and blank cells pass", blockedCheck.findBlockedPoolRow(list, row, []) === null);
+  check(
+    "blocked: the old property cell is still read until it is blank",
+    blockedCheck.findBlockedPoolRow(list, { ...row, line_id: "hatairat99" }, [])?.operator === "Blocked Co",
+  );
+}
+
+{
+  // Through the store, as the screens read it: a partner's phone changed once shows on every
+  // house of theirs, and a shortlist save writes no contact cell on the property.
+  reset();
+  const POOL_HEADER =
+    "property_id,name,owner_property_name,run_by,owner_lead_id,contact_channel,contact_handle,line_id,area,area_key,map_link,property_type,bedrooms,bathrooms,bed_setup,pool,walkable,short_stay_licence,nightly_rate_thb,monthly_rate_thb,nightly_from_thb,monthly_short_let_thb,min_nights,g2_terms_agreed,fee_paid_by,source,airbnb_url,booking_url,agoda_url,first_contact_date,last_contact_date,offered_to,status,notes,owner_contact_id,partner_id,fee_pct_owner,fee_pct_renter,fee_basis\n";
+  const poolColumns = POOL_HEADER.trim().split(",");
+  const poolRow = (id, name, partner, cells = {}) =>
+    poolColumns
+      .map((column) => ({ property_id: id, name, run_by: "agent", g2_terms_agreed: "no", fee_paid_by: "owner", partner_id: partner, ...cells })[column] ?? "")
+      .join(",") + "\n";
+  put(
+    `${CRM}/property-pool.csv`,
+    POOL_HEADER + poolRow("P-0028", "Villa A", "PT-0001") + poolRow("P-0029", "Villa B", "PT-0001") + poolRow("P-0030", "Villa C", "", { contact_channel: "LINE", contact_handle: "old_handle" }),
+  );
+  put(
+    `${CRM}/partners.csv`,
+    "partner_id,name,company,partner_type,status,qualification,contact_channel,contact_info,line_user_id,lead_id,agreement_signed_date,documents_on_file,source,next_action,next_action_date,last_contact_date,lost_reason,notes,history,contact_id\n" +
+      "PT-0001,Kritsada,,individual,active,,phone,081 111 1111,,,,,,,,,,,,\n",
+  );
+  put(`${CRM}/leads.csv`, "lead_id,name,contact_channel,contact_info,email,line_id,stage,last_contact_date,history,contact_id,main_channel\n");
+  const before = await store.readPeople();
+  check("before: the partner's houses show their phone", person.personLine(person.personOfProperty({ partner_id: "PT-0001" }, before)) === "Contact 081 111 1111");
+  await store.updatePartner("PT-0001", { contact_info: "081 222 2222" }, "Admin");
+  const after = await store.readPeople();
+  const pool = await store.readProperties();
+  const shown = pool.filter((row) => row.partner_id === "PT-0001").map((row) => person.personLine(person.personOfProperty(row, after)));
+  check("a partner's phone changed once shows on each of their houses, with no other edit", shown.length === 2 && shown.every((line) => line === "Contact 081 222 2222"), shown.join(" | "));
+
+  const before30 = (await store.readProperty("P-0030"));
+  const candidate = { ...types.emptyCandidate(), id: "villa-c", property_id: "P-0030", property_name: "Villa C", contact_channel: "WhatsApp", contact_handle: "+66 81 000 0000", area: "Hang Dong" };
+  await store.linkCandidateToPool(candidate, "G-0001", "Admin");
+  const after30 = await store.readProperty("P-0030");
+  check(
+    "a shortlist save changes no contact cell on the property",
+    ["contact_channel", "contact_handle", "line_id", "first_contact_date", "last_contact_date"].every((key) => after30[key] === before30[key]) && after30.area === "Hang Dong",
+    JSON.stringify({ channel: after30.contact_channel, handle: after30.contact_handle }),
+  );
+  const added = await store.linkCandidateToPool({ ...candidate, id: "new-house", property_id: "", property_name: "Brand new house" }, "G-0001", "Admin");
+  const fresh = await store.readProperty(added);
+  check("a house new to the pool gets no contact cell and no first contact date", !fresh.contact_channel && !fresh.contact_handle && !fresh.first_contact_date, JSON.stringify(fresh));
+}
 
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);

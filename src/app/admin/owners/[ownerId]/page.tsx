@@ -8,6 +8,7 @@ import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { ContactPanel } from "@/components/admin/contact-panel";
+import { S7Panel } from "@/components/admin/s7-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
@@ -20,7 +21,6 @@ import {
   ADMIN_PROPERTIES,
   ADMIN_TODAY,
   adminClientPath,
-  adminLeadPath,
   adminPropertyPath,
   NEW_RECORD,
 } from "@/lib/admin/routes";
@@ -239,28 +239,7 @@ export default async function OwnerPage({
           ]}
         />
       ) : null}
-      {s7.length > 0 ? (
-        <section className="mt-4 rounded-panel border border-hairline bg-surface p-4">
-          <h2 className="text-sm font-semibold text-text">Renter introductions</h2>
-          <p className="mt-1 text-xs text-muted">
-            What the next message to this owner has to close, for each renter their houses were offered to.
-          </p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {s7.map((step) => (
-              <li key={`${step.propertyId}-${step.renterId}`} className={step.open ? "text-text" : "text-muted"}>
-                <Link href={adminPropertyPath(step.propertyId)} className="font-semibold text-primary hover:underline">
-                  {step.propertyId}
-                </Link>{" "}
-                for{" "}
-                <Link href={adminLeadPath(step.renterId)} className="font-semibold text-primary hover:underline">
-                  {step.renterId}
-                </Link>
-                : <span className={step.kind === "not on shortlist" ? "font-semibold text-deep-red" : ""}>{step.says}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <S7Panel steps={s7} who="owner" />
       {won ? (
         clients.length > 0 ? (
           <p className="mt-4 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">

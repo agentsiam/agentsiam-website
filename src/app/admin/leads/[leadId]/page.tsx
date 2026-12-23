@@ -21,6 +21,7 @@ import {
   readBlocked,
   readInquiry,
   readLead,
+  readPeople,
   readAvailability,
   readPriceBook,
   readProperties,
@@ -45,6 +46,7 @@ import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-del
 import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
+import { linkedHandles, messageChannel, personLine, personOfProperty, type People } from "@/lib/admin/property-person";
 import { historyEntries, isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
@@ -146,6 +148,16 @@ export default async function LeadPage({
     requirement.checkIn && requirement.checkOut
       ? verdictFor(availability, propertyId, requirement.checkIn, requirement.checkOut, day)
       : null;
+  // Each house's contact details are its owner lead's, partner's or Contact's, read live. The
+  // blocked check needs every one of them, so a failed read refuses every pool house below.
+  const people: People | null = await readPeople().catch((error) => {
+    poolProblem.push(
+      `The owner leads, partners or contacts could not be read, so no owner's details are shown and no pool house can be checked against the blocked list: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return null;
+  });
   const priceBook = await readPriceBook().catch(() => null);
   const fee = priceBook ? introductionFee(priceBook) : null;
   // A pool house the blocked check refuses is never suggested, with the check a save of it
@@ -153,10 +165,10 @@ export default async function LeadPage({
   // to copy while adding it is refused. When the list cannot be read nothing in the pool can
   // be checked, so no pool house is suggested at all, the way no candidate can be saved.
   const refused = new Map<string, string>();
-  if (blocked) {
+  if (blocked && people) {
     const named: string[] = [];
     for (const property of properties) {
-      const match = findBlockedPoolRow(blocked, property);
+      const match = findBlockedPoolRow(blocked, property, linkedHandles(property, people));
       if (!match) continue;
       refused.set(property.property_id, `refused by the blocked check: ${match.operator}`);
       named.push(`${property.property_id} (${match.operator})`);
@@ -169,12 +181,15 @@ export default async function LeadPage({
       );
     }
   } else if (properties.length > 0) {
+    const why = blocked ? "the people linked to it could not be read" : "the blocked list could not be read";
     for (const property of properties) {
-      refused.set(property.property_id, "the blocked list could not be read");
+      refused.set(property.property_id, why);
     }
-    poolProblem.push(
-      "The blocked operators list could not be read, so no pool house can be checked against it and none can be added. Reload the page to try again.",
-    );
+    if (!blocked) {
+      poolProblem.push(
+        "The blocked operators list could not be read, so no pool house can be checked against it and none can be added. Reload the page to try again.",
+      );
+    }
   }
   const earlierIds = [...requirement.repeatOf.matchAll(/G-\d{4,}/g)].map((hit) => hit[0]);
   const earlier = await Promise.all(
@@ -200,41 +215,50 @@ export default async function LeadPage({
     properties,
     shortlist.candidates,
     earlier,
-  ).map((match) => ({
-    propertyId: match.property.property_id,
-    name: match.property.name,
-    area: match.property.area,
-    bedrooms: match.property.bedrooms,
-    channel: match.property.contact_channel,
-    handle: match.property.contact_handle,
-    status: match.property.status,
-    checkLinks: otaCheckLinks(match.property, stayForLinks),
-    checkLinksDated: stayForLinks !== null,
-    fits: match.fits,
-    misses: match.misses,
-    termsAgreed: match.termsAgreed,
-    candidateId: match.candidate?.id ?? null,
-    askedOn: match.candidate?.asked_on ?? "",
-    askedForEarlier: match.askedForEarlier,
-    // A name that is all notes in brackets leaves the owner nothing to read once the notes go,
-    // and the message would ask about a house it never names.
-    ask: ownerNameOf(match.property)
-      ? {
-          th: askOwnerMessage(requirement, ownerNameOf(match.property), match.property.contact_channel, "th"),
-          en: askOwnerMessage(requirement, ownerNameOf(match.property), match.property.contact_channel, "en"),
-        }
-      : null,
-    terms: (() => {
-      if (match.termsAgreed) return null;
-      const th = termsMessage(fee, match.property.contact_channel, "th", match.feePaidBy);
-      const en = termsMessage(fee, match.property.contact_channel, "en", match.feePaidBy);
-      return th && en ? { th, en } : null;
-    })(),
-    details: {
-      th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "th"),
-      en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, match.property.contact_channel, "en"),
-    },
-  }));
+  ).map((match) => {
+    const person = people ? personOfProperty(match.property, people) : null;
+    const channel = messageChannel(person);
+    return {
+      propertyId: match.property.property_id,
+      name: match.property.name,
+      area: match.property.area,
+      bedrooms: match.property.bedrooms,
+      channel: person ? person.mainChannel || person.channels : "",
+      handle: person
+        ? [`${person.holder.id} ${person.holder.name}`.trim(), personLine(person)].filter(Boolean).join(": ")
+        : people
+          ? "no owner or partner linked"
+          : "",
+      handleHref: person?.holder.href,
+      status: match.property.status,
+      checkLinks: otaCheckLinks(match.property, stayForLinks),
+      checkLinksDated: stayForLinks !== null,
+      fits: match.fits,
+      misses: match.misses,
+      termsAgreed: match.termsAgreed,
+      candidateId: match.candidate?.id ?? null,
+      askedOn: match.candidate?.asked_on ?? "",
+      askedForEarlier: match.askedForEarlier,
+      // A name that is all notes in brackets leaves the owner nothing to read once the notes go,
+      // and the message would ask about a house it never names.
+      ask: ownerNameOf(match.property)
+        ? {
+            th: askOwnerMessage(requirement, ownerNameOf(match.property), channel, "th"),
+            en: askOwnerMessage(requirement, ownerNameOf(match.property), channel, "en"),
+          }
+        : null,
+      terms: (() => {
+        if (match.termsAgreed) return null;
+        const th = termsMessage(fee, channel, "th", match.feePaidBy);
+        const en = termsMessage(fee, channel, "en", match.feePaidBy);
+        return th && en ? { th, en } : null;
+      })(),
+      details: {
+        th: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, channel, "th"),
+        en: renterDetailsMessage(requirement, lead.name, CONTACT_SLOT, channel, "en"),
+      },
+    };
+  });
   const rowById = new Map(deliveryRows.map((row) => [row.propertyId, row]));
   const onList = new Set(shortlist.candidates.map((candidate) => candidate.property_id).filter(Boolean));
   const addable = properties

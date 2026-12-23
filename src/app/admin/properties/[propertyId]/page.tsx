@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
-import { ContactPanel } from "@/components/admin/contact-panel";
+import { PersonPanel } from "@/components/admin/person-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
@@ -12,14 +12,13 @@ import {
   OWNER_ID,
   readAvailability,
   PROPERTY_ID,
-  contactOfProperty,
   readContactsIfAny,
-  readOwnerLead,
   readOwnerLeads,
   readPartners,
   readProperty,
   storeProblem,
 } from "@/lib/admin/store";
+import { personOfProperty } from "@/lib/admin/property-person";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
 import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/availability";
@@ -60,13 +59,6 @@ export default async function PropertyPage({
 
   const offered = offeredTo(values.offered_to);
   const ownerId = (values.owner_lead_id ?? "").trim();
-  const owner =
-    !isNew && OWNER_ID.test(ownerId) ? await readOwnerLead(ownerId).catch(() => null) : null;
-  // The owner as a Contact, through the owner lead or the row's own link. Soft, like the
-  // photos: the pool row's own contact cells, in the form below, are still there.
-  const ownerContact = isNew
-    ? null
-    : contactOfProperty(values, owner ? [owner] : [], await readContactsIfAny().catch(() => []));
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
@@ -85,10 +77,23 @@ export default async function PropertyPage({
   // than typed: an ID typed from memory is the one way either link is silently wrong. Soft, and
   // one list at a time: a list that cannot be read leaves its own field a text box, and the
   // save still checks the ID against the field's pattern either way.
-  const [ownerLeads, partners] = await Promise.all([
+  const [ownerLeads, partners, contacts] = await Promise.all([
     readOwnerLeads().catch(() => null),
     readPartners().catch(() => null),
+    readContactsIfAny().catch(() => null),
   ]);
+  const owner = ownerLeads?.find((lead) => lead.lead_id === ownerId) ?? null;
+  // The house's contact details, read live from the person linked to it: a change there shows
+  // here at once, and nothing is copied onto the pool row. Soft like the photos, but said: a
+  // list that cannot be read would otherwise read as nobody linked.
+  const peopleProblem =
+    ownerLeads && partners && contacts
+      ? ""
+      : "The owner leads, partners or contacts could not be read, so this house's contact details cannot be shown. Reload the page to try again.";
+  const person =
+    isNew || peopleProblem
+      ? null
+      : personOfProperty(values, { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] });
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
     choices.owner_lead_id = {
@@ -166,7 +171,7 @@ export default async function PropertyPage({
         </div>
       ) : null}
 
-      {ownerContact ? <ContactPanel contact={ownerContact} title="Owner" /> : null}
+      {!isNew ? <PersonPanel person={person} problem={peopleProblem || undefined} /> : null}
 
       {offered.length > 0 ? (
         <p className="mt-2 text-sm text-muted">

@@ -6,6 +6,8 @@ import { ActivityPanel } from "@/components/admin/activity-panel";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { StagePill } from "@/components/admin/stage-pill";
+import { S7Panel } from "@/components/admin/s7-panel";
+import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { emptyRow } from "@/lib/admin/empty";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
 import {
@@ -62,6 +64,7 @@ export default async function PartnerPage({
   let values = emptyRow(PARTNER);
   let registrations: Registration[] = [];
   let supplied: PoolProperty[] = [];
+  let s7: S7Step[] = [];
   if (!isNew) {
     const partner = await readPartner(partnerId);
     if (!partner) notFound();
@@ -69,9 +72,12 @@ export default async function PartnerPage({
     registrations = (await readRegistrations().catch(() => [])).filter((row) => row.partner_id === partnerId);
     // Soft like the registrations above: a pool file that cannot be read costs this block and
     // never the partner's record.
-    supplied = (await readProperties().catch(() => [])).filter(
-      (row) => (row.partner_id ?? "").trim() === partnerId,
-    );
+    const pool = await readProperties().catch(() => []);
+    supplied = pool.filter((row) => (row.partner_id ?? "").trim() === partnerId);
+    // Where each renter introduction through this partner's houses stands, as on an owner
+    // lead's page: an agent is asked about a renter's dates the way an owner is. A failed read
+    // only loses the panel.
+    s7 = await readS7Steps(partnerId, pool).catch(() => []);
   }
   // Only once they have registered something. A partner row is every agent and agency we deal
   // with, so most of them supply houses and never join the referral programme, and telling one
@@ -103,6 +109,8 @@ export default async function PartnerPage({
           </Link>
         </p>
       ) : null}
+
+      <S7Panel steps={s7} who="partner" />
 
       {!isNew ? (
         <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
