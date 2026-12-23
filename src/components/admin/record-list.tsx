@@ -42,6 +42,7 @@ export function RecordList({
   layout,
   cellFor = {},
   optionLabel = (_key, value) => value,
+  hideId = false,
 }: {
   spec: RecordSpec;
   rows: Record<string, string>[];
@@ -71,6 +72,9 @@ export function RecordList({
   cellFor?: Record<string, (row: Record<string, string>) => ReactNode>;
   /** How a filter's value is offered, when the stored value is a code, such as an area slug. */
   optionLabel?: (key: string, value: string) => string;
+  /** Leave the id column out and link the first column instead, for a record whose id means
+   * nothing to the person reading, such as a contact's CT-####. */
+  hideId?: boolean;
 }) {
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   const filters = spec.filters ?? [];
@@ -187,7 +191,7 @@ export function RecordList({
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
-                  <th className="px-3 py-2">ID</th>
+                  {hideId ? null : <th className="px-3 py-2">ID</th>}
                   {spec.listColumns.map((column) => (
                     <th key={column.key} className="px-3 py-2">
                       {column.label}
@@ -203,17 +207,26 @@ export function RecordList({
               <tbody>
                 {rows.map((row) => (
                   <tr key={row[spec.idColumn]} className="border-b border-hairline last:border-0">
-                    <td className="whitespace-nowrap px-3 py-3 align-top">
-                      <Link
-                        href={pathFor(row[spec.idColumn])}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {row[spec.idColumn]}
-                      </Link>
-                    </td>
-                    {spec.listColumns.map((column) => (
+                    {hideId ? null : (
+                      <td className="whitespace-nowrap px-3 py-3 align-top">
+                        <Link
+                          href={pathFor(row[spec.idColumn])}
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          {row[spec.idColumn]}
+                        </Link>
+                      </td>
+                    )}
+                    {spec.listColumns.map((column, index) => (
                       <td key={column.key} className="px-3 py-3 align-top">
-                        {cellFor[column.key] ? (
+                        {hideId && index === 0 ? (
+                          <Link
+                            href={pathFor(row[spec.idColumn])}
+                            className="font-semibold text-primary hover:underline"
+                          >
+                            {row[column.key] || row[spec.idColumn]}
+                          </Link>
+                        ) : cellFor[column.key] ? (
                           cellFor[column.key](row)
                         ) : column.key === "stage" ? (
                           <StagePill stage={row[column.key]} />

@@ -48,8 +48,12 @@ export function ActivityPanel({
   entries,
   problem,
   more = false,
+  label,
 }: {
   id: string;
+  /** How the footnote names the record, where its id means nothing to the reader, such as
+   * "this contact" for a CT-####. Defaults to the id. */
+  label?: string;
   entries: Activity[];
   problem: string | null;
   /** The file has older commits than were searched. */
@@ -65,8 +69,8 @@ export function ActivityPanel({
       ) : entries.length === 0 ? (
         <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">
           {more
-            ? `None of the file's latest commits names ${id}. Older ones were not searched.`
-            : `No commit in the document store names ${id} yet.`}
+            ? `None of the file's latest commits names ${label ?? id}. Older ones were not searched.`
+            : `No commit in the document store names ${label ?? id} yet.`}
         </p>
       ) : (
         <ol className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
@@ -87,7 +91,7 @@ export function ActivityPanel({
         </ol>
       )}
       <p className="mt-2 text-xs text-muted">
-        The commits to the record&apos;s file that name {id}, newest first
+        The commits to the record&apos;s file that name {label ?? id}, newest first
         {entries.length > SHOWN ? `, the latest ${SHOWN} of ${entries.length}` : ""}.{" "}
         {more ? "Only the file's latest commits were searched, up to a thousand; older ones are in its own history. " : ""}
         A change made by hand without naming it is in the file&apos;s history but not here.
