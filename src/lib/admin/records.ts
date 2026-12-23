@@ -35,6 +35,7 @@ import {
   OWNER_LOST_REASONS,
   RENTER_STAGES,
   RENTER_LOST_REASONS,
+  PARTNER_LOST_REASONS,
   PARTNER_STATUSES,
   PARTNER_TYPES,
   REGISTRATION_STATUSES,
@@ -794,6 +795,11 @@ export const CLIENT: RecordSpec = {
  * A real estate agent or agency in the Partner Referral Programme. The terms are
  * service-model.md's; this is who they are, whether the agreement is signed, and how they are
  * paid. Their tax and bank documents are held with the signed agreement and never here.
+ *
+ * An agency being recruited is one of these from first contact, `status` `prospect`, never an
+ * owner lead: the CRM README's "Working a partner prospect" says why. `qualification`,
+ * `last_contact_date` and `lost_reason` are what that recruitment is worked and counted on, and
+ * they mean here what they mean on an owner lead.
  */
 export const PARTNER: RecordSpec = {
   kind: "partner",
@@ -808,11 +814,11 @@ export const PARTNER: RecordSpec = {
       title: "Next step",
       hint: NEXT_STEP_HINT,
       next: true,
-      keys: ["status", "next_action", "next_action_date"],
+      keys: ["status", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
     {
       title: "Partner",
-      keys: ["partner_id", "name", "company", "partner_type", "lead_id", "source"],
+      keys: ["partner_id", "name", "company", "partner_type", "qualification", "lead_id", "source"],
     },
     { title: "Contact", keys: ["contact_channel", "contact_info", "line_user_id"] },
     {
@@ -827,12 +833,14 @@ export const PARTNER: RecordSpec = {
     { key: "company", label: "Company" },
     { key: "partner_type", label: "Type" },
     { key: "status", label: "Status" },
+    { key: "qualification", label: "Grade" },
     { key: "agreement_signed_date", label: "Agreement signed" },
     { key: "next_action", label: "Next action" },
   ],
   filters: [
     { key: "status", label: "Status" },
     { key: "partner_type", label: "Type" },
+    { key: "qualification", label: "Grade" },
   ],
   fields: [
     { key: "partner_id", label: "Partner ID", kind: "text", readOnly: true },
@@ -851,6 +859,13 @@ export const PARTNER: RecordSpec = {
       kind: "select",
       options: PARTNER_STATUSES,
       hint: "Prospect until the partner agreement is signed",
+    },
+    {
+      key: "qualification",
+      label: "Grade",
+      kind: "select",
+      options: QUALIFICATIONS,
+      hint: "A pursue hard, B worth working, C deprioritise, graded on their deal flow",
     },
     {
       key: "contact_channel",
@@ -879,6 +894,15 @@ export const PARTNER: RecordSpec = {
     { key: "source", label: "Channel", kind: "select", options: LEAD_SOURCES },
     { key: "next_action", label: "Next action", kind: "text", wide: true },
     { key: "next_action_date", label: "Next action date", kind: "date" },
+    { key: "last_contact_date", label: "Last contact", kind: "date" },
+    {
+      key: "lost_reason",
+      label: "Lost reason",
+      kind: "multiselect",
+      options: PARTNER_LOST_REASONS,
+      wide: true,
+      hint: "Why the recruitment ended. One or more; what happened goes in the history",
+    },
     { key: "notes", label: "Notes", kind: "textarea", wide: true },
     { key: "history", label: "History", kind: "textarea", wide: true, hint: "Dated lines, newest last, separated by ||" },
   ],

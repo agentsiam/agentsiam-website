@@ -354,6 +354,11 @@ export const OWNER_LOST_REASONS = ["not_icp", "other_manager", "price", "no_repl
 /** A renter lead's. */
 export const RENTER_LOST_REASONS = ["budget", "booked_elsewhere", "no_match", "no_reply", "other"] as const;
 
+/** A partner prospect's, from the CRM README's "Why an agency said no". An agency brings deal
+ * flow rather than a property, so a recruitment ends for reasons an owner lead has no word for:
+ * `manages_own` runs rentals itself, `no_deal_flow` has clients who live in what they buy. */
+export const PARTNER_LOST_REASONS = ["manages_own", "no_deal_flow", "terms", "no_reply", "other"] as const;
+
 /* ---------------------------------------------------------------------------------------
  * The owner pipeline, leads.csv.
  * ------------------------------------------------------------------------------------- */
@@ -840,6 +845,9 @@ export type Partner = {
   company: string;
   partner_type: string;
   status: string;
+  /** A, B or C on the agency's deal flow, graded by the CRM README's "Grading an agency".
+   * Blank until there is enough to grade, which is a real state and not a missing value. */
+  qualification: string;
   contact_channel: string;
   contact_info: string;
   line_user_id: string;
@@ -849,6 +857,10 @@ export type Partner = {
   source: string;
   next_action: string;
   next_action_date: string;
+  last_contact_date: string;
+  /** One or more PARTNER_LOST_REASONS, so the reasons agencies say no can be counted; what
+   * happened, in their words, goes in `history`. */
+  lost_reason: string;
   notes: string;
   history: string;
   /** The partner's person as a Contact, from the CRM migration. */
