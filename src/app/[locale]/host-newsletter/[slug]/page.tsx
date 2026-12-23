@@ -8,7 +8,8 @@ import {
   articlePath,
   articlesForOutlet,
 } from "@/lib/editorial";
-import { pageMeta } from "@/lib/site";
+import { pageMeta, routeOgImage } from "@/lib/site";
+import { alt as ogAlt } from "./opengraph-image";
 
 /**
  * One piece in Chiang Mai Host Newsletter.
@@ -44,6 +45,7 @@ export async function generateMetadata({
     path: articlePath(article),
     locale,
     publishedIn: article.publishedIn,
+    image: routeOgImage(locale, articlePath(article), ogAlt),
   });
 }
 
