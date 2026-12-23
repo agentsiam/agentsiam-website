@@ -147,8 +147,8 @@ export default async function DestinationsPage({ params }: PageProps<"/[locale]"
       </ul>
 
       {/* shape: closing-cta -- The guest ask, for the reader no neighbourhood fitted.
-          It goes to the renter request. It pointed at /contact, which is the owner form
-          headed "Tell us about your property". */}
+          It goes to the renter request, not /contact, which would ask a guest which side
+          they are on. */}
       {/* Design system v1: the dark-photo band, the one black shape on this page. */}
       <BlackPhotoBand
         title={t.homeFindTitle}

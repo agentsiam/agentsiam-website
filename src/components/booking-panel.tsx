@@ -928,8 +928,7 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
         <div className="p-5">
           <p className="text-sm leading-relaxed text-body">{t.bookingUnavailable}</p>
           {/* Email, not contactHref. The copy above asks for dates at THIS house, and
-              /contact is the owner form headed "Tell us about your property": a guest
-              whose calendar failed was being sent to list a property. The enquiry-only
+              /contact opens with a question this guest has already answered. The enquiry-only
               house pages answer the same question with a mailto, and this matches them. */}
           <a href={mailto} className="pill-primary mt-4 block text-center">
             {t.enquireDates}

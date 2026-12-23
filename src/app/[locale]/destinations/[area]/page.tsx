@@ -373,7 +373,7 @@ export default async function AreaPage({
 
       {/* shape: closing-cta -- The pair. Ask a person, or read the guide.
           The ask is the renter request, not /contact: everything above it is written to
-          someone choosing where to stay, and /contact is the owner form. */}
+          someone choosing where to stay, and /contact would ask them which side they are on. */}
       {/* Design system v1: the dark-photo band, the one black shape on this page. */}
       <BlackPhotoBand
         title={t.homeFindTitle}

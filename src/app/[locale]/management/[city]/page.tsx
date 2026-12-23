@@ -7,6 +7,7 @@ import {
   MANAGEMENT_CITIES,
   managementCityBySlug,
 } from "@/lib/management-cities";
+import { contactPath } from "@/lib/contact-route";
 import { pageMeta } from "@/lib/site";
 import { BlackPhotoBand } from "@/components/black-photo-band";
 import { Hl } from "@/components/hl";
@@ -111,7 +112,7 @@ export default async function ManagementCityPage({
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-5.5">
               <Link
-                href={href("/contact") + `?city=${city.slug}`}
+                href={href(contactPath("owner", { city: city.slug }))}
                 className="pill-arrow yellow"
               ><span className="pill-body">{t.talkToUs}</span><span className="pill-tip" aria-hidden="true" /></Link>
               <Link
@@ -229,7 +230,7 @@ export default async function ManagementCityPage({
           <h2><Hl text={fillCity(t.mgmtCtaTitle, t[city.nameKey])} /></h2>
           <p>{t.mgmt2CtaBody}</p>
           <div className="pair-actions">
-            <Link href={href("/contact") + `?city=${city.slug}`} className="pill-arrow ink">
+            <Link href={href(contactPath("owner", { city: city.slug }))} className="pill-arrow ink">
               <span className="pill-body">{t.talkToUs}</span>
               <span className="pill-tip" aria-hidden="true" />
             </Link>

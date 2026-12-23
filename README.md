@@ -27,7 +27,7 @@ three languages.
 | `/lotushouse` | Real. Live Beds24 availability, prices, instant booking and requests. |
 | `/lotushouse/local-guide` | Real. The guest guide, filterable. Place prose is English on every locale. |
 | `/management/<city>` | Real. Owner pages for Phuket and Bangkok, from `src/lib/management-cities.ts`. |
-| `/contact` | Real. Owner intake, submits through `/api/contact`. |
+| `/contact` | Real. Asks one question, renting or owning, then opens that side's form: the renter request (`/api/stay-request`) or the owner intake (`/api/contact`). `?for=guest` and `?for=owner` skip the question. Where the header's Contact goes from each page is `src/lib/contact-route.ts`, held by `npm run test:contact-route`. |
 | `/journal` + `/host-newsletter` | Real. The two editorial hubs: masthead, lead piece, email sign-up through `/api/subscribe`, a rail into the rest of the site. One article each. |
 | `/business-services` | Real. The four non-STR service pillars. Footer-linked only. |
 | `/terms-and-conditions` | Real text, **not reviewed by counsel**. |

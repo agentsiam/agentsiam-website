@@ -1,6 +1,14 @@
 import { NavBar, type NavMenu } from "./nav-bar";
 import { getDictionary } from "@/i18n";
 import { localePath, type Locale } from "@/i18n/config";
+import { contactPath, type HouseSlugs } from "@/lib/contact-route";
+import { PROPERTIES } from "@/lib/property";
+
+/** A house with a Beds24 id is booked on its own page; every other carries the request form. */
+const HOUSES: HouseSlugs = {
+  withForm: PROPERTIES.filter((property) => !property.beds24).map((property) => property.slug),
+  bookable: PROPERTIES.filter((property) => property.beds24).map((property) => property.slug),
+};
 
 /**
  * Sticky header, design system v1: white with a hairline, the menus on the left, the
@@ -9,8 +17,9 @@ import { localePath, type Locale } from "@/i18n/config";
  * NavBar, a client component, because the dropdowns hold state.
  *
  * Items stay labelled by audience, not by content -- Guests, Destinations, Property Owners --
- * so a visitor sorts themselves before reading anything. Contact stays the renter route, the
- * monthly request; owners have the Property Owners menu and the key icon.
+ * so a visitor sorts themselves before reading anything. Contact serves both sides: it goes
+ * where the page they are on says it should, and asks when the page does not say. The rules
+ * are in src/lib/contact-route.ts.
  */
 export function Nav({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
@@ -30,7 +39,7 @@ export function Nav({ locale }: { locale: Locale }) {
       label: t.navOwners,
       items: [
         { href: href("/how-it-works"), label: t.footHow },
-        { href: href("/contact"), label: t.navListProperty },
+        { href: href(contactPath("owner")), label: t.navListProperty },
         { href: href("/business-services"), label: t.businessServices },
         { href: href("/host-newsletter"), label: t.footHostNews },
       ],
@@ -49,8 +58,9 @@ export function Nav({ locale }: { locale: Locale }) {
         closeLabel={t.close}
         menus={menus}
         search={{ href: href("/properties"), label: t.search }}
-        owners={{ href: href("/contact"), label: t.navListProperty }}
-        contact={{ href: href("/house-for-rent-chiang-mai#request"), label: t.navContact }}
+        owners={{ href: href(contactPath("owner")), label: t.navListProperty }}
+        contactLabel={t.navContact}
+        houses={HOUSES}
       />
     </header>
   );
