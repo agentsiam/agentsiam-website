@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
@@ -24,7 +25,10 @@ export type DeliveryRow = {
   area: string;
   bedrooms: string;
   channel: string;
+  /** The linked person and their details in one line, read live from that person. */
   handle: string;
+  /** Where the details are edited: the person's Contact, owner lead or partner page. */
+  handleHref?: string;
   status: string;
   fits: string[];
   misses: string[];
@@ -155,10 +159,13 @@ export function OwnerDeliveryRow({
           candidateId: row.candidateId,
         }),
       });
-      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      const body = (await response.json().catch(() => ({}))) as { error?: string; warning?: string };
       if (!response.ok) {
         setError(body.error ?? "That did not save.");
       } else {
+        // Saved, with something still to do by hand, such as a house with nobody linked to
+        // carry its contact date.
+        if (body.warning) setError(body.warning);
         router.refresh();
       }
     } catch {
@@ -213,9 +220,17 @@ export function OwnerDeliveryRow({
           {/* The handle can be a whole link, with no space to break at: it breaks anywhere, so a
               phone does not get a page wider than its screen. */}
           <p className="mt-1 text-xs text-muted wrap-anywhere">
-            {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handle]
+            {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handleHref ? "" : row.handle]
               .filter(Boolean)
-              .join(", ") || "no details recorded"}
+              .join(", ") || (row.handleHref ? "" : "no details recorded")}
+            {row.handleHref ? (
+              <>
+                {row.area || row.bedrooms || row.channel ? ", " : ""}
+                <Link href={row.handleHref} className="text-primary hover:underline">
+                  {row.handle}
+                </Link>
+              </>
+            ) : null}
             {row.status ? `. Pool status: ${row.status}` : ""}
           </p>
         </div>

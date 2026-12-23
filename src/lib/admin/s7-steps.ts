@@ -4,7 +4,8 @@
  * guessed (Paul, 07/12/2026).
  *
  * Nothing here is stored. One owner can be asked about several renters at once, so the step
- * is not a field on the owner lead: it is worked out for each of the owner's pool houses and
+ * is not a field on the owner lead or partner (an agent who supplies houses is asked the same
+ * way, so a partner's houses are read by `partner_id`): it is worked out for each of the owner's pool houses and
  * each renter lead in that house's `offered_to`, from three places.
  *
  *   the renter's shortlist entry for the house  asked_on, available, total_price_thb, status
@@ -126,10 +127,17 @@ export function s7Steps(
   return steps.sort((a, b) => Number(b.open) - Number(a.open));
 }
 
-/** The steps for one owner lead, from the files as they are now. */
-export async function readS7Steps(ownerLeadId: string, pool?: PoolProperty[]): Promise<S7Step[]> {
+/** The houses an introduction runs through for one person: an owner lead's by
+ * `owner_lead_id`, a partner's (`PT-####`) by `partner_id`. A house with both is on both. */
+export function housesOf(personId: string, rows: PoolProperty[]): PoolProperty[] {
+  const column = personId.startsWith("PT-") ? "partner_id" : "owner_lead_id";
+  return rows.filter((row) => (row[column] ?? "").trim() === personId);
+}
+
+/** The steps for one owner lead or partner, from the files as they are now. */
+export async function readS7Steps(personId: string, pool?: PoolProperty[]): Promise<S7Step[]> {
   const rows = pool ?? (await readProperties());
-  const houses = rows.filter((row) => (row.owner_lead_id ?? "").trim() === ownerLeadId);
+  const houses = housesOf(personId, rows);
   const renterIds = [...new Set(houses.flatMap((row) => offeredTo(row.offered_to ?? "")))];
   if (renterIds.length === 0) return [];
   const [renters, ...lists] = await Promise.all([

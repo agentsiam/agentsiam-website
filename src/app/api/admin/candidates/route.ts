@@ -13,13 +13,14 @@ import {
   poolRowFor,
   readBlocked,
   readLead,
+  readPeople,
   readProperties,
   readShortlist,
   updateShortlist,
 } from "@/lib/admin/store";
+import { linkedHandles } from "@/lib/admin/property-person";
 import {
   CANDIDATE_STATUSES,
-  CONTACT_CHANNELS,
   LICENCES,
   POOL_KINDS,
   STATUSES_NEEDING_READY,
@@ -63,7 +64,6 @@ export const runtime = "nodejs";
 const MAX = {
   property_name: { max: 300, label: "Property name" },
   source_link: { max: 2000, label: "Source link" },
-  contact_handle: { max: 500, label: "Handle on that channel" },
   area: { max: 500, label: "Area" },
   map_link: { max: 2000, label: "Map link" },
   bedrooms: { max: 200, label: "Bedrooms" },
@@ -183,7 +183,6 @@ export async function POST(request: Request) {
   const propertyName = typed.property_name;
   if (!propertyName) return badRequest("A candidate needs a property name.");
 
-  const channel = oneOf(incoming.contact_channel, CONTACT_CHANNELS);
   const pool = oneOf(incoming.pool, POOL_KINDS);
   const walkable = oneOf(incoming.walkable, WALKABLE);
   const licence = oneOf(incoming.licence, LICENCES, "unknown");
@@ -192,7 +191,6 @@ export async function POST(request: Request) {
   const status = oneOf(incoming.status, CANDIDATE_STATUSES, "to contact");
 
   if (
-    channel === null ||
     pool === null ||
     walkable === null ||
     licence === null ||
@@ -245,8 +243,11 @@ export async function POST(request: Request) {
     property_id: text(incoming.property_id).slice(0, 16),
     property_name: propertyName,
     source_link: typed.source_link,
-    contact_channel: channel,
-    contact_handle: typed.contact_handle,
+    // Not typed: a candidate's owner is the person linked to its pool row, and their details
+    // are shown from there. A candidate saved before that keeps what it had, below, so an old
+    // shortlist file still opens and still saves as it was.
+    contact_channel: "",
+    contact_handle: "",
     area: typed.area,
     map_link: typed.map_link,
     bedrooms: typed.bedrooms,
@@ -265,6 +266,28 @@ export async function POST(request: Request) {
     rejected_reason: status === "rejected" ? typed.rejected_reason : "",
     notes: typed.notes,
   };
+
+  // An existing candidate keeps the contact it was saved with, as it is on the file: the
+  // form no longer sends one, and the blocked check still reads it.
+  if (candidate.id) {
+    let stored: Candidate | undefined;
+    try {
+      stored = (await readShortlist(leadId)).candidates.find((entry) => entry.id === candidate.id);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: `The candidate was not saved, because the shortlist could not be read. ${
+            error instanceof Error ? error.message : ""
+          }`.trim(),
+        },
+        { status: 502 },
+      );
+    }
+    if (stored) {
+      candidate.contact_channel = stored.contact_channel ?? "";
+      candidate.contact_handle = stored.contact_handle ?? "";
+    }
+  }
 
   if (candidate.status === "rejected" && !candidate.rejected_reason) {
     return badRequest("A rejection needs a reason.");
@@ -316,7 +339,23 @@ export async function POST(request: Request) {
     );
   }
   const poolRow = poolRowFor(candidate, properties);
-  const rowMatch = poolRow ? findBlockedPoolRow(blockedList, poolRow) : null;
+  // The people linked to that row hold its contact details, so they are checked too. Read in
+  // full or not at all: a house is never passed on a partial read.
+  let rowMatch = null;
+  if (poolRow) {
+    try {
+      rowMatch = findBlockedPoolRow(blockedList, poolRow, linkedHandles(poolRow, await readPeople()));
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: `The candidate was not saved, because the owner leads, partners or contacts could not be read for the blocked check. ${
+            error instanceof Error ? error.message : ""
+          }`.trim(),
+        },
+        { status: 502 },
+      );
+    }
+  }
   if (rowMatch) {
     return NextResponse.json({ error: refusalReason(rowMatch), blocked: true }, { status: 422 });
   }

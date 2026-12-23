@@ -7,7 +7,7 @@ import type { Contact } from "@/lib/admin/types";
  * here; the details are edited on the contact's own page, which is the one place they live
  * (CRM migration phase 3a).
  */
-export function ContactPanel({ contact, title = "Contact" }: { contact: Contact; title?: string }) {
+export function ContactPanel({ contact, title = "Their details" }: { contact: Contact; title?: string }) {
   const rows: [string, string][] = [
     ["Email", contact.email],
     ["Phone", contact.phone],
@@ -20,14 +20,14 @@ export function ContactPanel({ contact, title = "Contact" }: { contact: Contact;
         <h2 className="text-base font-semibold text-text">
           {title}:{" "}
           <Link href={adminContactPath(contact.contact_id)} className="text-primary hover:underline">
-            {contact.contact_id} {contact.name}
+            {contact.name}
           </Link>
         </h2>
         <Link
           href={adminContactPath(contact.contact_id)}
           className="rounded-full border border-hairline px-3 py-1.5 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
         >
-          Edit contact details
+          Edit their details
         </Link>
       </div>
       {/* Label above value on a phone, side by side from sm up: two columns at 390px squeezed
@@ -40,8 +40,11 @@ export function ContactPanel({ contact, title = "Contact" }: { contact: Contact;
           </div>
         ))}
       </dl>
+      <p className="mt-2 text-xs text-muted">
+        Kept on the person, so they are the same on every lead, partner and house they are linked to.
+      </p>
       {contact.status !== "active" ? (
-        <p className="mt-2 text-xs text-deep-gold">This contact is {contact.status}.</p>
+        <p className="mt-1 text-xs text-deep-gold">This person is marked {contact.status}.</p>
       ) : null}
     </section>
   );

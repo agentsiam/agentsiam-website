@@ -37,6 +37,7 @@ import {
   readLeads,
   readOwnerInquiry,
   readOwnerLeads,
+  readPeople,
   readProperties,
   RefusedError,
   StaleError,
@@ -48,7 +49,8 @@ import {
   updateProperty,
   writeManualInquiry,
 } from "@/lib/admin/store";
-import { appendHistory, type Contact, type OwnerLead } from "@/lib/admin/types";
+import { appendHistory, type Contact, type OwnerLead, type PoolProperty } from "@/lib/admin/types";
+import { personOfProperty, removedColumnRefusal } from "@/lib/admin/property-person";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,6 +92,14 @@ export const dynamic = "force-dynamic";
  * as well, because building names arrive as "The Base" and "TheBase". None of `inquiry`,
  * `inquiryChanges` or `historyEntry` applies to it, and each is refused rather than ignored.
  * Its photos are not here: they are added in the admin.
+ *
+ * A property holds no contact details of its own (Paul, 23/12/2026). One property read by id
+ * answers `person`, read only: the owner lead's Contact, the owner lead, the row's own
+ * Contact, the partner's Contact or the partner, in that order, with `case` saying which, or
+ * null with nobody linked. A write that names `contact_channel`, `contact_handle`, `line_id`,
+ * `first_contact_date` or `last_contact_date` is refused by name, saying where the detail
+ * belongs. An owner lead and a partner read by id also answer `s7Steps`, the renter
+ * introductions through their houses.
  *
  * A contact (CRM migration phase 3a) is a row in contacts.csv, `CT-####`, answered in the same
  * shape. Adding one, or a change that adds an email, phone, LINE ID or LINE account, is refused
@@ -295,17 +305,26 @@ export async function GET(request: Request) {
     // message to them can be aimed at the step it has to close (Paul, 07/12/2026). A failed
     // read leaves it out and says so rather than losing the lead.
     let s7: { s7Steps?: S7Step[]; s7Problem?: string } = {};
-    if (which.kind === "owner") {
+    if (which.kind === "owner" || which.kind === "partner") {
       try {
         s7 = { s7Steps: await readS7Steps(id) };
       } catch (error) {
         s7 = { s7Problem: error instanceof Error ? error.message : "The renter introductions could not be read." };
       }
     }
+    // A property's contact details are its person's, read live and never written through it.
+    let person: Record<string, unknown> = {};
+    if (which.kind === "property") {
+      try {
+        person = { person: personOfProperty(lead as unknown as PoolProperty, await readPeople()) };
+      } catch (error) {
+        person = { person: null, personProblem: error instanceof Error ? error.message : "The people linked to it could not be read." };
+      }
+    }
     return NextResponse.json(
       inquiryProblem
-        ? { kind: which.kind, lead, inquiry, inquiryProblem, ...s7 }
-        : { kind: which.kind, lead, inquiry, ...s7 },
+        ? { kind: which.kind, lead, inquiry, inquiryProblem, ...s7, ...person }
+        : { kind: which.kind, lead, inquiry, ...s7, ...person },
     );
   } catch (error) {
     return storeFailure(error);
@@ -347,6 +366,10 @@ export async function POST(request: Request) {
     if (refusal) return refuse(refusal, 400);
   }
   const input = body.changes as Record<string, unknown>;
+  if (isProperty) {
+    const removed = removedColumnRefusal(Object.keys(input));
+    if (removed) return refuse(removed, 400);
+  }
   const unknown = unknownKeys(which.spec, input);
   if (unknown.length > 0) {
     return refuse(`${which.spec.one} has no writable column ${unknown.join(", ")}.`, 400);
@@ -502,6 +525,10 @@ export async function PATCH(request: Request) {
     body.changes === undefined ? {} : (body.changes as Record<string, unknown> | null);
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return refuse(`changes must be an object of the ${isLead ? "lead" : which.spec.one}'s columns.`, 400);
+  }
+  if (isProperty) {
+    const removed = removedColumnRefusal(Object.keys(input));
+    if (removed) return refuse(removed, 400);
   }
   const unknown = unknownKeys(which.spec, input);
   if (unknown.length > 0) {

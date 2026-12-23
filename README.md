@@ -473,6 +473,22 @@ npm run test:crm-records
 npm run test:crm-store
 ```
 
+**A pool property holds no contact details of its own.** They live on the person linked to it,
+and `personOfProperty` in `src/lib/admin/property-person.ts` reads them, in this order: the
+owner lead's Contact, the owner lead's own cells, the row's `owner_contact_id`, the partner's
+Contact, the partner's own cells, or nobody. The property page, the renter lead page, the
+candidate form and the agent API (`person` on one property read by id) all show that answer,
+with a link to edit it on the person; the property form has no contact field and no contact
+date. The renter lead page writes its owner messages for the owner lead's main channel, or the
+person's channels when it has none. A shortlist save writes no contact back to the pool row,
+and Add from pool copies none onto the candidate. Accepting the terms writes today's date to
+`last_contact_date` on the owner lead or partner. The blocked check reads every handle of
+everyone linked to a house (`linkedHandles`), as well as the row's old contact cells while any
+of them still hold something. The agent API refuses a write of a removed column by name and says
+where the detail belongs. A partner's page and its agent API answer show the renter
+introductions through its houses, as an owner lead's do. The resolver, the two blocked cases and
+a partner's introductions are in `npm run test:crm-store` and `npm run test:crm-s7-steps`.
+
 `scripts/crm-migrate.mjs` reads a local checkout through `CRM_LOCAL_PATH` and proposes the
 contacts, pool links and activity entries, listing what it could not decide; its report carries
 IDs and counts only, and `--plan <path>` saves the full proposal, handles included, outside
@@ -912,7 +928,7 @@ rules, a booked night anywhere in a stay and a free answer current for 7 days, a
 `POST /api/agent/availability/listing-check {from, to, property_ids?, dryRun?}`, behind the same
 key, reads pool houses' Airbnb calendars for one stay instead of a person opening each listing,
 and adds what they say to the same file as `source = listing calendar`, `channel = Airbnb`. It
-reads the Airbnb link in a pool row's `source`, `contact_handle` or `notes`; a house without one
+reads the Airbnb link in a pool row's `airbnb_url`, `source` or `notes`; a house without one
 comes back under `not_checkable`. It calls the public query Airbnb's own listing page uses, with
 the web key that page carries: no login and no browser, but outside any agreement with Airbnb,
 so it can be refused or changed at any time. A check that fails is reported as failed and never

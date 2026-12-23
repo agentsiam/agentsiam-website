@@ -791,13 +791,15 @@ export function normalisedName(name: string): string {
  * `unknown` is left out for the same reason. It is what a candidate's licence says when
  * nobody on that lead has asked, and the form fills it in by default, so carrying it across
  * wrote "unknown" over a licence the pool already knew.
+ *
+ * No contact detail is carried either. A pool property holds none of its own: they live on
+ * the person linked to it (property-person.ts), and a save that wrote the candidate's channel
+ * and handle back refilled the cells the move to the person had emptied.
  */
 export function poolFactsFromCandidate(candidate: Candidate): Partial<PoolProperty> {
   const mapping: Array<[keyof PoolProperty, string]> = [
     ["name", candidate.property_name],
     ["source", candidate.source_link],
-    ["contact_channel", candidate.contact_channel],
-    ["contact_handle", candidate.contact_handle],
     ["area", candidate.area],
     ["map_link", candidate.map_link],
     ["bedrooms", candidate.bedrooms],
@@ -851,6 +853,8 @@ export type Partner = {
   history: string;
   /** The partner's person as a Contact, from the CRM migration. */
   contact_id?: string;
+  /** In partners.csv, ISO. Written when the partner accepts a house's introduction terms. */
+  last_contact_date?: string;
 };
 
 export type Registration = {

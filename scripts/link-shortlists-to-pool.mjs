@@ -22,7 +22,6 @@ import {
   normalisedName,
   poolFactsFromCandidate,
   addOfferedTo,
-  today,
 } from "../src/lib/admin/types.ts";
 
 const args = process.argv.slice(2);
@@ -80,7 +79,6 @@ for (const file of files) {
         ...facts,
         property_id: id,
         offered_to: leadId,
-        first_contact_date: today(),
         status:
           candidate.available === "no"
             ? "not available"

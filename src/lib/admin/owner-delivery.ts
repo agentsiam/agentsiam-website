@@ -18,7 +18,7 @@ import { getDictionary } from "@/i18n";
 import { DATE_FLEXIBILITY } from "@/lib/stay-request";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { datesAsWritten } from "@/lib/stay-request-record";
-import { CONTACT_CHANNELS, LICENCES, POOL_KINDS, WALKABLE } from "./types";
+import { LICENCES, POOL_KINDS, WALKABLE } from "./types";
 import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
 
 export type OwnerLanguage = "th" | "en";
@@ -602,8 +602,7 @@ export function renterDetailsMessage(
  * ------------------------------------------------------------------------------------- */
 
 /** The admin's own lists, so a value added there is recognised here too. */
-const ALLOWED: Record<"channel" | "pool" | "walkable" | "licence", string[]> = {
-  channel: [...CONTACT_CHANNELS],
+const ALLOWED: Record<"pool" | "walkable" | "licence", string[]> = {
   pool: [...POOL_KINDS],
   walkable: [...WALKABLE],
   licence: [...LICENCES],
@@ -619,13 +618,13 @@ function recognised(value: string, allowed: string[], fallback: string): string 
   return fallback;
 }
 
+/** No contact is copied: the candidate's owner is the person linked to the pool row, read
+ * from there wherever it is shown. */
 export function candidateFromPool(property: PoolProperty): Partial<Candidate> {
   return {
     property_id: property.property_id,
     property_name: property.name,
     source_link: /^https?:\/\//.test(property.source.trim()) ? property.source.trim() : "",
-    contact_channel: recognised(property.contact_channel, ALLOWED.channel, ""),
-    contact_handle: property.contact_handle,
     area: property.area,
     map_link: property.map_link,
     bedrooms: property.bedrooms,
