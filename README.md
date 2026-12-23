@@ -199,7 +199,7 @@ through Zoho. `src/lib/email/` holds them:
 |---|---|
 | `template.ts` | The design system's Email component, byte for byte. Changed there, then copied in with its new hash |
 | `render.ts` | Fills it, per reader and language, and writes the plain-text version from the same words |
-| `acknowledgement.ts` | The wording Paul approved for a form that arrived, in three languages |
+| `acknowledgement.ts` | The words for a form that arrived, in three languages, written from the Thai |
 | `send.ts` | The Resend call, and the 30-day record of any send it refused |
 | `samples.ts` | One email per head, for the preview and the test |
 

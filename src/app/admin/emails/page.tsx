@@ -121,7 +121,7 @@ export default async function EmailsAdminPage({
                 title={`${HEAD[sample.reader]}, ${LANGUAGE[sample.locale]}`}
                 srcDoc={email.html}
                 sandbox=""
-                className="mt-3 h-[960px] w-full rounded-[10px] border border-hairline"
+                className="mt-3 h-[1060px] w-full rounded-[10px] border border-hairline"
               />
             </li>
           );
