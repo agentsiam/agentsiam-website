@@ -348,7 +348,7 @@ export const MAE_RIM_HOUSE: Property = {
  * Beds24 room, no booking panel, no quote.
  *
  * They carry a price where those two do not. `fromPrice` is 9000 on every one of them,
- * which is the floor of the 9,000 to 18,000 a night the owner advertises across the whole
+ * which is the floor of the 9,000 to 18,000 a night the agent advertises across the whole
  * collection rather than a figure for any single villa. Paul set it on 11/11/2026 knowing
  * that, and the tile says "by enquiry only" under the price so a reader is not shown a rate
  * that looks bookable.
@@ -368,7 +368,7 @@ export const MAE_RIM_HOUSE: Property = {
  * Every one of them carries the same safety disclosure, `villaPoolSupervision`, which the
  * page prints under "Limits to know before booking". It is the private-pool-supervision
  * entry in each profile. It says nothing about whether a pool is fenced because no source
- * states it; the day the owner answers, the profile changes and that string with it.
+ * states it; the day the agent answers, the profile changes and that string with it.
  */
 export const COURTYARD_VILLA: Property = {
   slug: "courtyardvilla",
@@ -391,13 +391,13 @@ export const COURTYARD_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 3,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
   bathrooms: 3.5,
   maxGuests: 9,
@@ -438,13 +438,13 @@ export const JASMINE_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 3,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
   bathrooms: 3.5,
   maxGuests: 9,
@@ -485,13 +485,13 @@ export const SILVER_OAK_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 3,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
   bathrooms: 4,
   maxGuests: 10,
@@ -533,13 +533,13 @@ export const MID_CENTURY_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 3,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
   bathrooms: 4,
   maxGuests: 9,
@@ -581,13 +581,13 @@ export const ATRIUM_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 4,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026. They
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
   // replace an estimate that was materially wrong in each direction.
   bathrooms: 5,
   maxGuests: 12,
@@ -631,13 +631,13 @@ export const GARDEN_VILLA: Property = {
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the owner advertises, from his own post, not an agreed AgentSiam time. The
+  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
   // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
   checkIn: "14:00",
   checkOut: "11:00",
   houseRuleKeys: [],
   bedrooms: 4,
-  // The owner's own Airbnb listing for this villa states both, read 11/11/2026.
+  // The agent's own Airbnb listing for this villa states both, read 11/11/2026.
   bathrooms: 5,
   maxGuests: 12,
   features: ["pool", "garden", "kitchen", "bbq", "wifi", "tv"],
