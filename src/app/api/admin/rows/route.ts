@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { CsvError } from "@/lib/admin/csv";
 import { cleanChanges, leadRowProblem, OWNER_CONTACT_COLUMNS, recordSpec, touchesStageRule } from "@/lib/admin/records";
+import { decide, readChat } from "@/lib/admin/enquiries";
 import { parseManualInquiry } from "@/lib/admin/manual-inquiry";
 import { readRegistrationContext, registrationProblem } from "@/lib/admin/registrations";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
@@ -304,6 +305,17 @@ export async function POST(request: Request) {
               : spec.kind === "registration"
                 ? await addRegistration(cleaned.changes, session.who, check)
                 : await addProperty(cleaned.changes, session.who);
+
+    // The conversation this lead was made from belongs to it from now on. The row is saved
+    // either way: a join that failed leaves the entry on the list, to be joined from there.
+    if (carries(body.enquiry) && ["renter", "owner", "partner"].includes(spec.kind)) {
+      try {
+        const chat = await readChat(body.enquiry);
+        if (chat) await decide(chat, "lead", session.who, added);
+      } catch (error) {
+        console.error(`[admin/rows] ${added} was added but its conversation was not joined`, error);
+      }
+    }
 
     if (parsedInquiry.inquiry) {
       try {

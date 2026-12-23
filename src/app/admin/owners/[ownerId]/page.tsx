@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
 import { LineLink } from "@/components/admin/line-link";
 import { LinkProperty, type PoolChoice } from "@/components/admin/link-property";
@@ -62,6 +63,7 @@ export default async function OwnerPage({
 
   const isNew = ownerId === NEW_RECORD;
   const queue = isNew ? null : readQueue(await searchParams);
+  const enquiry = isNew ? (await searchParams).enquiry : undefined;
   if (!isNew && !OWNER_ID.test(ownerId)) notFound();
 
   const problem = storeProblem();
@@ -76,6 +78,7 @@ export default async function OwnerPage({
   let choices: PoolChoice[] = [];
   let contact: Contact | null = null;
   let contactProblem = "";
+  if (enquiry) values = { ...values, ...(await prefillFrom("owner", enquiry)) };
   if (!isNew) {
     const lead = await readOwnerLead(ownerId);
     if (!lead) notFound();
@@ -304,6 +307,7 @@ export default async function OwnerPage({
         slots={propertiesPanel ? { properties: propertiesPanel } : {}}
         spec={contact ? ownerSpecWithContact() : OWNER}
         values={values as unknown as Record<string, string>}
+        enquiry={typeof enquiry === "string" ? enquiry : undefined}
         isNew={isNew}
         backTo={queue ? ADMIN_TODAY : ADMIN_OWNERS}
         newRowBase={ADMIN_OWNERS}

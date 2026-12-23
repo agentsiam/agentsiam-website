@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { AnsweredButton } from "@/components/admin/enquiry-actions";
+import { chatRef, readEnquiries } from "@/lib/admin/enquiries";
+import { bangkokDay, bangkokTime, CHANNEL_LABEL } from "@/lib/admin/enquiry-match";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { QuickReschedule } from "@/components/admin/reschedule";
@@ -8,11 +11,10 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
 import { QUEUE_LIMIT, startQueue } from "@/lib/admin/queue";
-import { ADMIN_DRAFTS, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
+import { ADMIN_DRAFTS, ADMIN_ENQUIRIES, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
 import { DRAFTS_READY } from "@/lib/drafts";
 import { storeProblem } from "@/lib/admin/store";
 import {
-  awaitingLineReply,
   bucketsOf,
   KIND_LABEL,
   readWaiting,
@@ -169,13 +171,27 @@ export default async function TodayPage({
   const buckets = bucketsOf(items, today);
   const order = workOrder(buckets);
   const start = startQueue(order.map((item) => item.id));
-  const [waiting, lineWaiting] = await Promise.all([readWaiting(), awaitingLineReply(items)]);
+  let enquiriesProblem = "";
+  const [waiting, enquiries] = await Promise.all([
+    readWaiting(),
+    // Every record, not only mine: read against mine alone, a colleague's lead is a stranger.
+    // With a lead file missing, its people would be strangers too, so nothing is listed.
+    problems.length > 0
+      ? null
+      : readEnquiries(read.items).catch((error) => {
+          enquiriesProblem = error instanceof Error ? error.message : "the store did not answer";
+          return null;
+        }),
+  ]);
+  const wroteLast = (enquiries?.waiting ?? []).filter(({ item }) => !mine || item.owner === session.who);
 
   const nextLater = items
     .filter((item) => !item.closed && item.due === "upcoming" && !item.noStep)
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
 
   const counts = [
+    { href: "#to-sort", label: "Enquiries to sort", value: enquiries?.unsorted.length ?? 0, tone: "text-deep-red" },
+    { href: "#wrote-last", label: "Waiting for a reply", value: wroteLast.length, tone: "text-deep-red" },
     { href: "#new", label: "New, not answered", value: buckets.fresh.length, tone: "text-deep-red" },
     { href: "#overdue", label: "Overdue", value: buckets.overdue.length + buckets.stale.length, tone: "text-deep-red" },
     { href: "#due-today", label: "Due today", value: buckets.today.length, tone: "text-deep-gold" },
@@ -239,17 +255,82 @@ export default async function TodayPage({
           </a>
         ))}
       </nav>
-      <div className="mt-6 hidden grid-cols-5 gap-3 sm:grid">
+      <div className="mt-6 hidden grid-cols-4 gap-3 sm:grid xl:grid-cols-7">
         {counts.map((count) => (
           <Count key={count.href} {...count} />
         ))}
       </div>
 
-      {order.length === 0 ? (
+      {order.length === 0 && enquiries?.unsorted.length === 0 && wroteLast.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
           Nothing is due and every open lead has a next step.
           {nextLater ? ` The next one falls on ${proseDate(nextLater.nextDate)}: ${nextLater.id} ${nextLater.name}.` : ""}
         </p>
+      ) : null}
+
+      <section id="to-sort" className="mt-8 scroll-mt-32">
+        <h2>
+          Enquiries to sort {enquiries ? <span className="text-muted">({enquiries.unsorted.length})</span> : null}
+        </h2>
+        {!enquiries ? (
+          <p className="mt-3 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+            The LINE and WhatsApp messages could not be checked: {enquiriesProblem || "a CRM file above could not be read"}. Look in both before trusting this page.
+          </p>
+        ) : enquiries.unsorted.length === 0 ? (
+          <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">
+            Everyone who wrote to the LINE Official Account or the WhatsApp number is in the CRM or set aside.
+          </p>
+        ) : (
+          <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm">
+            <Link href={ADMIN_ENQUIRIES} className="font-semibold text-primary hover:underline">
+              {enquiries.unsorted.length === 1
+                ? "1 person wrote and is not in the CRM"
+                : `${enquiries.unsorted.length} people wrote and are not in the CRM`}
+            </Link>
+            <span className="text-muted">, the first on {proseDate(bangkokDay(enquiries.unsorted[0].chat.lastInboundTs))}.</span>
+          </p>
+        )}
+      </section>
+
+      {wroteLast.length > 0 ? (
+        <section id="wrote-last" className="mt-8 scroll-mt-32">
+          <h2>
+            Waiting for a reply <span className="text-muted">({wroteLast.length})</span>
+          </h2>
+          <p className="mt-1 text-xs text-muted">
+            Their message on the LINE Official Account or WhatsApp is the newest. A reply typed in either app is not
+            seen here: press Answered. Email, Messenger and the personal LINE accounts are not read.
+          </p>
+          <ul className="mt-3 rounded-panel border border-hairline bg-bg">
+            {wroteLast.map(({ item, chat, lost, drafted }) => (
+              <li
+                key={chat.key}
+                className="grid gap-2 border-b border-hairline px-4 py-3 text-sm last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-4"
+              >
+                <div className="min-w-0">
+                  <Link href={item.href} className="font-semibold text-primary hover:underline">
+                    {item.id}
+                  </Link>{" "}
+                  <span className="text-text">{item.name}</span>
+                  {lost ? <span className="ml-2 text-xs font-semibold text-deep-gold">closed as lost, wrote again</span> : null}
+                  <p className="mt-0.5 text-xs text-muted">
+                    {CHANNEL_LABEL[chat.channel]}, {bangkokTime(chat.lastInboundTs)}
+                    {drafted ? (
+                      <>
+                        ,{" "}
+                        <Link href={ADMIN_DRAFTS} className="text-primary hover:underline">
+                          reply drafted, not sent
+                        </Link>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-text wrap-anywhere">{chat.lastBody}</p>
+                </div>
+                <AnsweredButton chat={chatRef(chat.key)} until={chat.lastInboundTs} recordId={item.id} />
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <Section
@@ -258,7 +339,7 @@ export default async function TodayPage({
         items={buckets.fresh}
         today={today}
         empty="No new lead is waiting for a first answer."
-        hint="Every open lead still at new, whatever its date, oldest arrival first. It leaves this list when its stage moves on."
+        hint="Every open lead still at new who came to us, whatever its date, oldest arrival first. It leaves this list when its stage moves on."
         isNew
       />
       <Section
@@ -323,36 +404,6 @@ export default async function TodayPage({
             one="partner registration to pre-check"
           />
         </ul>
-        {lineWaiting.length > 0 ? (
-          <>
-            <h3 className="mt-5 text-sm font-semibold text-text">Wrote last on LINE ({lineWaiting.length})</h3>
-            <p className="mt-1 text-xs text-muted">
-              Open leads whose newest LINE message is theirs. A reply typed in the LINE Official Account app is not
-              recorded here, so check the chat before answering twice.
-            </p>
-            <ul className="mt-2 rounded-panel border border-hairline bg-bg">
-              {lineWaiting.map(({ item, since }) => (
-                <li key={item.id} className="flex flex-wrap items-baseline gap-x-3 border-b border-hairline px-4 py-2.5 text-sm last:border-0">
-                  <Link href={item.href} className="font-semibold text-primary hover:underline">
-                    {item.id}
-                  </Link>
-                  <span className="text-text">{item.name}</span>
-                  <span className="text-xs text-muted">
-                    since{" "}
-                    {new Date(since * 1000).toLocaleString("en-GB", {
-                      timeZone: "Asia/Bangkok",
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
       </section>
     </>
   );

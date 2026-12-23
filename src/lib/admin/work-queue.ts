@@ -1,6 +1,6 @@
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
-import { getConversation, STORE_READY } from "@/lib/line-store";
+import { lastRecordedDay } from "./enquiry-match";
 import { dueOf, isoDay, isWorked, lacksNextStep, stageOf } from "./readiness";
 import { recordHref } from "./queue";
 import {
@@ -27,8 +27,8 @@ import type { WorkItem, WorkKind } from "./work-order";
 
 function item(
   kind: WorkKind,
-  row: { id: string; name: string; stage: string; next_action: string; next_action_date: string; received_date?: string },
-  extra: { owner?: string; channel?: string; lineUserId?: string; closed?: boolean },
+  row: { id: string; name: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string },
+  extra: { owner?: string; channel?: string; lineUserId?: string; closed?: boolean; outbound?: boolean },
   today: string,
 ): WorkItem {
   const closed = extra.closed ?? !isWorked(row);
@@ -51,7 +51,8 @@ function item(
     channel: extra.channel ?? "",
     lineUserId: extra.lineUserId ?? "",
     received: isoDay(row.received_date) ?? "",
-    isNew: kind !== "partner" && !closed && stageOf(row.stage) === "new",
+    isNew: kind !== "partner" && !closed && !extra.outbound && stageOf(row.stage) === "new",
+    lastRecorded: lastRecordedDay(row.history ?? "", row.last_contact_date),
   };
 }
 
@@ -82,7 +83,12 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       ),
     ),
     ...owners.map((lead) =>
-      item("owner", { ...lead, id: lead.lead_id }, { owner: lead.assigned_to, channel: lead.main_channel, lineUserId: lead.line_user_id }, today),
+      item("owner", { ...lead, id: lead.lead_id }, {
+        owner: lead.assigned_to,
+        channel: lead.main_channel,
+        lineUserId: lead.line_user_id,
+        outbound: stageOf(lead.origin) === "outbound",
+      }, today),
     ),
     ...partners.map((partner) =>
       item(
@@ -123,22 +129,4 @@ export async function readWaiting(): Promise<Waiting> {
       : Promise.resolve(null),
   ]);
   return { reviews, registrations, drafts };
-}
-
-/**
- * Open leads whose newest LINE message is theirs: someone wrote and nobody has answered, as far
- * as this admin can see. A reply typed in the LINE Official Account app is not recorded here,
- * so this can name a lead that was in fact answered there; the Today page says so.
- */
-export async function awaitingLineReply(items: WorkItem[]): Promise<{ item: WorkItem; since: number }[]> {
-  if (!STORE_READY) return [];
-  const withLine = items.filter((entry) => !entry.closed && /^U[0-9a-f]{32}$/.test(entry.lineUserId));
-  const found = await Promise.all(
-    withLine.map(async (entry) => {
-      const conversation = await getConversation(entry.lineUserId).catch(() => undefined);
-      if (!conversation?.lastInboundTs || conversation.lastInboundTs < conversation.lastTs) return null;
-      return { item: entry, since: conversation.lastInboundTs };
-    }),
-  );
-  return found.filter((entry): entry is { item: WorkItem; since: number } => entry !== null).sort((a, b) => a.since - b.since);
 }

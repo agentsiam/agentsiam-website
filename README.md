@@ -653,6 +653,27 @@ already in the pool. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
 started shows the admin's not-found page, with the queue strip to go on or stop.
 
+**Today also says who wrote.** Two lists come before the leads, worked out on every read from the
+conversations the LINE and WhatsApp webhooks already store (`src/lib/admin/enquiries.ts`, the rules
+in `src/lib/admin/enquiry-match.ts`, tested by `npm run test:crm-enquiries`):
+
+- **Enquiries to sort**, at `/admin/enquiries`: who wrote and is in no renter lead, owner lead,
+  partner or cleaner's link. A person opens an add form with the name and channel filled in, joins
+  the conversation to a record, or sets it aside as a guest, supplier or other. Nothing becomes a
+  lead by itself. A supplier stays set aside; a guest or other comes back if they write more than
+  30 days later. A decision can be undone for 30 days. It starts at messages from 23/11/2026.
+- **Waiting for a reply**: a known lead or partner whose message is the newest. "Answered" adds a
+  dated line to their history and clears it until they write again. A lead closed as lost shows
+  only when they write after their last recorded day.
+
+A renter's WhatsApp number is never written to the CRM files: the join is kept in Upstash, under
+`enquiry:decided`, and addresses carry a digest of the conversation's key, never the number. **Not
+read:** email, Facebook Messenger, the AgentSiam Admin, Nils and Paul LINE accounts, and replies
+typed in the LINE Official Account app or on a phone. When the store or a lead file cannot be read,
+Today says so in place of the lists.
+
+An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
+
 **The tabs carry counts.** Today shows the new leads and what is overdue or due today, red while
 anything is new or overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
