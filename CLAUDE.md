@@ -161,6 +161,7 @@ generated runs), and each one is named in the closing message as uncommitted, wi
 - `npm run dev`, which runs `npm run photos` first via `predev`.
 - `npm run build`, which runs `scripts/check-cron.mjs` and `npm run photos` first via `prebuild`.
   On Paul's Mac only, see R7.
+  `postbuild` then runs `scripts/check-function-size.mjs`.
 - `npm run typecheck` and `npm run lint`. Both valid from a sandbox.
 - `npm run photos` and `npm run guide`.
 - `npm run guide:import`, which reads the Google Sheet and writes nothing without `--apply`.
@@ -285,6 +286,8 @@ generated runs), and each one is named in the closing message as uncommitted, wi
   reads or `next.config.ts`, check one deployment's Resources tab: functions stay near 12 MB. If
   they jump, add `VERCEL_ANALYZE_BUILD_OUTPUT=1` for Preview only, push a test branch, read the
   largest files in the build log, then delete the variable.
+  `scripts/check-function-size.mjs` runs after every build and refuses one whose functions pass
+  its limit, naming the largest files, so read its output first.
 
 ## 8. Cadence
 
