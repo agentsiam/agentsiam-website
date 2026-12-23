@@ -974,9 +974,10 @@ blocked the account. LINE has no reply window like WhatsApp's 24 hours, so a fol
 any time to someone who has the account added; what limits it is the account's monthly message
 quota, which every push counts against.
 
-**A follow is where an owner's LINE user ID comes from.** LINE gives the ID only once the person
-adds the account, and the notification email for that follow carries it. Nothing writes it to the
-owner's pool row yet: see "Known gaps".
+**A follow is where a person's LINE user ID comes from.** LINE gives the ID only once the person
+adds the account, and the notification email for that follow carries it. It goes on their owner or
+renter lead, never on a pool row: an owner is followed up as their owner lead, and each house they
+own is a pool row pointing at it.
 
 **Each lead keeps one email address and one LINE ID in fields of their own**, `email` and
 `line_id`, on owner and renter leads alike. A second address or ID goes in Contact on an owner
@@ -1917,10 +1918,10 @@ flow, end to end, with nothing live anywhere near it.
   Open: the Thai owner messages have had no native read; there is no introduction terms document
   for an owner to accept; and stage 2, sending through the LINE Official Account `@555ampnu`,
   needs each owner to add the account first so the `userId` from that follow event can be stored
-  against their pool row, plus a one-time code to the renter before anything is forwarded. The
-  follow is now recorded and its `userId` emailed (see "LINE messages for the sales agent"), once
-  that channel is switched on; nothing writes the `userId` to the pool row, and the one-time code
-  does not exist. A form lead's owner messages follow its row where a person has changed
+  on their owner lead, plus a one-time code to the renter before anything is forwarded. The
+  follow is recorded and its `userId` emailed, and a person pastes it into the owner lead's LINE
+  user ID (see "LINE messages for the sales agent"); the one-time code does not exist. A form
+  lead's owner messages follow its row where a person has changed
   the dates, nights, guests, area or budget since the form wrote them; the bedroom minimum, pets,
   smoking and must-haves still come from the enquiry record as sent, which the admin cannot
   edit.
