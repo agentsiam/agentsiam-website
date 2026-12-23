@@ -745,7 +745,8 @@ export const GARDEN_PAVILION: Property = {
   fromPrice: 960,
   // The owner's rent plus the renter's fee, for the whole month. The real price.
   monthlyPrice: 28750,
-  features: ["pool", "kitchen", "washer"],
+  // Not "kitchen": its label is "Full kitchen", and the profile says only "large kitchen".
+  features: ["pool", "washer"],
   beds24: null,
   currency: "THB",
   maxGuests: 2,
