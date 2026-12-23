@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { adminLeadPath, adminPropertyPath } from "@/lib/admin/routes";
-import { personLine, type PropertyPerson } from "@/lib/admin/property-person";
+import { personLine, personTitle, type PropertyPerson } from "@/lib/admin/property-person";
 import {
   CANDIDATE_STATUSES,
   LICENCES,
@@ -211,8 +211,8 @@ export function CandidateForm({
                 <span className="text-deep-red">{personProblem}</span>
               ) : person ? (
                 <>
-                  <a href={person.holder.href} className="text-primary hover:underline">
-                    {person.holder.id} {person.holder.name}
+                  <a href={personTitle(person).href} className="text-primary hover:underline">
+                    {personTitle(person).label}
                   </a>
                   {person.mainChannel || person.channels ? `, ${person.mainChannel || person.channels}` : ""}
                   {personLine(person) ? `: ${personLine(person)}` : ""}

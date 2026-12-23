@@ -46,7 +46,7 @@ import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-del
 import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
-import { linkedHandles, messageChannel, personLine, personOfProperty, type People } from "@/lib/admin/property-person";
+import { linkedHandles, messageChannel, personLine, personTitle, personOfProperty, type People } from "@/lib/admin/property-person";
 import { historyEntries, isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
@@ -225,11 +225,11 @@ export default async function LeadPage({
       bedrooms: match.property.bedrooms,
       channel: person ? person.mainChannel || person.channels : "",
       handle: person
-        ? [`${person.holder.id} ${person.holder.name}`.trim(), personLine(person)].filter(Boolean).join(": ")
+        ? [personTitle(person).label, personLine(person)].filter(Boolean).join(": ")
         : people
           ? "no owner or partner linked"
           : "",
-      handleHref: person?.holder.href,
+      handleHref: person ? personTitle(person).href : undefined,
       status: match.property.status,
       checkLinks: otaCheckLinks(match.property, stayForLinks),
       checkLinksDated: stayForLinks !== null,

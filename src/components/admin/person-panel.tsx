@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ChannelTag } from "@/components/admin/mine-switch";
 import { proseDate } from "@/lib/admin/dates";
 import { ADMIN_OWNERS, ADMIN_PARTNERS, NEW_RECORD } from "@/lib/admin/routes";
-import type { PropertyPerson } from "@/lib/admin/property-person";
+import { personName, personTitle, type PropertyPerson } from "@/lib/admin/property-person";
 
 const WHOSE: Record<PropertyPerson["case"], string> = {
-  "owner lead contact": "Owner",
-  "owner lead": "Owner",
+  "owner lead contact": "Owner lead",
+  "owner lead": "Owner lead",
   "owner contact": "Owner",
   "partner contact": "Partner",
   partner: "Partner",
@@ -48,32 +48,33 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
     );
   }
   const holder = person.holder;
-  const editWords =
-    holder.kind === "contact" ? "Edit contact details" : holder.kind === "partner" ? "Edit on the partner" : "Edit on the owner lead";
+  const title = personTitle(person);
+  const name = personName(person);
   return (
     <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-base font-semibold text-text">
           {WHOSE[person.case]}:{" "}
-          <Link href={holder.href} className="text-primary hover:underline">
-            {holder.id} {holder.name}
+          <Link href={title.href} className="text-primary hover:underline">
+            {title.label}
           </Link>
-          {person.record && person.record.id !== holder.id ? (
-            <span className="font-normal text-muted">
-              {" "}
-              through {person.record.kind}{" "}
-              <Link href={person.record.href} className="text-primary hover:underline">
-                {person.record.id}
-              </Link>
-            </span>
-          ) : null}
         </h2>
         <Link href={holder.href} className={BUTTON}>
-          {editWords}
+          Edit their details
         </Link>
       </div>
       {/* Label above value on a phone, side by side from sm up, as the contact panel does. */}
       <dl className="mt-3 grid grid-cols-1 gap-y-1.5 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
+        {name ? (
+          <div className="contents">
+            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Person</dt>
+            <dd className="min-w-0 text-text">
+              <Link href={holder.href} className="text-primary hover:underline">
+                {name}
+              </Link>
+            </dd>
+          </div>
+        ) : null}
         {person.mainChannel ? (
           <div className="contents">
             <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Main channel</dt>
@@ -107,7 +108,10 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
           </dd>
         </div>
       </dl>
-      {person.status ? <p className="mt-2 text-xs text-deep-gold">This contact is {person.status}.</p> : null}
+      <p className="mt-2 text-xs text-muted">
+        Details live on the person, not the house, so a change there shows on every house they run.
+      </p>
+      {person.status ? <p className="mt-1 text-xs text-deep-gold">This person is marked {person.status}.</p> : null}
     </section>
   );
 }

@@ -261,3 +261,20 @@ export function removedColumnRefusal(keys: string[]): string | null {
     `. Link the owner lead (owner_lead_id) or partner (partner_id) and write it there. Nothing was saved.`
   );
 }
+
+/**
+ * How a property names its person on screen. The role leads (the owner lead or partner a
+ * user knows), never a Contact id: a Contact is where the details are kept, not something the
+ * user has to think about. With no owner lead yet (a row linked straight to a Contact), the
+ * person's own name stands in.
+ */
+export function personTitle(person: PropertyPerson): { label: string; href: string } {
+  if (person.record) return { label: `${person.record.id} ${person.record.name}`.trim(), href: person.record.href };
+  return { label: person.holder.name, href: person.holder.href };
+}
+
+/** The person's own name, when their details sit on a Contact under a differently named role. */
+export function personName(person: PropertyPerson): string {
+  if (person.holder.kind !== "contact") return "";
+  return person.record && person.record.name.trim() === person.holder.name.trim() ? "" : person.holder.name;
+}

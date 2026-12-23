@@ -7,6 +7,7 @@ import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { StagePill } from "@/components/admin/stage-pill";
 import { S7Panel } from "@/components/admin/s7-panel";
+import { ContactPanel } from "@/components/admin/contact-panel";
 import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { emptyRow } from "@/lib/admin/empty";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
@@ -26,11 +27,13 @@ import {
   PARTNERS_FILE,
   readActivity,
   readPartner,
+  contactOfLead,
+  readContactsIfAny,
   readProperties,
   readRegistrations,
   storeProblem,
 } from "@/lib/admin/store";
-import type { PoolProperty, Registration } from "@/lib/admin/types";
+import type { Contact, PoolProperty, Registration } from "@/lib/admin/types";
 
 /**
  * One partner: the row as a form, the properties they registered, and the houses they
@@ -65,6 +68,8 @@ export default async function PartnerPage({
   let registrations: Registration[] = [];
   let supplied: PoolProperty[] = [];
   let s7: S7Step[] = [];
+  let contact: Contact | null = null;
+  let contactProblem = "";
   if (!isNew) {
     const partner = await readPartner(partnerId);
     if (!partner) notFound();
@@ -78,6 +83,16 @@ export default async function PartnerPage({
     // lead's page: an agent is asked about a renter's dates the way an owner is. A failed read
     // only loses the panel.
     s7 = await readS7Steps(partnerId, pool).catch(() => []);
+    // The person behind the partner, when they have one: their details live there and show on
+    // every house this partner runs. A failed read is named rather than losing the page.
+    if ((partner.contact_id ?? "").trim()) {
+      try {
+        contact = contactOfLead(partner, await readContactsIfAny());
+        if (!contact) contactProblem = `This partner points at a person (${partner.contact_id}) the contacts file does not hold.`;
+      } catch (error) {
+        contactProblem = error instanceof Error ? error.message : "The person's details could not be read.";
+      }
+    }
   }
   // Only once they have registered something. A partner row is every agent and agency we deal
   // with, so most of them supply houses and never join the referral programme, and telling one
@@ -108,6 +123,11 @@ export default async function PartnerPage({
             {values.lead_id}
           </Link>
         </p>
+      ) : null}
+
+      {contact ? <ContactPanel contact={contact} /> : null}
+      {contactProblem ? (
+        <section className="mt-5 rounded-panel border border-hairline bg-wash-red p-5 text-sm text-deep-red">{contactProblem}</section>
       ) : null}
 
       <S7Panel steps={s7} who="partner" />
