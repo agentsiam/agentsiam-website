@@ -421,7 +421,7 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
       .join(",") + "\n";
   put(
     `${CRM}/property-pool.csv`,
-    POOL_HEADER + poolRow("P-0028", "Villa A", "PT-0001") + poolRow("P-0029", "Villa B", "PT-0001") + poolRow("P-0030", "Villa C", "", { contact_channel: "LINE", contact_handle: "old_handle" }),
+    POOL_HEADER + poolRow("P-0028", "Villa A", "PT-0001") + poolRow("P-0029", "Villa B", "PT-0001") + poolRow("P-0030", "Villa C", "", { contact_channel: "LINE", contact_handle: "old_handle", source: "found on the owner's Facebook page" }),
   );
   put(
     `${CRM}/partners.csv`,
@@ -438,7 +438,7 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
   check("a partner's phone changed once shows on each of their houses, with no other edit", shown.length === 2 && shown.every((line) => line === "Contact 081 222 2222"), shown.join(" | "));
 
   const before30 = (await store.readProperty("P-0030"));
-  const candidate = { ...types.emptyCandidate(), id: "villa-c", property_id: "P-0030", property_name: "Villa C", contact_channel: "WhatsApp", contact_handle: "+66 81 000 0000", area: "Hang Dong" };
+  const candidate = { ...types.emptyCandidate(), id: "villa-c", property_id: "P-0030", property_name: "Villa C", contact_channel: "WhatsApp", contact_handle: "+66 81 000 0000", area: "Hang Dong", source_link: "https://www.airbnb.com/rooms/1" };
   await store.linkCandidateToPool(candidate, "G-0001", "Admin");
   const after30 = await store.readProperty("P-0030");
   check(
@@ -446,9 +446,11 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
     ["contact_channel", "contact_handle", "line_id", "first_contact_date", "last_contact_date"].every((key) => after30[key] === before30[key]) && after30.area === "Hang Dong",
     JSON.stringify({ channel: after30.contact_channel, handle: after30.contact_handle }),
   );
+  check("a shortlist save keeps the pool row's own source note", after30.source === "found on the owner's Facebook page", after30.source);
   const added = await store.linkCandidateToPool({ ...candidate, id: "new-house", property_id: "", property_name: "Brand new house" }, "G-0001", "Admin");
   const fresh = await store.readProperty(added);
   check("a house new to the pool gets no contact cell and no first contact date", !fresh.contact_channel && !fresh.contact_handle && !fresh.first_contact_date, JSON.stringify(fresh));
+  check("a house new to the pool takes the candidate's link as its source", fresh.source === "https://www.airbnb.com/rooms/1", fresh.source);
 }
 
 built.done();

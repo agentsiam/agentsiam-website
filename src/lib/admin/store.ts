@@ -1402,6 +1402,10 @@ function poolChanges(
   const changes: Record<string, string> = {};
   for (const [column, value] of Object.entries(facts)) {
     if (typeof value !== "string") continue;
+    // `source` says how the house was found, written once. A later save carries the
+    // candidate's listing link, which would replace a note such as "Airbnb listing (link in
+    // the Airbnb field)" with a bare URL, so it only fills a blank (Paul, 23/12/2026).
+    if (column === "source" && (row.source ?? "").trim()) continue;
     if (value !== (row[column] ?? "")) changes[column] = value;
   }
   const offered = addOfferedTo(row.offered_to ?? "", leadId);
