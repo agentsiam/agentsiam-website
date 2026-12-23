@@ -39,8 +39,11 @@ export type WorkItem = {
   lineUserId: string;
   /** The day the lead arrived, ISO, or "" when the file does not say. */
   received: string;
-  /** An open renter or owner lead still at `new`: nobody has answered it yet. */
+  /** An open renter or owner lead still at `new`: nobody has answered it yet. Not an owner we
+   * found ourselves (`origin` outbound): they never wrote, so only their next step counts. */
   isNew: boolean;
+  /** The newest day its history or last contact names, ISO, or "". */
+  lastRecorded: string;
 };
 
 export type Buckets = {

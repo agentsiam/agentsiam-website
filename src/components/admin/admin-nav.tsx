@@ -7,6 +7,7 @@ import {
   ADMIN_BLOCKED,
   ADMIN_CLIENTS,
   ADMIN_DRAFTS,
+  ADMIN_ENQUIRIES,
   ADMIN_OWNERS,
   ADMIN_CONTACTS,
   ADMIN_PARTNERS,
@@ -48,6 +49,8 @@ type Counts = {
   reviews: number | null;
   registrations: number | null;
   drafts: number | null;
+  /** People to sort. Optional, like `fresh`. */
+  enquiries?: number | null;
   /** Open issues. Optional, like `fresh`. */
   issues?: number | null;
 };
@@ -89,6 +92,12 @@ const CRM: Panel = {
           says: `${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
         };
       },
+    },
+    {
+      href: ADMIN_ENQUIRIES,
+      label: "Enquiries",
+      match: startsWith(ADMIN_ENQUIRIES),
+      badge: (counts) => waitingBadge(counts.enquiries ?? null, "enquiries to sort"),
     },
     {
       href: ADMIN_ROOT,

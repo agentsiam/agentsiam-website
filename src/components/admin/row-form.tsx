@@ -206,6 +206,7 @@ export function RowForm({
   backTo,
   newRowBase,
   inquiryBox = false,
+  enquiry,
   slots = {},
   afterNext,
   afterSave,
@@ -225,6 +226,8 @@ export function RowForm({
   newRowBase: string;
   /** A box for the structured enquiry as JSON, shown only when adding a renter lead. */
   inquiryBox?: boolean;
+  /** The LINE or WhatsApp conversation this new row is made from, joined to it on save. */
+  enquiry?: string;
   /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
    * so it must not be a form itself. */
   slots?: Record<string, ReactNode>;
@@ -402,6 +405,7 @@ export function RowForm({
           body: proseEdited ? prose : undefined,
           inquiry: takesInquiry && inquiry.trim() ? inquiry : undefined,
           notADuplicate: notADuplicate || undefined,
+          enquiry: isNew ? enquiry : undefined,
         }),
       });
       if (response.ok) {

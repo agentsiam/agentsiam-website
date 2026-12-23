@@ -1,3 +1,4 @@
+import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
@@ -16,7 +17,11 @@ import { storeProblem } from "@/lib/admin/store";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewLeadPage() {
+export default async function NewLeadPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireSession();
 
   const problem = storeProblem();
@@ -24,6 +29,8 @@ export default async function NewLeadPage() {
 
   const values = Object.fromEntries(RENTER.fields.map((field) => [field.key, ""]));
   values.stage = "new";
+  const { enquiry } = await searchParams;
+  Object.assign(values, await prefillFrom("renter", enquiry));
 
   return (
     <>
@@ -45,6 +52,7 @@ export default async function NewLeadPage() {
         backTo={ADMIN_ROOT}
         newRowBase="/admin/leads"
         inquiryBox
+        enquiry={typeof enquiry === "string" ? enquiry : undefined}
       />
     </>
   );

@@ -21,6 +21,7 @@
     "test:crm-store": "node scripts/test-crm-store.mjs",
     "test:crm-pool-names": "node scripts/test-crm-pool-names.mjs",
     "test:crm-s7-steps": "node scripts/test-crm-s7-steps.mjs",
+    "test:crm-enquiries": "node scripts/test-crm-enquiries.mjs",
     "test:crm-availability": "node scripts/test-crm-availability.mjs",
     "test:airbnb-calendar": "node scripts/test-airbnb-calendar.mjs",
     "test:search-min-stay": "node scripts/test-search-min-stay.mjs",

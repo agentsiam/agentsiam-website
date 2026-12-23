@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { ActivityPanel } from "@/components/admin/activity-panel";
@@ -59,6 +60,7 @@ export default async function PartnerPage({
   const { partnerId } = await params;
   const isNew = partnerId === NEW_RECORD;
   const queue = isNew ? null : readQueue(await searchParams);
+  const enquiry = isNew ? (await searchParams).enquiry : undefined;
   if (!isNew && !PARTNER_ID.test(partnerId)) notFound();
 
   const problem = storeProblem();
@@ -70,6 +72,7 @@ export default async function PartnerPage({
   let s7: S7Step[] = [];
   let contact: Contact | null = null;
   let contactProblem = "";
+  if (enquiry) values = { ...values, ...(await prefillFrom("partner", enquiry)) };
   if (!isNew) {
     const partner = await readPartner(partnerId);
     if (!partner) notFound();
@@ -206,6 +209,7 @@ export default async function PartnerPage({
       <RowForm
         spec={PARTNER}
         values={values}
+        enquiry={typeof enquiry === "string" ? enquiry : undefined}
         isNew={isNew}
         backTo={queue ? ADMIN_TODAY : ADMIN_PARTNERS}
         newRowBase={ADMIN_PARTNERS}

@@ -7,6 +7,7 @@ import {
   ADMIN_CLIENTS,
   ADMIN_DRAFTS,
   ADMIN_EMAILS,
+  ADMIN_ENQUIRIES,
   ADMIN_OWNER_BOARD,
   ADMIN_OWNERS,
   ADMIN_PARTNERS,
@@ -41,6 +42,7 @@ const page = (label: string, href: string, sub = ""): SearchEntry => ({ kind: "a
 
 const PAGES: SearchEntry[] = [
   page("Today", ADMIN_TODAY, "Everything due, in the order to work it"),
+  page("Enquiries to sort", ADMIN_ENQUIRIES, "Who wrote on LINE or WhatsApp and is not in the CRM"),
   page("Renter leads", ADMIN_ROOT),
   page("Owner leads", ADMIN_OWNERS),
   page("Owner pipeline board", ADMIN_OWNER_BOARD, "Owner leads in columns, one per stage"),

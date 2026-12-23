@@ -3,6 +3,7 @@ import { currentSession } from "@/lib/admin/guard";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { storeProblem } from "@/lib/admin/store";
 import { listIssues } from "@/lib/issues/issues";
+import { readEnquiries } from "@/lib/admin/enquiries";
 import { bucketsOf, readWaiting, readWorkItems } from "@/lib/admin/work-queue";
 
 // Node runtime: the store reads the filesystem in local development.
@@ -34,6 +35,10 @@ export async function GET() {
   ]);
   const buckets = bucketsOf(items, today);
   const whole = problems.length === 0;
+  // With a lead file missing, its people would read as strangers.
+  const enquiries = whole
+    ? await readEnquiries(items).then((read) => read.unsorted.length).catch(() => null)
+    : null;
 
   return NextResponse.json(
     {
@@ -44,6 +49,7 @@ export async function GET() {
       reviews: waiting.reviews,
       registrations: waiting.registrations,
       drafts: waiting.drafts,
+      enquiries,
       issues,
       problems,
     },

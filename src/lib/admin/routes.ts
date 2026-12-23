@@ -22,6 +22,9 @@ export const ADMIN_DRAFTS = "/admin/drafts";
 /** The emails the site sends by itself: how each looks, and a test send to our own mailbox. */
 export const ADMIN_EMAILS = "/admin/emails";
 
+/** Who wrote on LINE or WhatsApp and is in no CRM record, to make a lead or set aside. */
+export const ADMIN_ENQUIRIES = "/admin/enquiries";
+
 /** Everything due across the lead files, in the order to work it. */
 export const ADMIN_TODAY = "/admin/today";
 
