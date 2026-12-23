@@ -857,6 +857,7 @@ export type Partner = {
   source: string;
   next_action: string;
   next_action_date: string;
+  /** ISO. Also written when the partner accepts a house's introduction terms. */
   last_contact_date: string;
   /** One or more PARTNER_LOST_REASONS, so the reasons agencies say no can be counted; what
    * happened, in their words, goes in `history`. */
@@ -865,8 +866,6 @@ export type Partner = {
   history: string;
   /** The partner's person as a Contact, from the CRM migration. */
   contact_id?: string;
-  /** In partners.csv, ISO. Written when the partner accepts a house's introduction terms. */
-  last_contact_date?: string;
 };
 
 export type Registration = {
