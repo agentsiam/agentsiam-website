@@ -8,7 +8,7 @@ import { RowForm } from "@/components/admin/row-form";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { StagePill } from "@/components/admin/stage-pill";
 import { emptyRow } from "@/lib/admin/empty";
-import { ADMIN_CONTACTS, adminOwnerPath, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
+import { ADMIN_CONTACTS, adminOwnerPath, adminPartnerPath, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { CONTACT } from "@/lib/admin/records";
 import {
   CONTACT_ID,
@@ -18,12 +18,14 @@ import {
   readActivity,
   readContactsIfAny,
   readOwnerLeads,
+  readPartners,
   readProperties,
   storeProblem,
 } from "@/lib/admin/store";
-import type { OwnerLead, PoolProperty } from "@/lib/admin/types";
+import type { OwnerLead, Partner, PoolProperty } from "@/lib/admin/types";
 
-/** One person: their details as a form, then their owner leads and their houses in the pool. */
+/** One person: their details as a form, then the owner leads and partners they are, and the
+ * houses in the pool those run. Named by name, never by their CT-#### id. */
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +40,9 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
 
   let values: Record<string, string> = { ...emptyRow(CONTACT), status: "active" };
   let leads: OwnerLead[] = [];
+  let partners: Partner[] = [];
   let houses: PoolProperty[] = [];
+  let mergedName = "";
   let sharedLines: number[] = [];
   if (!isNew) {
     const contacts = await readContactsIfAny();
@@ -50,9 +54,16 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
     // only its panel.
     const allLeads = await readOwnerLeads().catch(() => []);
     leads = allLeads.filter((lead) => (lead.contact_id ?? "").trim() === contactId);
-    houses = (await readProperties().catch(() => [])).filter(
-      (row) => contactOfProperty(row, allLeads, contacts)?.contact_id === contactId,
+    partners = (await readPartners().catch(() => [])).filter(
+      (partner) => (partner.contact_id ?? "").trim() === contactId,
     );
+    const partnerIds = new Set(partners.map((partner) => partner.partner_id));
+    houses = (await readProperties().catch(() => [])).filter(
+      (row) =>
+        contactOfProperty(row, allLeads, contacts)?.contact_id === contactId ||
+        partnerIds.has((row.partner_id ?? "").trim()),
+    );
+    mergedName = contacts.find((row) => row.contact_id === (contact.merged_into ?? "").trim())?.name ?? "";
   }
   const activity = isNew ? null : await readActivity(CONTACTS_FILE, contactId);
 
@@ -62,7 +73,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
       >
-        {isNew ? "New contact" : `${values.contact_id} ${values.name}`}
+        {isNew ? "New contact" : values.name || "Unnamed contact"}
       </h1>
       {!isNew ? <SharedIdNotice id={contactId} file={CONTACT.file} lines={sharedLines} /> : null}
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
@@ -70,7 +81,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
         <p className="mt-3 rounded-panel border border-sand bg-wash-gold p-4 text-sm text-deep-gold">
           Merged into{" "}
           <Link href={`${ADMIN_CONTACTS}/${values.merged_into}`} className="font-semibold underline">
-            {values.merged_into}
+            {mergedName || values.merged_into}
           </Link>
           , which is the record now.
         </p>
@@ -78,11 +89,13 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
 
       {!isNew ? (
         <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-          <h2 className="text-base font-semibold text-text">
-            {leads.length === 0 ? "Owner leads" : `Owner leads (${leads.length})`}
-          </h2>
+          {leads.length === 0 && partners.length > 0 ? null : (
+            <h2 className="text-base font-semibold text-text">
+              {leads.length === 0 ? "Owner leads" : `Owner leads (${leads.length})`}
+            </h2>
+          )}
           {leads.length === 0 ? (
-            <p className="mt-2 text-muted">No owner lead points at this contact.</p>
+            partners.length > 0 ? null : <p className="mt-2 text-muted">No owner lead points at this contact.</p>
           ) : (
             <ul className="mt-3 divide-y divide-hairline">
               {leads.map((lead) => (
@@ -97,6 +110,24 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
               ))}
             </ul>
           )}
+          {partners.length > 0 ? (
+            <>
+              <h2 className={`${leads.length ? "mt-5 " : ""}text-base font-semibold text-text`}>
+                {partners.length === 1 ? "Partner" : `Partners (${partners.length})`}
+              </h2>
+              <ul className="mt-3 divide-y divide-hairline">
+                {partners.map((partner) => (
+                  <li key={partner.partner_id} className="flex flex-wrap items-center gap-3 py-2">
+                    <Link href={adminPartnerPath(partner.partner_id)} className="font-semibold text-primary hover:underline">
+                      {partner.partner_id}
+                    </Link>
+                    <span>{partner.company || partner.name}</span>
+                    <span className="text-muted">{partner.status}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           <h2 className="mt-5 text-base font-semibold text-text">
             {houses.length === 0 ? "Houses in the pool" : `Houses in the pool (${houses.length})`}
           </h2>
@@ -125,7 +156,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
       <RowForm spec={CONTACT} values={values} isNew={isNew} backTo={ADMIN_CONTACTS} newRowBase={ADMIN_CONTACTS} />
 
       {activity ? (
-        <ActivityPanel id={contactId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+        <ActivityPanel id={contactId} label="this contact" entries={activity.entries} problem={activity.problem} more={activity.more} />
       ) : null}
     </>
   );

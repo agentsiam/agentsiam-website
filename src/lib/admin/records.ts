@@ -1036,13 +1036,16 @@ export const CONTACT: RecordSpec = {
   nameColumn: "name",
   file: `${CRM}/contacts.csv`,
   sections: [
-    { title: "Person", keys: ["contact_id", "name", "roles", "status", "assigned_to", "language"] },
+    // The CT-#### id and a merge's target are not drawn: an id means nothing to the person
+    // reading, and the page names a merged contact's target by name above the form.
+    { title: "Id", keys: ["contact_id", "merged_into"], hidden: true },
+    { title: "Person", keys: ["name", "roles", "status", "assigned_to", "language"] },
     {
       title: "How to reach them",
       hint: "One of each. Anything else about reaching them goes in the notes below.",
       keys: ["email", "phone", "line_id", "line_user_id", "contact_notes"],
     },
-    { title: "Record", keys: ["first_lead_id", "partner_id", "merged_into", "created_on", "notes"] },
+    { title: "Record", keys: ["first_lead_id", "partner_id", "created_on", "notes"] },
   ],
   listColumns: [
     { key: "name", label: "Name" },
