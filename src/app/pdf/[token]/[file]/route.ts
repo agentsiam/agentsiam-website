@@ -18,8 +18,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   const { token } = await params;
   if (!PDF_TOKEN.test(token)) return say("There is no such page.", 404);
   try {
-    const row = rowOfToken(token, await readProperties());
-    if (!row) return say("There is no such page.", 404);
+    const opened = rowOfToken(token, await readProperties());
+    if (!opened) return say("There is no such page.", 404);
+    const { row, priced } = opened;
 
     const site = async (path: string) => {
       const answer = await fetch(new URL(path, request.url), {
@@ -28,7 +29,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
       });
       return answer.ok ? Buffer.from(await answer.arrayBuffer()) : null;
     };
-    const built = await buildPropertyPdf(row, site);
+    const built = await buildPropertyPdf(row, priced, site);
     if ("missing" in built) {
       // What is missing is ours to know, so only a signed-in colleague is told.
       return (await currentSession())

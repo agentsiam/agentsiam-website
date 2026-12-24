@@ -9,7 +9,7 @@ import { en } from "@/i18n/dictionaries/en";
 import { photoSet } from "@/lib/photos";
 import type { Property } from "@/lib/property";
 import { printPdf, sheetFonts } from "./print";
-import { sheetOf, type SheetWords } from "./sheet";
+import { priceGap, sheetOf, type SheetWords } from "./sheet";
 import { sheetHtml, type SheetPhoto } from "./sheet-html";
 import { choosePhotos, type LoadPhoto } from "./sheet-photos";
 
@@ -41,10 +41,14 @@ export type BuiltPdf = { pdf: Uint8Array } | { missing: string[] };
 /**
  * One property's PDF, built now from its CRM row. Nothing is kept, so it is never out of date.
  *
+ * `priced` is which of its two links was opened. The one with a price still opens without it while
+ * the price may not show.
+ *
  * `site` fetches one of this deployment's own files by path, for the photos on the property's page.
  */
 export async function buildPropertyPdf(
   row: PoolProperty,
+  priced: boolean,
   site: (path: string) => Promise<Buffer | null>,
 ): Promise<BuiltPdf> {
   const id = row.property_id;
@@ -56,9 +60,10 @@ export async function buildPropertyPdf(
   ]);
   const onPage = house ? photoSet(house.photoSet) : [];
   const { missing } = pdfGaps(row, { ...evidence, sitePhotos: onPage.length });
+  const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
   const { sheet, problems } = sheetOf(row, { ...pageWords(house), ...words }, {
-    ratePct: priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null,
-    priced: Boolean(house) || row.g2_terms_agreed.trim().toLowerCase() === "yes",
+    ratePct,
+    priced: priced && priceGap(row, ratePct, Boolean(house)) === null,
   });
   if (missing.length > 0 || problems.length > 0) return { missing: [...missing, ...problems] };
 

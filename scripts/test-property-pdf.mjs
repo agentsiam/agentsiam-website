@@ -9,7 +9,7 @@ const built = compile("property-pdf", [
   "src/lib/pdf/sheet.ts", "src/lib/pdf/sheet-html.ts", "src/lib/pdf/sheet-photos.ts", "src/lib/pdf/link.ts",
   "src/lib/admin/property-features.ts", "src/lib/admin/types.ts",
 ]);
-const { sheetOf, bedWords, sheetFileName } = built.load("lib/pdf/sheet.js");
+const { sheetOf, bedWords, priceGap, sheetFileName } = built.load("lib/pdf/sheet.js");
 const { sheetHtml, justify, pickLayout } = built.load("lib/pdf/sheet-html.js");
 const { choosePhotos, captionOf } = built.load("lib/pdf/sheet-photos.js");
 const { FEATURE_TILES, LAYOUTS } = built.load("lib/pdf/sheet-parts.js");
@@ -32,7 +32,9 @@ console.log("\nthe facts and the price");
   const { sheet, problems } = say();
   check("the price is the page's, all in", sheet.price.amount === "THB 97,750" && sheet.price.per === "for a full month");
   check("a changed price changes the PDF", say({ monthly_short_let_thb: "90000" }).sheet.price.amount === "THB 103,500");
-  check("no price before the owner has agreed", say({}, {}, { ...options, priced: false }).sheet.price === null);
+  check("the PDF without a price has none", say({}, {}, { ...options, priced: false }).sheet.price === null);
+  check("a price needs the owner's yes, or a page", priceGap(row(), 15, false) === "the owner's yes to the terms" && priceGap(row({ g2_terms_agreed: "yes" }), 15, false) === null && priceGap(row(), 15, true) === null);
+  check("a missing price is named", priceGap(row({ monthly_short_let_thb: "" }), 15, true) === "a price");
   check("a nightly price says from", say({ monthly_short_let_thb: "", nightly_from_thb: "1000" }).sheet.price.amount === "From THB 1,150");
   check("an unknown pool is left off", sheet.facts.length === 4 && say({ pool: "private" }).sheet.facts[4][1] === "Private");
   check("a home with no wording gets a plain title", problems.length === 0 && sheet.title === "7-bedroom house, Hang Dong");
@@ -81,10 +83,13 @@ console.log("\nthe page");
 
 console.log("\nthe link");
 {
-  const path = pdfPath(row());
+  const path = pdfPath(row(), { priced: true });
+  const other = pdfPath(row(), { priced: false });
   const token = path.split("/")[2];
   check("no CRM ID or name is in it", !/P-0001|secret/i.test(path) && path.endsWith("/agentsiam-7-bedroom-house-hang-dong.pdf"));
-  check("it opens its own property and stays the same when facts change", rowOfToken(token, [row({ property_id: "P-0002" }), row({ bedrooms: "9" })])?.bedrooms === "9");
+  check("it opens its own property and stays the same when facts change", rowOfToken(token, [row({ property_id: "P-0002" }), row({ bedrooms: "9" })])?.row.bedrooms === "9");
+  check("each link opens its own version", rowOfToken(token, [row()]).priced === true && rowOfToken(other.split("/")[2], [row()]).priced === false);
+  check("the one without a price does not tell of the other", other.split("/")[2] !== token && other.split("/")[3] === path.split("/")[3] && !/price/.test(other));
   check("a guessed one opens nothing", rowOfToken("0".repeat(24), [row()]) === null && rowOfToken("P-0001", [row()]) === null);
   check("the file name is plain", sheetFileName(row({ bedrooms: "studio", area_key: "" })) === "agentsiam-studio-house-chiang-mai.pdf");
 }
