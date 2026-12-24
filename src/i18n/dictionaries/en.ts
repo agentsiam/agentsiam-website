@@ -1842,10 +1842,11 @@ export const en = {
   nearKadFarangVillage: "Kad Farang Village",
   btgeTagline: "Four villas around one garden in Ban Tawai, Hang Dong, let together, with seven bedrooms for up to 15 guests",
   btgeDesc1: "Ban Tawai Garden Estate is four detached villas in one private compound of about 4,800 m² in Ban Tawai, the woodcarving village in Hang Dong, south of Chiang Mai. The four are let together. Garden paths run between them, among palms and trees.",
-  btgeDesc2: "There are seven bedrooms, for up to 15 guests. The main villa has two floors and two bedrooms, and two single-storey villas have two bedrooms each. The fourth villa is the shared one: a living room with a television, a dining area, a fully equipped Western kitchen and one more bedroom. Every villa has its own bathroom, and in the two single-storey villas each bedroom has one. There is seating outside in the garden, and parking. Let by the month.",
+  btgeDesc2: "There are seven bedrooms, for up to 15 guests. The main villa has two floors and two bedrooms, and two single-storey villas have two bedrooms each. The fourth villa is the shared one: a living room with a television, a dining area, a fully equipped Western kitchen and one more bedroom. Every villa has its own bathroom, and in the two single-storey villas each bedroom has one. There is a private pool, seating outside in the garden, and parking. Let by the month.",
   metaBtgeTitle: "Ban Tawai Garden Estate, Hang Dong, Chiang Mai",
-  metaBtgeDesc: "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests. Let by the month. Enquire for dates.",
+  metaBtgeDesc: "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests, and a private pool. Let by the month. Enquire for dates.",
   btgeNotTransport: "It is a village south of Chiang Mai, not the city: a car or scooter is the practical way to get around.",
+  btgePoolNote: "The compound has its own pool. Children need an adult with them around it.",
   btgeFaqParkingA: "There is parking on the property. Tell us how many cars you will bring and we will confirm the spaces when you enquire.",
   btgeFaqExactA: "The bedrooms, beds, bathrooms, number of guests and size of the compound come from the owner's own description, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
