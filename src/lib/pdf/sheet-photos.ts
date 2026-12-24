@@ -1,19 +1,18 @@
 import type { PhotoTag } from "@/lib/admin/property-status";
-import { isLandscape, pickLayout, type SheetPhoto, type SheetPhotos } from "./sheet-html";
+import { isLandscape, planPages, type SheetPhoto, type SheetPhotos } from "./sheet-html";
 import type { SheetWords } from "./sheet";
 import { SPACE_LABELS } from "./sheet-parts";
 
 /**
- * Which photos a property's PDF shows. Pure: `load` does the reading.
+ * Which photos a property's PDF shows: every usable one, because a client decides on the home from
+ * them (Paul, 24/12/2026). Only a repeat and a photo tagged never to be used are left out. Pure:
+ * `load` does the reading.
  *
  * In order: the ones chosen in its wording file, the tagged ones in its CRM folder, the ones on
  * its agentsiam.com page, and last its untagged CRM photos. Missing rooms never hold the PDF.
  */
 export type PhotoSource = { from: "crm" | "site"; name: string; caption: string };
 export type LoadPhoto = (source: PhotoSource) => Promise<SheetPhoto | null>;
-
-/** Enough for a hero of three and the largest single gallery page. */
-const MOST = 15;
 
 /** The most telling space first, as select_photos.py in the property-presentation skill ranks them. */
 const SPACE_RANK: Record<string, number> = {
@@ -40,9 +39,11 @@ export function captionOf(tag: PhotoTag | undefined): string {
   return SPACE_LABELS[space] ?? "";
 }
 
+const REFRAMED = /-(?:landscape|portrait)(\.\w+)$/;
+
 /** A reframed copy ("kitchen-landscape.jpg") takes the tag of the photo it was cut from. */
 const tagOf = (tags: Record<string, PhotoTag> | null, name: string) =>
-  tags?.[name] ?? tags?.[name.replace(/-(?:landscape|portrait)(\.\w+)$/, "$1")];
+  tags?.[name] ?? tags?.[name.replace(REFRAMED, "$1")];
 
 /** Tagged photos, best first and one of each room before a second of any. */
 function tagged(names: string[], tags: Record<string, PhotoTag> | null): string[] {
@@ -64,14 +65,24 @@ function tagged(names: string[], tags: Record<string, PhotoTag> | null): string[
     .map((one) => one.name);
 }
 
-/** Three wide photos lead when there are three, and the rest fill the gallery. */
-function arrange(photos: SheetPhoto[]): SheetPhotos | null {
+/** The hero, then every other photo over as many pages as they fill, in the order given. Three wide
+ * photos lead when there are three, unless `hero` was chosen. */
+function arrange(photos: SheetPhoto[], chosen: SheetPhoto[] = []): SheetPhotos | null {
   const wide = photos.filter(isLandscape);
-  const hero = (wide.length >= 3 ? wide : photos).slice(0, 3);
-  const gallery = photos.filter((photo) => !hero.includes(photo));
-  const fits = pickLayout(gallery.filter(isLandscape).length, gallery.filter((photo) => !isLandscape(photo)).length);
-  return hero.length === 3 && fits ? { hero, gallery, full: [] } : null;
+  const hero = chosen.length === 3 ? chosen : (wide.length >= 3 ? wide : photos).slice(0, 3);
+  const rest = photos.filter((photo) => !hero.includes(photo));
+  const left = { wide: rest.filter(isLandscape), tall: rest.filter((photo) => !isLandscape(photo)) };
+  const plan = planPages(left.wide.length, left.tall.length);
+  if (hero.length !== 3 || !plan) return null;
+  const take = ([l, p]: [number, number]) => [...left.wide.splice(0, l), ...left.tall.splice(0, p)];
+  return { hero, full: plan.full.map(take), gallery: take(plan.last) };
 }
+
+/** The photo a reframed copy or a near-identical shot shows, so that neither is shown beside it. */
+const shotOf = (tags: Record<string, PhotoTag> | null, name: string) => {
+  const original = name.replace(REFRAMED, "$1");
+  return tags?.[name]?.same_as ?? tags?.[original]?.same_as ?? (tags?.[original] ? original : name);
+};
 
 export async function choosePhotos(
   words: SheetWords,
@@ -85,10 +96,14 @@ export async function choosePhotos(
   const listed = (paths: string[] | undefined) => (paths ?? []).map((one) => one.split("/").pop() ?? "");
   const [hero, gallery, full] = [listed(words.hero), listed(words.gallery), listed(words.gallery_full)];
   const chosen = [...hero, ...gallery, ...full];
-  // A choice that names a photo no longer in the folder is out of date, so it is made again.
-  if (hero.length === 3 && gallery.length > 0 && chosen.every((name) => crm.photos.includes(name))) {
-    const [h, g, f] = await Promise.all([hero, gallery, full].map((names) => all(names.map(ofCrm))));
-    if (h.length === 3 && g.length === gallery.length) return { hero: h, gallery: g, full: f };
+  const shown = new Set(chosen.map((name) => shotOf(crm.tags, name)));
+  // The chosen photos lead, and every other usable one follows them. A choice that names a photo no
+  // longer in the folder is out of date, so the photos are put in order again.
+  if (hero.length === 3 && chosen.every((name) => crm.photos.includes(name))) {
+    const others = tagged(crm.photos, crm.tags).filter((name) => !shown.has(shotOf(crm.tags, name)));
+    const [first, rest] = await Promise.all([all(hero.map(ofCrm)), all([...gallery, ...full, ...others].map(ofCrm))]);
+    const arranged = first.length === 3 ? arrange([...first, ...rest], first) : null;
+    if (arranged) return arranged;
   }
 
   const groups: PhotoSource[][] = [
@@ -97,9 +112,9 @@ export async function choosePhotos(
     crm.photos.filter((name) => !crm.tags?.[name]).map(ofCrm),
   ];
   for (const group of groups) {
-    const arranged = arrange(await all(group.slice(0, MOST)));
+    const arranged = arrange(await all(group));
     if (arranged) return arranged;
   }
   // No one source is enough by itself, so they are put together.
-  return arrange(await all(groups.flat().slice(0, MOST)));
+  return arrange(await all(groups.flat()));
 }
