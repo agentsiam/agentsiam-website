@@ -12,4 +12,4 @@ Generated as one 2x2 collage on chroma green, then cut into quadrants, keyed wit
 same hard key as the value-prop tiles and balanced to one optical size by the square
 root of each object's bounding-box area. On guest pages objects keep their real colours
 (consulting `as-context/06-design-system/generated-imagery.md`). Prompts:
-`agentsiam-consulting/as-work/2026-12-07-renter-segment-objects/`.
+`agentsiam-consulting/as-work/images/2026-12-07-renter-segment-objects/`.

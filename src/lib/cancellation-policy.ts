@@ -11,7 +11,7 @@ import type { Dictionary } from "@/i18n";
  * reusing it for different words would make the record say something it does not.
  *
  * Decided 02/11/2026. Source and reasoning:
- * agentsiam-consulting/as-work/2026-09-06-website-ui-ux-audit/cancellation-policy.md.
+ * agentsiam-consulting/as-work/website/2026-09-06-website-ui-ux-audit/cancellation-policy.md.
  */
 export const CANCELLATION_POLICY_VERSION = "2026-12-06";
 

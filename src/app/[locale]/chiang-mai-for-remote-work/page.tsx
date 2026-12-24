@@ -27,7 +27,7 @@ import { Hl } from "@/components/hl";
  *
  * Target cluster: "best areas to stay in chiang mai for digital nomads" and the questions
  * around it (months, internet, visa, tax). The search check of 04/11/2026 in
- * agentsiam-consulting `as-work/2026-11-04-chiang-mai-nomad-seo/content-plan.md` found that
+ * agentsiam-consulting `as-work/marketing/2026-11-04-chiang-mai-nomad-seo/content-plan.md` found that
  * page one is blogs and guides, while the transactional monthly-rental terms belong to a
  * marketplace and stay with `/house-for-rent-chiang-mai`. So this page answers the
  * decision and hands the booking to that page's request form, the one guest form (design

@@ -6,7 +6,7 @@
  *
  *   npm run test:crm-records
  *
- * Design: agentsiam-consulting as-work/2026-12-06-crm-target-architecture/.
+ * Design: agentsiam-consulting as-work/crm/2026-12-06-crm-target-architecture/.
  */
 
 import { checker, compile } from "./crm-test-compile.mjs";

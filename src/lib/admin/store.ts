@@ -1874,7 +1874,7 @@ export async function addClient(
 
 // ---------------------------------------------------------------------------------------
 // Contacts, opportunities, deals and activity logs: phase 1 of the CRM migration
-// (as-work/2026-12-06-crm-target-architecture/ in agentsiam-consulting). Nothing calls these
+// (as-work/crm/2026-12-06-crm-target-architecture/ in agentsiam-consulting). Nothing calls these
 // from a route yet; phase 3 wires them in. They follow the functions above them: one commit
 // per save, the sha check and three tries, `expect` held inside each try.
 // ---------------------------------------------------------------------------------------

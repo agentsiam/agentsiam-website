@@ -85,7 +85,7 @@ Needed, with the four above, if you ever recreate the zone elsewhere.
 > the day, never from a document: Vercel's addresses change.
 >
 > Execution plan for the September registrar transfer, including which records survive:
-> `agentsiam-consulting/as-work/2026-08-24-registrar-transfer/transfer-plan.md`.
+> `agentsiam-consulting/as-work/website/2026-08-24-registrar-transfer/transfer-plan.md`.
 
 | Type | Name | Value | Priority |
 |---|---|---|---|
@@ -215,7 +215,7 @@ After the 26/08 cutover has settled, and with at least ten days of margin before
 60-day ICANN locks were checked against live WHOIS that day and are clear. One trap that is
 not obvious and would cost the whole plan: **do not edit the registrant contact first**, as
 that starts a fresh 60-day transfer lock which lands past 23 Sep. Full plan:
-`agentsiam-consulting/as-work/2026-08-24-registrar-transfer/transfer-plan.md`.
+`agentsiam-consulting/as-work/website/2026-08-24-registrar-transfer/transfer-plan.md`.
 
 ### Steps
 

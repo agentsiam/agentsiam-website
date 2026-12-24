@@ -50,7 +50,7 @@ outright.**
 Written down here deliberately. The entire cost of the terrace-photo investigation that ran
 from 18/08 to 24/08/2026 was that nobody had recorded where a file came from, and a filename
 was left to carry the whole argument. The brief, the two rejected runs and the reasoning are
-in `agentsiam-consulting/as-work/2026-08-24-vercel-setup-and-deploy/`.
+in `agentsiam-consulting/as-work/website/2026-08-24-vercel-setup-and-deploy/`.
 
 **Why it is not in a set of its own.** It was originally coded to read a `team-wide/` folder.
 That is a whole top-level manifest key, a folder to maintain and a thing to explain, for one
