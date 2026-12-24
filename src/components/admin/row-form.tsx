@@ -76,13 +76,15 @@ function Field({
 }) {
   const id = `field-${field.key}`;
   const common = { id, className: need ? `${INPUT} border-sand!` : INPUT, value, required: field.required };
-  const span = field.wide ? "sm:col-span-full" : "";
+  // Name and hint in one row, the input in the next, so two fields side by side line up however
+  // long either hint is.
+  const cell = `row-span-2 mb-4 grid min-w-0 grid-rows-subgrid gap-y-0 ${field.wide ? "sm:col-span-full" : ""}`.trim();
 
   // A value shown but not editable has no input for a label to name, and a set of checkboxes
   // is named as a group by its legend.
   if (field.readOnly) {
     return (
-      <div className={span || undefined}>
+      <div className={cell}>
         <Caption label={field.label} hint={field.hint} />
         <p className={`mt-1 text-sm ${value ? "text-text" : "text-muted"}`}>{value || blank}</p>
       </div>
@@ -90,42 +92,44 @@ function Field({
   }
   if (field.kind === "multiselect") {
     return (
-      <fieldset className={`min-w-0 ${span}`.trim()}>
-        <Caption as="legend" label={field.label} hint={field.hint} />
+      <div role="group" aria-labelledby={id} className={cell}>
+        <Caption id={id} label={field.label} hint={field.hint} need={need} />
         <MultiSelect field={field} value={value} onChange={onChange} />
-      </fieldset>
+      </div>
     );
   }
 
   return (
-    <div className={span || undefined}>
+    <div className={cell}>
       <Label htmlFor={id} label={field.label} hint={field.hint} need={need} />
-      {field.kind === "textarea" ? (
-        <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
-      ) : field.kind === "select" ? (
-        <select {...common} onChange={(event) => onChange(event.target.value)}>
-          <option value="">not set</option>
-          {(field.options ?? []).map((option) => (
-            <option key={option} value={option}>
-              {field.optionLabels?.[option] ?? option}
-            </option>
-          ))}
-          {/* A value the file holds and this list does not know shows as itself rather
-              than as an empty box. Saving is still safe, because an untouched field is
-              not posted at all. */}
-          {value && !(field.options ?? []).includes(value) ? (
-            <option value={value}>{value} (not in this list)</option>
-          ) : null}
-        </select>
-      ) : (
-        <input
-          {...common}
-          type={field.kind === "date" ? "date" : "text"}
-          inputMode={field.kind === "number" ? "numeric" : undefined}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-      {field.key === "next_action_date" ? <DateChips onPick={onChange} /> : null}
+      <div className="min-w-0">
+        {field.kind === "textarea" ? (
+          <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
+        ) : field.kind === "select" ? (
+          <select {...common} onChange={(event) => onChange(event.target.value)}>
+            <option value="">not set</option>
+            {(field.options ?? []).map((option) => (
+              <option key={option} value={option}>
+                {field.optionLabels?.[option] ?? option}
+              </option>
+            ))}
+            {/* A value the file holds and this list does not know shows as itself rather
+                than as an empty box. Saving is still safe, because an untouched field is
+                not posted at all. */}
+            {value && !(field.options ?? []).includes(value) ? (
+              <option value={value}>{value} (not in this list)</option>
+            ) : null}
+          </select>
+        ) : (
+          <input
+            {...common}
+            type={field.kind === "date" ? "date" : "text"}
+            inputMode={field.kind === "number" ? "numeric" : undefined}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        )}
+        {field.key === "next_action_date" ? <DateChips onPick={onChange} /> : null}
+      </div>
     </div>
   );
 }
@@ -140,21 +144,23 @@ export function MultiSelect({
   value,
   onChange,
 }: {
-  field: Pick<FieldSpec, "options">;
+  field: Pick<FieldSpec, "options" | "separator" | "ordered">;
   value: string;
   onChange: (next: string) => void;
 }) {
   const options = field.options ?? [];
-  const chosen = splitMulti(value);
+  const separator = field.separator ?? MULTI_SEPARATOR;
+  const chosen = splitMulti(value, separator);
   const unknown = chosen.filter((part) => !options.includes(part));
   function toggle(option: string) {
     const next = chosen.includes(option)
       ? chosen.filter((part) => part !== option)
       : [...chosen, option];
-    onChange(options.filter((o) => next.includes(o)).join(MULTI_SEPARATOR));
+    const known = field.ordered ? next.filter((o) => options.includes(o)) : options.filter((o) => next.includes(o));
+    onChange(known.join(separator));
   }
   return (
-    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-text">
+    <div className="mt-1 flex flex-wrap content-start gap-x-4 gap-y-2 text-sm text-text">
       {options.map((option) => (
         <label key={option} className="inline-flex items-center gap-1.5">
           <input type="checkbox" checked={chosen.includes(option)} onChange={() => toggle(option)} />
@@ -177,7 +183,7 @@ export function MultiSelect({
  */
 function groupFields(
   spec: RecordSpec,
-): (Pick<FormSection, "title" | "hint" | "next" | "lead" | "slot" | "parts"> & { fields: RecordSpec["fields"] })[] {
+): (Pick<FormSection, "title" | "hint" | "next" | "slot"> & { fields: RecordSpec["fields"] })[] {
   if (!spec.sections || spec.sections.length === 0) return [{ title: "", fields: spec.fields }];
   const byKey = new Map(spec.fields.map((field) => [field.key, field]));
   const placed = new Set<string>();
@@ -189,8 +195,6 @@ function groupFields(
     title: section.title,
     hint: section.hint,
     next: section.next,
-    lead: section.lead,
-    parts: section.parts,
     slot: section.slot,
     fields: section.keys.flatMap((key) => {
       const field = byKey.get(key);
@@ -200,7 +204,7 @@ function groupFields(
     }),
   }));
   const rest = spec.fields.filter((field) => !placed.has(field.key));
-  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, lead: false, parts: undefined, slot: undefined, fields: rest });
+  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, slot: undefined, fields: rest });
   return groups.filter((group) => group.fields.length > 0);
 }
 
@@ -241,7 +245,7 @@ export function RowForm({
   /** A saved property only: whether it has a page on agentsiam.com. Given, each empty field its
    * PDF needs says so. */
   listed?: boolean;
-  /** Drawn straight after the Next step section, or a property's Key facts, before the other sections: what a person
+  /** Drawn straight after the Next step section, before the other sections: what a person
    * reads while deciding the next step, such as the contact and the latest history. Inside
    * the form, so it must not be a form itself. */
   afterNext?: ReactNode;
@@ -504,31 +508,24 @@ export function RowForm({
               {stageProblem}
             </p>
           ) : null}
-          {(group.parts ?? [{ title: "", keys: group.fields.map((field) => field.key) }]).map((part) => (
-            <div key={part.title} className={part.title ? "mt-5 border-t border-hairline pt-4" : undefined}>
-              {part.title ? <h3 className="mb-3 text-sm font-semibold text-text">{part.title}</h3> : null}
-              <div className={part.title ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
-                {group.fields
-                  .filter((field) => part.keys.includes(field.key))
-                  .map((field) => (
-                    <Field
-                      key={field.key}
-                      field={field}
-                      value={form[field.key] ?? ""}
-                      onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
-                      blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
-                      need={needs[field.key]}
-                    />
-                  ))}
-              </div>
-            </div>
-          ))}
+          <div className="-mb-4 grid gap-x-4 sm:grid-cols-2">
+            {group.fields.map((field) => (
+              <Field
+                key={field.key}
+                field={field}
+                value={form[field.key] ?? ""}
+                onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
+                blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
+                need={needs[field.key]}
+              />
+            ))}
+          </div>
           {/* What happened and what happens next are one task, so the history box sits with
               the next step and the two save together. */}
           {group.next && hasHistory && !isNew ? <div className="mt-5">{historyBox}</div> : null}
           {group.slot && slots[group.slot] ? <div className="mt-5">{slots[group.slot]}</div> : null}
         </section>,
-        (group.next || group.lead) && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
+        group.next && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
       ])}
 
       {hasHistory && !isNew && !hasNext ? <section className="rounded-panel border border-hairline bg-bg p-5">{historyBox}</section> : null}

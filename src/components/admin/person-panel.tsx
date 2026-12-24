@@ -33,8 +33,8 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
       <section className="mt-5 rounded-panel border border-dashed border-hairline bg-bg p-5 text-sm">
         <h2 className="text-base font-semibold text-text">No owner or partner linked</h2>
         <p className="mt-1 text-muted">
-          A property holds no contact details of its own. Choose its owner lead or partner under Owner and
-          partner below, or add them first.
+          A property holds no contact details of its own. Choose its owner lead or partner in the Owner
+          and partner section, or add them first.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href={`${ADMIN_OWNERS}/${NEW_RECORD}`} className={BUTTON}>

@@ -4,22 +4,18 @@ import { useState } from "react";
 
 /**
  * Opens the property's PDF, with its price or without, built from the CRM at that moment, and copies
- * either link to send. When a fact is missing it is named in the button's place.
+ * either link to send. Not drawn while a fact is missing: the status names it.
  */
 export function PdfLink({
   priced,
   unpriced,
   priceGap,
   site,
-  missing,
-  toCheck,
 }: {
   priced: string | null;
   unpriced: string | null;
   priceGap: string | null;
   site: string;
-  missing: string[];
-  toCheck: string[];
 }) {
   const [copied, setCopied] = useState<{ path: string; ok: boolean } | null>(null);
   if (!priced || !unpriced) return null;
@@ -33,13 +29,6 @@ export function PdfLink({
     }
   }
 
-  if (missing.length > 0) {
-    return (
-      <p className="mt-4 text-sm text-muted">
-        <span className="font-semibold text-text">The PDF needs:</span> {missing.join("; ")}.
-      </p>
-    );
-  }
   const versions = [
     { label: "PDF with price", path: priced, gap: priceGap },
     { label: "PDF without price", path: unpriced, gap: null },
@@ -79,7 +68,6 @@ export function PdfLink({
           ? `The link could not be copied. It is ${site}${copied.path}`
           : "Built from this record each time it is opened, which takes a few seconds. Send the link rather than a saved copy, so it stays up to date."}
       </p>
-      {toCheck.length > 0 ? <p className="mt-1 text-muted">Look at it before sending: {toCheck.join("; ")}.</p> : null}
     </div>
   );
 }

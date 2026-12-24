@@ -63,9 +63,9 @@ export type FieldKind = "text" | "textarea" | "select" | "multiselect" | "date" 
 /** How a `multiselect` is written into one CSV cell: its choices in list order. */
 export const MULTI_SEPARATOR = "; ";
 
-export function splitMulti(value: string): string[] {
+export function splitMulti(value: string, separator: string = MULTI_SEPARATOR): string[] {
   return value
-    .split(";")
+    .split(separator.trim())
     .map((part) => part.trim())
     .filter(Boolean);
 }
@@ -79,6 +79,11 @@ export type FieldSpec = {
   /** For `select` and `multiselect`. Blank is always allowed as well: an unanswered question
    * is a real state in these files and not a missing value. */
   options?: readonly string[];
+  /** For a `multiselect` whose column is not separated by semicolons. */
+  separator?: string;
+  /** For a `multiselect` whose order means something: kept as it is, with a new choice last,
+   * where the others are written in list order. */
+  ordered?: boolean;
   /** For a `select`: the words to show for a choice, where the stored value alone says too
    * little, such as an `L-####` shown with the owner's name. The value saved is the key. */
   optionLabels?: Readonly<Record<string, string>>;
@@ -133,10 +138,6 @@ export type FormSection = {
   keys: string[];
   /** The one section that says what to do next, drawn so it is seen first. */
   next?: boolean;
-  /** The section drawn first with the page's own panels straight after it, as after a next step. */
-  lead?: boolean;
-  /** Its fields under small headings of their own, together naming every one of `keys`. */
-  parts?: { title: string; keys: string[] }[];
   /** Not drawn. Its fields stay in the file and stay writable through the API, and are not
    * swept into "Other". */
   hidden?: boolean;
@@ -473,14 +474,6 @@ export const OWNER: RecordSpec = {
  * person, and the property page shows them from there (property-person.ts). The columns stay
  * in the file, blank, until removing them is decided.
  */
-const KEY_FACTS = [
-  { title: "Price", keys: ["monthly_short_let_thb", "nightly_from_thb", "min_nights"] },
-  { title: "Terms", keys: ["g2_terms_agreed", "fee_paid_by", "fee_basis", "fee_pct_owner", "fee_pct_renter"] },
-  { title: "The home", keys: ["property_type", "max_guests", "bedrooms", "bed_setup", "bathrooms", "pool"] },
-  { title: "What it has", keys: ["features"] },
-  { title: "Location", keys: ["area", "area_key", "public_point", "landmarks"] },
-];
-
 export const PROPERTY: RecordSpec = {
   kind: "property",
   one: "property",
@@ -490,16 +483,21 @@ export const PROPERTY: RecordSpec = {
   nameColumn: "name",
   file: `${CRM}/property-pool.csv`,
   sections: [
+    // Price first, because that is what the page is most often opened to change (Paul, 24/12/2026).
+    // No next step: work moves on a person, so a next action and the contact dates belong to the
+    // owner lead, the guest lead or the partner.
     {
-      // Everything the property's PDF is made of, first, because this is what the page is opened
-      // to put right (Paul, 24/12/2026). Not a next step: work moves on a person, so a next action
-      // and the contact dates belong to the owner lead, the guest lead or the partner.
-      title: "Key facts",
-      hint: "What the PDF and the page on agentsiam.com are made from. A saved change is in the next PDF opened.",
-      lead: true,
-      slot: "photos",
-      keys: KEY_FACTS.flatMap((part) => part.keys),
-      parts: KEY_FACTS,
+      title: "Price and terms",
+      hint: "The owner's own price, without our fee. The PDF and the page on agentsiam.com are made from these.",
+      keys: ["monthly_short_let_thb", "nightly_from_thb", "min_nights", "g2_terms_agreed", "fee_paid_by", "fee_basis", "fee_pct_owner", "fee_pct_renter"],
+    },
+    {
+      title: "The home",
+      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "features", "pool", "size_sqm", "check_in", "check_out", "short_stay_licence"],
+    },
+    {
+      title: "Location",
+      keys: ["area", "area_key", "walkable", "public_point", "map_link", "landmarks"],
     },
     {
       title: "Owner and partner",
@@ -507,12 +505,8 @@ export const PROPERTY: RecordSpec = {
       keys: ["property_id", "name", "owner_property_name", "run_by", "owner_lead_id", "partner_id"],
     },
     {
-      title: "More about the house",
-      keys: ["size_sqm", "walkable", "check_in", "check_out", "short_stay_licence", "map_link"],
-    },
-    {
       title: "Rates as advertised",
-      hint: "The advert's own words, conditions and all. The PDF and the page use the prices in Key facts, not these.",
+      hint: "The advert's own words, conditions and all. The PDF and the page use the prices in Price and terms, not these.",
       keys: ["nightly_rate_thb", "monthly_rate_thb"],
     },
     {
@@ -579,7 +573,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is a partner's ID, such as PT-0001, chosen from Partners.",
       },
     },
-    { key: "area", label: "Area", kind: "text" },
+    { key: "area", label: "Area", kind: "text", wide: true },
     {
       key: "area_key",
       label: "Area, for matching",
@@ -601,7 +595,7 @@ export const PROPERTY: RecordSpec = {
     {
       key: "landmarks",
       label: "Landmarks",
-      kind: "text",
+      kind: "textarea",
       wide: true,
       hint: "Measured from the public point: name | drive | 7 min | 2.4 km | 26/11/2026, then a semicolon before the next",
       pattern: {
@@ -612,13 +606,12 @@ export const PROPERTY: RecordSpec = {
     {
       key: "features",
       label: "What it has",
-      kind: "text",
+      kind: "multiselect",
       wide: true,
-      hint: `Only what the owner or a photo shows, comma-separated, from: ${Object.keys(PROPERTY_FEATURES).join(", ")}`,
-      pattern: {
-        source: `(?:${Object.keys(PROPERTY_FEATURES).join("|")})(?:, ?(?:${Object.keys(PROPERTY_FEATURES).join("|")}))*`,
-        says: `It is words from this list, with commas between: ${Object.keys(PROPERTY_FEATURES).join(", ")}.`,
-      },
+      options: Object.keys(PROPERTY_FEATURES),
+      separator: ", ",
+      ordered: true,
+      hint: "Only what the owner or a photo shows. The PDF shows up to eight",
     },
     {
       key: "size_sqm",
@@ -665,7 +658,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is the number of bathrooms, such as 2 or 2.5. Anything more goes in Notes.",
       },
     },
-    { key: "bed_setup", label: "Beds", kind: "text", hint: "A number before each kind: 1 king, 2 queen, 1 sofa bed. Remarks in brackets" },
+    { key: "bed_setup", label: "Beds", kind: "text", wide: true, hint: "A number before each kind: 1 king, 2 queen, 1 sofa bed. Remarks in brackets" },
     { key: "pool", label: "Pool", kind: "select", options: POOL_KINDS },
     { key: "walkable", label: "Walkable", kind: "select", options: WALKABLE },
     { key: "short_stay_licence", label: "Short-stay licence", kind: "select", options: LICENCES },
@@ -1450,15 +1443,16 @@ export function cleanChanges(
     }
     if (field.kind === "multiselect" && field.options) {
       const options = field.options;
-      const chosen = splitMulti(value);
+      const separator = field.separator ?? MULTI_SEPARATOR;
+      const chosen = splitMulti(value, separator);
       const unknown = chosen.find((part) => !options.includes(part));
       if (unknown !== undefined) {
         return {
-          error: `${field.label} cannot include "${unknown}". Each choice is one of: ${options.join(", ")}, separated by semicolons, or left blank.`,
+          error: `${field.label} cannot include "${unknown}". Each choice is one of: ${options.join(", ")}, separated by ${separator.trim() === "," ? "commas" : "semicolons"}, or left blank.`,
         };
       }
       // Written in list order and once each, so the same set is always the same cell.
-      changes[field.key] = options.filter((option) => chosen.includes(option)).join(MULTI_SEPARATOR);
+      changes[field.key] = (field.ordered ? [...new Set(chosen)] : options.filter((option) => chosen.includes(option))).join(separator);
       continue;
     }
     if (field.options && value !== "" && !field.options.includes(value)) {

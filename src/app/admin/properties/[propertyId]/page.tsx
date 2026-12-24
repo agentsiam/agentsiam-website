@@ -3,12 +3,16 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
+import { ActivityPanel } from "@/components/admin/activity-panel";
+import { Highlights } from "@/components/admin/highlights";
 import { PersonPanel } from "@/components/admin/person-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
   OWNER_ID,
+  POOL_FILE,
+  readActivity,
   readAvailability,
   PROPERTY_ID,
   readContactsIfAny,
@@ -22,11 +26,11 @@ import {
 import { personOfProperty } from "@/lib/admin/property-person";
 import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
-import { NO_EVIDENCE, photoGaps, propertyStatus } from "@/lib/admin/property-status";
+import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
-import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/availability";
+import { entriesOf, isPast, isReadable, rangeWords, type AvailabilityEntry } from "@/lib/admin/availability";
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
@@ -148,23 +152,12 @@ export default async function PropertyPage({
     .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
     .map((entry) => entry.availability_id);
 
-  // The PDF's photos live in their own panel, so Key facts only says whether there are enough.
-  const sitePhotos = siteHouse ? photoSet(siteHouse.photoSet).length : 0;
-  const photosShort = photoGaps({ ...(evidence ?? NO_EVIDENCE), sitePhotos }).missing;
-  const photoLine = (
-    <p className="border-t border-hairline pt-4 text-sm text-muted">
-      <a href="#photos" className="font-semibold text-text hover:underline">
-        Photos
-      </a>
-      {photosShort.length > 0 ? (
-        <span className="ml-2 rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
-          Needed for the PDF: {photosShort.join("; ")}
-        </span>
-      ) : (
-        ` ${Math.max(photos.length, sitePhotos)}, enough for the PDF.`
-      )}
-    </p>
-  );
+  const pdf = status?.lines.find((line) => line.output === "pdf");
+  const monthly = (values.monthly_short_let_thb ?? "").trim();
+  const nightly = (values.nightly_from_thb ?? "").trim();
+  const answer = ownAvailability.find((entry) => !isPast(entry, today()));
+  const activity = isNew ? null : await readActivity(POOL_FILE, values.property_id);
+  const none = (words: string) => <span className="text-muted">{words}</span>;
 
   return (
     <>
@@ -176,51 +169,75 @@ export default async function PropertyPage({
       </h1>
 
       {!isNew ? (
-        <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          {owner ? (
-            <Link
-              href={adminOwnerPath(owner.lead_id)}
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-bg px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2"
-            >
-              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
-                Owner lead {owner.lead_id}
-              </span>
-              {owner.name}
-              {/* Read from the owner lead on every load, never copied onto the pool row, so a
-                  change there shows here at once. */}
-              <span className="text-muted">·</span>
-              <ChannelTag channel={owner.main_channel ?? ""} />
-            </Link>
-          ) : (
-            <span className="rounded-full border border-dashed border-hairline px-3 py-1.5 text-muted">
-              {ownerId ? `Owner lead ${ownerId} not found` : "No owner lead linked"}
-            </span>
+        <>
+          <Highlights
+            items={[
+              {
+                label: "Price",
+                value: monthly
+                  ? `THB ${Number(monthly).toLocaleString("en-GB")} a month`
+                  : nightly
+                    ? `THB ${Number(nightly).toLocaleString("en-GB")} a night`
+                    : none("not set"),
+              },
+              {
+                label: "Availability",
+                value: (
+                  <a href="#availability" className="text-primary hover:underline">
+                    {answer ? rangeWords(answer) : "no current answer"}
+                  </a>
+                ),
+              },
+              {
+                label: "Offered to",
+                value:
+                  offered.length === 0
+                    ? none("nobody yet")
+                    : offered.map((leadId, index) => (
+                        <span key={leadId}>
+                          {index > 0 ? ", " : ""}
+                          <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
+                            {leadId}
+                          </Link>
+                        </span>
+                      )),
+              },
+              {
+                label: "agentsiam.com",
+                value: siteHouse ? (
+                  <a href={`/${siteHouse.slug}`} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                    {siteHouse.title}
+                  </a>
+                ) : (
+                  none("no page")
+                ),
+              },
+              {
+                label: "Owner lead",
+                wide: true,
+                value: owner ? (
+                  <>
+                    <Link href={adminOwnerPath(owner.lead_id)} className="text-primary hover:underline">
+                      {owner.lead_id} {owner.name}
+                    </Link>{" "}
+                    <ChannelTag channel={owner.main_channel ?? ""} />
+                  </>
+                ) : (
+                  none(ownerId ? `${ownerId} not found` : "none linked")
+                ),
+              },
+            ]}
+          />
+          {pdf && pdf.missing.length > 0 ? null : (
+            <PdfLink
+              priced={pdfPath(values, { priced: true })}
+              unpriced={pdfPath(values, { priced: false })}
+              priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
+              site={SITE_URL}
+            />
           )}
-          {siteHouse ? (
-            <a
-              href={`/${siteHouse.slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-bg px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2"
-            >
-              <span className="rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
-                agentsiam.com
-              </span>
-              {siteHouse.title}
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {!isNew ? (
-        <PdfLink
-          priced={pdfPath(values, { priced: true })}
-          unpriced={pdfPath(values, { priced: false })}
-          priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
-          site={SITE_URL}
-          missing={status?.lines.find((line) => line.output === "pdf")?.missing ?? []}
-          toCheck={status?.lines.find((line) => line.output === "pdf")?.toCheck ?? []}
-        />
+          <PropertyStatusPanel status={status} />
+        </>
       ) : null}
 
       <RowForm
@@ -230,44 +247,31 @@ export default async function PropertyPage({
         backTo={ADMIN_PROPERTIES}
         newRowBase={ADMIN_PROPERTIES}
         listed={isNew ? undefined : Boolean(siteHouse)}
-        slots={isNew ? undefined : { photos: photoLine }}
-        afterNext={
-          isNew ? undefined : (
-            <>
-              <PropertyStatusPanel status={status} />
-              <PersonPanel person={person} problem={peopleProblem || undefined} />
-              {offered.length > 0 ? (
-                <p className="mt-2 text-sm text-muted">
-                  Offered to{" "}
-                  {offered.map((leadId, index) => (
-                    <span key={leadId}>
-                      {index > 0 ? ", " : ""}
-                      <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
-                        {leadId}
-                      </Link>
-                    </span>
-                  ))}
-                  . That column is written when a property is put to a lead, on the shortlist.
-                </p>
-              ) : null}
-              <AvailabilityPanel
-                propertyId={values.property_id}
-                entries={ownAvailability}
-                unreadable={unreadableAvailability}
-                today={today()}
-                problem={availabilityProblem}
-                listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
-              />
-              <section id="photos" className="mt-5 scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
-                <h2 className="text-base font-semibold text-text">
-                  {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
-                </h2>
-                <PoolPhotos propertyId={values.property_id} names={photos} />
-              </section>
-            </>
-          )
-        }
       />
+
+      {!isNew ? (
+        <>
+          <PersonPanel person={person} problem={peopleProblem || undefined} />
+          <AvailabilityPanel
+            propertyId={values.property_id}
+            entries={ownAvailability}
+            unreadable={unreadableAvailability}
+            today={today()}
+            problem={availabilityProblem}
+            listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
+          />
+          <section id="photos" className="mt-5 scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
+            <h2 className="text-base font-semibold text-text">
+              {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
+            </h2>
+            <PoolPhotos propertyId={values.property_id} names={photos} />
+          </section>
+        </>
+      ) : null}
+
+      {activity ? (
+        <ActivityPanel id={values.property_id} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      ) : null}
     </>
   );
 }

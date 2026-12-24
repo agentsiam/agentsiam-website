@@ -975,8 +975,9 @@ them too. They are worked out on every read by `src/lib/admin/property-status.ts
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
 met. The listing line says what the page is
-taking, what it does not take and why, and when its text needs reading again. The property page opens with Key
-facts, every field the PDF is made of, each empty one marked while it is needed
+taking, what it does not take and why, and when its text needs reading again. The property page is laid out
+as every other record page is: highlights, what is missing, the sections of `records.ts`, the
+related panels, then Changes. Each empty field the PDF needs is marked while it is needed
 (`src/lib/admin/key-facts.ts`, which the status asks too). `npm run test:crm-property-status` holds the rules.
 
 **A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its
