@@ -932,8 +932,8 @@ the admin without touching a deployment.
 ### Agents reach leads through their own key
 
 `/api/agent/leads` is how a Buzz agent reads, adds and changes guest leads, owner leads and
-property pool rows, and nothing else: no admin page, no client, no pool photo, no review, no
-cleaning job. It sits
+property pool rows, and nothing else: no admin page, no client, no review, no cleaning job. Pool
+photos have a route of their own, below. It sits
 outside `/admin` and the proxy, and checks a bearer key from `AGENT_TOKENS`, one JSON object of
 agent name to key, the same shape as `ADMIN_PEOPLE`. A key under 32 characters is ignored, a key
 two agents share opens neither, and unset, every request is refused. Every save is a commit
@@ -964,7 +964,23 @@ A pool property is `kind=property`, a row of `01-crm/property-pool.csv` with its
 `leads` and `lead`, so the agent's tools read the three tables one way, and a property's `inquiry`
 is null. Its duplicate check ignores spaces as well as case and punctuation, because building
 names arrive as "The Base" and "TheBase". `inquiry`, `inquiryChanges` and `historyEntry` are
-refused for a property rather than ignored, and photos are added in the admin, not here.
+refused for a property rather than ignored.
+
+A property is refused until it has a name, a type, an area, where it was found and an owner lead
+or partner with a way to reach them, and the refusal lists what is `missing`. A change that would
+take one of those away is refused as well. One property read by id, and every add or change,
+answers `propertyStatus`: the owner lead, the property, its PDF and its page on agentsiam.com,
+each with what is missing, and `text`, the same four lines ready to post. The property page shows
+them too. They are worked out on every read by `src/lib/admin/property-status.ts` from the bars in
+the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
+to a bar there is a change here. What no field holds, such as the four things a house has, comes
+back as `toCheck` and is never counted as met. `npm run test:crm-property-status` holds the rules.
+
+`POST /api/agent/photos?property=P-0046&room=bedroom&kind=photo&dryRun=true`, behind the same
+key, saves one picture, sent as the body, to `01-crm/property-pool-photos/<P-id>/`, or with
+`kind=owner-reply` to its `owner-replies/`. The store names it, refuses anything that is not a
+picture and answers `duplicate` when the folder already holds the same file. 4 MB at most, since
+Vercel refuses a request over 4.5 MB. It only adds.
 
 `/api/agent/availability`, behind the same key, is when pool houses are booked or free,
 `01-crm/property-availability.csv`. `GET ?from=YYYY-MM-DD&to=YYYY-MM-DD` answers every pool house

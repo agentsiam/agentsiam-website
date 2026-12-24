@@ -39,10 +39,15 @@ export async function readJsonObject(request: Request, limit: number): Promise<J
   return { value: parsed as Record<string, unknown> };
 }
 
-/** The body as text, or null once it passes the limit. Read a chunk at a time, so a body
- * sent without a length, or with a false one, still stops at the limit. */
 async function readText(request: Request, limit: number): Promise<string | null> {
-  if (!request.body) return "";
+  const bytes = await readBytes(request, limit);
+  return bytes === null ? null : new TextDecoder().decode(bytes);
+}
+
+/** The body as bytes, or null once it passes the limit. Read a chunk at a time, so a body
+ * sent without a length, or with a false one, still stops at the limit. */
+export async function readBytes(request: Request, limit: number): Promise<Uint8Array | null> {
+  if (!request.body) return new Uint8Array();
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -62,5 +67,5 @@ async function readText(request: Request, limit: number): Promise<string | null>
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder().decode(bytes);
+  return bytes;
 }

@@ -656,6 +656,10 @@ export type PoolProperty = {
    * row, and the registration pre-check reads it from here. */
   owner_contact_id?: string;
   partner_id?: string;
+  /** The most people the owner takes, a bare number, and `latitude, longitude` of a public place
+   * near the house, which its distances are measured from so that no page says where it is. */
+  max_guests?: string;
+  public_point?: string;
   /** This house's own commission, filled only where its terms are not the standard let:
    * AgentSiam's share taken from the owner's side and the share charged to the renter, each a
    * bare number of percent, and `inside_rent` or `on_top` for whether the fee sits inside the

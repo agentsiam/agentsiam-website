@@ -28,10 +28,12 @@
  */
 
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { promisify } from "node:util";
 import { dirname, join, resolve } from "node:path";
+import { todayInBangkok } from "@/lib/cleaning/document";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { appendCsvRow, csvColumn, linesOfId, nextId, parseCsvObjects, updateCsvRow } from "./csv";
 import type { BlockedList } from "./blocked";
@@ -73,6 +75,7 @@ import { availabilityInputProblem, type AvailabilityEntry, type AvailabilityInpu
 import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import type { People } from "./property-person";
+import { NO_EVIDENCE, type PhotoTag, type PropertyEvidence } from "./property-status";
 import {
   CLIENT,
   CONTACT,
@@ -355,7 +358,7 @@ const MESSAGE_MAX = 250;
 
 async function writeStored(
   path: string,
-  text: string,
+  text: string | Buffer,
   rawMessage: string,
   sha: string | null,
 ): Promise<void> {
@@ -383,7 +386,7 @@ async function writeStored(
       },
       body: JSON.stringify({
         message,
-        content: Buffer.from(text, "utf8").toString("base64"),
+        content: (typeof text === "string" ? Buffer.from(text, "utf8") : text).toString("base64"),
         branch: BRANCH,
         ...(sha ? { sha } : {}),
         // The repository's own identity, so the history reads as one author. Who made the
@@ -1424,13 +1427,19 @@ function poolChanges(
  * `readStored`.
  */
 async function listStored(path: string): Promise<string[]> {
+  return (await listStoredFiles(path)).map((file) => file.name);
+}
+
+/** The files in a folder with each one's git blob sha, which GitHub lists beside the name. On a
+ * local checkout the sha is left null, for a caller that needs it to work out. */
+async function listStoredFiles(path: string): Promise<{ name: string; sha: string | null }[]> {
   const mode = requireStore();
 
   if (mode === "local") {
     try {
       return (await readdir(localPath(path), { withFileTypes: true }))
         .filter((entry) => entry.isFile())
-        .map((entry) => entry.name);
+        .map((entry) => ({ name: entry.name, sha: null }));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
       throw error;
@@ -1459,10 +1468,126 @@ async function listStored(path: string): Promise<string[]> {
   }
   const body = (await response.json()) as unknown;
   if (!Array.isArray(body)) throw new StoreError(`${path} is a file, not a folder.`);
-  return (body as Array<{ name?: string; type?: string }>)
+  return (body as Array<{ name?: string; type?: string; sha?: string }>)
     .filter((entry) => entry.type === "file")
-    .map((entry) => entry.name ?? "")
-    .filter(Boolean);
+    .map((entry) => ({ name: entry.name ?? "", sha: entry.sha ?? null }))
+    .filter((entry) => entry.name);
+}
+
+/** Screenshots of an owner's own words, beside the photos and never shown with them. */
+const OWNER_REPLIES = "owner-replies";
+const POOL_SHEETS = `${CRM}/property-pool-sheets`;
+
+/** What the store holds about a property beside its row, for propertyStatus. */
+export async function readPropertyEvidence(propertyId: string): Promise<PropertyEvidence> {
+  if (!PROPERTY_ID.test(propertyId)) return NO_EVIDENCE;
+  const folder = `${POOL_PHOTOS}/${propertyId}`;
+  const [names, ownerReplies, sheets, tagFile] = await Promise.all([
+    listStored(folder),
+    listStored(`${folder}/${OWNER_REPLIES}`),
+    listStored(POOL_SHEETS),
+    readStored(`${folder}/photos.json`),
+  ]);
+  const prefix = `${propertyId.toLowerCase()}-`;
+  return {
+    photos: names.filter((name) => PHOTO_NAME.test(name)).sort(),
+    ownerReplies: ownerReplies.filter((name) => PHOTO_NAME.test(name)).sort(),
+    sheets: sheets.filter((name) => name.toLowerCase().startsWith(prefix) && /\.pdf$/i.test(name)),
+    tags: tagFile ? (parseJsonObject(`${folder}/photos.json`, tagFile.text) as Record<string, PhotoTag>) : null,
+  };
+}
+
+/** The image format the bytes themselves say, or null. The name a file arrives under is not
+ * believed: it becomes the extension the gallery and the PDF tool read it by. */
+export function imageExtension(bytes: Buffer): string | null {
+  const ascii = (from: number, to: number) => bytes.subarray(from, to).toString("latin1");
+  if (bytes.length < 12) return null;
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpg";
+  if (bytes[0] === 0x89 && ascii(1, 4) === "PNG") return "png";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "webp";
+  if (ascii(0, 4) === "GIF8") return "gif";
+  if (ascii(4, 8) === "ftyp" && /^(?:heic|heix|heim|heis|hevc|mif1|msf1)$/.test(ascii(8, 12))) return "heic";
+  return null;
+}
+
+/** The sha git gives these bytes, which is what GitHub lists a file under. */
+function blobSha(bytes: Buffer): string {
+  return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+}
+
+/** Lower-case words joined by dashes, for a file name. Empty when nothing in it is ASCII. */
+function slugOf(value: string, max: number): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, max)
+    .replace(/^-+|-+$/g, "");
+}
+
+export type PhotoSave = {
+  kind: "photo" | "owner-reply";
+  /** The room or view it shows, in a word or two. */
+  room: string;
+  bytes: Buffer;
+  dryRun?: boolean;
+};
+
+/**
+ * Save one photo of a pool property, or one screenshot of its owner's reply, as it was received.
+ *
+ * Named `<p-id>-<property-slug>-<date saved>-<room>`, numbered when that name is taken, the way
+ * the CRM README names them. The same file already in the folder is answered by its name and not
+ * saved again, so sending a thread's photos twice adds nothing.
+ */
+export async function savePoolPhoto(
+  propertyId: string,
+  photo: PhotoSave,
+  who: string,
+): Promise<{ name: string; path: string; duplicate: boolean }> {
+  if (!PROPERTY_ID.test(propertyId)) throw new RefusedError(`Not a property ID: ${propertyId}`);
+  const extension = imageExtension(photo.bytes);
+  if (!extension) throw new RefusedError("That file is not a JPEG, PNG, WebP, GIF or HEIC picture.");
+  const property = await readProperty(propertyId);
+  if (!property) throw new RefusedError(`${propertyId} is not in ${POOL_FILE}.`);
+
+  const reply = photo.kind === "owner-reply";
+  const folder = `${POOL_PHOTOS}/${propertyId}${reply ? `/${OWNER_REPLIES}` : ""}`;
+  const id = propertyId.toLowerCase();
+  const day = todayInBangkok();
+  const stem = reply
+    ? `${id}-${day}-owner-reply`
+    : [id, slugOf(property.name, 40), day, slugOf(photo.room, 30) || "photo"].filter(Boolean).join("-");
+  const sha = blobSha(photo.bytes);
+
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const files = await listStoredFiles(folder);
+    for (const file of files) {
+      const held = file.sha ?? blobSha(await readFile(localPath(`${folder}/${file.name}`)));
+      if (held === sha) return { name: file.name, path: `${folder}/${file.name}`, duplicate: true };
+    }
+    // Compared without the extension, so a JPEG and a PNG never share a number.
+    const taken = new Set(files.map((file) => file.name.replace(/\.[^.]+$/, "").toLowerCase()));
+    let count = 1;
+    const named = () => (reply || count > 1 ? `${stem}-${count}` : stem);
+    while (taken.has(named())) count += 1;
+    const name = `${named()}.${extension}`;
+    const path = `${folder}/${name}`;
+    if (photo.dryRun) return { name, path, duplicate: false };
+    try {
+      await writeStored(
+        path,
+        photo.bytes,
+        `Property ${propertyId}: ${reply ? "owner reply" : "photo"} ${name} saved by ${inMessage(who)}`,
+        null,
+      );
+      return { name, path, duplicate: false };
+    } catch (error) {
+      if (!(error instanceof ConflictError)) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new StoreError(`Could not save the photo to ${folder}.`);
 }
 
 /* ---------------------------------------------------------------------------------------
