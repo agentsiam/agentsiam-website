@@ -11,8 +11,10 @@ import {
   MULTI_SEPARATOR,
   splitMulti,
   type FieldSpec,
+  type FormSection,
   type RecordSpec,
 } from "@/lib/admin/records";
+import { keyFactNeeds } from "@/lib/admin/key-facts";
 import { SAVED_PARAM, ADDED_PARAM, nothingChanged } from "@/lib/admin/saved";
 import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
@@ -62,6 +64,7 @@ function Field({
   value,
   onChange,
   blank = "none",
+  need,
 }: {
   field: FieldSpec;
   value: string;
@@ -69,10 +72,11 @@ function Field({
   /** What a read-only field with no value says. Only a new record's ID is assigned on save;
    * an empty UTM or ICP field is one the enquiry never filled in. */
   blank?: string;
+  need?: string;
 }) {
   const id = `field-${field.key}`;
-  const common = { id, className: INPUT, value, required: field.required };
-  const span = field.wide ? "sm:col-span-2" : "";
+  const common = { id, className: need ? `${INPUT} border-sand!` : INPUT, value, required: field.required };
+  const span = field.wide ? "sm:col-span-full" : "";
 
   // A value shown but not editable has no input for a label to name, and a set of checkboxes
   // is named as a group by its legend.
@@ -95,7 +99,7 @@ function Field({
 
   return (
     <div className={span || undefined}>
-      <Label htmlFor={id} label={field.label} hint={field.hint} />
+      <Label htmlFor={id} label={field.label} hint={field.hint} need={need} />
       {field.kind === "textarea" ? (
         <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
       ) : field.kind === "select" ? (
@@ -173,7 +177,7 @@ export function MultiSelect({
  */
 function groupFields(
   spec: RecordSpec,
-): { title: string; hint?: string; next?: boolean; slot?: string; fields: RecordSpec["fields"] }[] {
+): (Pick<FormSection, "title" | "hint" | "next" | "lead" | "slot" | "parts"> & { fields: RecordSpec["fields"] })[] {
   if (!spec.sections || spec.sections.length === 0) return [{ title: "", fields: spec.fields }];
   const byKey = new Map(spec.fields.map((field) => [field.key, field]));
   const placed = new Set<string>();
@@ -185,6 +189,8 @@ function groupFields(
     title: section.title,
     hint: section.hint,
     next: section.next,
+    lead: section.lead,
+    parts: section.parts,
     slot: section.slot,
     fields: section.keys.flatMap((key) => {
       const field = byKey.get(key);
@@ -194,7 +200,7 @@ function groupFields(
     }),
   }));
   const rest = spec.fields.filter((field) => !placed.has(field.key));
-  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, slot: undefined, fields: rest });
+  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, lead: false, parts: undefined, slot: undefined, fields: rest });
   return groups.filter((group) => group.fields.length > 0);
 }
 
@@ -211,6 +217,7 @@ export function RowForm({
   afterNext,
   afterSave,
   stageGuide = [],
+  listed,
 }: {
   spec: RecordSpec;
   values: Values;
@@ -231,7 +238,10 @@ export function RowForm({
   /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
    * so it must not be a form itself. */
   slots?: Record<string, ReactNode>;
-  /** Drawn straight after the Next step section, before the other sections: what a person
+  /** A saved property only: whether it has a page on agentsiam.com. Given, each empty field its
+   * PDF needs says so. */
+  listed?: boolean;
+  /** Drawn straight after the Next step section, or a property's Key facts, before the other sections: what a person
    * reads while deciding the next step, such as the contact and the latest history. Inside
    * the form, so it must not be a form itself. */
   afterNext?: ReactNode;
@@ -280,6 +290,7 @@ export function RowForm({
 
   const hasHistory = spec.kind === "owner" || spec.kind === "renter";
   const groups = groupFields(spec);
+  const needs = listed === undefined ? {} : keyFactNeeds(form, listed);
   const hasNext = groups.some((group) => group.next);
   const historyBox = (
     <>
@@ -493,23 +504,31 @@ export function RowForm({
               {stageProblem}
             </p>
           ) : null}
-          <div className="grid gap-4 sm:grid-cols-2">
-            {group.fields.map((field) => (
-              <Field
-                key={field.key}
-                field={field}
-                value={form[field.key] ?? ""}
-                onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
-                blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
-              />
-            ))}
-          </div>
+          {(group.parts ?? [{ title: "", keys: group.fields.map((field) => field.key) }]).map((part) => (
+            <div key={part.title} className={part.title ? "mt-5 border-t border-hairline pt-4" : undefined}>
+              {part.title ? <h3 className="mb-3 text-sm font-semibold text-text">{part.title}</h3> : null}
+              <div className={part.title ? "grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
+                {group.fields
+                  .filter((field) => part.keys.includes(field.key))
+                  .map((field) => (
+                    <Field
+                      key={field.key}
+                      field={field}
+                      value={form[field.key] ?? ""}
+                      onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
+                      blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
+                      need={needs[field.key]}
+                    />
+                  ))}
+              </div>
+            </div>
+          ))}
           {/* What happened and what happens next are one task, so the history box sits with
               the next step and the two save together. */}
           {group.next && hasHistory && !isNew ? <div className="mt-5">{historyBox}</div> : null}
           {group.slot && slots[group.slot] ? <div className="mt-5">{slots[group.slot]}</div> : null}
         </section>,
-        group.next && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
+        (group.next || group.lead) && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
       ])}
 
       {hasHistory && !isNew && !hasNext ? <section className="rounded-panel border border-hairline bg-bg p-5">{historyBox}</section> : null}

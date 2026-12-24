@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AVAILABILITY_CHANNELS,
   AVAILABILITY_SOURCES,
@@ -18,6 +19,10 @@ import { otaCheckLinks, type OtaLink } from "@/lib/admin/ota-links";
  * A pool house's availability on its own page: every answer the owner or the listing gave,
  * newest first, and a short form to add one. The answer belongs to the house, so whoever is
  * looking for the next renter reads it here and in the guest lead's suggestions.
+ *
+ * It is drawn inside the property's own form, and a form cannot hold another. So its form element
+ * is put at the end of the page and its fields name that form, which keeps Enter, the required
+ * dates and Save answer its own.
  */
 
 const INPUT = "mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text";
@@ -49,6 +54,7 @@ export function AvailabilityPanel({
   /** The house's Booking.com and Agoda listing links, to open for a person to read. */
   listings?: { booking_url?: string; agoda_url?: string };
 }) {
+  const formId = useId();
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -64,6 +70,8 @@ export function AvailabilityPanel({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    // React hands the event up to the form this is drawn in, which would save the property too.
+    event.stopPropagation();
     setBusy(true);
     setError("");
     try {
@@ -153,20 +161,21 @@ export function AvailabilityPanel({
       ) : null}
 
       {!problem && open ? (
-        <form onSubmit={submit} className="mt-4 rounded-panel border border-hairline bg-surface-2 p-4">
+        <div className="mt-4 rounded-panel border border-hairline bg-surface-2 p-4">
+          {createPortal(<form id={formId} onSubmit={submit} />, document.body)}
           {error ? <p className="mb-3 text-sm text-deep-red">{error}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="av-from" className={LABEL}>
                 From, the first night
               </label>
-              <input id="av-from" type="date" className={INPUT} value={from} onChange={(e) => setFrom(e.target.value)} required />
+              <input id="av-from" form={formId} type="date" className={INPUT} value={from} onChange={(e) => setFrom(e.target.value)} required />
             </div>
             <div>
               <label htmlFor="av-to" className={LABEL}>
                 To, the check-out day
               </label>
-              <input id="av-to" type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required />
+              <input id="av-to" form={formId} type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required />
             </div>
             {links.length > 0 ? (
               <div className="sm:col-span-2 -mt-2">
@@ -179,6 +188,7 @@ export function AvailabilityPanel({
                 {(["booked", "free"] as const).map((option) => (
                   <label key={option} className="inline-flex items-center gap-2 text-text">
                     <input
+                      form={formId}
                       type="radio"
                       name="av-state"
                       value={option}
@@ -194,13 +204,13 @@ export function AvailabilityPanel({
               <label htmlFor="av-told" className={LABEL}>
                 Told on
               </label>
-              <input id="av-told" type="date" className={INPUT} value={toldOn} max={today} onChange={(e) => setToldOn(e.target.value)} required />
+              <input id="av-told" form={formId} type="date" className={INPUT} value={toldOn} max={today} onChange={(e) => setToldOn(e.target.value)} required />
             </div>
             <div>
               <label htmlFor="av-channel" className={LABEL}>
                 Channel
               </label>
-              <select id="av-channel" className={INPUT} value={channel} onChange={(e) => setChannel(e.target.value)}>
+              <select id="av-channel" form={formId} className={INPUT} value={channel} onChange={(e) => setChannel(e.target.value)}>
                 <option value="">Not recorded</option>
                 {AVAILABILITY_CHANNELS.map((option) => (
                   <option key={option} value={option}>
@@ -213,7 +223,7 @@ export function AvailabilityPanel({
               <label htmlFor="av-source" className={LABEL}>
                 Who said it
               </label>
-              <select id="av-source" className={INPUT} value={source} onChange={(e) => setSource(e.target.value)}>
+              <select id="av-source" form={formId} className={INPUT} value={source} onChange={(e) => setSource(e.target.value)}>
                 {AVAILABILITY_SOURCES.map((option) => (
                   <option key={option} value={option}>
                     {option === "owner" ? "The owner" : "The listing's calendar"}
@@ -226,6 +236,7 @@ export function AvailabilityPanel({
                 Note
               </label>
               <input
+                form={formId}
                 id="av-note"
                 className={INPUT}
                 placeholder="Their words, or where the screenshot is"
@@ -237,6 +248,7 @@ export function AvailabilityPanel({
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="submit"
+              form={formId}
               disabled={busy || !from || !to || !toldOn}
               className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
             >
@@ -250,7 +262,7 @@ export function AvailabilityPanel({
               Cancel
             </button>
           </div>
-        </form>
+        </div>
       ) : null}
     </section>
   );

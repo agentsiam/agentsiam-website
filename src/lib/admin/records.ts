@@ -133,6 +133,10 @@ export type FormSection = {
   keys: string[];
   /** The one section that says what to do next, drawn so it is seen first. */
   next?: boolean;
+  /** The section drawn first with the page's own panels straight after it, as after a next step. */
+  lead?: boolean;
+  /** Its fields under small headings of their own, together naming every one of `keys`. */
+  parts?: { title: string; keys: string[] }[];
   /** Not drawn. Its fields stay in the file and stay writable through the API, and are not
    * swept into "Other". */
   hidden?: boolean;
@@ -469,6 +473,14 @@ export const OWNER: RecordSpec = {
  * person, and the property page shows them from there (property-person.ts). The columns stay
  * in the file, blank, until removing them is decided.
  */
+const KEY_FACTS = [
+  { title: "Price", keys: ["monthly_short_let_thb", "nightly_from_thb", "min_nights"] },
+  { title: "Terms", keys: ["g2_terms_agreed", "fee_paid_by", "fee_basis", "fee_pct_owner", "fee_pct_renter"] },
+  { title: "The home", keys: ["property_type", "max_guests", "bedrooms", "bed_setup", "bathrooms", "pool"] },
+  { title: "What it has", keys: ["features"] },
+  { title: "Location", keys: ["area", "area_key", "public_point", "landmarks"] },
+];
+
 export const PROPERTY: RecordSpec = {
   kind: "property",
   one: "property",
@@ -479,20 +491,15 @@ export const PROPERTY: RecordSpec = {
   file: `${CRM}/property-pool.csv`,
   sections: [
     {
-      // Not a next step. Work moves on a person, so a next action and the contact dates belong
-      // to the owner lead, the guest lead or the partner, never to a house. What is left here
-      // is the standing terms on which this house is let, which are facts about the house and
-      // can differ between two houses of one owner.
-      title: "Letting terms",
-      hint: "The standing terms this house is let on, and whether the owner has accepted them.",
-      keys: [
-        "status",
-        "g2_terms_agreed",
-        "fee_paid_by",
-        "fee_pct_owner",
-        "fee_pct_renter",
-        "fee_basis",
-      ],
+      // Everything the property's PDF is made of, first, because this is what the page is opened
+      // to put right (Paul, 24/12/2026). Not a next step: work moves on a person, so a next action
+      // and the contact dates belong to the owner lead, the guest lead or the partner.
+      title: "Key facts",
+      hint: "What the PDF and the page on agentsiam.com are made from. A saved change is in the next PDF opened.",
+      lead: true,
+      slot: "photos",
+      keys: KEY_FACTS.flatMap((part) => part.keys),
+      parts: KEY_FACTS,
     },
     {
       title: "Owner and partner",
@@ -500,21 +507,20 @@ export const PROPERTY: RecordSpec = {
       keys: ["property_id", "name", "owner_property_name", "run_by", "owner_lead_id", "partner_id"],
     },
     {
-      title: "The house",
-      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "size_sqm", "pool", "features", "check_in", "check_out", "walkable", "short_stay_licence"],
+      title: "More about the house",
+      keys: ["size_sqm", "walkable", "check_in", "check_out", "short_stay_licence", "map_link"],
     },
-    { title: "Location", keys: ["area", "area_key", "map_link", "public_point", "landmarks"] },
     {
-      title: "Rates",
-      hint: "The first two as advertised, conditions and all. The rest bare numbers, because the pool is ranked by them.",
-      keys: ["nightly_rate_thb", "monthly_rate_thb", "nightly_from_thb", "monthly_short_let_thb", "min_nights"],
+      title: "Rates as advertised",
+      hint: "The advert's own words, conditions and all. The PDF and the page use the prices in Key facts, not these.",
+      keys: ["nightly_rate_thb", "monthly_rate_thb"],
     },
     {
       title: "OTA listings",
       hint: "The house's own listing on each, as the full link. The Airbnb link lets the agents read its calendar.",
       keys: ["airbnb_url", "booking_url", "agoda_url"],
     },
-    { title: "Source and notes", keys: ["source", "notes"] },
+    { title: "Status, source and notes", keys: ["status", "source", "notes"] },
   ],
   listColumns: [
     { key: "name", label: "Name" },
@@ -659,7 +665,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is the number of bathrooms, such as 2 or 2.5. Anything more goes in Notes.",
       },
     },
-    { key: "bed_setup", label: "Bed set-up", kind: "text", hint: "A number before each kind: 1 king, 2 queen, 1 sofa bed. Remarks in brackets" },
+    { key: "bed_setup", label: "Beds", kind: "text", hint: "A number before each kind: 1 king, 2 queen, 1 sofa bed. Remarks in brackets" },
     { key: "pool", label: "Pool", kind: "select", options: POOL_KINDS },
     { key: "walkable", label: "Walkable", kind: "select", options: WALKABLE },
     { key: "short_stay_licence", label: "Short-stay licence", kind: "select", options: LICENCES },
@@ -679,9 +685,9 @@ export const PROPERTY: RecordSpec = {
     },
     {
       key: "nightly_from_thb",
-      label: "Nightly from, THB",
+      label: "Nightly price, THB",
       kind: "number",
-      hint: "The lowest nightly rate, a bare number. Used to rank",
+      hint: "The owner's lowest, without our fee. Used when there is no monthly price",
       pattern: {
         source: "\\d{1,9}",
         says:
@@ -691,9 +697,9 @@ export const PROPERTY: RecordSpec = {
     },
     {
       key: "monthly_short_let_thb",
-      label: "Monthly, shortest let, THB",
+      label: "Monthly price, THB",
       kind: "number",
-      hint: "The monthly rate for the shortest let offered, a bare number. Used to rank",
+      hint: "The owner's, without our fee, for the shortest let they offer",
       pattern: {
         source: "\\d{1,9}",
         says:
@@ -711,7 +717,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is the shortest stay in nights, digits only, such as 30, or blank if the owner has not said.",
       },
     },
-    { key: "g2_terms_agreed", label: "G2 terms agreed", kind: "select", options: YES_NO_UNKNOWN },
+    { key: "g2_terms_agreed", label: "Owner agreed the terms", kind: "select", options: YES_NO_UNKNOWN },
     {
       key: "fee_paid_by",
       label: "Fee paid by",

@@ -417,7 +417,7 @@ an email address, phone number or LINE ID in the new row is already on another o
 
 **Every save is held to what the files can use.** A value that is not text or a number is refused
 rather than written as `[object Object]`. A line takes up to 2,000 characters and a block up to
-10,000. Nightly from and Monthly, shortest let take digits only, and a number written with thousands separators is saved without them. A new record needs
+10,000. Nightly price and Monthly price take digits only, and a number written with thousands separators is saved without them. A new record needs
 every required field, and a new owner or guest lead starts at `new`. The checks are
 `cleanChanges` in `src/lib/admin/records.ts`, which the admin and the agent API share.
 
@@ -975,7 +975,9 @@ them too. They are worked out on every read by `src/lib/admin/property-status.ts
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
 met. The listing line says what the page is
-taking, what it does not take and why, and when its text needs reading again. `npm run test:crm-property-status` holds the rules.
+taking, what it does not take and why, and when its text needs reading again. The property page opens with Key
+facts, every field the PDF is made of, each empty one marked while it is needed
+(`src/lib/admin/key-facts.ts`, which the status asks too). `npm run test:crm-property-status` holds the rules.
 
 **A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its
 wording file (`property-pool-sheets/src/<p-id>.json` in the document store) and its photos, and

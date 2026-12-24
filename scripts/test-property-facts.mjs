@@ -30,7 +30,8 @@ const built = compile("property-facts-test", [
   "src/lib/admin/public-facts.ts", "src/lib/admin/listing-state.ts", "src/lib/admin/records.ts",
   "src/app/api/cron/listing-facts/route.ts", "src/lib/property.ts",
 ], { images: true });
-const { publicFacts, mergeLive, readBeds, readLandmarks, textToCheck, factsChanged } = built.load("lib/admin/public-facts.js");
+const { publicFacts, mergeLive, readBeds, textToCheck, factsChanged } = built.load("lib/admin/public-facts.js");
+const { readLandmarks } = built.load("lib/admin/property-features.js");
 const { LANDMARKS_PATTERN } = built.load("lib/admin/property-features.js");
 const { SITE_HOUSE_POOL_ROWS } = built.load("lib/admin/site-house-rows.js");
 const { listingState } = built.load("lib/admin/listing-state.js");
