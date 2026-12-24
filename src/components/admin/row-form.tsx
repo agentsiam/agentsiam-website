@@ -160,7 +160,7 @@ export function MultiSelect({
     onChange(known.join(separator));
   }
   return (
-    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2 text-sm text-text">
+    <div className="mt-1 flex flex-wrap content-start gap-x-4 gap-y-2 text-sm text-text">
       {options.map((option) => (
         <label key={option} className="inline-flex items-center gap-1.5">
           <input type="checkbox" checked={chosen.includes(option)} onChange={() => toggle(option)} />
