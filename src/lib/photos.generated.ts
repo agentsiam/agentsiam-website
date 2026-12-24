@@ -59,9 +59,9 @@ import atriumvilla_20 from "@/photos/atriumvilla/21-4592a818.jpeg";
 import atriumvilla_21 from "@/photos/atriumvilla/22-4dbd8d20.jpeg";
 import atriumvilla_22 from "@/photos/atriumvilla/23-bae2b73a.jpeg";
 import atriumvilla_23 from "@/photos/atriumvilla/24-dc94e74b.jpeg";
-import bantawaigardenestate_0 from "@/photos/bantawaigardenestate/01-main-villa.jpg";
+import bantawaigardenestate_0 from "@/photos/bantawaigardenestate/01-single-storey-villa.jpg";
 import bantawaigardenestate_1 from "@/photos/bantawaigardenestate/02-living-room.jpg";
-import bantawaigardenestate_2 from "@/photos/bantawaigardenestate/03-single-storey-villa.jpg";
+import bantawaigardenestate_2 from "@/photos/bantawaigardenestate/03-main-villa.jpg";
 import bantawaigardenestate_3 from "@/photos/bantawaigardenestate/04-bedroom.jpg";
 import bantawaigardenestate_4 from "@/photos/bantawaigardenestate/05-garden-path.jpg";
 import bantawaigardenestate_5 from "@/photos/bantawaigardenestate/06-terrace-and-arch.jpg";
@@ -562,9 +562,9 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: atriumvilla_23, file: "24-dc94e74b.jpeg", alt: "The kitchen and dining table seen across the back of the sofa" },
   ],
   "bantawaigardenestate": [
-    { src: bantawaigardenestate_0, file: "01-main-villa.jpg", alt: "The two-storey main villa seen along the garden path, with a stone fountain in front" },
+    { src: bantawaigardenestate_0, file: "01-single-storey-villa.jpg", alt: "A single-storey villa with a covered terrace, seen from the curved garden path" },
     { src: bantawaigardenestate_1, file: "02-living-room.jpg", alt: "Living room with a long green sofa, a wooden coffee table and glass doors to the garden" },
-    { src: bantawaigardenestate_2, file: "03-single-storey-villa.jpg", alt: "A single-storey villa with a covered terrace, seen from the curved garden path" },
+    { src: bantawaigardenestate_2, file: "03-main-villa.jpg", alt: "The two-storey main villa seen along the garden path, with a stone fountain in front" },
     { src: bantawaigardenestate_3, file: "04-bedroom.jpg", alt: "Bedroom with a large bed, a rattan wardrobe, a wooden table and air conditioning" },
     { src: bantawaigardenestate_4, file: "05-garden-path.jpg", alt: "Garden path under palm trees, leading to the villas" },
     { src: bantawaigardenestate_5, file: "06-terrace-and-arch.jpg", alt: "Covered terrace with wooden chairs and a white arch beside the garden" },
