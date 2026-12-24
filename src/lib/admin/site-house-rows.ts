@@ -13,6 +13,7 @@ export const SITE_HOUSE_POOL_ROWS: Record<string, string> = {
   condonearcentralairport: "P-0019",
   saraphitinyhouse: "P-0039",
   saraphitinyhouse2: "P-0040",
+  bantawaigardenestate: "P-0046",
   cosmoshouse: "P-0026",
   maerimhouse: "P-0027",
   courtyardvilla: "P-0028",

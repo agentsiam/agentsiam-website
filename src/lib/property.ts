@@ -179,7 +179,8 @@ export type Property = {
    * Enquiry pages only: this house's own answer where the shared villa wording was written
    * for K. Mike's villas and is not true of it. Each is a dictionary key; unset means the
    * shared string, as before. Null leaves that question off the page, for a house whose
-   * profile does not answer it: a blank field is left off, never filled.
+   * profile does not answer it: a blank field is left off, never filled. A null `poolNote`
+   * leaves the pool line out of "what this place is not", for a house whose owner has not said.
    */
   enquiryCopy?: Partial<
     Record<
@@ -722,6 +723,36 @@ export const SARAPHI_TINY_HOUSE_II: Property = {
   notLineKeys: ["sth2NotTransport"],
 };
 
+/**
+ * Four villas in one garden compound, let together and listed for enquiry only under S7 renter
+ * introduction, renter-paid. Its facts come from its CRM row. Beds, bathrooms and the pool are
+ * unanswered there, so nothing here mentions them: each appears once the row has it.
+ */
+export const BAN_TAWAI_GARDEN_ESTATE: Property = {
+  ...PROPERTY_FACTS.bantawaigardenestate,
+  slug: "bantawaigardenestate",
+  photoSet: "bantawaigardenestate",
+  title: "Ban Tawai Garden Estate",
+  taglineKey: "btgeTagline",
+  citySlug: "chiang-mai",
+  beds24: null,
+  currency: "THB",
+  maxStay: 90,
+  fill: "bg-ink",
+  onFill: "text-white",
+  descriptionKeys: ["btgeDesc1", "btgeDesc2"],
+  address: null,
+  houseRuleKeys: [],
+  enquiryCopy: {
+    parkingA: "btgeFaqParkingA",
+    petsA: "donKaeoFaqPetsA",
+    exactA: "btgeFaqExactA",
+    poolNote: null,
+    addressA: "donKaeoFaqAddressA",
+  },
+  notLineKeys: ["btgeNotTransport"],
+};
+
 export const PROPERTIES: Property[] = [
   LOTUS_HOUSE,
   COSMOS_HOUSE,
@@ -741,6 +772,7 @@ export const PROPERTIES: Property[] = [
   CONDO_NEAR_CENTRAL_AIRPORT,
   SARAPHI_TINY_HOUSE,
   SARAPHI_TINY_HOUSE_II,
+  BAN_TAWAI_GARDEN_ESTATE,
 ];
 
 /**

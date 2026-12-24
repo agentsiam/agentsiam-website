@@ -19,6 +19,8 @@ export const PROPERTY_FACTS = {
       "pool",
       "rooftop",
       "kitchen",
+      "washer",
+      "workspace",
       "smart-tv",
       "parking"
     ],
@@ -30,6 +32,10 @@ export const PROPERTY_FACTS = {
       {
         "count": 2,
         "kind": "single"
+      },
+      {
+        "count": 1,
+        "kind": "sofa"
       }
     ],
     "privatePool": true,
@@ -280,6 +286,51 @@ export const PROPERTY_FACTS = {
     "beds": [],
     "privatePool": false,
     "sizeSqm": null,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "bantawaigardenestate": {
+    "type": "house",
+    "areaSlug": "hang-dong",
+    "lat": 18.6877,
+    "lng": 98.9476,
+    "bedrooms": 7,
+    "bathrooms": null,
+    "maxGuests": 15,
+    "minStay": null,
+    "fromPrice": 3260,
+    "monthlyPrice": 97750,
+    "features": [
+      "kitchen",
+      "garden",
+      "parking",
+      "tv"
+    ],
+    "beds": [],
+    "privatePool": false,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearKadFarangVillage",
+        "driveMinutes": 7,
+        "km": 4.9
+      },
+      {
+        "labelKey": "nearCentralAirport",
+        "driveMinutes": 16,
+        "km": 13.4
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 18,
+        "km": 14.9
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 21,
+        "km": 16.8
+      }
+    ],
     "checkIn": "",
     "checkOut": ""
   },
