@@ -13,7 +13,7 @@ meant inventing alt text for decoration.
 
 Generated, not drawn, and permitted only by the named exception in the consulting repo's
 `as-context/00-company/decisions-log.md`. Brief, the rejected runs and the reason each
-failed: `agentsiam-consulting/as-work/2026-11-04-value-tile-illustrations/`.
+failed: `agentsiam-consulting/as-work/images/2026-11-04-value-tile-illustrations/`.
 
 `vp-channels`, `vp-team` and `vp-legal` are generated in Higgsfield with GPT Image 2.6, with Paul's three
 style-reference images attached and a transparent background, then cropped to the object and

@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 // Simplified Chinese. Strings shared with design_handoff_agentsiam_portal/i18n.js are that
 // file's own translations, unchanged. The rest were written here rather than taken from
 // the handoff. All 296 keys were reviewed on 23/08/2026 and the findings applied, see
-// as-work/2026-08-18-website-launch-blockers/copy-review-findings.md.
+// as-work/website/2026-08-18-website-launch-blockers/copy-review-findings.md.
 
 export const zh: Dictionary = {
   langName: "中文",

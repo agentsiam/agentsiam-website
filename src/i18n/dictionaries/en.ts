@@ -7,7 +7,7 @@
 // handoff's portal has a search bar and 50 listings, this site has one property. All 296
 // keys were reviewed in English, Thai and Chinese on 23/08/2026 and the findings applied.
 // Everything else is the handoff's own translation. Findings and the reasoning are in
-// agentsiam-consulting/as-work/2026-08-18-website-launch-blockers/copy-review-findings.md.
+// agentsiam-consulting/as-work/website/2026-08-18-website-launch-blockers/copy-review-findings.md.
 
 export const en = {
   langName: "English",

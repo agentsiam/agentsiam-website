@@ -63,7 +63,7 @@ unfinished page out of the sitemap and set it to noindex.
   has to scope itself by date rather than by marker. On 06/12/2026 Codex (OpenAI's model) read,
   at Paul's direction, the Thai of every string no native reader had read, and its corrections
   are in. That is a read but not a native one, and the Chinese of those strings is unread. What
-  it was given and what it answered are in `as-work/2026-12-06-thai-review-for-codex/` in the
+  it was given and what it answered are in `as-work/copy/2026-12-06-thai-review-for-codex/` in the
   consulting repo.
 
 ## Metadata and SEO
@@ -218,7 +218,7 @@ Resend refuses, the person sees the same page as always and the team's own notif
 goes. A preview never sends one, because it has no key.
 
 A bounce after Resend has accepted an email is not recorded: that needs a Resend webhook, a later
-step of `agentsiam-consulting/as-work/2026-12-23-catch-every-enquiry/build-brief.md`.
+step of `agentsiam-consulting/as-work/crm/2026-12-23-catch-every-enquiry/build-brief.md`.
 
 ## Booking
 
@@ -475,7 +475,7 @@ ID is never given to a new client.
 
 **Contacts are in the admin; opportunities, deals and activity logs are in the store code
 only.** The CRM migration designed in agentsiam-consulting's
-`as-work/2026-12-06-crm-target-architecture/` adds `contacts.csv`, `opportunities.csv`,
+`as-work/crm/2026-12-06-crm-target-architecture/` adds `contacts.csv`, `opportunities.csv`,
 `deals/` and `activity/`. Their specs are in `records.ts` and their read and write functions in
 `store.ts`, with the rules they are held to: a handle an active contact holds refuses another
 contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal needs what its kind
@@ -2123,7 +2123,7 @@ flow, end to end, with nothing live anywhere near it.
   figure in that table was then re-read off the provider's own page before it shipped. **Whether
   that review was a native read is not established, so the Thai and Chinese have no confirmed
   native sign-off.** The review file is
-  `as-work/2026-11-09-editorial-copy-review/copy-review.md` in agentsiam-consulting, 135 strings
+  `as-work/copy/2026-11-09-editorial-copy-review/copy-review.md` in agentsiam-consulting, 135 strings
   regenerated from the live module after the patch, with a `PB:` line under each, and its README
   records which of the reviewer's changes were not taken. The owner article is the
   one to read hardest: it was written in Thai as primary copy, so there is no English original
@@ -2336,7 +2336,7 @@ flow, end to end, with nothing live anywhere near it.
   Analytics" and "cookie", against the spacing convention the first copy review settled.~~
   Fixed 03/10/2026: both strings now close the spaces. The four values are still in the round
   two review brief in the consulting repo,
-  `as-work/2026-09-21-website-copy-review-delta/`, with 508 other values nobody native has read.
+  `as-work/copy/2026-09-21-website-copy-review-delta/`, with 508 other values nobody native has read.
 
   ~~**One defect, reproduced, not fixed.** `analytics-consent.tsx` clears `_ga` cookies inside
   an effect that returns early when `window.gtag` is not a function, so a visitor carrying
@@ -2665,7 +2665,7 @@ paid run here when it happens.
    `hi@agentsiam.com` with "2 adults, 1 children" rather than 3 adults; no guest mail was sent,
    which is correct because `notifyGuest` is off on that path; the two nights came off the public
    calendar and came back after the cancel. Full write-up in
-   `as-work/2026-08-18-website-launch-blockers/findings.md`.
+   `as-work/website/2026-08-18-website-launch-blockers/findings.md`.
 
    Two things that run established about the history. **Both website paths had already run** and
    nothing recorded it. Seven website bookings exist on the account, all cancelled, and three
@@ -2693,7 +2693,7 @@ paid run here when it happens.
    The distinction that matters, because there is no Beds24 sandbox: **production charges a real
    card, the procedure does not.** Where to run the paid path, and why it is not the preview
    deployment the runbook assumes, is in
-   `as-work/2026-08-18-website-launch-blockers/part-b-handoff.md`: the Stripe keys are shared
+   `as-work/website/2026-08-18-website-launch-blockers/part-b-handoff.md`: the Stripe keys are shared
    between Production and Preview, so a test key saved at the wrong scope puts the live site into
    test mode, and a Stripe webhook cannot get past a preview's login wall.
 
@@ -2720,7 +2720,7 @@ Closed, kept here so they are not re-opened by mistake:
 - ~~**The Thai and Chinese strings marked `// NEW` have not been reviewed by a native speaker.**~~
   Closed 23/08/2026. All 296 keys were reviewed in English, Thai and Chinese, 199 findings
   raised and applied. The `// NEW` markers were stale after that and were removed 24/08/2026.
-  See `as-work/2026-08-18-website-launch-blockers/copy-review-findings.md`.
+  See `as-work/website/2026-08-18-website-launch-blockers/copy-review-findings.md`.
 - ~~**Four listing disclosures are missing from `/lotushouse`, one of them `safety`.**~~ Closed
   22/08/2026. The child-safety disclosure leads "Limits to know before booking" in all three
   languages, as `childSupervision`, and the booking panel counts adults and children

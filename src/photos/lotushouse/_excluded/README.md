@@ -56,7 +56,7 @@ or generated output: `Terrace/asian_couple_terrace_sunset_3900px.jpg`,
 one professional shoot with models delivered at several sizes. `_3900px` and `_1280` are a
 photographer's delivery-size tags. Nothing is stock and nothing is generated. **They stay
 published**, and the question does not need asking again. Detail:
-`agentsiam-consulting/as-work/2026-08-18-website-launch-blockers/photo-provenance.md`.
+`agentsiam-consulting/as-work/website/2026-08-18-website-launch-blockers/photo-provenance.md`.
 
 ## A note on `write-captions.mjs`
 

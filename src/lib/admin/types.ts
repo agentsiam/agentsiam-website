@@ -489,7 +489,7 @@ export type OwnerLead = {
   referrer: string;
   /** The CRM migration's columns, added to leads.csv in phase 1 and blank until phase 3.
    * Optional, so a file whose header predates them reads the same. See
-   * as-work/2026-12-06-crm-target-architecture/ in the document store. */
+   * as-work/crm/2026-12-06-crm-target-architecture/ in the document store. */
   contact_id?: string;
   opportunity_id?: string;
   converted_on?: string;
@@ -901,7 +901,7 @@ export type Registration = {
 /* ---------------------------------------------------------------------------------------
  * The CRM migration's records: Contact, Opportunity, Deal and Activity.
  *
- * Designed in as-work/2026-12-06-crm-target-architecture/ in the document store. Phase 1
+ * Designed in as-work/crm/2026-12-06-crm-target-architecture/ in the document store. Phase 1
  * defines them and the store can read and write them; no screen, admin route or agent route
  * offers them until phase 3.
  * ------------------------------------------------------------------------------------- */

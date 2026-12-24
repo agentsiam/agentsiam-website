@@ -412,7 +412,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       {/* shape: long-stay-block
           -- For the guest here a month or more, added 04/11/2026 on Paul's direction after the
              Chiang Mai nomad research in the consulting repo at
-             as-work/2026-11-04-chiang-mai-nomad-seo/.
+             as-work/marketing/2026-11-04-chiang-mai-nomad-seo/.
 
              Why it exists rather than a "digital nomad friendly" strip. The transactional half of
              that market is closed: page one of "monthly house rental chiang mai long term",
@@ -585,7 +585,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       {/* shape: numbered-sequence
           -- G2, the introduction to a privately owned home AgentSiam does not run, for any length of
              stay: a lawyer confirmed the nine questions in the consulting repo's
-             as-work/2026-11-06-homepage-g1-g2/research.md, and Paul opened G2 to every stay
+             as-work/website/2026-11-06-homepage-g1-g2/research.md, and Paul opened G2 to every stay
              length on 07/11/2026. The third step says
              plainly that the owner runs the stay, which is the narrative record's limit for G2,
              and nothing here promises anything about a house we do not run. */}

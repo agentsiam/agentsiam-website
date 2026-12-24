@@ -20,7 +20,7 @@
  * 3d). Any difference, a contacts.csv that is not empty, or a link already set, and nothing is
  * written.
  *
- * Design: agentsiam-consulting as-work/2026-12-06-crm-target-architecture/, migration-plan.md
+ * Design: agentsiam-consulting as-work/crm/2026-12-06-crm-target-architecture/, migration-plan.md
  * "Phase 2".
  */
 
