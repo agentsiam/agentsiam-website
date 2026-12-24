@@ -1,0 +1,666 @@
+// GENERATED FILE -- do not edit by hand.
+// Written by scripts/build-property-facts.mjs from the CRM's property pool. To change a fact,
+// change it in the CRM. To refresh this copy: `npm run facts`.
+
+import type { PublicFacts } from "./property-facts";
+
+export const PROPERTY_FACTS = {
+  "changkhlanpoolvilla": {
+    "type": "villa",
+    "areaSlug": "chang-khlan",
+    "lat": 18.782,
+    "lng": 99.003,
+    "bedrooms": 5,
+    "bathrooms": 4.5,
+    "maxGuests": 12,
+    "minStay": null,
+    "fromPrice": 14000,
+    "features": [
+      "pool",
+      "rooftop",
+      "kitchen",
+      "smart-tv",
+      "parking"
+    ],
+    "beds": [
+      {
+        "count": 5,
+        "kind": "king"
+      },
+      {
+        "count": 2,
+        "kind": "single"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "checkIn": "15:00",
+    "checkOut": "11:00"
+  },
+  "gardenpavilion": {
+    "type": "house",
+    "areaSlug": "mae-rim",
+    "lat": 18.88,
+    "lng": 98.97,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "maxGuests": 2,
+    "minStay": 30,
+    "fromPrice": 960,
+    "monthlyPrice": 28750,
+    "features": [
+      "pool",
+      "washer"
+    ],
+    "beds": [
+      {
+        "count": 1,
+        "kind": "king"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": null,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "thaigardenhouse": {
+    "type": "house",
+    "areaSlug": "mae-rim",
+    "lat": 18.88,
+    "lng": 98.97,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "maxGuests": 2,
+    "minStay": 30,
+    "fromPrice": null,
+    "features": [
+      "pool"
+    ],
+    "beds": [
+      {
+        "count": 1,
+        "kind": "queen"
+      },
+      {
+        "count": 1,
+        "kind": "sofa"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": null,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "arisecharoenmueang": {
+    "type": "apartment",
+    "areaSlug": "charoen-mueang",
+    "lat": 18.78,
+    "lng": 99.03,
+    "bedrooms": 1,
+    "bathrooms": null,
+    "maxGuests": null,
+    "minStay": 30,
+    "fromPrice": 850,
+    "monthlyPrice": 25300,
+    "features": [
+      "pool",
+      "kitchen",
+      "washer"
+    ],
+    "beds": [],
+    "privatePool": false,
+    "sizeSqm": 32,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "changkhlantownhouse": {
+    "type": "townhouse",
+    "areaSlug": "chang-khlan",
+    "lat": 18.769,
+    "lng": 98.992,
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "maxGuests": 6,
+    "minStay": null,
+    "fromPrice": null,
+    "features": [
+      "pool",
+      "kitchen",
+      "washer",
+      "tv",
+      "parking"
+    ],
+    "beds": [
+      {
+        "count": 1,
+        "kind": "king"
+      },
+      {
+        "count": 2,
+        "kind": "queen"
+      },
+      {
+        "count": 1,
+        "kind": "sofa"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearWuaLai",
+        "driveMinutes": 7,
+        "km": 2.4
+      },
+      {
+        "labelKey": "nearNightBazaar",
+        "driveMinutes": 10,
+        "km": 3.5
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 11,
+        "km": 6.1
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "12:00"
+  },
+  "hangdonggardenhouse": {
+    "type": "house",
+    "areaSlug": "hang-dong",
+    "lat": 18.68,
+    "lng": 98.92,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "maxGuests": 3,
+    "minStay": 30,
+    "fromPrice": 850,
+    "monthlyPrice": 25300,
+    "features": [
+      "kitchen",
+      "garden"
+    ],
+    "beds": [
+      {
+        "count": 1,
+        "kind": "king"
+      },
+      {
+        "count": 1,
+        "kind": "single"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": null,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "condonearcentralairport": {
+    "type": "apartment",
+    "areaSlug": "pa-daet",
+    "lat": 18.77,
+    "lng": 98.98,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "maxGuests": 4,
+    "minStay": 30,
+    "fromPrice": 740,
+    "monthlyPrice": 22000,
+    "features": [
+      "washer"
+    ],
+    "beds": [
+      {
+        "count": 2,
+        "kind": "queen"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": 60,
+    "nearby": [
+      {
+        "labelKey": "nearWatSriSuphan",
+        "driveMinutes": 4,
+        "km": 2.3
+      },
+      {
+        "labelKey": "nearWuaLai",
+        "driveMinutes": 4,
+        "km": 2.7
+      }
+    ],
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "saraphitinyhouse": {
+    "type": "house",
+    "areaSlug": "saraphi",
+    "lat": 18.71,
+    "lng": 99.06,
+    "bedrooms": 1,
+    "bathrooms": 1.5,
+    "maxGuests": null,
+    "minStay": 30,
+    "fromPrice": 620,
+    "monthlyPrice": 18400,
+    "features": [
+      "kitchen",
+      "wifi",
+      "parking",
+      "washer",
+      "pet-friendly",
+      "garden"
+    ],
+    "beds": [],
+    "privatePool": false,
+    "sizeSqm": 45,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "saraphitinyhouse2": {
+    "type": "house",
+    "areaSlug": "saraphi",
+    "lat": 18.71,
+    "lng": 99.06,
+    "bedrooms": 1,
+    "bathrooms": 1.5,
+    "maxGuests": null,
+    "minStay": 30,
+    "fromPrice": 620,
+    "monthlyPrice": 18400,
+    "features": [
+      "kitchen",
+      "wifi",
+      "parking",
+      "washer",
+      "pet-friendly",
+      "workspace"
+    ],
+    "beds": [],
+    "privatePool": false,
+    "sizeSqm": null,
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "cosmoshouse": {
+    "type": "townhouse",
+    "areaSlug": "chang-khlan",
+    "lat": 18.7663,
+    "lng": 98.9927,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "maxGuests": 4,
+    "minStay": 2,
+    "fromPrice": null,
+    "features": [
+      "rooftop",
+      "kitchen",
+      "wifi",
+      "smart-tv",
+      "workspace",
+      "washer",
+      "parking",
+      "safe",
+      "soaking-tub"
+    ],
+    "beds": [
+      {
+        "count": 2,
+        "kind": "king"
+      }
+    ],
+    "privatePool": false,
+    "sizeSqm": null,
+    "checkIn": "15:00",
+    "checkOut": "12:00"
+  },
+  "maerimhouse": {
+    "type": "house",
+    "areaSlug": "mae-rim",
+    "lat": 19.0387,
+    "lng": 98.9453,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "maxGuests": null,
+    "minStay": null,
+    "fromPrice": null,
+    "features": [
+      "kitchen",
+      "workspace",
+      "washer",
+      "parking"
+    ],
+    "beds": [],
+    "privatePool": false,
+    "sizeSqm": 120,
+    "nearby": [
+      {
+        "labelKey": "nearRajabhatMaeRim",
+        "driveMinutes": 7,
+        "km": 4.1
+      },
+      {
+        "labelKey": "nearTaweerotMarket",
+        "driveMinutes": 7,
+        "km": 3.1
+      },
+      {
+        "labelKey": "nearPremSchool",
+        "driveMinutes": 21,
+        "km": 16.9
+      },
+      {
+        "labelKey": "nearKadFarangMaeRim",
+        "driveMinutes": 26,
+        "km": 20.9
+      }
+    ],
+    "checkIn": "",
+    "checkOut": ""
+  },
+  "courtyardvilla": {
+    "type": "villa",
+    "areaSlug": "chang-khian",
+    "lat": 18.8265,
+    "lng": 98.959,
+    "bedrooms": 3,
+    "bathrooms": 3.5,
+    "maxGuests": 9,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "garden",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 3,
+        "kind": "double"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 7,
+        "km": 4.9
+      },
+      {
+        "labelKey": "nearMaya",
+        "driveMinutes": 6,
+        "km": 4.3
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 11,
+        "km": 7.3
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 17,
+        "km": 11.4
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  },
+  "jasminevilla": {
+    "type": "villa",
+    "areaSlug": "chang-khian",
+    "lat": 18.8265,
+    "lng": 98.959,
+    "bedrooms": 3,
+    "bathrooms": 3.5,
+    "maxGuests": 9,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 3,
+        "kind": "double"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 7,
+        "km": 4.9
+      },
+      {
+        "labelKey": "nearMaya",
+        "driveMinutes": 6,
+        "km": 4.3
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 11,
+        "km": 7.3
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 17,
+        "km": 11.4
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  },
+  "silveroakvilla": {
+    "type": "villa",
+    "areaSlug": "chang-khian",
+    "lat": 18.8265,
+    "lng": 98.959,
+    "bedrooms": 3,
+    "bathrooms": 4,
+    "maxGuests": 10,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "garden",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 3,
+        "kind": "king"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 7,
+        "km": 4.9
+      },
+      {
+        "labelKey": "nearMaya",
+        "driveMinutes": 6,
+        "km": 4.3
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 11,
+        "km": 7.3
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 17,
+        "km": 11.4
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  },
+  "midcenturyvilla": {
+    "type": "villa",
+    "areaSlug": "chang-phueak",
+    "lat": 18.818,
+    "lng": 98.969,
+    "bedrooms": 3,
+    "bathrooms": 4,
+    "maxGuests": 9,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 3,
+        "kind": "any"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 6,
+        "km": 4.1
+      },
+      {
+        "labelKey": "nearMaya",
+        "driveMinutes": 6,
+        "km": 3.4
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 11,
+        "km": 6.3
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 17,
+        "km": 10.5
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  },
+  "atriumvilla": {
+    "type": "villa",
+    "areaSlug": "pa-daet",
+    "lat": 18.7572,
+    "lng": 98.976,
+    "bedrooms": 4,
+    "bathrooms": 5,
+    "maxGuests": 12,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "garden",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 4,
+        "kind": "kingOrQueen"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearCentralAirport",
+        "driveMinutes": 5,
+        "km": 3.9
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 8,
+        "km": 5.4
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 10,
+        "km": 7.3
+      },
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 10,
+        "km": 7.6
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  },
+  "gardenvilla": {
+    "type": "villa",
+    "areaSlug": "pa-daet",
+    "lat": 18.7572,
+    "lng": 98.976,
+    "bedrooms": 4,
+    "bathrooms": 5,
+    "maxGuests": 12,
+    "minStay": 2,
+    "fromPrice": 9000,
+    "features": [
+      "pool",
+      "garden",
+      "kitchen",
+      "bbq",
+      "wifi",
+      "tv"
+    ],
+    "beds": [
+      {
+        "count": 4,
+        "kind": "kingOrQueen"
+      }
+    ],
+    "privatePool": true,
+    "sizeSqm": null,
+    "nearby": [
+      {
+        "labelKey": "nearCentralAirport",
+        "driveMinutes": 5,
+        "km": 3.9
+      },
+      {
+        "labelKey": "nearCnxAirport",
+        "driveMinutes": 8,
+        "km": 5.4
+      },
+      {
+        "labelKey": "nearThaPhaeGate",
+        "driveMinutes": 10,
+        "km": 7.3
+      },
+      {
+        "labelKey": "nearNimmanhaemin",
+        "driveMinutes": 10,
+        "km": 7.6
+      }
+    ],
+    "checkIn": "14:00",
+    "checkOut": "11:00"
+  }
+} satisfies Record<string, PublicFacts>;

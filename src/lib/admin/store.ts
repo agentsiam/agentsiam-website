@@ -1482,14 +1482,18 @@ const POOL_SHEETS = `${CRM}/property-pool-sheets`;
 export async function readPropertyEvidence(propertyId: string): Promise<PropertyEvidence> {
   if (!PROPERTY_ID.test(propertyId)) return NO_EVIDENCE;
   const folder = `${POOL_PHOTOS}/${propertyId}`;
-  const [names, ownerReplies, sheets, tagFile] = await Promise.all([
+  const specFile = `${POOL_SHEETS}/src/${propertyId.toLowerCase()}.json`;
+  const [names, ownerReplies, sheets, tagFile, spec] = await Promise.all([
     listStored(folder),
     listStored(`${folder}/${OWNER_REPLIES}`),
     listStored(POOL_SHEETS),
     readStored(`${folder}/photos.json`),
+    readStored(specFile),
   ]);
   const prefix = `${propertyId.toLowerCase()}-`;
+  const builtFrom = spec ? parseJsonObject(specFile, spec.text).built_from : null;
   return {
+    sheetFacts: builtFrom && typeof builtFrom === "object" ? (builtFrom as Record<string, string>) : null,
     photos: names.filter((name) => PHOTO_NAME.test(name)).sort(),
     ownerReplies: ownerReplies.filter((name) => PHOTO_NAME.test(name)).sort(),
     sheets: sheets.filter((name) => name.toLowerCase().startsWith(prefix) && /\.pdf$/i.test(name)),

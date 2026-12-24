@@ -10,7 +10,7 @@
  */
 
 import { PROPERTIES, type Property } from "@/lib/property";
-import { SITE_HOUSE_POOL_ROWS } from "./top-picks";
+import { SITE_HOUSE_POOL_ROWS } from "./site-house-rows";
 import type { PoolProperty } from "./types";
 
 export const SITE_HOUSE_OWNER_LEADS: Record<string, string> = {

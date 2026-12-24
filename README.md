@@ -973,8 +973,23 @@ answers `propertyStatus`: the owner lead, the property, its PDF and its page on 
 each with what is missing, and `text`, the same four lines ready to post. The property page shows
 them too. They are worked out on every read by `src/lib/admin/property-status.ts` from the bars in
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
-to a bar there is a change here. What no field holds, such as the four things a house has, comes
-back as `toCheck` and is never counted as met. `npm run test:crm-property-status` holds the rules.
+to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
+met. The PDF line says when the PDF no longer matches the row, and the listing line what the page is
+taking, what it does not take and why, and when its text needs reading again. `npm run test:crm-property-status` holds the rules.
+
+**Listing facts come from the CRM (Paul, 24/12/2026: automatic).** For a house AgentSiam does not
+manage, type, area, guests, bedrooms, beds, bathrooms, size, features, landmarks, times, minimum stay
+and price are read from its property pool row, never written in `src/lib/property.ts`, which keeps
+its wording, photos and rating. `src/lib/admin/public-facts.ts` reads a row and is the only way out:
+nothing it does not name can reach a page. `scripts/build-property-facts.mjs` writes
+`src/lib/property-facts.generated.ts`, live from the CRM in a production build and from the committed
+copy everywhere else. `/api/cron/listing-facts` compares the CRM with the live pages every ten
+minutes and asks Vercel for a build when they differ, through `LISTING_DEPLOY_HOOK_URL`; without that
+variable a change waits for the next deploy. If the CRM or the fee cannot be read, the build fails and
+the live site stays as it is. A live page's map point never moves by itself. Run `npm run facts` and
+commit the result when a house gets a page (its row goes in `src/lib/admin/site-house-rows.ts`), when
+a map point moves, and after a page's text was read against changed facts, which clears the notice on
+the status. `npm run test:property-facts` holds the rules.
 
 `POST /api/agent/photos?property=P-0046&room=bedroom&kind=photo&dryRun=true`, behind the same
 key, saves one picture, sent as the body, to `01-crm/property-pool-photos/<P-id>/`, or with

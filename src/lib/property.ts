@@ -1,5 +1,8 @@
 /**
- * The properties AgentSiam manages, as one source.
+ * The houses on the site, as one source.
+ *
+ * A house AgentSiam does not manage keeps its facts in the CRM, spread in below as
+ * PROPERTY_FACTS; only its wording, photos and rating are written here. (Paul, 24/12/2026)
  *
  * The design handoff insists the host and review data behind the homepage rail and the
  * property page come from a single source so the two cannot drift apart. This is that
@@ -14,6 +17,8 @@
 import { AREAS, type Area } from "@/lib/areas";
 import { PHOTOS, type Photo } from "@/lib/photos.generated";
 import type { Dictionary } from "@/i18n";
+import type { BedKind } from "@/lib/property-facts";
+import { PROPERTY_FACTS } from "@/lib/property-facts.generated";
 
 export type Property = {
   /**
@@ -113,7 +118,7 @@ export type Property = {
    */
   maxGuests: number | null;
   /**
-   * Shortest stay, in nights, from the property profile's `min_nights`. Tiles, pins and the
+   * Shortest stay, in nights. Tiles, pins and the
    * facts strip show it, and a date search drops the house when the stay is shorter. Null
    * where the owner has not given one: no line is shown and no search drops the house
    * (Nils, 07/12/2026), rather than a number nobody gave.
@@ -127,20 +132,26 @@ export type Property = {
   maxStay: number;
   /**
    * Driving times from the door to named places, measured on a route rather than looked
-   * up, from the property profile's `proximity` block. Absent where nothing is measured.
+   * up. Absent where nothing is measured.
    */
   nearby?: { labelKey: keyof Dictionary; driveMinutes: number; km: number }[];
   /** Tailwind background class for the tile fill. Solid brand colour, not a photo. */
   fill: string;
   /** Text colour that meets contrast on `fill`. */
   onFill: string;
+  /** The beds, counted by kind; propertyFacts() words them in the reader's language. */
+  beds: { count: number; kind: BedKind }[];
+  /** A pool of the house's own. A shared one is in `features` only. */
+  privatePool: boolean;
+  /** Living area in square metres, null where nobody gave one. */
+  sizeSqm: number | null;
   /**
-   * The facts strip. Labels are dictionary keys and so are the values that are words
-   * rather than numbers, because until 06/09/2026 both were English literals here and
-   * rendered "Guests / Bedrooms / Beds / 2 king" on /th and /zh, on two pages.
+   * What the facts strip adds after the facts above, for a house with something of its own to
+   * say. Labels are dictionary keys and so are the values that are words, because English
+   * literals here once rendered on /th and /zh.
    */
-  facts: { labelKey: keyof Dictionary; value?: string; valueKey?: keyof Dictionary }[];
-  /** Dictionary keys, one per paragraph. Same reason as `facts`. */
+  extraFacts?: { labelKey: keyof Dictionary; value?: string; valueKey?: keyof Dictionary }[];
+  /** Dictionary keys, one per paragraph. Same reason as `extraFacts`. */
   descriptionKeys: (keyof Dictionary)[];
   /** Dictionary key for the one-line pitch under the title. */
   taglineKey: keyof Dictionary;
@@ -224,11 +235,10 @@ export const LOTUS_HOUSE = {
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "4" },
-    { labelKey: "bedrooms", value: "2" },
-    { labelKey: "beds", valueKey: "twoKingBeds" },
-    { labelKey: "bathrooms", value: "2" },
+  beds: [{ count: 2, kind: "king" }],
+  privatePool: false,
+  sizeSqm: null,
+  extraFacts: [
     { labelKey: "factKitchen", value: "1" },
     { labelKey: "factRooftop", value: "1" },
   ],
@@ -251,96 +261,53 @@ export const LOTUS_HOUSE = {
 /**
  * Listed for enquiry only: not in Beds24 yet, so no IDs, no price and no booking panel.
  * It is in PROPERTIES, so search, the map, the area pages and the sitemap show it, and its
- * tile says it is not open for booking. Every value here is a field the property profile
- * asserts; the rest waits for the walkthrough rather than being filled.
+ * tile says it is not open for booking. Its facts come from its CRM row.
  */
 export const COSMOS_HOUSE: Property = {
+  ...PROPERTY_FACTS.cosmoshouse,
   slug: "cosmoshouse",
   photoSet: "cosmoshouse",
   title: "Cosmos House",
   taglineKey: "cosmosTagline",
-  areaSlug: "chang-khlan",
   citySlug: "chiang-mai",
-  // Public point, not the house: see the type.
-  lat: 18.7663,
-  lng: 98.9927,
-  type: "townhouse",
-  bedrooms: 2,
-  bathrooms: 2,
-  fromPrice: null,
-  features: ["rooftop", "kitchen", "wifi", "smart-tv", "workspace", "washer", "parking", "safe", "soaking-tub"],
   beds24: null,
   currency: "THB",
-  maxGuests: 4,
-  minStay: 2,
-  // The profile's min_nights.
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "4" },
-    { labelKey: "bedrooms", value: "2" },
-    { labelKey: "beds", valueKey: "twoKingBeds" },
-    { labelKey: "bathrooms", value: "2" },
+  descriptionKeys: ["cosmosDesc1", "cosmosDesc2"],
+  address: null,
+  houseRuleKeys: ["ruleNoPets", "ruleNoSmokingIndoors", "ruleNoEvents"],
+  extraFacts: [
     { labelKey: "factKitchen", value: "1" },
     { labelKey: "factRooftop", value: "1" },
   ],
-  descriptionKeys: ["cosmosDesc1", "cosmosDesc2"],
-  address: null,
-  checkIn: "15:00",
-  checkOut: "12:00",
-  houseRuleKeys: ["ruleNoPets", "ruleNoSmokingIndoors", "ruleNoEvents"],
 };
 
 /**
  * Listed for enquiry only, like Cosmos House: not in Beds24, no price, no booking panel.
- * Every value is a field in
- * as-operations/properties/pending_MaeRimHouse/MaeRimHouse-property-profile.md, which was
- * written from the owner's advert; what the advert does not say is left out rather than
- * filled.
+ * Its facts come from its CRM row.
  */
 export const MAE_RIM_HOUSE: Property = {
+  ...PROPERTY_FACTS.maerimhouse,
   slug: "maerimhouse",
   photoSet: "maerimhouse",
   title: "Mae Rim House",
   taglineKey: "maeRimTagline",
-  areaSlug: "mae-rim",
   citySlug: "chiang-mai",
-  // Public point, not the house: see the type.
-  lat: 19.0387,
-  lng: 98.9453,
-  type: "house",
-  bedrooms: 2,
-  bathrooms: 2,
-  fromPrice: null,
-  features: ["kitchen", "workspace", "washer", "parking"],
   beds24: null,
   currency: "THB",
-  maxGuests: null,
-  // The profile's min_nights is blank: not shown, and no date search drops the house.
-  minStay: null,
   maxStay: 90,
-  nearby: [
-    { labelKey: "nearRajabhatMaeRim", driveMinutes: 7, km: 4.1 },
-    { labelKey: "nearTaweerotMarket", driveMinutes: 7, km: 3.1 },
-    { labelKey: "nearPremSchool", driveMinutes: 21, km: 16.9 },
-    { labelKey: "nearKadFarangMaeRim", driveMinutes: 26, km: 20.9 },
-  ],
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "bedrooms", value: "2" },
-    { labelKey: "bathrooms", value: "2" },
+  descriptionKeys: ["maeRimDesc1", "maeRimDesc2"],
+  address: null,
+  houseRuleKeys: [],
+  extraFacts: [
     { labelKey: "factWorkRoom", value: "1" },
-    { labelKey: "factLivingArea", valueKey: "maeRimLivingAreaValue" },
     { labelKey: "factLand", valueKey: "maeRimLandValue" },
     { labelKey: "factParking", valueKey: "maeRimParkingValue" },
   ],
-  descriptionKeys: ["maeRimDesc1", "maeRimDesc2"],
-  address: null,
-  checkIn: "",
-  checkOut: "",
-  houseRuleKeys: [],
 };
 
 /**
@@ -358,8 +325,7 @@ export const MAE_RIM_HOUSE: Property = {
  * all three: they are in one place, and separating them on the map would draw a distinction
  * that does not exist.
  *
- * Every value here is a field in that villa's property profile in the consulting repo under
- * as-operations/properties/. What the profile does not assert is not here.
+ * Its facts come from its CRM row. What the profile does not assert is not here.
  *
  * `nearby` is the profile's `proximity` block: driving times routed on 11/11/2026 from the
  * public point above, never from the house, against the same OSRM hosts the guide build
@@ -371,336 +337,131 @@ export const MAE_RIM_HOUSE: Property = {
  * states it; the day the agent answers, the profile changes and that string with it.
  */
 export const COURTYARD_VILLA: Property = {
+  ...PROPERTY_FACTS.courtyardvilla,
   slug: "courtyardvilla",
   photoSet: "courtyardvilla",
   title: "Courtyard Villa",
   taglineKey: "courtyardTagline",
-  areaSlug: "chang-khian",
-  // Public point, not the house: see the type. The development sits a few hundred metres
-  // south-west of it.
-  lat: 18.8265,
-  lng: 98.959,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 3,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
-  // replace an estimate that was materially wrong in each direction.
-  bathrooms: 3.5,
-  maxGuests: 9,
-  features: ["pool", "garden", "kitchen", "bbq", "wifi", "tv"],
-  facts: [
-    { labelKey: "guests", value: "9" },
-    { labelKey: "bedrooms", value: "3" },
-    { labelKey: "beds", valueKey: "threeDoubleBeds" },
-    { labelKey: "bathrooms", value: "3.5" },
-    { labelKey: "factPool", value: "1" },
-  ],
-  nearby: [
-    { labelKey: "nearNimmanhaemin", driveMinutes: 7, km: 4.9 },
-    { labelKey: "nearMaya", driveMinutes: 6, km: 4.3 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 11, km: 7.3 },
-    { labelKey: "nearCnxAirport", driveMinutes: 17, km: 11.4 },
-  ],
   rating: { value: 4.75, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["courtyardDesc1", "courtyardDesc2"],
 };
 
 export const JASMINE_VILLA: Property = {
+  ...PROPERTY_FACTS.jasminevilla,
   slug: "jasminevilla",
   photoSet: "jasminevilla",
   title: "Jasmine Villa",
   taglineKey: "jasmineTagline",
-  areaSlug: "chang-khian",
-  lat: 18.8265,
-  lng: 98.959,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 3,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
-  // replace an estimate that was materially wrong in each direction.
-  bathrooms: 3.5,
-  maxGuests: 9,
-  features: ["pool", "kitchen", "bbq", "wifi", "tv"],
-  facts: [
-    { labelKey: "guests", value: "9" },
-    { labelKey: "bedrooms", value: "3" },
-    { labelKey: "beds", valueKey: "threeDoubleBeds" },
-    { labelKey: "bathrooms", value: "3.5" },
-    { labelKey: "factPool", value: "1" },
-  ],
-  nearby: [
-    { labelKey: "nearNimmanhaemin", driveMinutes: 7, km: 4.9 },
-    { labelKey: "nearMaya", driveMinutes: 6, km: 4.3 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 11, km: 7.3 },
-    { labelKey: "nearCnxAirport", driveMinutes: 17, km: 11.4 },
-  ],
   rating: { value: 5.0, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["jasmineDesc1", "jasmineDesc2"],
 };
 
 export const SILVER_OAK_VILLA: Property = {
+  ...PROPERTY_FACTS.silveroakvilla,
   slug: "silveroakvilla",
   photoSet: "silveroakvilla",
   title: "Silver Oak Villa",
   taglineKey: "silverOakTagline",
-  areaSlug: "chang-khian",
-  lat: 18.8265,
-  lng: 98.959,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 3,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
-  // replace an estimate that was materially wrong in each direction.
-  bathrooms: 4,
-  maxGuests: 10,
-  features: ["pool", "garden", "kitchen", "bbq", "wifi", "tv"],
-  facts: [
-    { labelKey: "guests", value: "10" },
-    { labelKey: "bedrooms", value: "3" },
-    { labelKey: "beds", valueKey: "threeKingBeds" },
-    { labelKey: "bathrooms", value: "4" },
-    { labelKey: "factPool", value: "1" },
-  ],
-  nearby: [
-    { labelKey: "nearNimmanhaemin", driveMinutes: 7, km: 4.9 },
-    { labelKey: "nearMaya", driveMinutes: 6, km: 4.3 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 11, km: 7.3 },
-    { labelKey: "nearCnxAirport", driveMinutes: 17, km: 11.4 },
-  ],
   rating: { value: 4.64, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["silverOakDesc1", "silverOakDesc2"],
 };
 
 export const MID_CENTURY_VILLA: Property = {
+  ...PROPERTY_FACTS.midcenturyvilla,
   slug: "midcenturyvilla",
   photoSet: "midcenturyvilla",
   title: "Mid-Century Villa",
   taglineKey: "midCenturyTagline",
-  areaSlug: "chang-phueak",
-  // Public point, not the house: see the type.
-  lat: 18.818,
-  lng: 98.969,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 3,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
-  // replace an estimate that was materially wrong in each direction.
-  bathrooms: 4,
-  maxGuests: 9,
-  features: ["pool", "kitchen", "bbq", "wifi", "tv"],
-  facts: [
-    { labelKey: "guests", value: "9" },
-    { labelKey: "bedrooms", value: "3" },
-    { labelKey: "beds", valueKey: "threeBedsUnstated" },
-    { labelKey: "bathrooms", value: "4" },
-    { labelKey: "factPool", value: "1" },
-  ],
-  nearby: [
-    { labelKey: "nearNimmanhaemin", driveMinutes: 6, km: 4.1 },
-    { labelKey: "nearMaya", driveMinutes: 6, km: 3.4 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 11, km: 6.3 },
-    { labelKey: "nearCnxAirport", driveMinutes: 17, km: 10.5 },
-  ],
   rating: { value: 5.0, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["midCenturyDesc1", "midCenturyDesc2"],
 };
 
 export const ATRIUM_VILLA: Property = {
+  ...PROPERTY_FACTS.atriumvilla,
   slug: "atriumvilla",
   photoSet: "atriumvilla",
   title: "Atrium Villa",
   taglineKey: "atriumTagline",
-  areaSlug: "pa-daet",
-  // Public point, not the house: see the type.
-  lat: 18.7572,
-  lng: 98.976,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 4,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026. They
-  // replace an estimate that was materially wrong in each direction.
-  bathrooms: 5,
-  maxGuests: 12,
-  features: ["pool", "garden", "kitchen", "bbq", "wifi", "tv"],
-  facts: [
-    { labelKey: "guests", value: "12" },
-    { labelKey: "bedrooms", value: "4" },
-    { labelKey: "beds", valueKey: "fourKingOrQueenBeds" },
-    { labelKey: "bathrooms", value: "5" },
-    { labelKey: "factPool", value: "1" },
-  ],
-  nearby: [
-    { labelKey: "nearCentralAirport", driveMinutes: 5, km: 3.9 },
-    { labelKey: "nearCnxAirport", driveMinutes: 8, km: 5.4 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 10, km: 7.3 },
-    { labelKey: "nearNimmanhaemin", driveMinutes: 10, km: 7.6 },
-  ],
   rating: { value: 4.25, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["atriumDesc1", "atriumDesc2"],
 };
 
 export const GARDEN_VILLA: Property = {
+  ...PROPERTY_FACTS.gardenvilla,
   slug: "gardenvilla",
   photoSet: "gardenvilla",
   title: "Garden Villa",
   taglineKey: "gardenTagline",
-  areaSlug: "pa-daet",
-  // Public point, not the house, and deliberately the same one as Atrium Villa: this is
-  // 89/1 Pa Daet Road and that is 89, so they are neighbours and a separate point would
-  // draw a distinction the street numbers do not support.
-  lat: 18.7572,
-  lng: 98.976,
   citySlug: "chiang-mai",
-  type: "villa",
-  fromPrice: 9000,
   beds24: null,
   currency: "THB",
-  // An estimate in the profile, matched to Cosmos House, and shown anyway (Nils, 07/12/2026).
-  minStay: 2,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  // What the agent advertises, from his own post, not an agreed AgentSiam time. The
-  // cleaning file for each unit deliberately still carries AgentSiam's 15:00 and 12:00.
-  checkIn: "14:00",
-  checkOut: "11:00",
   houseRuleKeys: [],
-  bedrooms: 4,
-  // The agent's own Airbnb listing for this villa states both, read 11/11/2026.
-  bathrooms: 5,
-  maxGuests: 12,
-  features: ["pool", "garden", "kitchen", "bbq", "wifi", "tv"],
-  nearby: [
-    { labelKey: "nearCentralAirport", driveMinutes: 5, km: 3.9 },
-    { labelKey: "nearCnxAirport", driveMinutes: 8, km: 5.4 },
-    { labelKey: "nearThaPhaeGate", driveMinutes: 10, km: 7.3 },
-    { labelKey: "nearNimmanhaemin", driveMinutes: 10, km: 7.6 },
-  ],
-  facts: [
-    { labelKey: "guests", value: "12" },
-    { labelKey: "bedrooms", value: "4" },
-    { labelKey: "beds", valueKey: "fourKingOrQueenBeds" },
-    { labelKey: "bathrooms", value: "5" },
-    { labelKey: "factPool", value: "1" },
-  ],
   rating: { value: 4.63, source: "Airbnb", givenOn: "2026-11-11" },
   descriptionKeys: ["gardenDesc1", "gardenDesc2"],
 };
 
 /**
  * A house AgentSiam does not manage, listed for enquiry only under S7 renter introduction:
- * the owner runs every let herself. Every value is a field in
- * as-operations/properties/pending_ChangKhlanPoolVilla/ChangKhlanPoolVilla-property-profile.md,
- * written from the owner's own Airbnb listing and her messages.
+ * the owner runs every let herself. Its facts come from its CRM row.
  */
 export const CHANG_KHLAN_POOL_VILLA: Property = {
+  ...PROPERTY_FACTS.changkhlanpoolvilla,
   slug: "changkhlanpoolvilla",
   photoSet: "changkhlanpoolvilla",
   title: "Chang Khlan Pool Villa",
   taglineKey: "ckpvTagline",
-  areaSlug: "chang-khlan",
-  // Public point, not the house: the approximate location the owner's own Airbnb listing
-  // publishes, rounded.
-  lat: 18.782,
-  lng: 99.003,
   citySlug: "chiang-mai",
-  type: "villa",
-  // The owner's own weekday nightly rate, as she gave it. Pool row P-0012 holds her rates.
-  fromPrice: 14000,
   beds24: null,
   currency: "THB",
-  // The owner has stated no minimum, so none is shown and no date search drops the house;
-  // the page answers the question from `enquiryCopy`.
-  minStay: null,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
   address: null,
-  checkIn: "15:00",
-  checkOut: "11:00",
   houseRuleKeys: ["ruleNoPets", "ruleNoSmokingIndoors", "ruleNoEvents"],
-  bedrooms: 5,
-  bathrooms: 4.5,
-  maxGuests: 12,
-  features: ["pool", "rooftop", "kitchen", "smart-tv", "parking"],
-  facts: [
-    { labelKey: "guests", value: "12" },
-    { labelKey: "bedrooms", value: "5" },
-    { labelKey: "beds", valueKey: "fiveKingTwoSingleBeds" },
-    { labelKey: "bathrooms", value: "4.5" },
-    { labelKey: "factPool", value: "1" },
-  ],
   rating: { value: 5.0, source: "Airbnb", givenOn: "2026-11-26" },
   descriptionKeys: ["ckpvDesc1", "ckpvDesc2"],
   enquiryCopy: {
@@ -714,9 +475,7 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
 
 /**
  * Two houses AgentSiam does not manage, listed for enquiry only under S7 renter introduction,
- * renter-paid. They share one garden compound in Don Kaeo, Mae Rim, and one owner. Every value
- * is a field in the property profile under as-operations/properties/pending_GardenPavilion/ and
- * pending_ThaiGardenHouse/ in the consulting repo; a blank or TODO field there is left off here.
+ * renter-paid. They share one garden compound in Don Kaeo, Mae Rim, and one owner. Its facts come from its CRM row.
  *
  * The public point below is shared by both, as Courtyard, Jasmine and Silver Oak share one:
  * they are in one place. It is the compound's pin rounded to two decimals, a few hundred metres
@@ -726,46 +485,21 @@ export const CHANG_KHLAN_POOL_VILLA: Property = {
  * houses' open-items files, so the pool line says only that the pool is shared.
  */
 export const GARDEN_PAVILION: Property = {
+  ...PROPERTY_FACTS.gardenpavilion,
   slug: "gardenpavilion",
   photoSet: "gardenpavilion",
   title: "Garden Pavilion",
   taglineKey: "gpTagline",
-  areaSlug: "mae-rim",
   citySlug: "chiang-mai",
-  // Public point, not the house: see above.
-  lat: 18.88,
-  lng: 98.97,
   // The house is just over 600m from this point, so the circle is widened to hold it.
   mapRadius: 900,
-  type: "house",
-  bedrooms: 1,
-  bathrooms: 1,
-  // 28,750 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
-  // pool row P-0007, whose fee_paid_by is renter.
-  fromPrice: 960,
-  // The owner's rent plus the renter's fee, for the whole month. The real price.
-  monthlyPrice: 28750,
-  // Not "kitchen": its label is "Full kitchen", and the profile says only "large kitchen".
-  features: ["pool", "washer"],
   beds24: null,
   currency: "THB",
-  maxGuests: 2,
-  // One month minimum (Nils, 03/12/2026).
-  minStay: 30,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "2" },
-    { labelKey: "bedrooms", value: "1" },
-    { labelKey: "beds", valueKey: "oneKingBed" },
-    { labelKey: "bathrooms", value: "1" },
-  ],
   descriptionKeys: ["gpDesc1", "gpDesc2"],
   address: null,
-  // Not in the profile: the owner runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: ["ruleNoSmokingIndoors"],
   enquiryCopy: {
     parkingA: null,
@@ -785,68 +519,35 @@ export const GARDEN_PAVILION: Property = {
  */
 export const THAI_GARDEN_HOUSE: Property = {
   ...GARDEN_PAVILION,
+  // Cleared first: a fact this house lacks would otherwise be Garden Pavilion's.
+  monthlyPrice: undefined,
+  nearby: undefined,
+  ...PROPERTY_FACTS.thaigardenhouse,
   slug: "thaigardenhouse",
   photoSet: "thaigardenhouse",
   title: "Thai Garden House",
   taglineKey: "tghTagline",
-  fromPrice: null,
-  // Not Garden Pavilion's, which the spread would otherwise carry over: this house has no rent
-  // on file, and its page read Garden Pavilion's month until 07/12/2026.
-  monthlyPrice: undefined,
-  features: ["pool"],
-  facts: [
-    { labelKey: "guests", value: "2" },
-    { labelKey: "bedrooms", value: "1" },
-    { labelKey: "beds", valueKey: "oneQueenOneSofaBed" },
-    { labelKey: "bathrooms", value: "1" },
-  ],
   descriptionKeys: ["tghDesc1", "tghDesc2"],
 };
 
 /**
  * A condo unit AgentSiam does not manage, listed for enquiry only under S7 renter introduction,
- * renter-paid: the owner runs the let. Every value is a field in
- * as-operations/properties/pending_AriseCharoenMueang/AriseCharoenMueang-property-profile.md in
- * the consulting repo; a blank or TODO field there is left off here, which is why the page
- * carries no bathroom, bed or guest count.
+ * renter-paid: the owner runs the let. Its facts come from its CRM row.
  */
 export const ARISE_CHAROEN_MUEANG: Property = {
+  ...PROPERTY_FACTS.arisecharoenmueang,
   slug: "arisecharoenmueang",
   photoSet: "arisecharoenmueang",
   title: "Arise Charoen Mueang 1-Bed",
   taglineKey: "acmTagline",
-  areaSlug: "charoen-mueang",
   citySlug: "chiang-mai",
-  // Public point, not the unit: a Street View viewpoint near the building on a property
-  // portal, rounded to two decimals.
-  lat: 18.78,
-  lng: 99.03,
-  type: "apartment",
-  bedrooms: 1,
-  bathrooms: null,
-  // 25,300 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
-  // pool row P-0025, whose fee_paid_by is renter.
-  fromPrice: 850,
-  // The owner's month-to-month rent plus the renter's 15%, for the whole month. The real price.
-  monthlyPrice: 25300,
-  features: ["pool", "kitchen", "washer"],
   beds24: null,
   currency: "THB",
-  maxGuests: null,
-  // One month minimum (Paul, 06/12/2026).
-  minStay: 30,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "bedrooms", value: "1" },
-    { labelKey: "factLivingArea", valueKey: "acmSizeValue" },
-  ],
   descriptionKeys: ["acmDesc1", "acmDesc2"],
   address: null,
-  // Not in the profile: the owner runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: null,
@@ -861,53 +562,23 @@ export const ARISE_CHAROEN_MUEANG: Property = {
 
 /**
  * A townhouse AgentSiam does not manage, pool row P-0015 and owner lead L-0008, listed for
- * enquiry only under S7 renter introduction. Every value is a field in
- * as-operations/properties/pending_ChangKhlanTownhouse/ChangKhlanTownhouse-property-profile.md
- * in the consulting repo, read off the owner's Airbnb listing and photographs; nothing has been
- * checked on site. No price: the owner's rent is not on file, so it reads "Price on request"
+ * enquiry only under S7 renter introduction. Its facts come from its CRM row. No price: the owner's rent is not on file, so it reads "Price on request"
  * (Paul, 07/12/2026).
  */
 export const CHANG_KHLAN_TOWNHOUSE: Property = {
+  ...PROPERTY_FACTS.changkhlantownhouse,
   slug: "changkhlantownhouse",
   photoSet: "changkhlantownhouse",
   title: "Chang Khlan Townhouse",
   taglineKey: "ckthTagline",
-  areaSlug: "chang-khlan",
   citySlug: "chiang-mai",
-  // Public point, not the house: the approximate location the owner's Airbnb listing publishes,
-  // rounded. The drive times below were routed from it.
-  lat: 18.769,
-  lng: 98.992,
-  type: "townhouse",
-  bedrooms: 3,
-  bathrooms: 2,
-  fromPrice: null,
-  // The pool is the village's, shared: the share card names no pool, and `poolNote` says so.
-  features: ["pool", "kitchen", "washer", "tv", "parking"],
   beds24: null,
   currency: "THB",
-  maxGuests: 6,
-  // The owner has stated no minimum, so none is shown and no date search drops the house.
-  minStay: null,
   maxStay: 90,
-  nearby: [
-    { labelKey: "nearWuaLai", driveMinutes: 7, km: 2.4 },
-    { labelKey: "nearNightBazaar", driveMinutes: 10, km: 3.5 },
-    { labelKey: "nearCnxAirport", driveMinutes: 11, km: 6.1 },
-  ],
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "6" },
-    { labelKey: "bedrooms", value: "3" },
-    { labelKey: "beds", valueKey: "ckthBeds" },
-    { labelKey: "bathrooms", value: "2" },
-  ],
   descriptionKeys: ["ckthDesc1", "ckthDesc2"],
   address: null,
-  // From the owner's Airbnb listing.
-  checkIn: "14:00",
-  checkOut: "12:00",
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: "ckthFaqParkingA",
@@ -921,50 +592,23 @@ export const CHANG_KHLAN_TOWNHOUSE: Property = {
 
 /**
  * A two-bedroom house AgentSiam does not manage, listed for enquiry only under S7 renter
- * introduction, renter-paid: the owner runs the let. Every value is a field in
- * as-operations/properties/pending_HangDongGardenHouse/HangDongGardenHouse-property-profile.md in
- * the consulting repo. The two bungalows on the same land are not part of the let and are not on
+ * introduction, renter-paid: the owner runs the let. Its facts come from its CRM row. The two bungalows on the same land are not part of the let and are not on
  * the page.
  */
 export const HANG_DONG_GARDEN_HOUSE: Property = {
+  ...PROPERTY_FACTS.hangdonggardenhouse,
   slug: "hangdonggardenhouse",
   photoSet: "hangdonggardenhouse",
   title: "Hang Dong Garden House",
   taglineKey: "hdghTagline",
-  areaSlug: "hang-dong",
   citySlug: "chiang-mai",
-  // Public point, not the house: the owner's plus code rounded to two decimals, a few hundred
-  // metres from the house.
-  lat: 18.68,
-  lng: 98.92,
-  type: "house",
-  bedrooms: 2,
-  bathrooms: 2,
-  // 25,300 over 30, rounded up to the next 10. See the price rule on the type. The rent is on
-  // pool row P-0023, whose fee_paid_by is renter.
-  fromPrice: 850,
-  // The owner's monthly rent plus the renter's 15%, for the whole month. The real price.
-  monthlyPrice: 25300,
-  features: ["kitchen", "garden"],
   beds24: null,
   currency: "THB",
-  maxGuests: 3,
-  // One month or more (Nils, 07/12/2026).
-  minStay: 30,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "3" },
-    { labelKey: "bedrooms", value: "2" },
-    { labelKey: "beds", valueKey: "oneKingOneSingleBed" },
-    { labelKey: "bathrooms", value: "2" },
-  ],
   descriptionKeys: ["hdghDesc1", "hdghDesc2"],
   address: null,
-  // Not in the profile: the owner runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: ["ruleNoSmokingIndoors"],
   enquiryCopy: {
     parkingA: null,
@@ -980,61 +624,27 @@ export const HANG_DONG_GARDEN_HOUSE: Property = {
 
 /**
  * A two-bedroom condo AgentSiam does not manage, pool row P-0019, listed for enquiry only under
- * S7 renter introduction. The unit is let through the owner's agent, as a co-agent. Every value
- * is a field in as-operations/properties/pending_CondoNearCentralAirport/ in the consulting repo,
- * read off the agent's post and her LINE replies; nothing has been checked on site.
+ * S7 renter introduction. The unit is let through the owner's agent, as a co-agent. Its facts come from its CRM row.
  *
  * Let as a co-agent: AgentSiam takes a share of the agent's commission on the owner's side and the
  * rest of its fee on the renter's, as the pool row's fee columns say. The renter sees one all-in
  * price and no fee, as for every other house (price-book.md, renter_introduction_co_agent).
  */
 export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
+  ...PROPERTY_FACTS.condonearcentralairport,
   slug: "condonearcentralairport",
   photoSet: "condonearcentralairport",
   coverPhoto: "01-living-room-balcony",
   title: "Condo near Central Airport",
   taglineKey: "cncaTagline",
-  areaSlug: "pa-daet",
   citySlug: "chiang-mai",
-  // Public point, not the unit: the building's Google Maps pin rounded to two decimals, a few
-  // hundred metres from the building.
-  lat: 18.77,
-  lng: 98.98,
-  type: "apartment",
-  bedrooms: 2,
-  bathrooms: 2,
-  // 22,000 over 30, rounded up to the next 10.
-  fromPrice: 740,
-  // All in: the 20,000 rent plus the renter's 10% share of the fee.
-  monthlyPrice: 22000,
-  // No "kitchen": the photographs show a sink, a microwave and a kettle, and the agent's post an
-  // electric stove, which is less than the "Full kitchen" the label reads.
-  features: ["washer"],
   beds24: null,
   currency: "THB",
-  // Two queen beds (Nils, 11/12/2026).
-  maxGuests: 4,
-  // One month minimum (Nils, 11/12/2026).
-  minStay: 30,
   maxStay: 90,
-  nearby: [
-    { labelKey: "nearWatSriSuphan", driveMinutes: 4, km: 2.3 },
-    { labelKey: "nearWuaLai", driveMinutes: 4, km: 2.7 },
-  ],
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "guests", value: "4" },
-    { labelKey: "bedrooms", value: "2" },
-    { labelKey: "beds", valueKey: "twoQueenBeds" },
-    { labelKey: "bathrooms", value: "2" },
-    { labelKey: "factLivingArea", valueKey: "cncaSizeValue" },
-  ],
   descriptionKeys: ["cncaDesc1", "cncaDesc2"],
   address: null,
-  // Not stated: the owner's agent runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: null,
@@ -1051,47 +661,22 @@ export const CONDO_NEAR_CENTRAL_AIRPORT: Property = {
 /**
  * A house AgentSiam does not manage, pool row P-0039, listed for enquiry only under S7 renter
  * introduction, renter-paid: the owner runs the let. Her second unit after P-0025, on the same
- * fee rules (Nils, 11/12/2026). Every value is a field on pool row P-0039 in the consulting repo,
- * read off the owner's post; nothing has been checked on site.
+ * fee rules (Nils, 11/12/2026). Its facts come from its CRM row.
  */
 export const SARAPHI_TINY_HOUSE: Property = {
+  ...PROPERTY_FACTS.saraphitinyhouse,
   slug: "saraphitinyhouse",
   photoSet: "saraphitinyhouse",
   title: "Saraphi Tiny House I",
   taglineKey: "sthTagline",
-  areaSlug: "saraphi",
   citySlug: "chiang-mai",
-  // Public point, not the house: the owner's Google Maps pin rounded to two decimals.
-  lat: 18.71,
-  lng: 99.06,
-  type: "house",
-  bedrooms: 1,
-  // A main bathroom and a half-bathroom off the bedroom, as pool row P-0039 records it.
-  bathrooms: 1.5,
-  // 18,400 over 30, rounded up to the next 10. See the price rule on the type.
-  fromPrice: 620,
-  // The owner's 16,000 plus the renter's 15%, for the whole month. Her 3-month rate, which is
-  // also the rent for a 1 or 2 month let (Nils, 11/12/2026).
-  monthlyPrice: 18400,
-  features: ["kitchen", "wifi", "parking", "washer", "pet-friendly", "garden"],
   beds24: null,
   currency: "THB",
-  maxGuests: null,
-  // One month minimum (Nils, 11/12/2026).
-  minStay: 30,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "bedrooms", value: "1" },
-    { labelKey: "bathrooms", value: "1.5" },
-    { labelKey: "factLivingArea", valueKey: "sthSizeValue" },
-  ],
   descriptionKeys: ["sthDesc1", "sthDesc2"],
   address: null,
-  // Not stated: the owner runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: "sthFaqParkingA",
@@ -1108,46 +693,22 @@ export const SARAPHI_TINY_HOUSE: Property = {
 /**
  * A house AgentSiam does not manage, pool row P-0040, listed for enquiry only under S7 renter
  * introduction, renter-paid: the owner runs the let. Her third unit, next door to P-0039, on the
- * same fee rules (Nils, 11/12/2026). Every value is a field on pool row P-0040 in the consulting
- * repo, read off the owner's post; nothing has been checked on site. She gave no size.
+ * same fee rules (Nils, 11/12/2026). Its facts come from its CRM row. She gave no size.
  */
 export const SARAPHI_TINY_HOUSE_II: Property = {
+  ...PROPERTY_FACTS.saraphitinyhouse2,
   slug: "saraphitinyhouse2",
   photoSet: "saraphitinyhouse2",
   title: "Saraphi Tiny House II",
   taglineKey: "sth2Tagline",
-  areaSlug: "saraphi",
   citySlug: "chiang-mai",
-  // Public point, not the house: the owner's Google Maps pin, the same as P-0039's, rounded to
-  // two decimals.
-  lat: 18.71,
-  lng: 99.06,
-  type: "house",
-  bedrooms: 1,
-  // "1.5 Bathrooms" in the owner's post.
-  bathrooms: 1.5,
-  // 18,400 over 30, rounded up to the next 10. See the price rule on the type.
-  fromPrice: 620,
-  // The owner's short-term 16,000 plus the renter's 15%, for the whole month (Nils, 11/12/2026).
-  monthlyPrice: 18400,
-  features: ["kitchen", "wifi", "parking", "washer", "pet-friendly", "workspace"],
   beds24: null,
   currency: "THB",
-  maxGuests: null,
-  // One month minimum (Nils, 11/12/2026).
-  minStay: 30,
   maxStay: 90,
   fill: "bg-ink",
   onFill: "text-white",
-  facts: [
-    { labelKey: "bedrooms", value: "1" },
-    { labelKey: "bathrooms", value: "1.5" },
-  ],
   descriptionKeys: ["sth2Desc1", "sth2Desc2"],
   address: null,
-  // Not stated: the owner runs the let.
-  checkIn: "",
-  checkOut: "",
   houseRuleKeys: [],
   enquiryCopy: {
     parkingA: "sth2FaqParkingA",
@@ -1331,22 +892,43 @@ export function propertyDetails(t: Dictionary, property: Property): string[] {
   ].filter((part): part is string => Boolean(part));
 }
 
+const BED_WORDS: Record<BedKind, keyof Dictionary> = {
+  king: "bedKing",
+  queen: "bedQueen",
+  double: "bedDouble",
+  single: "bedSingle",
+  sofa: "bedSofa",
+  kingOrQueen: "bedKingOrQueen",
+  any: "bedAny",
+};
+
 /**
- * The facts strip, resolved against a dictionary, with the minimum stay after the
- * property's own facts where one is on record. Short values only: the price has its own
- * box beside the enquiry, as Lodgify's pages put it beside the booking controls.
+ * The facts strip, resolved against a dictionary: guests, bedrooms, beds, bathrooms, a pool of
+ * its own and the size, then what the house adds, then the minimum stay. One nobody has given is
+ * left out. Short values only: the price has its own box beside the enquiry, as Lodgify's pages
+ * put it beside the booking controls.
  */
 export function propertyFacts(
   t: Dictionary,
   property: Property,
 ): { label: string; value: string }[] {
-  const facts = property.facts.map((fact) => ({
-    label: t[fact.labelKey],
-    value: fact.valueKey ? t[fact.valueKey] : (fact.value ?? ""),
-  }));
-  if (property.minStay !== null) {
-    facts.push({ label: t.minStayLabel, value: nightsLabel(t, property.minStay) });
+  const facts: { label: string; value: string }[] = [];
+  const add = (labelKey: keyof Dictionary, value: string | number | null) => {
+    if (value !== null && value !== "") facts.push({ label: t[labelKey], value: String(value) });
+  };
+  add("guests", property.maxGuests);
+  add("bedrooms", property.bedrooms);
+  add(
+    "beds",
+    property.beds.map((bed) => t[BED_WORDS[bed.kind]].replace("{n}", String(bed.count))).join(t.bedsJoin),
+  );
+  add("bathrooms", property.bathrooms);
+  add("factPool", property.privatePool ? 1 : null);
+  add("factLivingArea", property.sizeSqm && t.sizeValue.replace("{n}", String(property.sizeSqm)));
+  for (const fact of property.extraFacts ?? []) {
+    add(fact.labelKey, fact.valueKey ? t[fact.valueKey] : (fact.value ?? null));
   }
+  add("minStayLabel", property.minStay === null ? null : nightsLabel(t, property.minStay));
   return facts;
 }
 

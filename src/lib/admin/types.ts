@@ -630,7 +630,7 @@ export type PoolProperty = {
   nightly_from_thb: string;
   monthly_short_let_thb: string;
   /** The shortest stay the owner takes, in nights, a bare number, or blank where they have not
-   * said. The site's minimum stay for the house comes from here, by hand into property.ts. */
+   * said. The site's minimum stay for the house is read from here. */
   min_nights: string;
   g2_terms_agreed: string;
   /** Who pays the introduction fee: `owner` (the default, the standard terms) or `renter`
@@ -660,6 +660,15 @@ export type PoolProperty = {
    * near the house, which its distances are measured from so that no page says where it is. */
   max_guests?: string;
   public_point?: string;
+  /** What the house has, as words from PROPERTY_FEATURES in public-facts.ts, comma-separated. */
+  features?: string;
+  /** Measured from `public_point`: `name | walk or drive | 7 min | 2.4 km | DD/MM/YYYY`, one after
+   * another with semicolons. */
+  landmarks?: string;
+  /** `HH:MM`, and the living area in square metres, a bare number. */
+  check_in?: string;
+  check_out?: string;
+  size_sqm?: string;
   /** This house's own commission, filled only where its terms are not the standard let:
    * AgentSiam's share taken from the owner's side and the share charged to the renter, each a
    * bare number of percent, and `inside_rent` or `on_top` for whether the fee sits inside the

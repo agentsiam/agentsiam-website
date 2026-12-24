@@ -39,6 +39,7 @@ import {
   readOwnerLeads,
   readPeople,
   readProperties,
+  readPriceBook,
   readPropertyEvidence,
   RefusedError,
   StaleError,
@@ -53,6 +54,8 @@ import {
 import { appendHistory, type Contact, type OwnerLead, type PoolProperty } from "@/lib/admin/types";
 import { personOfProperty, removedColumnRefusal, type People } from "@/lib/admin/property-person";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
+import { listingState } from "@/lib/admin/listing-state";
+import { introductionFee } from "@/lib/admin/owner-delivery";
 import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
 
 export const runtime = "nodejs";
@@ -211,11 +214,14 @@ async function statusOf(
   try {
     const property = row as unknown as PoolProperty;
     const id = property.property_id ?? "";
-    const [everyone, evidence] = await Promise.all([
+    const listed = Boolean(id && siteHouseOfPoolRow(id));
+    const [everyone, evidence, priceBook] = await Promise.all([
       people ?? readPeople(),
       id ? readPropertyEvidence(id) : NO_EVIDENCE,
+      listed ? readPriceBook() : null,
     ]);
-    return { propertyStatus: propertyStatus(property, everyone, evidence, Boolean(id && siteHouseOfPoolRow(id))) };
+    const page = listed ? listingState(property, priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null) : null;
+    return { propertyStatus: propertyStatus(property, everyone, evidence, listed, page) };
   } catch (error) {
     return { propertyStatusProblem: error instanceof Error ? error.message : "Its status could not be worked out." };
   }

@@ -69,12 +69,13 @@ const row = (over = {}) => ({
 const full = {
   area_key: "hang-dong", bedrooms: "3", bathrooms: "2", bed_setup: "3 king", pool: "none", max_guests: "6",
   public_point: "18.7690, 98.9924", monthly_short_let_thb: "40000", g2_terms_agreed: "yes",
+  features: "aircon, wifi, kitchen, parking", landmarks: "A market | drive | 7 min | 2.4 km | 26/11/2026",
 };
 const nine = Array.from({ length: 9 }, (_, i) => `${i}.jpg`);
 const spaces = ["bedroom", "bathroom", "living", "kitchen", "exterior", "view", "dining", "entrance", "utility"];
 const tags = Object.fromEntries(nine.map((name, i) => [name, { space: spaces[i], quality: 4 }]));
-const status = (over, evidence = {}, listed = false, who = people) =>
-  propertyStatus(row(over), who, { ...NO_EVIDENCE, ...evidence }, listed);
+const status = (over, evidence = {}, listed = false, who = people, page = null) =>
+  propertyStatus(row(over), who, { ...NO_EVIDENCE, ...evidence }, listed, page);
 const at = (result, output) => result.lines.find((line) => line.output === output);
 
 console.log("\nthe four lines");
@@ -85,9 +86,17 @@ console.log("\nthe four lines");
   check("no price is asked for the PDF", !at(bare, "pdf").missing.some((gap) => /price|terms/.test(gap)));
   const done = status(full, { photos: nine, tags });
   check("an offer with everything is ready", at(done, "property").state === "ready" && at(done, "property").says === "recorded and ready to offer");
-  check("a PDF with everything still names what no field holds", at(done, "pdf").state === "ready" && at(done, "pdf").toCheck.length === 2);
+  check("a PDF with everything is ready to build", at(done, "pdf").state === "ready" && at(done, "pdf").toCheck.length === 0);
+  check("too few things and no landmark are missing", at(status({ ...full, features: "wifi", landmarks: "" }, { photos: nine, tags }), "pdf").missing.length === 2);
   check("no pool is an answer", !at(done, "pdf").missing.length);
   check("a built PDF is done", at(status({}, { sheets: ["p-0001-x.pdf"] }), "pdf").state === "done");
+  const pdfCells = Object.fromEntries(["property_type", "max_guests", "bedrooms", "bed_setup", "bathrooms", "pool", "features", "landmarks"].map((key) => [key, row(full)[key]]));
+  const sheet = { sheets: ["p-0001-x.pdf"], sheetFacts: pdfCells };
+  check("a PDF that still matches the row is done", at(status(full, sheet), "pdf").says === "done");
+  check("a changed fact makes it out of date, by name", at(status({ ...full, max_guests: "8" }, sheet), "pdf").says === "out of date, rebuild it. Changed since: most guests");
+  const page = { updating: ["most guests 6 to 8"], held: [], text: ["most guests 6 to 8"] };
+  check("a live page says what it is taking and that its text needs reading", at(status(full, {}, true, people, page), "listing").toCheck.length === 2);
+  check("a live page that matches is done", at(status(full, {}, true, people, { updating: [], held: [], text: [] }), "listing").says === "done");
   check("a listed house is done, and its site photos count for the offer", at(status(full, {}, true), "listing").state === "done" && at(status(full, {}, true), "property").state === "ready");
   check("the listing needs the screenshot as well as the yes", at(done, "listing").missing.length === 1);
   check("and is ready once it is there, still to be looked at", at(status(full, { photos: nine, tags, ownerReplies: ["a.png"] }), "listing").toCheck.length === 1);
