@@ -52,8 +52,9 @@ export type StatusLine = {
 
 export type PropertyStatus = { title: string; lines: StatusLine[]; text: string };
 
-/** A hero of three and the smallest gallery, six: the fewest the PDF's photo selector accepts. */
-const PDF_PHOTOS = 9;
+/** A hero of three and the smallest gallery of portrait photos, four: the fewest the PDF is built
+ * with. Which rooms they show never holds it. */
+const PDF_PHOTOS = 7;
 /** The fewest tiles under "What this place has". */
 const PDF_FEATURES = 4;
 
@@ -139,22 +140,11 @@ function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: st
   const untagged = photos.filter((name) => !tags?.[name]);
   const usable = photos.filter((name) => tags?.[name] && !tags[name].exclude && !tags[name].same_as);
   const possible = usable.length + untagged.length;
-  const spaces = new Set(photos.filter((name) => tags?.[name] && !tags[name].exclude).map((name) => tags![name].space));
-  // A room nobody has tagged yet may be in the untagged photos, so it is looked for there
-  // before anyone asks the owner for it.
-  const rooms = [
-    spaces.has("bedroom") ? "" : "a bedroom photo",
-    spaces.has("bathroom") ? "" : "a bathroom photo",
-    spaces.has("living") || spaces.has("kitchen") ? "" : "a living room or kitchen photo",
-  ].filter(Boolean);
   const missing = possible < PDF_PHOTOS ? [short(possible)] : [];
-  if (untagged.length === 0) return { missing: [...missing, ...rooms], toCheck: [] };
+  if (untagged.length === 0) return { missing, toCheck: [] };
   return {
     missing,
-    toCheck: [
-      `${untagged.length} ${untagged.length === 1 ? "photo" : "photos"} still to tag` +
-        (rooms.length > 0 ? `, looking for ${rooms.join(", ")}` : ""),
-    ],
+    toCheck: [`${untagged.length} ${untagged.length === 1 ? "photo" : "photos"} still to tag`],
   };
 }
 
@@ -169,7 +159,6 @@ function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missing: stri
       ...(cell(row, "bedrooms") ? [] : ["bedrooms"]),
       ...(bedsKnown(row) ? [] : ["beds"]),
       ...(cell(row, "bathrooms") ? [] : ["bathrooms"]),
-      ...(cell(row, "pool") ? [] : ["pool, none is an answer"]),
       ...(cell(row, "public_point") ? [] : ["a public point near it"]),
       ...(things < PDF_FEATURES ? [`${PDF_FEATURES} things it has, ${things} so far`] : []),
       ...(readLandmarks(cell(row, "landmarks")).landmarks.length > 0
