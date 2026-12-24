@@ -23,7 +23,7 @@ export default function AdminNotFound() {
       <ul className="mt-6 flex flex-wrap gap-2 text-sm">
         {[
           { href: ADMIN_TODAY, label: "Today" },
-          { href: ADMIN_ROOT, label: "Renter leads" },
+          { href: ADMIN_ROOT, label: "Guest leads" },
           { href: ADMIN_OWNERS, label: "Owner leads" },
         ].map((link) => (
           <li key={link.href}>

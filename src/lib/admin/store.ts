@@ -487,7 +487,7 @@ export async function readLeads(): Promise<Lead[]> {
   const stored = await readStored(LEADS_FILE);
   if (!stored) {
     throw new StoreError(
-      `${LEADS_FILE} is not in the document store, so there are no renter leads to show.`,
+      `${LEADS_FILE} is not in the document store, so there are no guest leads to show.`,
     );
   }
   return parseCsvObjects(stored.text).filter((row) => LEAD_ID.test(row.lead_id ?? "")) as Lead[];
@@ -766,7 +766,7 @@ export async function linesWithId(spec: RecordSpec, id: string): Promise<number[
   return stored ? linesOfId(stored.text, spec.idColumn, id) : [];
 }
 
-/** Change cells in a renter lead's row in renter-leads.csv, and optionally add a dated line
+/** Change cells in a guest lead's row in renter-leads.csv, and optionally add a dated line
  * to its `history`, the way updateOwnerLead does and for the same reason inside the retry.
  * False when the row already held every value, so nothing was written. */
 export async function updateLead(
@@ -787,7 +787,7 @@ export async function updateLead(
       return next;
     }),
     editMessage(
-      `Renter lead ${leadId} edited in the admin by ${inMessage(who)}`,
+      `Guest lead ${leadId} edited in the admin by ${inMessage(who)}`,
       RENTER,
       "lead_id",
       leadId,
@@ -803,7 +803,7 @@ export async function addLead(values: Partial<Lead>, who: string): Promise<strin
     "lead_id",
     "G",
     values as Record<string, string>,
-    (id) => `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
+    (id) => `Guest lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, added in the admin by ${inMessage(who)}`,
   );
 }
 
@@ -826,7 +826,7 @@ export async function addLeadFromRequestForm(
     "G",
     values as Record<string, string>,
     (id) =>
-      `Renter lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the request form on ${inMessage(fromPage)}`,
+      `Guest lead ${id}, ${inMessage(values.name ?? "") || "no name yet"}, from the request form on ${inMessage(fromPage)}`,
   );
 }
 
@@ -867,7 +867,7 @@ export async function writeManualInquiry(
 }
 
 /**
- * Fields changed in a renter lead's enquiry, merged over what is there, or over a bare
+ * Fields changed in a guest lead's enquiry, merged over what is there, or over a bare
  * record when the lead was entered without one. Top-level fields only: a list or an object
  * sent here replaces the one in the file rather than merging into it. False when the file
  * already held every value, so nothing was written.
@@ -921,7 +921,7 @@ export async function readPriceBook(): Promise<string | null> {
 }
 
 /**
- * The inquiry records of renter leads received on or after `since` (ISO date), for the
+ * The inquiry records of guest leads received on or after `since` (ISO date), for the
  * repeat check. The lead file picks which records to read, so a request costs one read
  * per recent lead rather than a listing of the whole folder. A lead entered by hand has no
  * record and is skipped; a record that cannot be parsed is skipped too, because a bad file

@@ -56,7 +56,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Renter leads, owner leads and the property pool for agents: the Sales Support Agent's way
+ * Guest leads, owner leads and the property pool for agents: the Sales Support Agent's way
  * into the CRM.
  *
  * Outside /admin on purpose. The admin is a signed-in person with every screen; this is a key
@@ -76,10 +76,10 @@ export const dynamic = "force-dynamic";
  * POST   { kind, changes, inquiry?, historyEntry?, notADuplicate?, dryRun? } add a row
  * PATCH  { kind, id, changes?, inquiryChanges?, historyEntry?, dryRun? }    change one
  *
- * `inquiry` (a new renter lead, the enquiry as one object or as that object in JSON text) and
- * `inquiryChanges` (an existing renter lead, an object of top-level fields) carry the
+ * `inquiry` (a new guest lead, the enquiry as one object or as that object in JSON text) and
+ * `inquiryChanges` (an existing guest lead, an object of top-level fields) carry the
  * structured enquiry; both refuse contact handles and values of the wrong type.
- * `historyEntry` is a dated history line on an owner lead, a renter lead or a partner, the first one when adding.
+ * `historyEntry` is a dated history line on an owner lead, a guest lead or a partner, the first one when adding.
  *
  * A row is read by its id, so an id that two rows of the file carry is refused with both line
  * numbers rather than answered with the first. An enquiry file that cannot be read does not
@@ -116,7 +116,7 @@ function refuse(error: string, status: number, extra: Record<string, unknown> = 
   return NextResponse.json({ error, ...extra }, { status });
 }
 
-/** "an owner lead", "a renter lead". */
+/** "an owner lead", "a guest lead". */
 function indefinite(word: string): string {
   return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
 }
@@ -215,8 +215,8 @@ function carries(value: unknown): boolean {
 
 /** Why a property request carries something only a lead takes, or null. */
 function propertyRefusal(body: Record<string, unknown>): string | null {
-  if (carries(body.inquiry)) return "A property has no structured enquiry; inquiry is only for a renter lead.";
-  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
+  if (carries(body.inquiry)) return "A property has no structured enquiry; inquiry is only for a guest lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a guest lead.";
   if (carries(body.historyEntry)) return "A property has no history column; put it in notes instead.";
   return null;
 }
@@ -224,15 +224,15 @@ function propertyRefusal(body: Record<string, unknown>): string | null {
 /** Why a partner request carries something only a lead takes, or null. An agent or agency who
  * supplies a house is a partner record, never an owner lead (CRM README, "Working a lead"). */
 function partnerRefusal(body: Record<string, unknown>): string | null {
-  if (carries(body.inquiry)) return "A partner has no structured enquiry; inquiry is only for a renter lead.";
-  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
+  if (carries(body.inquiry)) return "A partner has no structured enquiry; inquiry is only for a guest lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a guest lead.";
   return null;
 }
 
 /** Why a contact request carries something only a lead takes, or null. */
 function contactRefusal(body: Record<string, unknown>): string | null {
-  if (carries(body.inquiry)) return "A contact has no structured enquiry; inquiry is only for a renter lead.";
-  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a renter lead.";
+  if (carries(body.inquiry)) return "A contact has no structured enquiry; inquiry is only for a guest lead.";
+  if (carries(body.inquiryChanges)) return "inquiryChanges is only for a guest lead.";
   if (carries(body.historyEntry)) return "A contact has no history column; put it on their owner lead instead.";
   return null;
 }
@@ -393,7 +393,7 @@ export async function POST(request: Request) {
   }
 
   if (carries(body.inquiry) && which.kind !== "renter") {
-    return refuse("A structured enquiry is only taken for a renter lead.", 400);
+    return refuse("A structured enquiry is only taken for a guest lead.", 400);
   }
   const parsed = parseManualInquiry(body.inquiry);
   if ("error" in parsed) return refuse(parsed.error, 400);
@@ -545,7 +545,7 @@ export async function PATCH(request: Request) {
   // Null is a tool sending the key with nothing in it, as for the other fields.
   const inquiryChanges = body.inquiryChanges ?? undefined;
   if (inquiryChanges !== undefined) {
-    if (which.kind !== "renter") return refuse("inquiryChanges is only for a renter lead.", 400);
+    if (which.kind !== "renter") return refuse("inquiryChanges is only for a guest lead.", 400);
     const problem = inquiryChangesProblem(inquiryChanges);
     if (problem) return refuse(problem, 400);
   }

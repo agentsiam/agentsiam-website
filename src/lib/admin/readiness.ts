@@ -171,7 +171,7 @@ export function ownerGaps(lead: OwnerLead, properties: number, contact: Contact 
   ]);
 }
 
-/** A renter lead. */
+/** A guest lead. */
 export function renterGaps(lead: Lead): Gaps {
   const row = lead as unknown as Record<string, string | undefined>;
   const dates = blank(row, "dates_requested") && blank(row, "nights") ? ["dates or nights"] : [];

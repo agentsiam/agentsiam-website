@@ -38,7 +38,7 @@ import {
 export const runtime = "nodejs";
 
 /**
- * Saving one row of one CRM table: a renter lead, an owner lead, a pool property.
+ * Saving one row of one CRM table: a guest lead, an owner lead, a pool property.
  *
  * One route for the three because the rules are the same three rules, and three routes
  * would be three places for them to drift. What may be written comes from the record's
@@ -50,7 +50,7 @@ export const runtime = "nodejs";
  * row and answers with the id it was given. The store's own retry handles two people saving
  * at once; nothing here needs to know about that.
  *
- * A new renter lead may carry `inquiry`, the structured enquiry as JSON text or as the object
+ * A new guest lead may carry `inquiry`, the structured enquiry as JSON text or as the object
  * itself, for a lead that arrived by email or phone rather than through the request form. It
  * is checked before anything is written, so a refused enquiry leaves no row behind, and
  * written to `inquiries/<id>.json` once the row has its id.
@@ -139,7 +139,7 @@ export async function POST(request: Request) {
   if (historyEntry.trim() && spec.kind !== "owner" && spec.kind !== "renter") {
     return NextResponse.json(
       {
-        error: `A history line is only added to an owner or renter lead, so nothing was saved. Put it in this ${spec.one}'s own fields instead.`,
+        error: `A history line is only added to an owner or guest lead, so nothing was saved. Put it in this ${spec.one}'s own fields instead.`,
       },
       { status: 400 },
     );
@@ -150,7 +150,7 @@ export async function POST(request: Request) {
 
   if (carries(body.inquiry) && (id || spec.kind !== "renter")) {
     return NextResponse.json(
-      { error: "A structured enquiry is only taken when adding a renter lead." },
+      { error: "A structured enquiry is only taken when adding a guest lead." },
       { status: 400 },
     );
   }
@@ -327,7 +327,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             id: added,
-            error: `Renter lead ${added} was added, but its structured enquiry was not saved: ${reason}. Do not add the lead again.`,
+            error: `Guest lead ${added} was added, but its structured enquiry was not saved: ${reason}. Do not add the lead again.`,
           },
           { status: 409 },
         );

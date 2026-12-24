@@ -155,8 +155,8 @@ check("an owner lead takes not_icp", lost(records.OWNER, "not_icp").changes?.los
 check("an owner lead takes two codes, written in list order", lost(records.OWNER, "no_reply; not_icp").changes?.lost_reason === "not_icp; no_reply");
 check("an owner lead refuses free text", "error" in lost(records.OWNER, "Not ICP: property not up to standard"));
 check("an owner lead refuses a renter code", "error" in lost(records.OWNER, "budget"));
-check("a renter lead takes booked_elsewhere", lost(records.RENTER, "booked_elsewhere").changes?.lost_reason === "booked_elsewhere");
-check("a renter lead refuses an owner code", "error" in lost(records.RENTER, "not_icp"));
+check("a guest lead takes booked_elsewhere", lost(records.RENTER, "booked_elsewhere").changes?.lost_reason === "booked_elsewhere");
+check("a guest lead refuses an owner code", "error" in lost(records.RENTER, "not_icp"));
 check("an opportunity takes the owner codes", lost(records.OPPORTUNITY, "price").changes?.lost_reason === "price");
 check("blank is still allowed, for a lead that is not lost", lost(records.OWNER, "").changes?.lost_reason === "");
 

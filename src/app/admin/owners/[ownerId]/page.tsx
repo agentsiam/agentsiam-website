@@ -107,7 +107,7 @@ export default async function OwnerPage({
     const pool = await readProperties().catch(() => []);
     houses = housesOfOwner(ownerId, pool);
     // Where each renter introduction with this owner stands. Read off the shortlists, the
-    // pool rows and the renter leads, so a failed read only loses the panel.
+    // pool rows and the guest leads, so a failed read only loses the panel.
     s7 = await readS7Steps(ownerId, pool).catch(() => []);
     // Every pool property not already this lead's, unlinked ones first.
     choices = pool

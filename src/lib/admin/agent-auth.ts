@@ -5,7 +5,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
  *
  * `AGENT_TOKENS` is one JSON object of agent name to key, like `ADMIN_PEOPLE` is of person to
  * passphrase, for example `{"Sales Support Agent": "<64 hex characters>"}`. A key is sent as
- * `Authorization: Bearer <key>`. It opens renter leads, owner leads and the property pool's
+ * `Authorization: Bearer <key>`. It opens guest leads, owner leads and the property pool's
  * rows and nothing else: not the admin pages, not clients, pool photos, reviews or the
  * cleaning app, because no other route reads it. Taking an agent out is deleting its key and redeploying.
  *

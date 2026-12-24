@@ -1,6 +1,6 @@
 /**
  * Where a renter introduction with an owner stands (Paul, 07/12/2026): read off the renter's
- * shortlist entry, the pool row's terms and the renter lead. Run with `npm run test:crm-s7-steps`.
+ * shortlist entry, the pool row's terms and the guest lead. Run with `npm run test:crm-s7-steps`.
  */
 import { checker, compile } from "./crm-test-compile.mjs";
 

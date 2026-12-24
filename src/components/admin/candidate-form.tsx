@@ -174,7 +174,7 @@ export function CandidateForm({
       ) : (
         <p className="text-xs text-muted">
           Saving adds this property to the pool, or finds it there by name if it is already
-          known, so the next renter lead starts from what we already have.
+          known, so the next guest lead starts from what we already have.
         </p>
       )}
 

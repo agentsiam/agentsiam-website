@@ -51,7 +51,7 @@ import { historyEntries, isReadyToSend, missingForReady, today, type Candidate }
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
 /**
- * One renter lead and the houses offered to it.
+ * One guest lead and the houses offered to it.
  *
  * Laid out as an owner lead is: the facts that decide the next call in one row under the name,
  * main channel first, then the gaps, then the row itself as a form in its sections, Next step

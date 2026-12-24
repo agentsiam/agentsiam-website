@@ -7,7 +7,7 @@ import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import { adminCandidatePath, adminPropertyPath } from "@/lib/admin/routes";
 
 /**
- * Asking pool owners about one renter lead, by hand.
+ * Asking pool owners about one guest lead, by hand.
  *
  * Every message is written on the server and only copied here. A person sends it from their
  * own LINE, Facebook or email, then presses the button that records it. Nothing on this

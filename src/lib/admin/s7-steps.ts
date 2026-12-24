@@ -6,16 +6,16 @@
  * Nothing here is stored. One owner can be asked about several renters at once, so the step
  * is not a field on the owner lead or partner (an agent who supplies houses is asked the same
  * way, so a partner's houses are read by `partner_id`): it is worked out for each of the owner's pool houses and
- * each renter lead in that house's `offered_to`, from three places.
+ * each guest lead in that house's `offered_to`, from three places.
  *
  *   the renter's shortlist entry for the house  asked_on, available, total_price_thb, status
  *   the pool row                                g2_terms_agreed
- *   the renter lead                             whether it is still open, and its dates
+ *   the guest lead                             whether it is still open, and its dates
  *
  * Whether the owner has been reached and is replying is the owner lead's own `stage`, not
  * this. A house offered to a renter with no shortlist entry for it says so, because then
  * nothing about the introduction can be read and it has to be added under Houses offered on
- * the renter lead first.
+ * the guest lead first.
  */
 
 import { addDaysIso, proseDate, proseDates } from "./dates";
@@ -76,7 +76,7 @@ export function s7StepFor(
   });
   const forDates = base.dates ? ` for ${base.dates}` : "";
 
-  if (!renter) return step("renter closed", false, `${renterId} is not in the renter leads.`);
+  if (!renter) return step("renter closed", false, `${renterId} is not in the guest leads.`);
   if (!isWorked(renter)) return step("renter closed", false, `${renterId} is closed.`);
   if (!candidate) {
     return step(

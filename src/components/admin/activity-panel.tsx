@@ -22,8 +22,9 @@ function when(iso: string): string {
   });
 }
 
-/** The kinds of record the admin's own commits name before the ID. */
-const KIND = /^(Owner lead|Renter lead|Property|Partner|Registration|Client)$/;
+/** The kinds of record the admin's own commits name before the ID. Commits before 24/12/2026
+ * say "Renter lead" and "Client", so both names are cut. */
+const KIND = /^(Owner lead|Guest lead|Renter lead|Property|Partner|Registration|Owner client|Client)$/;
 
 /**
  * The commit's first line without the record's kind and ID at the front, which the page

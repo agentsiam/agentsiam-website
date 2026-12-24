@@ -13,7 +13,7 @@ import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/compon
 import { byDue, renterGaps } from "@/lib/admin/readiness";
 
 /**
- * Every renter lead, with how far its shortlist has got.
+ * Every guest lead, with how far its shortlist has got.
  *
  * The leads are read from renter-leads.csv in the document store, which stays the source of
  * truth for the lead. A row is added at /admin/leads/new and edited on the lead's own edit
@@ -71,13 +71,13 @@ export default async function AdminHome({
           className="text-xl font-semibold text-text"
           style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
         >
-          Renter leads
+          Guest leads
         </h1>
         <Link
           href={adminLeadPath(NEW_RECORD)}
           className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-3 py-1.5 text-sm font-semibold text-bg"
         >
-          Add a renter lead
+          Add a guest lead
         </Link>
       </div>
       <p className="mt-2 text-sm text-muted">

@@ -10,7 +10,7 @@ import {
 /**
  * Follow-ups the sales-support agent has drafted, waiting for a colleague signed in to the admin.
  *
- * The rule this file exists to hold: every message to an owner or a renter lead is drafted
+ * The rule this file exists to hold: every message to an owner or a guest lead is drafted
  * by the agent and sent by a person. The agent's connector can create and withdraw a draft
  * through `/api/drafts` with the bridge's read secret, and nothing else. Sending happens only
  * in `sendDraft`, and only `/api/admin/drafts` calls it, behind an admin session, so the
@@ -42,7 +42,7 @@ const MAX_TEXT = 5000;
  * Who may send or discard a draft: the names in DRAFT_APPROVERS, comma-separated, matched
  * against the name the admin sign-in carries, ignoring case and the space around it. Any
  * colleague in ADMIN_PEOPLE can sign in and read the drafts, and only these can decide them,
- * because every message to an owner or a renter lead is Paul's or Nils's to approve. Unset,
+ * because every message to an owner or a guest lead is Paul's or Nils's to approve. Unset,
  * nobody can, and the screen says so: a list nobody wrote must not mean everyone.
  */
 const APPROVERS = (process.env.DRAFT_APPROVERS ?? "")

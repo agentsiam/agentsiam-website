@@ -59,7 +59,7 @@ export function EnquiryActions({ chat, who, records, suggested }: { chat: string
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={`Sort ${who}`}>
       <Link className={BUTTON} href={`${ADMIN_ROOT}/leads/${NEW_RECORD}${from}`}>
-        Renter lead
+        Guest lead
       </Link>
       <Link className={BUTTON} href={`${ADMIN_OWNERS}/${NEW_RECORD}${from}`}>
         Owner lead

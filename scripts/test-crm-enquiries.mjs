@@ -44,7 +44,7 @@ check("a contact with no lead is sorted, and named", alone.raw.unsorted[0]?.cont
 check("an archived contact names nobody", run([line], { people: { ...none, contacts: [{ ...contacts[0], status: "archived" }] } }).raw.unsorted[0]?.contact === null);
 
 const joined = { [wa.key]: { what: "lead", recordId: "G-0002", by: "Paul", ts: at("2026-12-21T11:00"), name: "x" } };
-check("a joined number waits on its renter lead", same(run([wa], { items: [item("renter", "G-0002")], decisions: joined }).waiting, ["G-0002"]));
+check("a joined number waits on its guest lead", same(run([wa], { items: [item("renter", "G-0002")], decisions: joined }).waiting, ["G-0002"]));
 check("joined to a record that is gone, it is a stranger again", same(run([wa], { decisions: joined }).unsorted, [wa.key]));
 
 const aside = (what) => ({ [wa.key]: { what, by: "Paul", ts: at("2026-12-01T10:00"), name: "x" } });

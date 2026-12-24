@@ -7,7 +7,7 @@ import { RENTER } from "@/lib/admin/records";
 import { storeProblem } from "@/lib/admin/store";
 
 /**
- * Adding a renter lead by hand: an enquiry that arrived by email, phone or a colleague's
+ * Adding a guest lead by hand: an enquiry that arrived by email, phone or a colleague's
  * forward rather than through the request form on the site.
  *
  * The same row form as editing a lead, plus a box for the structured enquiry, so a lead
@@ -38,7 +38,7 @@ export default async function NewLeadPage({
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
       >
-        New renter lead
+        New guest lead
       </h1>
       <p className="mt-2 text-sm text-muted">
         A new row in {RENTER.file}. Check the list first: the same renter writing twice is one

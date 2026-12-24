@@ -64,7 +64,7 @@ export default async function AdminCleaningTeamPage() {
 
   return (
     <div>
-      <h1>Team and phones</h1>
+      <h1>Cleaning team</h1>
       <p className="mt-4 max-w-[60ch] text-sm text-muted">
         One block per person, from {storeDescription()}. Set her PIN first: the enrolment link
         opens with it, and then enrols every browser she opens it in for thirty days. A phone

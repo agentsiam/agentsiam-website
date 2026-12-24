@@ -4,7 +4,7 @@ import { adminLeadPath } from "@/lib/admin/routes";
 import { LEAD_ID } from "@/lib/admin/store";
 
 /**
- * Where a renter lead's row used to be edited. The lead page holds the form now, as an owner
+ * Where a guest lead's row used to be edited. The lead page holds the form now, as an owner
  * lead's page does, so this address only forwards there, carrying a queue with it, for links
  * made before the move.
  */

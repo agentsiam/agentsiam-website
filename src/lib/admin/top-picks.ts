@@ -1,5 +1,5 @@
 /**
- * The five properties worth asking about first for one renter lead.
+ * The five properties worth asking about first for one guest lead.
  *
  * Paul, 01/12/2026: the "Ask pool owners" list showed every pool row, which by then was
  * twenty-two, and helped nobody find the right house. The admin is now shown five

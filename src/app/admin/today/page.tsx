@@ -25,7 +25,7 @@ import {
 } from "@/lib/admin/work-queue";
 
 /**
- * Today: every next step across renter leads, owner leads and partners, in the order to work
+ * Today: every next step across guest leads, owner leads and partners, in the order to work
  * them, and what else is waiting on a person.
  *
  * The lead lists each sort overdue first already, but separately, so a day's work meant three
@@ -221,7 +221,7 @@ export default async function TodayPage({
       <p className="mt-2 text-sm text-muted">
         {weekday} {proseDate(today)} in Chiang Mai.{" "}
         <span className="hidden sm:inline">
-          Renter leads, owner leads and partners with a next step, in the order to work them.{" "}
+          Guest leads, owner leads and partners with a next step, in the order to work them.{" "}
           {start ? "Work through opens each in turn: save it, or skip it, and the next one opens." : ""}
         </span>
       </p>
@@ -393,7 +393,7 @@ export default async function TodayPage({
             one="follow-up the sales agent drafted"
             unread={
               DRAFTS_READY
-                ? "The draft store did not answer. Reload in a minute, or open the follow-ups page to see the error."
+                ? "The draft store did not answer. Reload in a minute, or open Drafts to send to see the error."
                 : "No draft store on this deployment."
             }
           />

@@ -125,7 +125,7 @@ const HEADINGS: Record<Notice["kind"], string> = {
 
 const INTROS: Partial<Record<Notice["kind"], string>> = {
   followed:
-    "Paste the LINE user ID below into their owner or renter lead, under LINE user ID, so the " +
+    "Paste the LINE user ID below into their owner or guest lead, under LINE user ID, so the " +
     "sales agent can draft to them on LINE.",
   blocked: "Nothing sent on LINE will reach them now. Follow up on another channel, or not at all.",
 };

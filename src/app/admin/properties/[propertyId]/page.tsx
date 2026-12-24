@@ -27,7 +27,7 @@ import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 
 /** One pool property. `offered_to` is shown and not edited: it is written when the property
- * is put to a renter lead, on the shortlist rather than here. */
+ * is put to a guest lead, on the shortlist rather than here. */
 
 export const dynamic = "force-dynamic";
 

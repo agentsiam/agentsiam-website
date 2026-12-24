@@ -20,11 +20,11 @@ export type SearchEntry = {
 };
 
 export const KIND_WORD: Record<SearchKind, string> = {
-  renter: "Renter lead",
+  renter: "Guest lead",
   owner: "Owner lead",
   contact: "Contact",
   property: "Pool property",
-  client: "Client",
+  client: "Owner client",
   partner: "Partner",
   registration: "Registration",
   action: "Go to",

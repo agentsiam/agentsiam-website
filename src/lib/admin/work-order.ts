@@ -10,7 +10,7 @@ import type { Due } from "./readiness";
 export type WorkKind = "renter" | "owner" | "partner";
 
 export const KIND_LABEL: Record<WorkKind, string> = {
-  renter: "Renter lead",
+  renter: "Guest lead",
   owner: "Owner lead",
   partner: "Partner",
 };
@@ -32,7 +32,7 @@ export type WorkItem = {
   /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
    * inactive partner. */
   closed: boolean;
-  /** Who owns a renter lead. Owner leads and partners have no such column. */
+  /** Who owns a guest lead. Owner leads and partners have no such column. */
   owner: string;
   /** The lead's main channel, blank when not set. Partners have none. */
   channel: string;
