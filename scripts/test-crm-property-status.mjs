@@ -171,6 +171,22 @@ const save = async (query, body, headers = auth) => {
   check("no key, no save", (await save("room=x", jpeg("g"), {})).status === 401);
 }
 
+console.log("\nthe Key facts box");
+{
+  const { keyFactNeeds } = built.load("lib/admin/key-facts.js");
+  const { PROPERTY } = built.load("lib/admin/records.js");
+  const facts = PROPERTY.sections[0];
+  const keys = PROPERTY.sections.flatMap((section) => section.keys);
+  check("it opens the form", facts.title === "Key facts" && facts.lead === true);
+  check("every field is on the form once", keys.length === new Set(keys).size && PROPERTY.fields.every((field) => keys.includes(field.key)));
+  const empty = keyFactNeeds({}, false);
+  check("every field it calls needed is in the box", Object.keys(empty).length === 12 && Object.keys(empty).every((key) => facts.keys.includes(key)));
+  const whole = row({ ...full, monthly_short_let_thb: "", nightly_from_thb: "900" });
+  check("one price is enough, and a full row needs nothing", Object.keys(keyFactNeeds(whole, false)).length === 0);
+  check("a listed house needs no yes for its price", !("g2_terms_agreed" in keyFactNeeds({ ...whole, g2_terms_agreed: "" }, true)));
+  check("it says how many features are there", keyFactNeeds({ ...whole, features: "wifi, tv" }, false).features.endsWith("4, 2 so far"));
+}
+
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
 process.exit(failures() === 0 ? 0 : 1);

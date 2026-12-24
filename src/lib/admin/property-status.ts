@@ -1,7 +1,7 @@
 import { ownerGaps } from "./readiness";
 import type { ListingState } from "./listing-state";
 import type { People } from "./property-person";
-import { readLandmarks, splitList } from "./public-facts";
+import { pdfFactGaps } from "./key-facts";
 import type { Contact, OwnerLead, PoolProperty } from "./types";
 
 /**
@@ -60,8 +60,6 @@ export type PropertyStatus = { title: string; lines: StatusLine[]; text: string 
 /** A hero of three and the smallest gallery of portrait photos, four: the fewest the PDF is built
  * with. Which rooms they show never holds it. */
 const PDF_PHOTOS = 7;
-/** The fewest tiles under "What this place has". */
-const PDF_FEATURES = 4;
 
 const cell = (row: object, key: string) => String((row as Record<string, unknown>)[key] ?? "").trim();
 const filled = (row: object, keys: string[]) => keys.some((key) => cell(row, key) !== "");
@@ -133,13 +131,7 @@ function offerGaps(row: PoolProperty, hasPhoto: boolean): string[] {
   ];
 }
 
-/** "unknown" in the bed cell is an answer still missing, unless a number of beds follows it. */
-function bedsKnown(row: PoolProperty): boolean {
-  const beds = cell(row, "bed_setup");
-  return beds !== "" && (!/^unknown\b/i.test(beds) || /\d+\s*beds?\b/i.test(beds));
-}
-
-function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
+export function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
   const { photos, tags } = evidence;
   const short = (count: number) => `${PDF_PHOTOS} usable photos, ${count} so far`;
   const untagged = photos.filter((name) => !tags?.[name]);
@@ -158,22 +150,8 @@ function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: st
 /** What the PDF is short of. The PDF itself asks this before it is built. */
 export function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
   const photo = photoGaps(evidence);
-  const things = splitList(cell(row, "features"), ",").length;
   return {
-    missing: [
-      ...(cell(row, "property_type") ? [] : ["the property type"]),
-      ...(cell(row, "area") ? [] : ["the area"]),
-      ...(cell(row, "max_guests") ? [] : ["most guests"]),
-      ...(cell(row, "bedrooms") ? [] : ["bedrooms"]),
-      ...(bedsKnown(row) ? [] : ["beds"]),
-      ...(cell(row, "bathrooms") ? [] : ["bathrooms"]),
-      ...(cell(row, "public_point") ? [] : ["a public point near it"]),
-      ...(things < PDF_FEATURES ? [`${PDF_FEATURES} things it has, ${things} so far`] : []),
-      ...(readLandmarks(cell(row, "landmarks")).landmarks.length > 0
-        ? []
-        : ["one landmark measured from the public point"]),
-      ...photo.missing,
-    ],
+    missing: [...pdfFactGaps(row).map((gap) => gap.says), ...photo.missing],
     toCheck: photo.toCheck,
   };
 }

@@ -1,7 +1,7 @@
 import { AREAS } from "@/lib/areas";
 import type { BedKind, PublicFacts } from "@/lib/property-facts";
 import { en, type Dictionary } from "@/i18n/dictionaries/en";
-import { PROPERTY_FEATURES } from "./property-features";
+import { PROPERTY_FEATURES, readLandmarks, splitList } from "./property-features";
 import type { PoolProperty } from "./types";
 
 /**
@@ -14,33 +14,6 @@ import type { PoolProperty } from "./types";
  * Pure, and used three times: scripts/build-property-facts.mjs writes the site's facts with it,
  * the listing-facts cron compares the CRM with what is live, and the property page shows both.
  */
-
-/** One landmark: name | walk or drive | minutes | distance | the day it was measured. */
-const LANDMARK = /^([^|;]+?)\s*\|\s*(walk|drive)\s*\|\s*(\d{1,3}) min\s*\|\s*(\d+(?:\.\d+)?) (km|m)\s*\|\s*(\d{2}\/\d{2}\/\d{4})$/;
-export type Landmark = { name: string; mode: "walk" | "drive"; minutes: number; km: number };
-
-export const splitList = (value: string, by: string) =>
-  value
-    .split(by)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-export function readLandmarks(value: string): { landmarks: Landmark[]; unread: string[] } {
-  const landmarks: Landmark[] = [];
-  const unread: string[] = [];
-  for (const part of splitList(value, ";")) {
-    const found = part.match(LANDMARK);
-    if (!found) unread.push(part);
-    else
-      landmarks.push({
-        name: found[1],
-        mode: found[2] as Landmark["mode"],
-        minutes: Number(found[3]),
-        km: found[5] === "km" ? Number(found[4]) : Number(found[4]) / 1000,
-      });
-  }
-  return { landmarks, unread };
-}
 
 const BED_KINDS: [RegExp, BedKind][] = [
   [/^king or queen/, "kingOrQueen"],

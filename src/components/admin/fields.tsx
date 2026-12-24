@@ -13,14 +13,22 @@ export function Label({
   htmlFor,
   label,
   hint,
+  need,
 }: {
   htmlFor: string;
   label: string;
   hint?: string;
+  /** Why an empty field matters, such as "Needed for the PDF". */
+  need?: string;
 }) {
   return (
     <label htmlFor={htmlFor} className="block">
       <span className="block text-xs font-semibold text-muted">{label}</span>
+      {need ? (
+        <span className="my-1 inline-block rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
+          {need}
+        </span>
+      ) : null}
       {hint ? <span className="block text-xs text-muted">{hint}</span> : null}
     </label>
   );

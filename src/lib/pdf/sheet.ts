@@ -1,5 +1,6 @@
 import { AREAS } from "@/lib/areas";
-import { allInPrice, readLandmarks, splitList, type Landmark } from "@/lib/admin/public-facts";
+import { readLandmarks, splitList, type Landmark } from "@/lib/admin/property-features";
+import { allInPrice } from "@/lib/admin/public-facts";
 import type { PoolProperty } from "@/lib/admin/types";
 import { FEATURE_TILES } from "./sheet-parts";
 

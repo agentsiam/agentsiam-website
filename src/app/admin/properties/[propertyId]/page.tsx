@@ -22,7 +22,7 @@ import {
 import { personOfProperty } from "@/lib/admin/property-person";
 import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
-import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
+import { NO_EVIDENCE, photoGaps, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
@@ -148,6 +148,24 @@ export default async function PropertyPage({
     .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
     .map((entry) => entry.availability_id);
 
+  // The PDF's photos live in their own panel, so Key facts only says whether there are enough.
+  const sitePhotos = siteHouse ? photoSet(siteHouse.photoSet).length : 0;
+  const photosShort = photoGaps({ ...(evidence ?? NO_EVIDENCE), sitePhotos }).missing;
+  const photoLine = (
+    <p className="border-t border-hairline pt-4 text-sm text-muted">
+      <a href="#photos" className="font-semibold text-text hover:underline">
+        Photos
+      </a>
+      {photosShort.length > 0 ? (
+        <span className="ml-2 rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
+          Needed for the PDF: {photosShort.join("; ")}
+        </span>
+      ) : (
+        ` ${Math.max(photos.length, sitePhotos)}, enough for the PDF.`
+      )}
+    </p>
+  );
+
   return (
     <>
       <h1
@@ -205,51 +223,50 @@ export default async function PropertyPage({
         />
       ) : null}
 
-      {!isNew ? <PropertyStatusPanel status={status} /> : null}
-
-      {!isNew ? <PersonPanel person={person} problem={peopleProblem || undefined} /> : null}
-
-      {offered.length > 0 ? (
-        <p className="mt-2 text-sm text-muted">
-          Offered to{" "}
-          {offered.map((leadId, index) => (
-            <span key={leadId}>
-              {index > 0 ? ", " : ""}
-              <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
-                {leadId}
-              </Link>
-            </span>
-          ))}
-          . That column is written when a property is put to a lead, on the shortlist.
-        </p>
-      ) : null}
-
-      {!isNew ? (
-        <AvailabilityPanel
-          propertyId={values.property_id}
-          entries={ownAvailability}
-          unreadable={unreadableAvailability}
-          today={today()}
-          problem={availabilityProblem}
-          listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
-        />
-      ) : null}
-
-      {!isNew ? (
-        <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-          <h2 className="text-base font-semibold text-text">
-            {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
-          </h2>
-          <PoolPhotos propertyId={values.property_id} names={photos} />
-        </section>
-      ) : null}
-
       <RowForm
         spec={spec}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
         backTo={ADMIN_PROPERTIES}
         newRowBase={ADMIN_PROPERTIES}
+        listed={isNew ? undefined : Boolean(siteHouse)}
+        slots={isNew ? undefined : { photos: photoLine }}
+        afterNext={
+          isNew ? undefined : (
+            <>
+              <PropertyStatusPanel status={status} />
+              <PersonPanel person={person} problem={peopleProblem || undefined} />
+              {offered.length > 0 ? (
+                <p className="mt-2 text-sm text-muted">
+                  Offered to{" "}
+                  {offered.map((leadId, index) => (
+                    <span key={leadId}>
+                      {index > 0 ? ", " : ""}
+                      <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
+                        {leadId}
+                      </Link>
+                    </span>
+                  ))}
+                  . That column is written when a property is put to a lead, on the shortlist.
+                </p>
+              ) : null}
+              <AvailabilityPanel
+                propertyId={values.property_id}
+                entries={ownAvailability}
+                unreadable={unreadableAvailability}
+                today={today()}
+                problem={availabilityProblem}
+                listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
+              />
+              <section id="photos" className="mt-5 scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
+                <h2 className="text-base font-semibold text-text">
+                  {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
+                </h2>
+                <PoolPhotos propertyId={values.property_id} names={photos} />
+              </section>
+            </>
+          )
+        }
       />
     </>
   );
