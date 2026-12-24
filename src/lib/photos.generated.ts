@@ -59,6 +59,22 @@ import atriumvilla_20 from "@/photos/atriumvilla/21-4592a818.jpeg";
 import atriumvilla_21 from "@/photos/atriumvilla/22-4dbd8d20.jpeg";
 import atriumvilla_22 from "@/photos/atriumvilla/23-bae2b73a.jpeg";
 import atriumvilla_23 from "@/photos/atriumvilla/24-dc94e74b.jpeg";
+import bantawaigardenestate_0 from "@/photos/bantawaigardenestate/01-main-villa.jpg";
+import bantawaigardenestate_1 from "@/photos/bantawaigardenestate/02-living-room.jpg";
+import bantawaigardenestate_2 from "@/photos/bantawaigardenestate/03-single-storey-villa.jpg";
+import bantawaigardenestate_3 from "@/photos/bantawaigardenestate/04-bedroom.jpg";
+import bantawaigardenestate_4 from "@/photos/bantawaigardenestate/05-garden-path.jpg";
+import bantawaigardenestate_5 from "@/photos/bantawaigardenestate/06-terrace-and-arch.jpg";
+import bantawaigardenestate_6 from "@/photos/bantawaigardenestate/07-kitchen.jpg";
+import bantawaigardenestate_7 from "@/photos/bantawaigardenestate/08-dining-area.jpg";
+import bantawaigardenestate_8 from "@/photos/bantawaigardenestate/09-sitting-room.jpg";
+import bantawaigardenestate_9 from "@/photos/bantawaigardenestate/10-long-terrace.jpg";
+import bantawaigardenestate_10 from "@/photos/bantawaigardenestate/11-garden-and-palms.jpg";
+import bantawaigardenestate_11 from "@/photos/bantawaigardenestate/12-outdoor-kitchen.jpg";
+import bantawaigardenestate_12 from "@/photos/bantawaigardenestate/13-terrace-entrance.jpg";
+import bantawaigardenestate_13 from "@/photos/bantawaigardenestate/14-villa-and-planting.jpg";
+import bantawaigardenestate_14 from "@/photos/bantawaigardenestate/15-villa-from-path.jpg";
+import bantawaigardenestate_15 from "@/photos/bantawaigardenestate/16-garden-between-villas.jpg";
 import changkhlanpoolvilla_0 from "@/photos/changkhlanpoolvilla/01-cover-house-and-pool-at-dusk.jpg";
 import changkhlanpoolvilla_1 from "@/photos/changkhlanpoolvilla/02-pool-and-open-living-room.jpg";
 import changkhlanpoolvilla_2 from "@/photos/changkhlanpoolvilla/03-pool-length-at-dusk.jpg";
@@ -544,6 +560,24 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: atriumvilla_21, file: "22-4dbd8d20.jpeg", alt: "Built-in oven in the kitchen island" },
     { src: atriumvilla_22, file: "23-bae2b73a.jpeg", alt: "Kettle and coffee machine on the counter, below an oven glove on the marble splashback" },
     { src: atriumvilla_23, file: "24-dc94e74b.jpeg", alt: "The kitchen and dining table seen across the back of the sofa" },
+  ],
+  "bantawaigardenestate": [
+    { src: bantawaigardenestate_0, file: "01-main-villa.jpg", alt: "The two-storey main villa seen along the garden path, with a stone fountain in front" },
+    { src: bantawaigardenestate_1, file: "02-living-room.jpg", alt: "Living room with a long green sofa, a wooden coffee table and glass doors to the garden" },
+    { src: bantawaigardenestate_2, file: "03-single-storey-villa.jpg", alt: "A single-storey villa with a covered terrace, seen from the curved garden path" },
+    { src: bantawaigardenestate_3, file: "04-bedroom.jpg", alt: "Bedroom with a large bed, a rattan wardrobe, a wooden table and air conditioning" },
+    { src: bantawaigardenestate_4, file: "05-garden-path.jpg", alt: "Garden path under palm trees, leading to the villas" },
+    { src: bantawaigardenestate_5, file: "06-terrace-and-arch.jpg", alt: "Covered terrace with wooden chairs and a white arch beside the garden" },
+    { src: bantawaigardenestate_6, file: "07-kitchen.jpg", alt: "Kitchen with wooden cabinets, a double sink and an extractor hood" },
+    { src: bantawaigardenestate_7, file: "08-dining-area.jpg", alt: "Dining table beside sliding glass doors that open to the garden, with a large fridge" },
+    { src: bantawaigardenestate_8, file: "09-sitting-room.jpg", alt: "Sitting room with a carved wooden bench, a coffee table and a table with chairs" },
+    { src: bantawaigardenestate_9, file: "10-long-terrace.jpg", alt: "Long covered terrace with wooden chairs, looking through the arch" },
+    { src: bantawaigardenestate_10, file: "11-garden-and-palms.jpg", alt: "Curved garden path with palms, a fountain and a villa behind" },
+    { src: bantawaigardenestate_11, file: "12-outdoor-kitchen.jpg", alt: "Outdoor kitchen under a roof, with a marble-topped counter and a fan" },
+    { src: bantawaigardenestate_12, file: "13-terrace-entrance.jpg", alt: "Covered terrace at the glass doors of a villa" },
+    { src: bantawaigardenestate_13, file: "14-villa-and-planting.jpg", alt: "End terrace of a villa behind potted plants and garden beds" },
+    { src: bantawaigardenestate_14, file: "15-villa-from-path.jpg", alt: "A villa with its glass door open, seen from the garden path" },
+    { src: bantawaigardenestate_15, file: "16-garden-between-villas.jpg", alt: "Trees and potted plants in the garden between two villas" },
   ],
   "changkhlanpoolvilla": [
     { src: changkhlanpoolvilla_0, file: "01-cover-house-and-pool-at-dusk.jpg", alt: "The house and the saltwater pool at dusk, with sun loungers along the deck and the living room lit behind" },

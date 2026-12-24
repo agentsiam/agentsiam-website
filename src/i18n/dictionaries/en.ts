@@ -1838,6 +1838,15 @@ export const en = {
   sth2NotTransport: "It is out of town and suits someone with their own car or scooter: about 20 minutes' drive to Central Festival, and 25 to Nimman or the airport, by the owner's estimate.",
   sth2FaqParkingA: "Private parking inside the fully fenced yard.",
   sth2FaqExactA: "The room count and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+  nearKadFarangVillage: "Kad Farang Village",
+  btgeTagline: "Four villas around one garden in Ban Tawai, Hang Dong, let together, with seven bedrooms for up to 15 guests",
+  btgeDesc1: "Ban Tawai Garden Estate is four detached villas in one private compound of about 4,800 m² in Ban Tawai, the woodcarving village in Hang Dong, south of Chiang Mai. The four are let together. Garden paths run between them, among palms and trees.",
+  btgeDesc2: "There are seven bedrooms, for up to 15 guests. The main villa has two floors and two bedrooms, and two single-storey villas have two bedrooms each. The fourth villa is the shared one: a living room with a television, a dining area, a fully equipped Western kitchen and one more bedroom. Every villa has its own bathroom, and in the two single-storey villas each bedroom has one. There is seating outside in the garden, and parking. Let by the month.",
+  metaBtgeTitle: "Ban Tawai Garden Estate, Hang Dong, Chiang Mai",
+  metaBtgeDesc: "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests. Let by the month. Enquire for dates.",
+  btgeNotTransport: "It is a village south of Chiang Mai, not the city: a car or scooter is the practical way to get around.",
+  btgeFaqParkingA: "There is parking on the property. Tell us how many cars you will bring and we will confirm the spaces when you enquire.",
+  btgeFaqExactA: "The bedrooms, the number of guests and the size of the compound are the owner's own figures, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
   // The stay request is three screens: the stay, the house, how we reach you. Contact comes last because it is the largest ask.
   srStepOf: "Step {n} of 3",

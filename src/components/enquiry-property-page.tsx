@@ -207,12 +207,14 @@ export function EnquiryPropertyPage({
               {t.whatThisPlaceIsNot}
             </h2>
             <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-body">
-              <li className="flex gap-3">
-                <span aria-hidden="true" className="text-muted">
-                  &middot;
-                </span>
-                <span>{own.poolNote ? t[own.poolNote] : t.villaPoolSupervision}</span>
-              </li>
+              {own.poolNote === null ? null : (
+                <li className="flex gap-3">
+                  <span aria-hidden="true" className="text-muted">
+                    &middot;
+                  </span>
+                  <span>{own.poolNote ? t[own.poolNote] : t.villaPoolSupervision}</span>
+                </li>
+              )}
               {(property.notLineKeys ?? []).map((key) => (
                 <li key={key} className="flex gap-3">
                   <span aria-hidden="true" className="text-muted">
