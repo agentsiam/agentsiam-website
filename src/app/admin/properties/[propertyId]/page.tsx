@@ -8,7 +8,6 @@ import { ChannelTag } from "@/components/admin/mine-switch";
 import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
-  listPoolPhotos,
   OWNER_ID,
   readAvailability,
   PROPERTY_ID,
@@ -16,9 +15,12 @@ import {
   readOwnerLeads,
   readPartners,
   readProperty,
+  readPropertyEvidence,
   storeProblem,
 } from "@/lib/admin/store";
 import { personOfProperty } from "@/lib/admin/property-person";
+import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
+import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
 import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/availability";
@@ -61,7 +63,8 @@ export default async function PropertyPage({
   const ownerId = (values.owner_lead_id ?? "").trim();
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
-  const photos = isNew ? [] : await listPoolPhotos(values.property_id).catch(() => []);
+  const evidence = isNew ? null : await readPropertyEvidence(values.property_id).catch(() => null);
+  const photos = (evidence ?? NO_EVIDENCE).photos;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
   let availabilityProblem: string | null = null;
@@ -94,6 +97,15 @@ export default async function PropertyPage({
     isNew || peopleProblem
       ? null
       : personOfProperty(values, { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] });
+  const status =
+    isNew || peopleProblem || !evidence
+      ? null
+      : propertyStatus(
+          values,
+          { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
+          evidence,
+          Boolean(siteHouse),
+        );
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
     choices.owner_lead_id = {
@@ -170,6 +182,8 @@ export default async function PropertyPage({
           ) : null}
         </div>
       ) : null}
+
+      {!isNew ? <PropertyStatusPanel status={status} /> : null}
 
       {!isNew ? <PersonPanel person={person} problem={peopleProblem || undefined} /> : null}
 

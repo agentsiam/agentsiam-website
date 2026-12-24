@@ -500,9 +500,9 @@ export const PROPERTY: RecordSpec = {
     },
     {
       title: "The house",
-      keys: ["property_type", "bedrooms", "bathrooms", "bed_setup", "pool", "walkable", "short_stay_licence"],
+      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "pool", "walkable", "short_stay_licence"],
     },
-    { title: "Location", keys: ["area", "area_key", "map_link"] },
+    { title: "Location", keys: ["area", "area_key", "map_link", "public_point"] },
     {
       title: "Rates",
       hint: "The first two as advertised, conditions and all. The rest bare numbers, because the pool is ranked by them.",
@@ -581,6 +581,23 @@ export const PROPERTY: RecordSpec = {
       hint: "Not set when it is in none of these",
     },
     { key: "map_link", label: "Map link", kind: "text", wide: true },
+    {
+      key: "public_point",
+      label: "Public point",
+      kind: "text",
+      hint: "Latitude, longitude of a public place near it, such as a 7-Eleven. Never the house",
+      pattern: {
+        source: "(?:1[6-9]|20)\\.\\d{2,6}, ?(?:9[7-9]|10[01])\\.\\d{2,6}",
+        says: "It is latitude then longitude in northern Thailand, such as 18.7690, 98.9924.",
+      },
+    },
+    {
+      key: "max_guests",
+      label: "Most guests",
+      kind: "number",
+      hint: "The most people the owner takes, children included, a bare number",
+      pattern: { source: "[1-9]\\d?", says: "It is the most guests the owner takes, in digits only, such as 6." },
+    },
     {
       key: "property_type",
       label: "Property type",

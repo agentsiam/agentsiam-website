@@ -39,6 +39,7 @@ import {
   readOwnerLeads,
   readPeople,
   readProperties,
+  readPropertyEvidence,
   RefusedError,
   StaleError,
   storeProblem,
@@ -50,7 +51,9 @@ import {
   writeManualInquiry,
 } from "@/lib/admin/store";
 import { appendHistory, type Contact, type OwnerLead, type PoolProperty } from "@/lib/admin/types";
-import { personOfProperty, removedColumnRefusal } from "@/lib/admin/property-person";
+import { personOfProperty, removedColumnRefusal, type People } from "@/lib/admin/property-person";
+import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
+import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -91,7 +94,14 @@ export const dynamic = "force-dynamic";
  * property's `inquiry` is always null. Its name is matched for duplicates with spaces ignored
  * as well, because building names arrive as "The Base" and "TheBase". None of `inquiry`,
  * `inquiryChanges` or `historyEntry` applies to it, and each is refused rather than ignored.
- * Its photos are not here: they are added in the admin.
+ * Its photos go through /api/agent/photos.
+ *
+ * A property is refused until it can be recorded: a name, a type, an area, where it was found
+ * and an owner lead or partner with a way to reach them, the CRM README's "Minimum data". The
+ * refusal lists what is `missing`. A change that would take one of those away is refused too; a
+ * row already short of one can still be changed. One property read by id, and every add or
+ * change, dry run included, answers `propertyStatus`: the four outputs, each with what is
+ * missing, and `text`, the status as it is posted.
  *
  * A property holds no contact details of its own (Paul, 23/12/2026). One property read by id
  * answers `person`, read only: the owner lead's Contact, the owner lead, the row's own
@@ -190,6 +200,25 @@ function withoutNotYetLive(kind: Kind, row: Record<string, string>): Record<stri
   const hidden = NOT_YET_LIVE[kind];
   if (hidden.length === 0) return row;
   return Object.fromEntries(Object.entries(row).filter(([key]) => !hidden.includes(key)));
+}
+
+/** Where a property stands on its four outputs. Never costs the answer it comes with: a file that
+ * cannot be read is said beside it. */
+async function statusOf(
+  row: Record<string, string>,
+  people?: People,
+): Promise<{ propertyStatus?: PropertyStatus; propertyStatusProblem?: string }> {
+  try {
+    const property = row as unknown as PoolProperty;
+    const id = property.property_id ?? "";
+    const [everyone, evidence] = await Promise.all([
+      people ?? readPeople(),
+      id ? readPropertyEvidence(id) : NO_EVIDENCE,
+    ]);
+    return { propertyStatus: propertyStatus(property, everyone, evidence, Boolean(id && siteHouseOfPoolRow(id))) };
+  } catch (error) {
+    return { propertyStatusProblem: error instanceof Error ? error.message : "Its status could not be worked out." };
+  }
 }
 
 async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
@@ -316,7 +345,11 @@ export async function GET(request: Request) {
     let person: Record<string, unknown> = {};
     if (which.kind === "property") {
       try {
-        person = { person: personOfProperty(lead as unknown as PoolProperty, await readPeople()) };
+        const people = await readPeople();
+        person = {
+          person: personOfProperty(lead as unknown as PoolProperty, people),
+          ...(await statusOf(lead, people)),
+        };
       } catch (error) {
         person = { person: null, personProblem: error instanceof Error ? error.message : "The people linked to it could not be read." };
       }
@@ -455,12 +488,21 @@ export async function POST(request: Request) {
       );
     }
 
+    const people = isProperty ? await readPeople() : undefined;
+    if (people) {
+      const missing = recordGaps(cleaned.changes as unknown as PoolProperty, people);
+      if (missing.length > 0) {
+        return refuse(`Property not added. Still missing: ${missing.join("; ")}.`, 400, { missing });
+      }
+    }
+
     if (body.dryRun === true) {
       return NextResponse.json({
         dryRun: true,
         wouldAdd: cleaned.changes,
         inquiry: parsed.inquiry,
         matches,
+        ...(people ? await statusOf(cleaned.changes, people) : {}),
       });
     }
 
@@ -486,7 +528,7 @@ export async function POST(request: Request) {
         );
       }
     }
-    return NextResponse.json({ id });
+    return NextResponse.json({ id, ...(people ? await statusOf({ ...cleaned.changes, property_id: id }, people) : {}) });
   } catch (error) {
     return storeFailure(error);
   }
@@ -606,6 +648,15 @@ export async function PATCH(request: Request) {
     if (Object.keys(changed).length === 0 && !historyEntry && !hasInquiry && !touchesContact) {
       return refuse("Nothing would change, so nothing was saved.", 400);
     }
+    const people = isProperty ? await readPeople() : undefined;
+    const after = { ...current, ...changed };
+    if (people) {
+      const had = recordGaps(current as unknown as PoolProperty, people);
+      const lost = recordGaps(after as unknown as PoolProperty, people).filter((gap) => !had.includes(gap));
+      if (lost.length > 0) {
+        return refuse(`${id} not changed: it would be left without ${lost.join("; ")}.`, 400, { missing: lost });
+      }
+    }
 
     if (body.dryRun === true) {
       return NextResponse.json({
@@ -616,6 +667,7 @@ export async function PATCH(request: Request) {
         historyEntry: historyEntry || null,
         inquiryChanges: hasInquiry ? inquiryPatch : null,
         ...(touchesContact ? { contact: contactId, contactBefore, contactAfter: contactChanged } : {}),
+        ...(people ? await statusOf(after, people) : {}),
       });
     }
 
@@ -659,6 +711,7 @@ export async function PATCH(request: Request) {
       history: wroteRow && Boolean(historyEntry),
       inquiry: wroteInquiry,
       ...(touchesContact ? { contact: contactId, contactChanged: wroteContact ? Object.keys(contactChanged) : [] } : {}),
+      ...(people ? await statusOf(after, people) : {}),
     });
   } catch (error) {
     return storeFailure(error);
