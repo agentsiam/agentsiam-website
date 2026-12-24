@@ -387,7 +387,7 @@ import midcenturyvilla_39 from "@/photos/midcenturyvilla/40-c031f1bc.jpeg";
 import midcenturyvilla_40 from "@/photos/midcenturyvilla/41-78c9f144.jpeg";
 import routes_0 from "@/photos/routes/route-1-house-on-the-lane.jpg";
 import routes_1 from "@/photos/routes/route-2-phone-at-night.jpg";
-import routes_2 from "@/photos/routes/route-3-talking-on-the-porch.jpg";
+import routes_2 from "@/photos/routes/route-3-two-at-the-kitchen-table.jpg";
 import saraphitinyhouse_0 from "@/photos/saraphitinyhouse/01-living-room.jpg";
 import saraphitinyhouse_1 from "@/photos/saraphitinyhouse/02-living-room-sofa.jpg";
 import saraphitinyhouse_2 from "@/photos/saraphitinyhouse/03-exterior.jpg";
@@ -902,7 +902,7 @@ export const PHOTOS: Record<string, Photo[]> = {
   "routes": [
     { src: routes_0, file: "route-1-house-on-the-lane.jpg", alt: "A white two-storey house behind a sliding gate at dusk, lights on upstairs, a person watering plants next door." },
     { src: routes_1, file: "route-2-phone-at-night.jpg", alt: "A woman on a sofa at night, her face lit by the phone in her hands." },
-    { src: routes_2, file: "route-3-talking-on-the-porch.jpg", alt: "Two people talking over a glass of water on the porch of a house at dusk." },
+    { src: routes_2, file: "route-3-two-at-the-kitchen-table.jpg", alt: "Two women talking across a kitchen table at night, a lamp and a set of keys between them." },
   ],
   "saraphitinyhouse": [
     { src: saraphitinyhouse_0, file: "01-living-room.jpg", alt: "Living room with a cream sofa, an ottoman and a wooden coffee table, seen from above" },

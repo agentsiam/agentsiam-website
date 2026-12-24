@@ -124,7 +124,7 @@ export default async function HowItWorksPage({
   ];
 
   // Generated frames, numbered in tab order: a house nobody has listed yet, an owner still
-  // answering messages at night, and two people talking a change over.
+  // answering messages at night, and two women talking a change over at the kitchen table.
   const routes = [
     { icon: "search", when: t.c2Route1When, take: t.c2Route1Take, why: t.c2Route1Why, photo: pickPhoto("routes", "route-1") },
     { icon: "house", when: t.c2Route2When, take: t.c2Route2Take, why: t.c2Route2Why, photo: pickPhoto("routes", "route-2") },
