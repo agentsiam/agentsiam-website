@@ -385,10 +385,9 @@ import midcenturyvilla_37 from "@/photos/midcenturyvilla/38-4ad642ef.jpeg";
 import midcenturyvilla_38 from "@/photos/midcenturyvilla/39-6547dc37.jpeg";
 import midcenturyvilla_39 from "@/photos/midcenturyvilla/40-c031f1bc.jpeg";
 import midcenturyvilla_40 from "@/photos/midcenturyvilla/41-78c9f144.jpeg";
-import routes_0 from "@/photos/routes/route-1-unbothered.jpg";
-import routes_1 from "@/photos/routes/route-2-puzzled.jpg";
-import routes_2 from "@/photos/routes/route-3-cosmos-house-living-room.jpg";
-import routes_3 from "@/photos/routes/route-4-two-at-the-table.jpg";
+import routes_0 from "@/photos/routes/route-1-house-on-the-lane.jpg";
+import routes_1 from "@/photos/routes/route-2-phone-at-night.jpg";
+import routes_2 from "@/photos/routes/route-3-talking-on-the-porch.jpg";
 import saraphitinyhouse_0 from "@/photos/saraphitinyhouse/01-living-room.jpg";
 import saraphitinyhouse_1 from "@/photos/saraphitinyhouse/02-living-room-sofa.jpg";
 import saraphitinyhouse_2 from "@/photos/saraphitinyhouse/03-exterior.jpg";
@@ -901,10 +900,9 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: midcenturyvilla_40, file: "41-78c9f144.jpeg", alt: "The marble kitchen island and a bar stool, beyond the wood dining table and chairs" },
   ],
   "routes": [
-    { src: routes_0, file: "route-1-unbothered.jpg", alt: "A woman at a cafe table in Chiang Mai with her laptop closed, looking out at the street" },
-    { src: routes_1, file: "route-2-puzzled.jpg", alt: "A woman sits at a dining table with a laptop and a basket of post, reading a printed sheet." },
-    { src: routes_2, file: "route-3-cosmos-house-living-room.jpg", alt: "The living room at Cosmos House, a long leather sofa under a coffered white ceiling with the staircase to the upper floors behind it" },
-    { src: routes_3, file: "route-4-two-at-the-table.jpg", alt: "Two women stand at a table on a shaded veranda, going through printed statements with a pen." },
+    { src: routes_0, file: "route-1-house-on-the-lane.jpg", alt: "A white two-storey house behind a sliding gate at dusk, lights on upstairs, a person watering plants next door." },
+    { src: routes_1, file: "route-2-phone-at-night.jpg", alt: "A woman on a sofa at night, her face lit by the phone in her hands." },
+    { src: routes_2, file: "route-3-talking-on-the-porch.jpg", alt: "Two people talking over a glass of water on the porch of a house at dusk." },
   ],
   "saraphitinyhouse": [
     { src: saraphitinyhouse_0, file: "01-living-room.jpg", alt: "Living room with a cream sofa, an ottoman and a wooden coffee table, seen from above" },

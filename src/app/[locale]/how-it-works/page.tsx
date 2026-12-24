@@ -123,11 +123,12 @@ export default async function HowItWorksPage({
     { title: t.c2Why3Title, body: t.c2Why3Body, art: vpLegal },
   ];
 
-  // Same owner-narrative frames as before (decision 70), matched to the situation each shows.
+  // Generated frames, numbered in tab order: a house nobody has listed yet, an owner still
+  // answering messages at night, and two people talking a change over.
   const routes = [
-    { icon: "search", when: t.c2Route1When, take: t.c2Route1Take, why: t.c2Route1Why, photo: pickPhoto("routes", "route-3") },
+    { icon: "search", when: t.c2Route1When, take: t.c2Route1Take, why: t.c2Route1Why, photo: pickPhoto("routes", "route-1") },
     { icon: "house", when: t.c2Route2When, take: t.c2Route2Take, why: t.c2Route2Why, photo: pickPhoto("routes", "route-2") },
-    { icon: "transfer", when: t.c2Route3When, take: t.c2Route3Take, why: t.c2Route3Why, photo: pickPhoto("routes", "route-4") },
+    { icon: "transfer", when: t.c2Route3When, take: t.c2Route3Take, why: t.c2Route3Why, photo: pickPhoto("routes", "route-3") },
   ];
 
   const included = [t.c2Inc1, t.c2Inc2, t.c2Inc3, t.c2Inc4, t.c2Inc5, t.c2Inc6, t.c2Inc7, t.c2Inc8];
