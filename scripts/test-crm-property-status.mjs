@@ -171,16 +171,18 @@ const save = async (query, body, headers = auth) => {
   check("no key, no save", (await save("room=x", jpeg("g"), {})).status === 401);
 }
 
-console.log("\nthe Key facts box");
+console.log("\nthe property form");
 {
   const { keyFactNeeds } = built.load("lib/admin/key-facts.js");
-  const { PROPERTY } = built.load("lib/admin/records.js");
-  const facts = PROPERTY.sections[0];
+  const { PROPERTY, cleanChanges } = built.load("lib/admin/records.js");
   const keys = PROPERTY.sections.flatMap((section) => section.keys);
-  check("it opens the form", facts.title === "Key facts" && facts.lead === true);
+  check("the price is the first thing on it", PROPERTY.sections[0].keys[0] === "monthly_short_let_thb");
+  const kept = (value) => cleanChanges(PROPERTY, { features: value });
+  check("features stay in the order given, once each, with commas", kept("tv,wifi, aircon, tv").changes.features === "tv, wifi, aircon");
+  check("a feature not on the list is refused", /cannot include "pool"/.test(kept("wifi, pool").error ?? ""));
   check("every field is on the form once", keys.length === new Set(keys).size && PROPERTY.fields.every((field) => keys.includes(field.key)));
   const empty = keyFactNeeds({}, false);
-  check("every field it calls needed is in the box", Object.keys(empty).length === 12 && Object.keys(empty).every((key) => facts.keys.includes(key)));
+  check("every field it calls needed is on the form", Object.keys(empty).length === 12 && Object.keys(empty).every((key) => keys.includes(key)));
   const whole = row({ ...full, monthly_short_let_thb: "", nightly_from_thb: "900" });
   check("one price is enough, and a full row needs nothing", Object.keys(keyFactNeeds(whole, false)).length === 0);
   check("a listed house needs no yes for its price", !("g2_terms_agreed" in keyFactNeeds({ ...whole, g2_terms_agreed: "" }, true)));
