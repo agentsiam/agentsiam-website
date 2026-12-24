@@ -85,8 +85,13 @@ const NEARBY_KEYS = new Map(
     .map(([key, text]) => [text.toLowerCase(), key as keyof Dictionary]),
 );
 
-/** The all-in price rule, on the Property type in property.ts. `ratePct` is the price book's. */
-function prices(row: PoolProperty, ratePct: number | null, problems: string[]) {
+/** The all-in price rule, on the Property type in property.ts. `ratePct` is the price book's. The
+ * page and the property's PDF both print this, so the two cannot disagree. */
+export function allInPrice(
+  row: PoolProperty,
+  ratePct: number | null,
+  problems: string[] = [],
+): { fromPrice: number | null; monthlyPrice?: number } {
   const amount = (key: "monthly_short_let_thb" | "nightly_from_thb") => {
     const value = (row[key] ?? "").trim().replace(/,/g, "");
     if (!value) return null;
@@ -206,7 +211,7 @@ export function publicFacts(row: PoolProperty, ratePct: number | null): ReadFact
   const maxGuests = number("max_guests", /^[1-9]\d?$/, "a bare number");
   const minStay = number("min_nights", /^[1-9]\d{0,2}$/, "a bare number");
   const sizeSqm = number("size_sqm", /^[1-9]\d{0,3}$/, "a bare number");
-  const price = prices(row, ratePct, problems);
+  const price = allInPrice(row, ratePct, problems);
 
   if (!type || !area || bedrooms === null || studio || !point || exact) return { facts: null, problems, notShown };
   return {

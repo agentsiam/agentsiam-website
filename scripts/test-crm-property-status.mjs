@@ -86,14 +86,11 @@ console.log("\nthe four lines");
   check("no price is asked for the PDF", !at(bare, "pdf").missing.some((gap) => /price|terms/.test(gap)));
   const done = status(full, { photos: nine, tags });
   check("an offer with everything is ready", at(done, "property").state === "ready" && at(done, "property").says === "recorded and ready to offer");
-  check("a PDF with everything is ready to build", at(done, "pdf").state === "ready" && at(done, "pdf").toCheck.length === 0);
+  check("a PDF with everything is ready to open", at(done, "pdf").state === "ready" && at(done, "pdf").toCheck.length === 0);
   check("too few things and no landmark are missing", at(status({ ...full, features: "wifi", landmarks: "" }, { photos: nine, tags }), "pdf").missing.length === 2);
   check("no pool is an answer", !at(done, "pdf").missing.length);
-  check("a built PDF is done", at(status({}, { sheets: ["p-0001-x.pdf"] }), "pdf").state === "done");
-  const pdfCells = Object.fromEntries(["property_type", "max_guests", "bedrooms", "bed_setup", "bathrooms", "pool", "features", "landmarks"].map((key) => [key, row(full)[key]]));
-  const sheet = { sheets: ["p-0001-x.pdf"], sheetFacts: pdfCells };
-  check("a PDF that still matches the row is done", at(status(full, sheet), "pdf").says === "done");
-  check("a changed fact makes it out of date, by name", at(status({ ...full, max_guests: "8" }, sheet), "pdf").says === "out of date, rebuild it. Changed since: most guests");
+  check("a pool nobody has answered does not hold the PDF", !at(status({ ...full, pool: "" }, { photos: nine, tags }), "pdf").missing.length);
+  check("a listed house's page photos count for the PDF, tagged or not", at(status(full, { sitePhotos: 9 }), "pdf").says === "ready to open" && at(status(full, { photos: nine, sitePhotos: 9 }), "pdf").toCheck.length === 0);
   const page = { updating: ["most guests 6 to 8"], held: [], text: ["most guests 6 to 8"] };
   check("a live page says what it is taking and that its text needs reading", at(status(full, {}, true, people, page), "listing").toCheck.length === 2);
   check("a live page that matches is done", at(status(full, {}, true, people, { updating: [], held: [], text: [] }), "listing").says === "done");
@@ -107,10 +104,10 @@ console.log("\nthe four lines");
 
 console.log("\nthe photos");
 {
-  check("tagged photos without a bathroom ask for one", at(status(full, { photos: nine, tags: { ...tags, "1.jpg": { space: "bedroom" } } }), "pdf").missing.includes("a bathroom photo"));
+  check("a room with no photo does not hold the PDF", at(status(full, { photos: nine, tags: Object.fromEntries(nine.map((name) => [name, { space: "exterior" }])) }), "pdf").state === "ready");
   const untagged = at(status(full, { photos: nine }), "pdf");
   check("untagged photos are to check, not missing", untagged.missing.length === 0 && untagged.toCheck[0].startsWith("9 photos still to tag"));
-  check("an excluded photo and a repeat do not count", at(status(full, { photos: nine, tags: { ...tags, "8.jpg": { space: "utility", exclude: "a person" }, "7.jpg": { space: "entrance", same_as: "6.jpg" } } }), "pdf").missing[0] === "9 usable photos, 7 so far");
+  check("an excluded photo and a repeat do not count", at(status(full, { photos: nine, tags: { ...tags, "8.jpg": { space: "utility", exclude: "a person" }, "7.jpg": { space: "entrance", same_as: "6.jpg" }, "6.jpg": { space: "view", exclude: "a person" } } }), "pdf").missing[0] === "7 usable photos, 6 so far");
 }
 
 console.log("\nto record");

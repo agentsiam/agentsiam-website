@@ -19,6 +19,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const LIMIT_MB = 50;
+/** The one route that carries a Chrome, to print the property PDF. */
+const LARGER = { "app/pdf/[token]/[file]/route.js.nft.json": 130 };
+const limitOf = (name) => LARGER[name] ?? LIMIT_MB;
 const ROOT = process.cwd();
 const SERVER = join(ROOT, ".next/server");
 const MB = 1024 * 1024;
@@ -55,18 +58,19 @@ const functions = traces
   })
   .sort((a, b) => b.bytes - a.bytes);
 
-const largest = functions[0];
+const tooLarge = functions.filter((fn) => fn.bytes > limitOf(fn.name) * MB);
+const largest = tooLarge[0] ?? functions[0];
 const mb = (bytes) => `${(bytes / MB).toFixed(1)} MB`;
 
-if (largest.bytes > LIMIT_MB * MB) {
-  const over = functions.filter((fn) => fn.bytes > LIMIT_MB * MB).length;
+if (tooLarge.length > 0) {
+  const over = tooLarge.length;
   const top = [...largest.paths].sort((a, b) => sizeOf(b) - sizeOf(a)).slice(0, 10);
   console.error(
     [
       "",
       "  Build refused: functions are too large, and Vercel bills for storing them.",
       "",
-      `  ${over} of ${functions.length} are over ${LIMIT_MB} MB. Largest: ${largest.name}, ${mb(largest.bytes)}.`,
+      `  ${over} of ${functions.length} are over their limit, ${limitOf(largest.name)} MB for this one. Largest: ${largest.name}, ${mb(largest.bytes)}.`,
       "  Its largest files:",
       ...top.map((file) => `    ${mb(sizeOf(file)).padStart(9)}  ${relative(ROOT, file)}`),
       "",
@@ -77,4 +81,4 @@ if (largest.bytes > LIMIT_MB * MB) {
   process.exit(1);
 }
 
-console.log(`  Function size check: ${functions.length} traced, largest ${mb(largest.bytes)}, limit ${LIMIT_MB} MB.`);
+console.log(`  Function size check: ${functions.length} traced, largest ${mb(largest.bytes)}, limit ${limitOf(largest.name)} MB.`);

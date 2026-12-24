@@ -1,0 +1,94 @@
+/**
+ * What a property's PDF says, which photos it takes and the link it is opened by. Nothing is
+ * printed and nothing leaves this process. Run with `npm run test:property-pdf`.
+ */
+import { checker, compile } from "./crm-test-compile.mjs";
+
+process.env.ADMIN_COOKIE_SECRET = "a test secret";
+const built = compile("property-pdf", [
+  "src/lib/pdf/sheet.ts", "src/lib/pdf/sheet-html.ts", "src/lib/pdf/sheet-photos.ts", "src/lib/pdf/link.ts",
+  "src/lib/admin/property-features.ts", "src/lib/admin/types.ts",
+]);
+const { sheetOf, bedWords, sheetFileName } = built.load("lib/pdf/sheet.js");
+const { sheetHtml, justify, pickLayout } = built.load("lib/pdf/sheet-html.js");
+const { choosePhotos, captionOf } = built.load("lib/pdf/sheet-photos.js");
+const { FEATURE_TILES, LAYOUTS } = built.load("lib/pdf/sheet-parts.js");
+const { pdfPath, rowOfToken } = built.load("lib/pdf/link.js");
+const { PROPERTY_FEATURES } = built.load("lib/admin/property-features.js");
+const { emptyPoolProperty } = built.load("lib/admin/types.js");
+const { check, failures } = checker();
+
+const row = (over = {}) => ({
+  ...emptyPoolProperty(), property_id: "P-0001", name: "Secret Name", property_type: "house", area_key: "hang-dong",
+  max_guests: "15", bedrooms: "7", bathrooms: "7", bed_setup: "7 beds (kinds not stated)", pool: "",
+  features: "full-kitchen, parking, tv, garden", landmarks: "Kad Farang | drive | 7 min | 4.9 km | 24/12/2026; Temple | walk | 5 min | 400 m | 24/12/2026",
+  monthly_short_let_thb: "85000", fee_paid_by: "renter", fee_pct_renter: "15", ...over,
+});
+const options = { ratePct: 15, priced: true };
+const say = (over, words = {}, opts = options) => sheetOf(row(over), words, opts);
+
+console.log("\nthe facts and the price");
+{
+  const { sheet, problems } = say();
+  check("the price is the page's, all in", sheet.price.amount === "THB 97,750" && sheet.price.per === "for a full month");
+  check("a changed price changes the PDF", say({ monthly_short_let_thb: "90000" }).sheet.price.amount === "THB 103,500");
+  check("no price before the owner has agreed", say({}, {}, { ...options, priced: false }).sheet.price === null);
+  check("a nightly price says from", say({ monthly_short_let_thb: "", nightly_from_thb: "1000" }).sheet.price.amount === "From THB 1,150");
+  check("an unknown pool is left off", sheet.facts.length === 4 && say({ pool: "private" }).sheet.facts[4][1] === "Private");
+  check("a home with no wording gets a plain title", problems.length === 0 && sheet.title === "7-bedroom house, Hang Dong");
+  check("a studio reads as one", say({ bedrooms: "studio", property_type: "condo", area_key: "" }).sheet.title === "Studio apartment, Chiang Mai");
+  check("the name on the row is never used", !JSON.stringify(sheet).includes("Secret"));
+  check("a number in the wording follows the row", say({ bedrooms: "8" }, { title: "{bedrooms}-bedroom estate for {guests}" }).sheet.title === "8-bedroom estate for 15");
+  check("wording cannot hold a price, an address or a platform", ["THB 5,000", "12/3 Moo 4", "see airbnb"].every((title) => say({}, { title }).problems.length === 1));
+  check("a feature taken off the row goes, a new one joins", say({ features: "tv, gym, wifi, bbq" }, { amenities: ["parking", "bbq"] }).sheet.tiles.map((one) => one[1]).join() === "Barbecue,TV,Gym,Wifi");
+  check("beds are counted by kind", bedWords("bedroom 1: 1 king, 1 sofa bed; bedroom 2: 1 king (6 ft)") === "2 king, 1 sofa bed");
+  check("every feature the CRM accepts has a tile", Object.keys(PROPERTY_FEATURES).sort().join() === Object.keys(FEATURE_TILES).sort().join());
+}
+
+console.log("\nthe photos");
+const photo = (shape, caption = "") => ({ uri: `data:${caption || shape}`, width: shape === "L" ? 1400 : 900, height: 1000, caption });
+{
+  const crm = (names, tags = null) => ({ photos: names, tags });
+  const names = (count, prefix = "a") => Array.from({ length: count }, (_, index) => `${prefix}${index}.jpg`);
+  const load = async (source) => ({ ...photo("L"), uri: `${source.from}:${source.name}` });
+  const words = { hero: names(3).map((name) => `x/P-0001/${name}`), gallery: names(9).slice(3).map((name) => `x/P-0001/${name}`) };
+  const kept = await choosePhotos(words, crm(names(9)), [], load);
+  check("the chosen photos are kept in order", kept.hero[0].uri === "crm:a0.jpg" && kept.gallery.length === 6);
+  const again = await choosePhotos(words, crm(names(12, "b")), [], load);
+  check("a choice naming a deleted photo is made again", again.hero.every((one) => one.uri.startsWith("crm:b")));
+  const tags = Object.fromEntries(names(9).map((name, index) => [name, { space: index === 5 ? "private-pool" : "utility", room: name, quality: 4 }]));
+  check("the most telling tagged photo leads", (await choosePhotos({}, crm(names(9), tags), [], load)).hero[0].uri === "crm:a5.jpg");
+  const excluded = await choosePhotos({}, crm(names(9), { ...tags, "a5.jpg": { space: "view", exclude: "a person" } }), [], load);
+  check("an excluded photo is never used", !JSON.stringify(excluded).includes("a5.jpg"));
+  const site = names(8, "s").map((name) => ({ name, caption: "" }));
+  check("the page's photos come before untagged ones", (await choosePhotos({}, crm(names(9)), site, load)).hero[0].uri === "site:s0.jpg");
+  check("untagged photos still make a PDF", (await choosePhotos({}, crm(names(7)), [], load)).gallery.length === 4);
+  check("too few photos are none", (await choosePhotos({}, crm(names(4)), [], load)) === null);
+  check("a caption takes the room's name", captionOf({ space: "bedroom", room: "bedroom 2" }) === "Bedroom 2" && captionOf({ space: "living", room: "living room: grey sofa" }) === "Living room");
+}
+
+console.log("\nthe page");
+{
+  const shapes = (l, p) => [...Array(l).fill("L"), ...Array(p).fill("P")].map((shape, index) => photo(shape, `${shape}${index}`));
+  const html = (l, p, full = []) => sheetHtml(say().sheet, { hero: shapes(3, 0), gallery: shapes(l, p), full }, [], "24/12/2026");
+  const images = (text) => text.match(/<img /g).length;
+  check("every layout shows every photo", Object.keys(LAYOUTS).every((key) => images(html(...key.split(",").map(Number))) === 3 + key.split(",").map(Number).reduce((a, b) => a + b)));
+  check("a full page is added when chosen", images(html(4, 2, shapes(8, 4))) === 21 && html(4, 2, shapes(8, 4)).includes("3 / 3"));
+  check("a full page can be laid out", justify(8, 4, 987).flat().length >= 8);
+  check("the largest mixed layout that fits is taken", pickLayout(9, 5).join() === "8,4" && pickLayout(1, 1) === null);
+  check("the day is printed, and wording is escaped", html(4, 2).includes("As of 24/12/2026") && !sheetHtml(say({}, { title: "<b>" }).sheet, { hero: shapes(3, 0), gallery: shapes(4, 2), full: [] }, [], "").includes("<h1 style=\"\"><b>"));
+}
+
+console.log("\nthe link");
+{
+  const path = pdfPath(row());
+  const token = path.split("/")[2];
+  check("no CRM ID or name is in it", !/P-0001|secret/i.test(path) && path.endsWith("/agentsiam-7-bedroom-house-hang-dong.pdf"));
+  check("it opens its own property and stays the same when facts change", rowOfToken(token, [row({ property_id: "P-0002" }), row({ bedrooms: "9" })])?.bedrooms === "9");
+  check("a guessed one opens nothing", rowOfToken("0".repeat(24), [row()]) === null && rowOfToken("P-0001", [row()]) === null);
+  check("the file name is plain", sheetFileName(row({ bedrooms: "studio", area_key: "" })) === "agentsiam-studio-house-chiang-mai.pdf");
+}
+
+built.done();
+console.log(failures() ? `\n${failures()} failed` : "\nall passed");
+process.exit(failures() ? 1 : 0);

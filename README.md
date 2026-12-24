@@ -974,8 +974,18 @@ each with what is missing, and `text`, the same four lines ready to post. The pr
 them too. They are worked out on every read by `src/lib/admin/property-status.ts` from the bars in
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
-met. The PDF line says when the PDF no longer matches the row, and the listing line what the page is
+met. The listing line says what the page is
 taking, what it does not take and why, and when its text needs reading again. `npm run test:crm-property-status` holds the rules.
+
+**A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its
+wording file (`property-pool-sheets/src/<p-id>.json` in the document store) and its photos, and
+prints them with a headless Chrome (`@sparticuz/chromium`, `src/lib/pdf/`). Nothing is kept, so a
+change in the CRM is in the next opening. Its price is the page's, from `allInPrice` in
+`public-facts.ts`, shown when the owner agreed the terms or the house has a page. The property page
+in the admin has the button and the link to send, and the agent API answers it as `pdfUrl`. The
+token is an HMAC of the ID under `ADMIN_COOKIE_SECRET`: changing that secret changes every link
+already sent. A property with no wording file gets a plain title made from its facts. Locally it
+prints with the Google Chrome installed on the Mac. `npm run test:property-pdf` holds the rules.
 
 **Listing facts come from the CRM (Paul, 24/12/2026: automatic).** For a house AgentSiam does not
 manage, type, area, guests, bedrooms, beds, bathrooms, size, features, landmarks, times, minimum stay
