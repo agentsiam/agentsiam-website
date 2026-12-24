@@ -168,8 +168,8 @@ export function publicFacts(row: PoolProperty, ratePct: number | null): ReadFact
   const nearby: NonNullable<PublicFacts["nearby"]> = [];
   for (const one of landmarks) {
     const labelKey = NEARBY_KEYS.get(one.name.toLowerCase());
-    if (labelKey && one.mode === "drive") nearby.push({ labelKey, driveMinutes: one.minutes, km: one.km });
-    else notShown.push(`landmark ${one.name}: ${labelKey ? "the page shows drives only" : "not translated for the site"}`);
+    if (labelKey) nearby.push({ labelKey, mode: one.mode, minutes: one.minutes, km: one.km });
+    else notShown.push(`landmark ${one.name}: not translated for the site`);
   }
 
   const time = (key: "check_in" | "check_out") => {

@@ -131,10 +131,10 @@ export type Property = {
    */
   maxStay: number;
   /**
-   * Driving times from the door to named places, measured on a route rather than looked
+   * Walking or driving times to named places, measured on a route rather than looked
    * up. Absent where nothing is measured.
    */
-  nearby?: { labelKey: keyof Dictionary; driveMinutes: number; km: number }[];
+  nearby?: { labelKey: keyof Dictionary; mode: "walk" | "drive"; minutes: number; km: number }[];
   /** Tailwind background class for the tile fill. Solid brand colour, not a photo. */
   fill: string;
   /** Text colour that meets contrast on `fill`. */

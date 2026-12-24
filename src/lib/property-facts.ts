@@ -25,7 +25,7 @@ export type PublicFacts = {
   beds: { count: number; kind: BedKind }[];
   privatePool: boolean;
   sizeSqm: number | null;
-  nearby?: { labelKey: keyof Dictionary; driveMinutes: number; km: number }[];
+  nearby?: { labelKey: keyof Dictionary; mode: "walk" | "drive"; minutes: number; km: number }[];
   checkIn: string;
   checkOut: string;
 };

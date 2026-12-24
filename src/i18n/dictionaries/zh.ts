@@ -1269,6 +1269,7 @@ export const zh: Dictionary = {
   nearThaPhaeGate: "塔佩门与古城",
   nearCnxAirport: "清迈国际机场",
   nearCentralAirport: "清迈机场中央购物中心",
+  nearCentralAirportPlaza: "清迈机场中央购物中心",
   villaGettingAroundBody: "以距住宅几分钟车程的一个公共地点为起点的驾车时间，按地图实际路线测得，而非估算。",
   villaPoolSupervision: "别墅设有私人泳池。儿童在泳池周边需有成人陪同，且并非每个房间都能看到泳池。",
 

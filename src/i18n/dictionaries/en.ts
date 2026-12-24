@@ -1442,8 +1442,9 @@ export const en = {
   nearThaPhaeGate: "Tha Phae Gate and the Old City",
   nearCnxAirport: "Chiang Mai International Airport",
   nearCentralAirport: "Central Chiangmai Airport",
+  nearCentralAirportPlaza: "Central Airport Plaza",
   // Says where the times are measured from, which is the same source-in-the-same-unit rule the Lotus House line follows. Never the house: a time measured from the door can be worked back to the door.
-  villaGettingAroundBody: "Driving times from a public point a few minutes from the house, measured on a map route rather than looked up.",
+  villaGettingAroundBody: "Travel times from a public point a few minutes from the house, measured on a map route rather than looked up.",
   // The one safety disclosure every villa carries, from the private-pool-supervision entry in each unit's property profile. It claims nothing about fencing, because no source states whether there is any. Reword it the day the owner answers.
   villaPoolSupervision: "The villa has its own pool. Children need an adult with them around it, and it is not overlooked from every room.",
 
