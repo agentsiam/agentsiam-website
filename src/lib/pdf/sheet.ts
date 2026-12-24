@@ -83,9 +83,25 @@ const capital = (value: string) => value.charAt(0).toUpperCase() + value.slice(1
 export type SheetOptions = {
   /** The price book's renter fee, for a row that names no rate of its own. */
   ratePct: number | null;
-  /** True when the property may be offered at a price: its owner agreed, or it has a page. */
+  /** False prints "A price for your stay" in the price's place. */
   priced: boolean;
 };
+
+function sheetPrice(row: PoolProperty, ratePct: number | null): Sheet["price"] {
+  const money = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
+  const read = allInPrice(row, ratePct);
+  if (read.monthlyPrice !== undefined) return { amount: `THB ${money.format(read.monthlyPrice)}`, per: "for a full month" };
+  return read.fromPrice !== null ? { amount: `From THB ${money.format(read.fromPrice)}`, per: "per night" } : null;
+}
+
+/** What the PDF with a price still needs, or null when the price can show. */
+export function priceGap(row: PoolProperty, ratePct: number | null, listed: boolean): string | null {
+  const gaps = [
+    ...(sheetPrice(row, ratePct) ? [] : ["a price"]),
+    ...(listed || (row.g2_terms_agreed ?? "").trim().toLowerCase() === "yes" ? [] : ["the owner's yes to the terms"]),
+  ];
+  return gaps.length > 0 ? gaps.join(" and ") : null;
+}
 
 /** The PDF's content, or what is wrong with the wording. The row's own gaps are pdfGaps' to name. */
 export function sheetOf(
@@ -125,15 +141,6 @@ export function sheetOf(
   const chosen = (words.amenities ?? []).filter((one) => typeof one === "string" && has.includes(one));
   const shown = [...chosen, ...has.filter((one) => !chosen.includes(one))].slice(0, 8);
 
-  const money = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-  const read = priced ? allInPrice(row, ratePct) : { fromPrice: null };
-  const price =
-    read.monthlyPrice !== undefined
-      ? { amount: `THB ${money.format(read.monthlyPrice)}`, per: "for a full month" }
-      : read.fromPrice !== null
-        ? { amount: `From THB ${money.format(read.fromPrice)}`, per: "per night" }
-        : null;
-
   return {
     problems,
     sheet: {
@@ -150,7 +157,7 @@ export function sheetOf(
       where: { line: fill(words.where?.line) || place, note: fill(words.where?.note) },
       pointNote: words.point_note !== false,
       landmarks: readLandmarks(cell("landmarks")).landmarks.slice(0, 3),
-      price,
+      price: priced ? sheetPrice(row, ratePct) : null,
     },
   };
 }

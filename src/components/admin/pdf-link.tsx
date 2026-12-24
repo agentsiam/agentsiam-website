@@ -3,29 +3,33 @@
 import { useState } from "react";
 
 /**
- * Opens the property's PDF, built from the CRM at that moment, and copies its link to send. When a
- * fact the PDF needs is missing, the button names it instead of opening an empty page.
+ * Opens the property's PDF, with its price or without, built from the CRM at that moment, and copies
+ * either link to send. When a fact is missing it is named in the button's place.
  */
 export function PdfLink({
-  path,
+  priced,
+  unpriced,
+  priceGap,
   site,
   missing,
   toCheck,
 }: {
-  path: string | null;
+  priced: string | null;
+  unpriced: string | null;
+  priceGap: string | null;
   site: string;
   missing: string[];
   toCheck: string[];
 }) {
-  const [copied, setCopied] = useState<"" | "yes" | "no">("");
-  if (!path) return null;
+  const [copied, setCopied] = useState<{ path: string; ok: boolean } | null>(null);
+  if (!priced || !unpriced) return null;
 
-  async function copy() {
+  async function copy(path: string) {
     try {
       await navigator.clipboard.writeText(`${site}${path}`);
-      setCopied("yes");
+      setCopied({ path, ok: true });
     } catch {
-      setCopied("no");
+      setCopied({ path, ok: false });
     }
   }
 
@@ -36,28 +40,43 @@ export function PdfLink({
       </p>
     );
   }
+  const versions = [
+    { label: "PDF with price", path: priced, gap: priceGap },
+    { label: "PDF without price", path: unpriced, gap: null },
+  ];
   return (
     <div className="mt-4 text-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <a
-          href={path}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90"
-        >
-          Open PDF
-        </a>
-        <button
-          type="button"
-          onClick={copy}
-          className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-bg px-5 font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
-        >
-          {copied === "yes" ? "Link copied" : "Copy PDF link"}
-        </button>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {versions.map(({ label, path, gap }) =>
+          gap ? (
+            <p key={label} className="text-muted">
+              <span className="font-semibold text-text">{label} needs:</span> {gap}.
+            </p>
+          ) : (
+            <div key={label} className="flex items-center gap-2">
+              <a
+                href={path}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90"
+              >
+                {label}
+              </a>
+              <button
+                type="button"
+                onClick={() => copy(path)}
+                aria-label={`Copy the link of the ${label}`}
+                className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-bg px-5 font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
+              >
+                {copied?.ok && copied.path === path ? "Copied" : "Copy link"}
+              </button>
+            </div>
+          ),
+        )}
       </div>
       <p className="mt-2 text-muted" aria-live="polite">
-        {copied === "no"
-          ? `The link could not be copied. It is ${site}${path}`
+        {copied && !copied.ok
+          ? `The link could not be copied. It is ${site}${copied.path}`
           : "Built from this record each time it is opened, which takes a few seconds. Send the link rather than a saved copy, so it stays up to date."}
       </p>
       {toCheck.length > 0 ? <p className="mt-1 text-muted">Look at it before sending: {toCheck.join("; ")}.</p> : null}

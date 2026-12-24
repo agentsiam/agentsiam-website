@@ -981,8 +981,10 @@ taking, what it does not take and why, and when its text needs reading again. `n
 wording file (`property-pool-sheets/src/<p-id>.json` in the document store) and its photos, and
 prints them with a headless Chrome (`@sparticuz/chromium`, `src/lib/pdf/`). Nothing is kept, so a
 change in the CRM is in the next opening. Its price is the page's, from `allInPrice` in
-`public-facts.ts`, shown when the owner agreed the terms or the house has a page. The property page
-in the admin has the button and the link to send, and the agent API answers it as `pdfUrl`. The
+`public-facts.ts`, shown when the owner agreed the terms or the house has a page. Each property has two
+links, one with the price and one without, and neither gives the other away. The property page in the
+admin has a button and a link to send for both; the agent API answers them as `pdfUrl` and
+`pdfUrlWithoutPrice`. The
 token is an HMAC of the ID under `ADMIN_COOKIE_SECRET`: changing that secret changes every link
 already sent. A property with no wording file gets a plain title made from its facts. Locally it
 prints with the Google Chrome installed on the Mac. `npm run test:property-pdf` holds the rules.

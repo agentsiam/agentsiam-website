@@ -32,6 +32,7 @@ import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 import { PdfLink } from "@/components/admin/pdf-link";
 import { pdfPath } from "@/lib/pdf/link";
+import { priceGap } from "@/lib/pdf/sheet";
 import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
 
@@ -71,7 +72,8 @@ export default async function PropertyPage({
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const evidence = isNew ? null : await readPropertyEvidence(values.property_id).catch(() => null);
-  const priceBook = siteHouse ? await readPriceBook().catch(() => null) : null;
+  const priceBook = isNew ? null : await readPriceBook().catch(() => null);
+  const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
   const photos = (evidence ?? NO_EVIDENCE).photos;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
@@ -113,9 +115,7 @@ export default async function PropertyPage({
           { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
           { ...evidence, sitePhotos: siteHouse ? photoSet(siteHouse.photoSet).length : 0 },
           Boolean(siteHouse),
-          siteHouse
-            ? listingState(values, priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null)
-            : null,
+          siteHouse ? listingState(values, ratePct) : null,
         );
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
@@ -196,7 +196,9 @@ export default async function PropertyPage({
 
       {!isNew ? (
         <PdfLink
-          path={pdfPath(values)}
+          priced={pdfPath(values, { priced: true })}
+          unpriced={pdfPath(values, { priced: false })}
+          priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
           site={SITE_URL}
           missing={status?.lines.find((line) => line.output === "pdf")?.missing ?? []}
           toCheck={status?.lines.find((line) => line.output === "pdf")?.toCheck ?? []}
