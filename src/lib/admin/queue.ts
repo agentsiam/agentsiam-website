@@ -7,7 +7,7 @@ import { adminLeadPath, adminOwnerPath, adminPartnerPath, ADMIN_TODAY } from "./
  * one, as their IDs, and how many there were at the start. Nothing is stored, a queue survives
  * a reload, and a save that moves a lead's date cannot reorder the queue under the person
  * working it, because the order was fixed when they started. Three kinds of record take part,
- * each told apart by its prefix: renter leads, owner leads and partners.
+ * each told apart by its prefix: guest leads, owner leads and partners.
  */
 
 export const QUEUE_PARAM = "queue";
@@ -36,7 +36,7 @@ export function recordHref(id: string): string | null {
   return null;
 }
 
-/** Where a queue opens a record: its own page, where its next step is edited. A renter lead's
+/** Where a queue opens a record: its own page, where its next step is edited. A guest lead's
  * page holds its row's form, as an owner lead's does. */
 function queueHref(id: string): string | null {
   return recordHref(id);

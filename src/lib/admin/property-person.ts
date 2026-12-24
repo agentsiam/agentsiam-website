@@ -3,7 +3,7 @@
  *
  * A pool property holds no contact details of its own (Paul, 23/12/2026): they live on the
  * person, the Contact, or the owner lead or partner row until there is one, and the property
- * page, the renter lead page and the agent API show them from there. One resolver, in this
+ * page, the guest lead page and the agent API show them from there. One resolver, in this
  * order, so every screen answers the same:
  *
  *   1. the owner lead, through its Contact

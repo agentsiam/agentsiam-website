@@ -17,7 +17,7 @@ import { otaCheckLinks, type OtaLink } from "@/lib/admin/ota-links";
 /**
  * A pool house's availability on its own page: every answer the owner or the listing gave,
  * newest first, and a short form to add one. The answer belongs to the house, so whoever is
- * looking for the next renter reads it here and in the renter lead's suggestions.
+ * looking for the next renter reads it here and in the guest lead's suggestions.
  */
 
 const INPUT = "mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text";

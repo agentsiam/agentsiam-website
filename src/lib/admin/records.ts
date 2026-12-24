@@ -172,7 +172,7 @@ const LINE_USER_ID: FieldSpec = {
  * An email address and a LINE ID, each in a field of its own (Paul, 06/12/2026): the two
  * handles a lead is most often worked on, where they can be read at a glance and where the
  * owner form's check for a returning owner finds them. One of each; a second address or ID
- * goes in Contact on an owner lead. Renter leads keep these two too, and still no phone or
+ * goes in Contact on an owner lead. Guest leads keep these two too, and still no phone or
  * WhatsApp number: those stay in the mailbox the enquiry arrived in.
  *
  * Each part of the email pattern has a length limit, so checking a long value cannot take
@@ -205,7 +205,7 @@ const LINE_ID: FieldSpec = {
 };
 
 /**
- * Renter leads, renter-leads.csv.
+ * Guest leads, renter-leads.csv.
  *
  * `contact_channel` and `source` are free text here although the shortlist uses a fixed list
  * for the same words, because these cells carry things like "website stay-request form (hi@)"
@@ -213,8 +213,8 @@ const LINE_ID: FieldSpec = {
  */
 export const RENTER: RecordSpec = {
   kind: "renter",
-  one: "renter lead",
-  many: "renter leads",
+  one: "guest lead",
+  many: "guest leads",
   idColumn: "lead_id",
   idPrefix: "G",
   nameColumn: "name",
@@ -457,7 +457,7 @@ export const OWNER: RecordSpec = {
 
 /**
  * The property pool, property-pool.csv. Properties AgentSiam does not manage, found while
- * sourcing for renter leads.
+ * sourcing for guest leads.
  *
  * `offered_to` and `property_id` are not editable here. The first is written when a property
  * is put to a lead, which happens on the shortlist rather than on this form, and typing a
@@ -479,7 +479,7 @@ export const PROPERTY: RecordSpec = {
   sections: [
     {
       // Not a next step. Work moves on a person, so a next action and the contact dates belong
-      // to the owner lead, the renter lead or the partner, never to a house. What is left here
+      // to the owner lead, the guest lead or the partner, never to a house. What is left here
       // is the standing terms on which this house is let, which are facts about the house and
       // can differ between two houses of one owner.
       title: "Letting terms",
@@ -743,8 +743,8 @@ export const PROPERTY: RecordSpec = {
  */
 export const CLIENT: RecordSpec = {
   kind: "client",
-  one: "client",
-  many: "clients",
+  one: "owner client",
+  many: "owner clients",
   idColumn: "client_id",
   idPrefix: "C",
   nameColumn: "name",
@@ -1004,7 +1004,7 @@ const CONTACT_ID_PATTERN = { source: "CT-\\d{4,}", says: "a contact ID, such as 
 const OPPORTUNITY_ID_PATTERN = { source: "O-\\d{4,}", says: "an opportunity ID, such as O-0001" };
 const DEAL_ID_PATTERN = { source: "D-\\d{4,}", says: "a deal ID, such as D-0001" };
 const OWNER_LEAD_ID_PATTERN = { source: "L-\\d{4,}", says: "an owner lead ID, such as L-0004" };
-const RENTER_LEAD_ID_PATTERN = { source: "G-\\d{4,}", says: "a renter lead ID, such as G-0003" };
+const RENTER_LEAD_ID_PATTERN = { source: "G-\\d{4,}", says: "a guest lead ID, such as G-0003" };
 const PARTNER_ID_PATTERN = { source: "PT-\\d{4,}", says: "a partner ID, such as PT-0001" };
 
 /** One or more properties: pool rows by P-number, managed houses by Beds24 property ID. */
@@ -1168,7 +1168,7 @@ export const DEAL: RecordSpec = {
     { key: "contact_id", label: "Contact", kind: "text", required: true, pattern: CONTACT_ID_PATTERN },
     { key: "opportunity_id", label: "Opportunity", kind: "text", pattern: OPPORTUNITY_ID_PATTERN },
     { key: "registration_id", label: "Partner registration", kind: "text", pattern: { source: "RG-\\d{4,}", says: "a registration ID, such as RG-0001" } },
-    { key: "renter_lead_id", label: "Renter lead", kind: "text", pattern: RENTER_LEAD_ID_PATTERN },
+    { key: "renter_lead_id", label: "Guest lead", kind: "text", pattern: RENTER_LEAD_ID_PATTERN },
     { key: "services", label: "Services", kind: "multiselect", options: SERVICES },
     { key: "properties", label: "Properties", kind: "text", required: true, wide: true, pattern: PROPERTIES_PATTERN },
     { key: "fee_pct", label: "Fee %", kind: "number" },
@@ -1234,7 +1234,7 @@ export function opportunityRowProblem(
 }
 
 /** What a Deal needs by its kind: a management deal comes from an Opportunity, a renter let
- * from a renter lead with its dates and rent. */
+ * from a guest lead with its dates and rent. */
 export function dealProblem(values: Record<string, string | undefined>): string | null {
   const value = (key: string) => (values[key] ?? "").trim();
   if (value("kind") === "management" && !value("opportunity_id")) {
@@ -1363,7 +1363,7 @@ function notText(raw: unknown): string {
  * A number written with thousands separators, 16,000 or 16 000, is written as 16000.
  *
  * `adding` is for a new row: every required field must then be given, and a new owner or
- * renter lead starts at `new` unless a stage is given, as one added through the agent API
+ * guest lead starts at `new` unless a stage is given, as one added through the agent API
  * does. Without it an empty lead with no stage could be added (stress test, 06/12/2026).
  */
 export function cleanChanges(

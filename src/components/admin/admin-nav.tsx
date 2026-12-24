@@ -25,7 +25,7 @@ import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@
  *
  * **Two panels, and a page belongs to one of them.** Paul, 16/12/2026: the Lead CRM and the
  * Guest Service panel are separate, so each has the row to itself. The CRM opens with Today, then
- * goes in the order a lead moves (renter, owner, the houses we can offer, signed clients), then the
+ * goes in the order a lead moves (guest, owner, the houses we can offer, signed clients), then the
  * follow-ups the agent has drafted. Guest Service is everything about a stay that is booked. The
  * address decides the panel, so no URL changed and a link lands in the right one.
  *
@@ -101,13 +101,13 @@ const CRM: Panel = {
     },
     {
       href: ADMIN_ROOT,
-      label: "Renter leads",
+      label: "Guest leads",
       match: (path) => path === ADMIN_ROOT || path.startsWith(`${ADMIN_ROOT}/leads`),
     },
     { href: ADMIN_OWNERS, label: "Owner leads", match: startsWith(ADMIN_OWNERS) },
     { href: ADMIN_CONTACTS, label: "Contacts", match: startsWith(ADMIN_CONTACTS) },
     { href: ADMIN_PROPERTIES, label: "Property pool", match: startsWith(ADMIN_PROPERTIES) },
-    { href: ADMIN_CLIENTS, label: "Clients", match: startsWith(ADMIN_CLIENTS) },
+    { href: ADMIN_CLIENTS, label: "Owner clients", match: startsWith(ADMIN_CLIENTS) },
     {
       href: ADMIN_PARTNERS,
       label: "Partners",
@@ -116,7 +116,7 @@ const CRM: Panel = {
     },
     {
       href: ADMIN_DRAFTS,
-      label: "Follow-ups",
+      label: "Drafts to send",
       match: startsWith(ADMIN_DRAFTS),
       badge: (counts) => waitingBadge(counts.drafts, "drafts waiting"),
     },
@@ -157,7 +157,7 @@ const GUESTS: Panel = {
       match: startsWith(ADMIN_REVIEWS),
       badge: (counts) => waitingBadge(counts.reviews, "reviews to decide"),
     },
-    { href: ADMIN_CLEANING_TEAM, label: "Team and phones", match: startsWith(ADMIN_CLEANING_TEAM) },
+    { href: ADMIN_CLEANING_TEAM, label: "Cleaning team", match: startsWith(ADMIN_CLEANING_TEAM) },
   ],
 };
 

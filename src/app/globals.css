@@ -37,7 +37,7 @@
      was retired with the palette change of 07/12/2026. */
   --color-primary: #31210a; /* accent text and links: the text brown. Links are told apart by a teal underline, not by hue. */
   --color-sand: #fef76a; /* yellow, from the icon tiles: the one pop colour */
-  --color-sky: #69a2c8; /* renter lead, with dark brown text */
+  --color-sky: #69a2c8; /* guest lead, with dark brown text */
   --color-green: #51af7b; /* owner lead, with dark brown text */
   --color-teal: #00b4b1; /* inclusion ticks, positive verdict */
   --color-secondary: #fb5932; /* orange-red: exclusions, negative verdict. Functional only, no longer a brand colour */
@@ -346,7 +346,7 @@ button {
     background: linear-gradient(180deg, #fef762 0%, #f8fafa 100%);
   }
   /* The why-book row's wash: the same fall to near-white as .grad-sun, starting from a
-     pale tint of sky, the renter lead, so the row reads apart from the lemon stay cards above. */
+     pale tint of sky, the guest lead, so the row reads apart from the lemon stay cards above. */
   .grad-sky {
     background: linear-gradient(180deg, #d6e6f2 0%, #f8fafa 100%);
   }

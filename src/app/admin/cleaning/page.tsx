@@ -139,7 +139,7 @@ function dayRange(from: string, until: string): string {
 function lineWords(one: Cancelled, linked: boolean, today: string): string {
   if (one.toldAt) return `LINE sent ${stamp(one.toldAt)}`;
   if (one.date < today) return "Its date has passed, so no LINE message goes out";
-  if (!linked) return "Not told: no LINE linked. Link it under Team and phones";
+  if (!linked) return "Not told: no LINE linked. Link it under Cleaning team";
   if (one.tellError) return `LINE not sent: ${one.tellError}`;
   return "LINE goes out at the next 09.00 run";
 }

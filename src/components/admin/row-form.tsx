@@ -17,7 +17,7 @@ import { SAVED_PARAM, ADDED_PARAM, nothingChanged } from "@/lib/admin/saved";
 import type { StageGuideRow } from "@/lib/admin/stage-guide";
 
 /**
- * One form for every CRM row the admin edits: a renter lead, an owner lead, a pool
+ * One form for every CRM row the admin edits: a guest lead, an owner lead, a pool
  * property.
  *
  * Driven by the record's field spec rather than written out three times, so a column added
@@ -224,7 +224,7 @@ export function RowForm({
    * a function prop cannot cross that boundary; passing one renders a 500 rather than a
    * type error, which is how this was found. */
   newRowBase: string;
-  /** A box for the structured enquiry as JSON, shown only when adding a renter lead. */
+  /** A box for the structured enquiry as JSON, shown only when adding a guest lead. */
   inquiryBox?: boolean;
   /** The LINE or WhatsApp conversation this new row is made from, joined to it on save. */
   enquiry?: string;

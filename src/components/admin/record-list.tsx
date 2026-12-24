@@ -23,7 +23,7 @@ export function matchesFilters(spec: RecordSpec, row: Record<string, string>, ac
  * A list of CRM rows, driven by the record's `listColumns`.
  *
  * One component for owner leads and pool properties, because the two lists differ only in
- * which columns they show. The renter lead list is its own page: it carries shortlist
+ * which columns they show. The guest lead list is its own page: it carries shortlist
  * counts beside each lead, which come from a different file entirely.
  */
 export function RecordList({

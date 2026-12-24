@@ -1,5 +1,5 @@
 /**
- * The structured enquiry for a renter lead entered by hand in the admin.
+ * The structured enquiry for a guest lead entered by hand in the admin.
  *
  * The request form on the public site writes `inquiries/G-####.json` itself. A lead that
  * arrived by email, phone or a colleague's forward had no way to get one, so everything

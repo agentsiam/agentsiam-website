@@ -13,7 +13,7 @@ import type { PoolProperty } from "@/lib/admin/types";
 /**
  * The property pool: every row of property-pool.csv.
  *
- * These are properties AgentSiam does not manage, found while sourcing for renter leads and
+ * These are properties AgentSiam does not manage, found while sourcing for guest leads and
  * kept after a lead closes, so the next renter starts from what is already known.
  */
 
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 const ELIMINATED_PARAM = "eliminated";
 
 /** A house ruled out for good: its status starts with "eliminated". The row stays in the file,
- * because renter leads and shortlists point at it, but the list leaves it out unless asked. */
+ * because guest leads and shortlists point at it, but the list leaves it out unless asked. */
 function isEliminated(row: Record<string, string>): boolean {
   return (row.status ?? "").trim().toLowerCase().startsWith("eliminated");
 }
@@ -93,7 +93,7 @@ export default async function PropertiesPage({
       }
       pathFor={adminPropertyPath}
       active={active}
-      blurb="Kept after a lead closes, so the next renter lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."
+      blurb="Kept after a lead closes, so the next guest lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."
       optionLabel={(key, value) => (key === "area_key" ? (areaBySlug(value)?.name ?? value) : value)}
       cellFor={{
         // AgentSiam's name, and under it the owner's name for the house when that is a different

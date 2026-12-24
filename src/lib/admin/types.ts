@@ -98,7 +98,7 @@ export type Shortlist = {
 };
 
 /**
- * A renter lead, the columns of renter-leads.csv.
+ * A guest lead, the columns of renter-leads.csv.
  *
  * Editable in the admin since 12/11/2026. The file is still worked by hand and by Claude,
  * so a save writes only the cells the form changed and leaves the rest of the row as it
@@ -351,7 +351,7 @@ export function emptyCandidate(): Candidate {
 /** An owner lead's or opportunity's. `not_icp` covers every way a lead misses the ICP. */
 export const OWNER_LOST_REASONS = ["not_icp", "other_manager", "price", "no_reply", "other"] as const;
 
-/** A renter lead's. */
+/** A guest lead's. */
 export const RENTER_LOST_REASONS = ["budget", "booked_elsewhere", "no_match", "no_reply", "other"] as const;
 
 /** A partner prospect's, from the CRM README's "Why an agency said no". An agency brings deal
@@ -376,7 +376,7 @@ export const OWNER_STAGES = [
   "nurture",
 ] as const;
 
-/** A renter lead's stages: the owner pipeline's, then `booked`, the renter lead's own close.
+/** A guest lead's stages: the owner pipeline's, then `booked`, the guest lead's own close.
  * Once a stay is booked Beds24 holds it and the lead needs nothing more, which is why the
  * work queue counts it closed beside `won` and `lost`. */
 export const RENTER_STAGES = [...OWNER_STAGES, "booked"] as const;
@@ -585,7 +585,7 @@ export function appendHistory(history: string, entry: string): string {
  * The property pool, property-pool.csv.
  * ------------------------------------------------------------------------------------- */
 
-/** A property AgentSiam does not manage, found while sourcing for a renter lead, kept after
+/** A property AgentSiam does not manage, found while sourcing for a guest lead, kept after
  * the lead closes so the next renter starts from what is already known. Exactly the
  * columns of property-pool.csv. */
 export type PoolProperty = {

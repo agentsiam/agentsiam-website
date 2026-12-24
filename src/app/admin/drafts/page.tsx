@@ -10,7 +10,7 @@ import {
 } from "@/lib/whatsapp-store";
 
 /**
- * Follow-ups the sales-support agent has drafted for owner and renter leads, for a colleague
+ * Follow-ups the sales-support agent has drafted for owner and guest leads, for a colleague
  * signed in to the admin to send or discard. Nothing the agent writes reaches anyone until it is sent from
  * here, by whoever is signed in.
  *
@@ -94,10 +94,10 @@ export default async function DraftsAdminPage() {
         className="text-xl font-semibold text-text"
         style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
       >
-        Follow-ups to approve
+        Drafts to send
       </h1>
       <p className="mt-2 text-sm text-muted">
-        Drafted by the sales-support agent for owner and renter leads. Nothing here has been sent.
+        Drafted by the sales-support agent for owner and guest leads. Nothing here has been sent.
         Send goes from the AgentSiam account, under your name in the record.
       </p>
 

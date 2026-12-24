@@ -27,7 +27,7 @@ import { KIND_WORD, rankEntries, type SearchEntry } from "@/lib/admin/search";
  * Find anything in the admin from anywhere in it: Cmd+K or Ctrl+K, or "/" when you are not
  * typing in a field, or the Find button in the header.
  *
- * Type part of a name or an ID and the matching records come up, renter leads, owner leads,
+ * Type part of a name or an ID and the matching records come up, guest leads, owner leads,
  * pool houses, clients, partners and registrations together; the admin's own pages and "add"
  * forms come up the same way. Up and down move, Enter opens, Escape closes. With nothing
  * typed, it lists the pages.
@@ -43,23 +43,23 @@ const page = (label: string, href: string, sub = ""): SearchEntry => ({ kind: "a
 const PAGES: SearchEntry[] = [
   page("Today", ADMIN_TODAY, "Everything due, in the order to work it"),
   page("Enquiries to sort", ADMIN_ENQUIRIES, "Who wrote on LINE or WhatsApp and is not in the CRM"),
-  page("Renter leads", ADMIN_ROOT),
+  page("Guest leads", ADMIN_ROOT),
   page("Owner leads", ADMIN_OWNERS),
   page("Owner pipeline board", ADMIN_OWNER_BOARD, "Owner leads in columns, one per stage"),
   page("Property pool", ADMIN_PROPERTIES),
-  page("Clients", ADMIN_CLIENTS),
+  page("Owner clients", ADMIN_CLIENTS),
   page("Partners", ADMIN_PARTNERS),
   page("Partner registrations", ADMIN_REGISTRATIONS),
-  page("Follow-ups", ADMIN_DRAFTS),
+  page("Drafts to send", ADMIN_DRAFTS, "Follow-ups the sales agent drafted"),
   page("Automatic emails", ADMIN_EMAILS, "How each one looks, a test send, and what did not go"),
   page("Guest reviews", ADMIN_REVIEWS),
   page("Cleaning", ADMIN_CLEANING),
   page("Airport transfers", ADMIN_CLEANING_TRANSFERS, "Flight, car and driver for each pickup and drop-off"),
   page("Bookings", ADMIN_BOOKINGS, "One page per stay: extras, cleans, transfers and issues"),
   page("Issues", ADMIN_ISSUES, "What went wrong, who is fixing it and what it cost"),
-  page("Team and phones", ADMIN_CLEANING_TEAM, "PINs, phones and links for the cleaning team"),
+  page("Cleaning team", ADMIN_CLEANING_TEAM, "PINs, phones and links for the cleaning team"),
   page("Blocked operators", ADMIN_BLOCKED),
-  page("Add a renter lead", `${ADMIN_ROOT}/leads/${NEW_RECORD}`),
+  page("Add a guest lead", `${ADMIN_ROOT}/leads/${NEW_RECORD}`),
   page("Add an owner lead", `${ADMIN_OWNERS}/${NEW_RECORD}`),
   page("Add a pool property", `${ADMIN_PROPERTIES}/${NEW_RECORD}`),
   page("Add a partner", `${ADMIN_PARTNERS}/${NEW_RECORD}`),

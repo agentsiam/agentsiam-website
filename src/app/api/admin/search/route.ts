@@ -49,7 +49,7 @@ export async function GET() {
   };
 
   const [renters, owners, contacts, pool, clients, partners, registrations] = await Promise.all([
-    soft("renter leads", readLeads),
+    soft("guest leads", readLeads),
     soft("owner leads", readOwnerLeads),
     soft("contacts", readContactsIfAny),
     soft("property pool", readProperties),

@@ -372,7 +372,7 @@ The pipeline, so nobody has to think about image formats:
 
 ## The CRM admin
 
-A private area at `/admin` where Paul and Nils work the CRM: renter leads and their
+A private area at `/admin` where Paul and Nils work the CRM: guest leads and their
 shortlists, the owner pipeline, the property pool and the client registry. Nothing in it is
 public, indexed or in the sitemap.
 
@@ -381,12 +381,12 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 
 | Screen | Is | Where it lives in `agentsiam-consulting` |
 |---|---|---|
-| Today | Every next step that is due, across renter leads, owner leads and partners, and what is waiting on a person | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
-| Renter leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
+| Today | Every next step that is due, across guest leads, owner leads and partners, and what is waiting on a person | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
+| Guest leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
 | Owner leads | The acquisition pipeline, with dated history, as a list or as a board with a column per stage | `01-crm/leads.csv` |
 | Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
-| Availability, on a pool house's page | When the owner said the house is booked or free, kept on the house for every renter after; marked on the renter lead's pool picker and on each house offered | `01-crm/property-availability.csv` |
-| Clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
+| Availability, on a pool house's page | When the owner said the house is booked or free, kept on the house for every renter after; marked on the guest lead's pool picker and on each house offered | `01-crm/property-availability.csv` |
+| Owner clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
 | Partners | Agents and agencies in the Partner Referral Programme, and each property they registered, with its pre-check | `01-crm/partners.csv`, `01-crm/partner-registrations.csv` |
 | Blocked operators | Who AgentSiam will not source through | `01-crm/blocked-operators.json` |
 | Guest reviews | Review links for direct bookings, and the reviews guests send back to be published or declined | `as-operations/guest-reviews/guest-reviews.json` |
@@ -418,7 +418,7 @@ an email address, phone number or LINE ID in the new row is already on another o
 **Every save is held to what the files can use.** A value that is not text or a number is refused
 rather than written as `[object Object]`. A line takes up to 2,000 characters and a block up to
 10,000. Nightly from and Monthly, shortest let take digits only, and a number written with thousands separators is saved without them. A new record needs
-every required field, and a new owner or renter lead starts at `new`. The checks are
+every required field, and a new owner or guest lead starts at `new`. The checks are
 `cleanChanges` in `src/lib/admin/records.ts`, which the admin and the agent API share.
 
 **A save is checked against what the page opened with.** `POST /api/admin/rows` takes an
@@ -505,10 +505,10 @@ npm run test:crm-store
 **A pool property holds no contact details of its own.** They live on the person linked to it,
 and `personOfProperty` in `src/lib/admin/property-person.ts` reads them, in this order: the
 owner lead's Contact, the owner lead's own cells, the row's `owner_contact_id`, the partner's
-Contact, the partner's own cells, or nobody. The property page, the renter lead page, the
+Contact, the partner's own cells, or nobody. The property page, the guest lead page, the
 candidate form and the agent API (`person` on one property read by id) all show that answer,
 with a link to edit it on the person; the property form has no contact field and no contact
-date. The renter lead page writes its owner messages for the owner lead's main channel, or the
+date. The guest lead page writes its owner messages for the owner lead's main channel, or the
 person's channels when it has none. A shortlist save writes no contact back to the pool row,
 and Add from pool copies none onto the candidate. Accepting the terms writes today's date to
 `last_contact_date` on the owner lead or partner. The blocked check reads every handle of
@@ -604,7 +604,7 @@ Added 06/12/2026, after a look at what HubSpot and Salesforce give a salesperson
 admin did not. Every one of these is a reading of the files above or a save through the same
 route and the same rules as the forms; none of them keeps anything of its own.
 
-**Today, at `/admin/today`, is where a day starts.** Every next step across renter leads, owner
+**Today, at `/admin/today`, is where a day starts.** Every next step across guest leads, owner
 leads and partners in one list. First the new leads nobody has answered: every open lead at
 `new`, whatever its date, oldest arrival first, each saying when it arrived, until its stage
 moves on. Then what was missed in the last seven days, most recent first; then the stale, over
@@ -635,13 +635,13 @@ the rest one tap away.
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
-renter lead's page is laid out as an owner lead's is: main channel, where to reach them, when
+guest lead's page is laid out as an owner lead's is: main channel, where to reach them, when
 the enquiry came in and the houses offered in one row under the name, then the gaps, then the
 row as a form in its sections, Next step (with Main channel), Contact, What they need and
 Source, saved together under the same stage rule. Its old edit address forwards to it (Paul,
 07/12/2026). A lead's Next step, owner or renter, holds the "Add to history" box, so what
 happened and what happens next are one save, and the last three history lines follow it, after
-an owner lead's contact. A renter lead's page
+an owner lead's contact. A guest lead's page
 lists the houses offered to the renter, its shortlist: a pool house is added from a list,
 a house found elsewhere through the form, and either way its pool row records the lead in
 `offered_to`. Each pool house carries its owner messages, ask if it is free, the terms and
@@ -657,7 +657,7 @@ started shows the admin's not-found page, with the queue strip to go on or stop.
 conversations the LINE and WhatsApp webhooks already store (`src/lib/admin/enquiries.ts`, the rules
 in `src/lib/admin/enquiry-match.ts`, tested by `npm run test:crm-enquiries`):
 
-- **Enquiries to sort**, at `/admin/enquiries`: who wrote and is in no renter lead, owner lead,
+- **Enquiries to sort**, at `/admin/enquiries`: who wrote and is in no guest lead, owner lead,
   partner or cleaner's link. A person opens an add form with the name and channel filled in, joins
   the conversation to a record, or sets it aside as a guest, supplier or other. Nothing becomes a
   lead by itself. A supplier stays set aside; a guest or other comes back if they write more than
@@ -675,7 +675,7 @@ Today says so in place of the lists.
 An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
 
 **The tabs carry counts.** Today shows the new leads and what is overdue or due today, red while
-anything is new or overdue; Partners, Follow-ups and Guest reviews show what waits for a decision. Read after the
+anything is new or overdue; Partners, Drafts to send and Guest reviews show what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
 once after a change saved in place: a quick reschedule, a board move, or a draft or review
 decided. While a lead file cannot be read, Today shows no number rather than one that leaves
@@ -688,7 +688,7 @@ criteria, read from the stage table in the CRM README at request time rather tha
 so the two cannot drift. Picking lost or nurture says at once what the save will need.
 
 **Find anything with Cmd+K, Ctrl+K or `/`**, or the Find button in the header. A name, part of
-one, or an ID finds renter leads, owner leads, pool houses, clients, partners and
+one, or an ID finds guest leads, owner leads, pool houses, clients, partners and
 registrations, Thai names included, and the admin's own pages and "add" forms. The index is
 IDs, names and one line each from `/api/admin/search`; no contact detail goes to the browser.
 An ID typed without its hyphen, `L0003`, finds `L-0003`. While Find is open, Tab stays in its
@@ -738,7 +738,7 @@ not there shows the admin's own not-found page.
 
 **Lost reasons are a fixed list**, the CRM README's "Lost reasons": `OWNER_LOST_REASONS` and
 `RENTER_LOST_REASONS` in `src/lib/admin/types.ts`, picked as checkboxes on the lead form, the
-renter lead's next step and the owner board. A save refuses anything else. A reason written
+guest lead's next step and the owner board. A save refuses anything else. A reason written
 before the list existed is shown as it is and kept until someone picks a code, which replaces it.
 
 **Left for a decision rather than built**: a number of days after which a quiet lead counts as
@@ -931,7 +931,7 @@ the admin without touching a deployment.
 
 ### Agents reach leads through their own key
 
-`/api/agent/leads` is how a Buzz agent reads, adds and changes renter leads, owner leads and
+`/api/agent/leads` is how a Buzz agent reads, adds and changes guest leads, owner leads and
 property pool rows, and nothing else: no admin page, no client, no pool photo, no review, no
 cleaning job. It sits
 outside `/admin` and the proxy, and checks a bearer key from `AGENT_TOKENS`, one JSON object of
@@ -951,7 +951,7 @@ The field rules are the admin's, from `src/lib/admin/records.ts`. Three are stri
 person is looking at a screen: a column the record does not write is refused by name rather than
 dropped; a new lead whose name, ignoring case and punctuation, is already in the table is refused
 with the existing ids until `notADuplicate` says otherwise; and `dryRun` validates a write and
-answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a renter
+answers with what it would do, writing nothing. `inquiry` and `inquiryChanges` carry a guest
 lead's structured enquiry and refuse a contact handle exactly as the add form does.
 `historyEntry` is a lead's dated history line, owner or renter, on a new lead its first, and is
 kept to one line. `id` is text. The enquiry may be an object
@@ -1026,11 +1026,11 @@ quota, which every push counts against.
 
 **A follow is where a person's LINE user ID comes from.** LINE gives the ID only once the person
 adds the account, and the notification email for that follow carries it. It goes on their owner or
-renter lead, never on a pool row: an owner is followed up as their owner lead, and each house they
+guest lead, never on a pool row: an owner is followed up as their owner lead, and each house they
 own is a pool row pointing at it.
 
 **Each lead keeps one email address and one LINE ID in fields of their own**, `email` and
-`line_id`, on owner and renter leads alike. A second address or ID goes in Contact on an owner
+`line_id`, on owner and guest leads alike. A second address or ID goes in Contact on an owner
 lead. The owner form fills both and puts a phone number in Contact; a returning owner is found by
 any of the three, an empty Email or LINE ID on their row is filled in, and one that differs is
 named in the history line. The renter request form fills both, and its phone and WhatsApp
@@ -1071,8 +1071,8 @@ documentation, which is not reachable from the sandbox, and were not checked aga
 
 ## Follow-ups the sales agent drafts
 
-The sales-support agent writes follow-ups to owner and renter leads and sends none of them. Paul
-or Nils sends each one from `/admin/drafts`, the Follow-ups tab, on a phone as easily as at a desk,
+The sales-support agent writes follow-ups to owner and guest leads and sends none of them. Paul
+or Nils sends each one from `/admin/drafts`, the Drafts to send tab, on a phone as easily as at a desk,
 and the record says who sent it because it reads the sign-in rather than a typed name.
 
 **Only the names in `DRAFT_APPROVERS` send or discard.** Every colleague in `ADMIN_PEOPLE` can sign
@@ -1087,7 +1087,7 @@ replies to guests do not pass through here. `src/lib/drafts.ts` holds the rules.
 | `POST /api/drafts` | Stores a draft and emails the team a link to it | The agent's connector, with `WA_BRIDGE_SECRET` |
 | `GET /api/drafts` | Lists drafts, so the agent sees which were sent, changed or discarded, and names any entry it could not read in `unreadable` | The same |
 | `DELETE /api/drafts?id=` | Withdraws a draft nobody has sent | The same |
-| `POST /api/admin/drafts` | Sends or discards a draft | The Follow-ups screen, behind an admin session |
+| `POST /api/admin/drafts` | Sends or discards a draft | The Drafts to send screen, behind an admin session |
 
 **Each draft is shown under the last six messages of its conversation**, because a follow-up is
 right or wrong against what the person last said. The message box is editable: what is in it when
@@ -1104,7 +1104,7 @@ has no such key, so a WhatsApp draft is marked "outcome unknown" before Meta is 
 that way unless Meta answers; the site never sends an unknown draft again. Check WhatsApp itself.
 A draft cannot be discarded while it is being sent: the discard is refused with 409, try again in
 a moment, because the message may already have gone. An entry the store holds but cannot read is
-named on the Follow-ups screen, and the rest are still listed.
+named on the Drafts to send screen, and the rest are still listed.
 
 **Three variables for WhatsApp sending**, server-side, from the WhatsApp app at Meta:
 `WA_ACCESS_TOKEN`, `WA_PHONE_NUMBER_ID` and `WA_GRAPH_VERSION`. The version falls back to `v23.0`,
@@ -1961,7 +1961,7 @@ flow, end to end, with nothing live anywhere near it.
   redeploy are under "Setting it up on Vercel", because a Vercel variable binds when a
   deployment is created.
 - **The site delivers nothing to a property owner by itself (22/11/2026).** Stage 1 of owner
-  delivery is a person sending by hand: the "Ask pool owners" panel on each renter lead in the
+  delivery is a person sending by hand: the "Ask pool owners" panel on each guest lead in the
   admin matches the pool, writes the owner message in Thai or English, and records `asked_on`
   and `g2_terms_agreed`; the renter's details are offered only after the owner accepts the terms
   and the renter consented. Design: `as-work/2026-11-22-owner-delivery/` in the consulting repo.
@@ -1983,7 +1983,7 @@ flow, end to end, with nothing live anywhere near it.
   worse the day an inquiry is forwarded to an owner's phone on a metered channel. The normal
   answer is a one-time code to the renter's email or phone before anything is forwarded, and
   nothing like it exists here.
-- ~~**Two renter leads carrying the same person and the same dates make two records.**~~
+- ~~**Two guest leads carrying the same person and the same dates make two records.**~~
   Resolved 22/11/2026: a request sharing an email address, phone or WhatsApp number, or LINE ID
   with a request from the last 90 days is flagged "Repeat of G-####" in its `requirements` cell,
   its inquiry record and the email, and is still recorded. Matching uses keyed fingerprints
@@ -2041,12 +2041,12 @@ flow, end to end, with nothing live anywhere near it.
   - The cleaning store's lock waits five seconds at most, so many writers to one record over a
     slow store are told to try again. Seen in the harness, not measured in production.
 - ~~**The lead list reads every shortlist file on every page load.**~~ Resolved 13/12/2026, at
-  14 renter leads and 4 shortlist files: it asked GitHub for one shortlist per lead in view,
+  14 guest leads and 4 shortlist files: it asked GitHub for one shortlist per lead in view,
   most answered 404. `readShortlists` in `src/lib/admin/store.ts` now lists the folder
   once and reads only the files that exist. Nothing is cached.
 - ~~**`renter-leads.csv` has no `notes` and no `history` column.**~~ Resolved: it has carried
   `history` since 07/12/2026 and the admin reads and adds to it, and the CRM README asks a
-  renter lead for no `notes`, the requirement living in `requirements`. **The consent answer
+  guest lead for no `notes`, the requirement living in `requirements`. **The consent answer
   still rides in `requirements`**, as the clause "Consent to pass this to a property owner or
   their co-host: yes" or "no", and as a field in `inquiries/G-####.json`. A column of its own is
   a header change to `renter-leads.csv` in the document store.

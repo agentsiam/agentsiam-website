@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 
 const SET_ASIDE = { guest: "guest", supplier: "supplier", other: "not a lead" } as const;
 
-/** The renter lead whose website form gave this WhatsApp number. The number is not in the CRM,
+/** The guest lead whose website form gave this WhatsApp number. The number is not in the CRM,
  * so its fingerprint is compared, and a person confirms it. A failed read only loses the hint. */
 async function suggestions(entries: Entry[]): Promise<Map<string, string>> {
   const found = new Map<string, string>();

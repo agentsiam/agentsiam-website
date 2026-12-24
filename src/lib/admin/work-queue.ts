@@ -68,7 +68,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
   };
 
   const [renters, owners, partners] = await Promise.all([
-    soft("Renter leads", readLeads),
+    soft("Guest leads", readLeads),
     soft("Owner leads", readOwnerLeads),
     soft("Partners", readPartners),
   ]);
