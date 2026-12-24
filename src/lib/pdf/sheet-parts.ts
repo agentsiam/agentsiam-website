@@ -55,6 +55,8 @@ export const LAYOUTS: Record<string, Tile[][]> = {
   "2,3": [["P", "P"], ["L", "L", "P"]],
   "1,4": [["P", "P"], ["P", "L", "P"]],
   "0,5": [["P", "P"], ["P", "P", "P"]],
+  "1,5": [["L"], ["P", "P", "P", "P", "P"]],
+  "0,7": [["P", "P", "P"], ["P", "P", "P", "P"]],
 };
 
 /** Every word the CRM's `features` can hold, with its icon and label. The list itself is

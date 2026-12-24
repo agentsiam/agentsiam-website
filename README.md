@@ -981,7 +981,8 @@ facts, every field the PDF is made of, each empty one marked while it is needed
 
 **A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its
 wording file (`property-pool-sheets/src/<p-id>.json` in the document store) and its photos, and
-prints them with a headless Chrome (`@sparticuz/chromium`, `src/lib/pdf/`). Nothing is kept, so a
+prints them with a headless Chrome (`@sparticuz/chromium`, `src/lib/pdf/`). It shows every usable
+photo on as many pages as they fill, leaving out only repeats and those tagged `exclude`. Nothing is kept, so a
 change in the CRM is in the next opening. Its price is the page's, from `allInPrice` in
 `public-facts.ts`, shown when the owner agreed the terms or the house has a page. Each property has two
 links, one with the price and one without, and neither gives the other away. The property page in the

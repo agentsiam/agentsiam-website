@@ -58,7 +58,7 @@ export type StatusLine = {
 export type PropertyStatus = { title: string; lines: StatusLine[]; text: string };
 
 /** A hero of three and the smallest gallery of portrait photos, four: the fewest the PDF is built
- * with. Which rooms they show never holds it. */
+ * with. It shows every usable one there is, and which rooms they show never holds it. */
 const PDF_PHOTOS = 7;
 
 const cell = (row: object, key: string) => String((row as Record<string, unknown>)[key] ?? "").trim();

@@ -15,6 +15,8 @@ import { choosePhotos, type LoadPhoto } from "./sheet-photos";
 
 /** Sharper than the largest box on an A4 page needs, and small enough to send on WhatsApp. */
 const LONGEST = 1400;
+/** Photos read and scaled at once, so a house with fifty does not fill the function's memory. */
+const AT_ONCE = 8;
 
 async function toSheetPhoto(bytes: Buffer, caption: string): Promise<SheetPhoto> {
   const { data, info } = await sharp(bytes)
@@ -67,7 +69,7 @@ export async function buildPropertyPdf(
   });
   if (missing.length > 0 || problems.length > 0) return { missing: [...missing, ...problems] };
 
-  const load: LoadPhoto = async ({ from, name, caption }) => {
+  const read: LoadPhoto = async ({ from, name, caption }) => {
     if (from === "crm" && isHeic(name)) return null;
     try {
       const bytes = from === "crm" ? await readPoolPhoto(id, name) : await site(name);
@@ -75,6 +77,19 @@ export async function buildPropertyPdf(
     } catch (error) {
       console.error(`property-pdf: ${id}/${name} could not be used.`, error);
       return null;
+    }
+  };
+  let free = AT_ONCE;
+  const waiting: (() => void)[] = [];
+  const load: LoadPhoto = async (source) => {
+    if (free > 0) free -= 1;
+    else await new Promise<void>((go) => waiting.push(go));
+    try {
+      return await read(source);
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else free += 1;
     }
   };
   const [photos, fonts] = await Promise.all([

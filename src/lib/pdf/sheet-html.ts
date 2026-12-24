@@ -3,14 +3,16 @@ import type { Sheet } from "./sheet";
 import { ICONS, LAYOUTS, WORDMARK_PATH, type Tile } from "./sheet-parts";
 
 /**
- * A property's PDF as one HTML document, two A4 pages, or three with a full gallery page.
+ * A property's PDF as one HTML document: the first A4 page, a closing page with photos, and as many
+ * full gallery pages between them as its photos fill.
  *
  * Self-contained: the photos and fonts arrive as data URIs, so the browser that prints it needs no
  * network. Pure, so the tests load it alone.
  */
 
 export type SheetPhoto = { uri: string; width: number; height: number; caption: string };
-export type SheetPhotos = { hero: SheetPhoto[]; gallery: SheetPhoto[]; full: SheetPhoto[] };
+/** `full` is one list of photos for each full gallery page; `gallery` is the closing page's. */
+export type SheetPhotos = { hero: SheetPhoto[]; gallery: SheetPhoto[]; full: SheetPhoto[][] };
 export type SheetFont = { family: string; weight: string; uri: string };
 
 const INK = "#14141C";
@@ -53,21 +55,6 @@ function bandHeight(band: Tile[]): number {
   const ratios = band.reduce((sum, tile) => sum + RATIO[tile], 0);
   const stacked = band.filter((tile) => tile === "LL").length * (-2 / 3) * GAP;
   return (WIDTH - GAP * (band.length - 1) - stacked) / ratios;
-}
-
-/** The largest layout these photos can fill, mixed before all portrait; null when there are too few. */
-export function pickLayout(landscape: number, portrait: number): [number, number] | null {
-  if (`${landscape},${portrait}` in LAYOUTS) return [landscape, portrait];
-  const fits = Object.keys(LAYOUTS)
-    .map((key) => key.split(",").map(Number) as [number, number])
-    .filter(([l, p]) => l <= landscape && p <= portrait);
-  const rank = ([l, p]: [number, number]) => [l > 0 ? 1 : 0, l + p, Math.min(l, p)];
-  return (
-    fits.sort((a, b) => {
-      const [x, y] = [rank(a), rank(b)];
-      return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
-    })[0] ?? null
-  );
 }
 
 /** Every band of two to four photos, with at most one stacked pair. */
@@ -125,12 +112,66 @@ export function justify(landscape: number, portrait: number, height: number): Ti
   return out.map((band, index) => (index % 2 ? [...band].reverse() : band));
 }
 
+/** The rows a page of these photos is drawn in, or null when they do not fill it. */
+function rowsFor(landscape: number, portrait: number, height: number): Tile[][] | null {
+  return (height === GALLERY_HEIGHT && LAYOUTS[`${landscape},${portrait}`]) || justify(landscape, portrait, height);
+}
+
+type Count = [landscape: number, portrait: number];
+
+/** The photos a page is best with, so each is large enough to judge a home by. */
+const ON_FULL = 8;
+const ON_LAST = 6;
+
+const counted = new Map<number, Count[]>();
+/** Every mix of photos that fills a page of this height. */
+function pageCounts(height: number, least: number, most: number): Count[] {
+  const known = counted.get(height);
+  if (known) return known;
+  const counts: Count[] = [];
+  for (let l = 0; l <= most; l += 1) {
+    for (let p = 0; l + p <= most; p += 1) if (l + p >= least && rowsFor(l, p, height)) counts.push([l, p]);
+  }
+  counted.set(height, counts);
+  return counts;
+}
+
+/** How many photos of each shape go on each page so that all of them are shown, or as many as the
+ * pages can hold: the full pages first, then the closing one. Null when there are too few. */
+export function planPages(landscape: number, portrait: number): { full: Count[]; last: Count } | null {
+  const fullCounts = pageCounts(FULL_HEIGHT, 4, 12);
+  // The best way to fill whole pages with exactly l and p photos, worked up from none.
+  const best = new Map<string, { cost: number; full: Count[] }>([["0,0", { cost: 0, full: [] }]]);
+  for (let l = 0; l <= landscape; l += 1) {
+    for (let p = 0; p <= portrait; p += 1) {
+      for (const [addL, addP] of fullCounts) {
+        const before = best.get(`${l - addL},${p - addP}`);
+        if (!before) continue;
+        const cost = before.cost + 1 + (addL + addP - ON_FULL) ** 2;
+        if (cost < (best.get(`${l},${p}`)?.cost ?? Infinity)) best.set(`${l},${p}`, { cost, full: [...before.full, [addL, addP]] });
+      }
+    }
+  }
+  let found: { left: number; cost: number; full: Count[]; last: Count } | null = null;
+  for (const last of pageCounts(GALLERY_HEIGHT, 3, 12)) {
+    for (const [key, { cost: before, full }] of best) {
+      const [l, p] = key.split(",").map(Number);
+      const [leftL, leftP] = [landscape - l - last[0], portrait - p - last[1]];
+      if (leftL < 0 || leftP < 0) continue;
+      const left = leftL + leftP;
+      const cost = before + (last[0] + last[1] - ON_LAST) ** 2;
+      if (!found || left < found.left || (left === found.left && cost < found.cost)) found = { left, cost, full, last };
+    }
+  }
+  // The strongest photos come first, so the page with the fewest and largest does too.
+  return found && { full: [...found.full].sort((a, b) => a[0] + a[1] - b[0] - b[1]), last: found.last };
+}
+
 function mosaic(photos: SheetPhoto[], height: number): string | null {
   const wide = photos.filter(isLandscape);
   const tall = photos.filter((photo) => !isLandscape(photo));
-  const key = height === GALLERY_HEIGHT ? pickLayout(wide.length, tall.length) : ([wide.length, tall.length] as [number, number]);
-  const bands = key && (height === GALLERY_HEIGHT ? LAYOUTS[key.join()] : justify(key[0], key[1], height));
-  if (!key || !bands) return null;
+  const bands = rowsFor(wide.length, tall.length, height);
+  if (!bands) return null;
 
   // The strongest photos, first in the list, take the largest boxes of their shape.
   const areas: { L: number[]; P: number[] } = { L: [], P: [] };
@@ -149,8 +190,8 @@ function mosaic(photos: SheetPhoto[], height: number): string | null {
     [...boxes.keys()].sort((a, b) => boxes[b] - boxes[a]).forEach((box, index) => (out[box] = list[index]));
     return out;
   };
-  const nextWide = placed(wide.slice(0, key[0]), areas.L);
-  const nextTall = placed(tall.slice(0, key[1]), areas.P);
+  const nextWide = placed(wide, areas.L);
+  const nextTall = placed(tall, areas.P);
 
   const scale = (height - GAP * (bands.length - 1)) / bands.reduce((sum, band) => sum + bandHeight(band), 0);
   const box = (photo: SheetPhoto, style: string) => {
@@ -180,8 +221,9 @@ function mosaic(photos: SheetPhoto[], height: number): string | null {
 export function sheetHtml(sheet: Sheet, photos: SheetPhotos, fonts: SheetFont[], day: string): string | null {
   const gallery = mosaic(photos.gallery, GALLERY_HEIGHT);
   if (!gallery || photos.hero.length !== 3) return null;
-  const full = photos.full.length > 0 ? mosaic(photos.full, FULL_HEIGHT) : null;
-  const pages = full ? 3 : 2;
+  const full = photos.full.map((page) => mosaic(page, FULL_HEIGHT));
+  if (full.includes(null)) return null;
+  const pages = full.length + 2;
 
   const css = [
     ...fonts.map(
@@ -274,9 +316,12 @@ ${price}
 
   const head = (page: number) =>
     `<div style="display:flex;justify-content:space-between;align-items:center;height:40px">${wordmark(14, INK)}<div style="display:flex;gap:14px;${MONO};color:${MUTED}"><span>${esc(sheet.shortTitle)}</span><span style="color:${INK}">${page} / ${pages}</span></div></div>`;
-  const galleryPage = full
-    ? `<section class="page" style="padding:36px 40px 40px;display:flex;flex-direction:column">${head(2)}<div style="margin-top:20px;height:${FULL_HEIGHT}px;display:flex;flex-direction:column;gap:${GAP}px">${full}</div></section>`
-    : "";
+  const galleryPages = full
+    .map(
+      (rows, index) =>
+        `<section class="page" style="padding:36px 40px 40px;display:flex;flex-direction:column">${head(index + 2)}<div style="margin-top:20px;height:${FULL_HEIGHT}px;display:flex;flex-direction:column;gap:${GAP}px">${rows}</div></section>`,
+    )
+    .join("");
   const steps = [
     "Send us your dates and who is coming.",
     "We check the dates with the owner and reply with a price.",
@@ -298,5 +343,5 @@ ${head(pages)}
 </div>
 </section>`;
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(sheet.title)}</title><style>${css}</style></head><body>${first}${galleryPage}${last}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(sheet.title)}</title><style>${css}</style></head><body>${first}${galleryPages}${last}</body></html>`;
 }

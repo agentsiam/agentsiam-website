@@ -10,7 +10,7 @@ const built = compile("property-pdf", [
   "src/lib/admin/property-features.ts", "src/lib/admin/types.ts",
 ]);
 const { sheetOf, bedWords, priceGap, sheetFileName } = built.load("lib/pdf/sheet.js");
-const { sheetHtml, justify, pickLayout } = built.load("lib/pdf/sheet-html.js");
+const { sheetHtml, justify, planPages } = built.load("lib/pdf/sheet-html.js");
 const { choosePhotos, captionOf } = built.load("lib/pdf/sheet-photos.js");
 const { FEATURE_TILES, LAYOUTS } = built.load("lib/pdf/sheet-parts.js");
 const { pdfPath, rowOfToken } = built.load("lib/pdf/link.js");
@@ -56,6 +56,12 @@ const photo = (shape, caption = "") => ({ uri: `data:${caption || shape}`, width
   const words = { hero: names(3).map((name) => `x/P-0001/${name}`), gallery: names(9).slice(3).map((name) => `x/P-0001/${name}`) };
   const kept = await choosePhotos(words, crm(names(9)), [], load);
   check("the chosen photos are kept in order", kept.hero[0].uri === "crm:a0.jpg" && kept.gallery.length === 6);
+  const flat = (one) => [...one.hero, ...one.full.flat(), ...one.gallery].map((each) => each.uri);
+  const more = await choosePhotos(words, crm(names(19), Object.fromEntries(names(19).map((name, index) => [name, { space: "living", room: name, ...(index === 12 ? { same_as: "a0.jpg" } : {}), ...(index === 13 ? { exclude: "a person" } : {}) }]))), [], load);
+  check("every other usable photo follows the chosen ones, once", more.hero[0].uri === "crm:a0.jpg" && flat(more).length === 17 && new Set(flat(more)).size === 17);
+  check("a repeat and an excluded photo stay out", !flat(more).includes("crm:a12.jpg") && !flat(more).includes("crm:a13.jpg"));
+  const cropped = await choosePhotos({ ...words, hero: ["a0-landscape.jpg", "a1.jpg", "a2.jpg"] }, crm(["a0-landscape.jpg", ...names(10)], Object.fromEntries(names(10).map((name) => [name, { space: "living", room: name }]))), [], load);
+  check("a photo and its reframed copy are not both shown", flat(cropped).includes("crm:a0-landscape.jpg") && !flat(cropped).includes("crm:a0.jpg") && flat(cropped).length === 10);
   const again = await choosePhotos(words, crm(names(12, "b")), [], load);
   check("a choice naming a deleted photo is made again", again.hero.every((one) => one.uri.startsWith("crm:b")));
   const tags = Object.fromEntries(names(9).map((name, index) => [name, { space: index === 5 ? "private-pool" : "utility", room: name, quality: 4 }]));
@@ -75,9 +81,13 @@ console.log("\nthe page");
   const html = (l, p, full = []) => sheetHtml(say().sheet, { hero: shapes(3, 0), gallery: shapes(l, p), full }, [], "24/12/2026");
   const images = (text) => text.match(/<img /g).length;
   check("every layout shows every photo", Object.keys(LAYOUTS).every((key) => images(html(...key.split(",").map(Number))) === 3 + key.split(",").map(Number).reduce((a, b) => a + b)));
-  check("a full page is added when chosen", images(html(4, 2, shapes(8, 4))) === 21 && html(4, 2, shapes(8, 4)).includes("3 / 3"));
+  check("a full page is added when chosen", images(html(4, 2, [shapes(8, 4), shapes(4, 4)])) === 29 && html(4, 2, [shapes(8, 4), shapes(4, 4)]).includes("4 / 4"));
   check("a full page can be laid out", justify(8, 4, 987).flat().length >= 8);
-  check("the largest mixed layout that fits is taken", pickLayout(9, 5).join() === "8,4" && pickLayout(1, 1) === null);
+  const placed = (l, p) => { const plan = planPages(l, p); return plan ? [...plan.full, plan.last].flat().reduce((a, b) => a + b) : 0; };
+  const short = [];
+  for (let l = 0; l <= 30; l += 1) for (let p = 0; p <= 30; p += 1) if (l + p >= 4 && placed(l, p) < l + p) short.push(`${l},${p}`);
+  check(`every mix of four photos or more is shown whole ${short.join(" ")}`, short.length === 0);
+  check("two photos are too few", planPages(1, 1) === null);
   check("the day is printed, and wording is escaped", html(4, 2).includes("As of 24/12/2026") && !sheetHtml(say({}, { title: "<b>" }).sheet, { hero: shapes(3, 0), gallery: shapes(4, 2), full: [] }, [], "").includes("<h1 style=\"\"><b>"));
 }
 

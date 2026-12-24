@@ -5,7 +5,8 @@ import { PDF_TOKEN, rowOfToken } from "@/lib/pdf/link";
 import { buildPropertyPdf } from "@/lib/pdf/property-pdf";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+/** A home with fifty photos takes the longest. */
+export const maxDuration = 120;
 
 /** Never kept by a browser or a cache, so every opening is the CRM as it stands, and never in a
  * search result: the link is for the person it was sent to. */
