@@ -123,7 +123,7 @@ export default async function HowItWorksPage({
     { title: t.c2Why3Title, body: t.c2Why3Body, art: vpLegal },
   ];
 
-  // Generated frames, numbered in tab order: a house nobody has listed yet, an owner still
+  // Generated frames, numbered in tab order: a couple deciding whether to list, an owner still
   // answering messages at night, and two women talking a change over at the kitchen table.
   const routes = [
     { icon: "search", when: t.c2Route1When, take: t.c2Route1Take, why: t.c2Route1Why, photo: pickPhoto("routes", "route-1") },
