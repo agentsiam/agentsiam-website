@@ -1846,7 +1846,7 @@ export const en = {
   metaBtgeDesc: "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests. Let by the month. Enquire for dates.",
   btgeNotTransport: "It is a village south of Chiang Mai, not the city: a car or scooter is the practical way to get around.",
   btgeFaqParkingA: "There is parking on the property. Tell us how many cars you will bring and we will confirm the spaces when you enquire.",
-  btgeFaqExactA: "The bedrooms, the number of guests and the size of the compound are the owner's own figures, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
+  btgeFaqExactA: "The bedrooms, beds, bathrooms, number of guests and size of the compound come from the owner's own description, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
   // The stay request is three screens: the stay, the house, how we reach you. Contact comes last because it is the largest ask.
   srStepOf: "Step {n} of 3",
