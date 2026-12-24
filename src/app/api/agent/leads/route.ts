@@ -56,6 +56,9 @@ import { personOfProperty, removedColumnRefusal, type People } from "@/lib/admin
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
+import { pdfPath } from "@/lib/pdf/link";
+import { photoSet } from "@/lib/photos";
+import { SITE_URL } from "@/lib/site";
 import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
 
 export const runtime = "nodejs";
@@ -104,7 +107,8 @@ export const dynamic = "force-dynamic";
  * refusal lists what is `missing`. A change that would take one of those away is refused too; a
  * row already short of one can still be changed. One property read by id, and every add or
  * change, dry run included, answers `propertyStatus`: the four outputs, each with what is
- * missing, and `text`, the status as it is posted.
+ * missing, and `text`, the status as it is posted. `pdfUrl` beside it is the PDF's permanent
+ * link, there when nothing it needs is missing.
  *
  * A property holds no contact details of its own (Paul, 23/12/2026). One property read by id
  * answers `person`, read only: the owner lead's Contact, the owner lead, the row's own
@@ -210,18 +214,22 @@ function withoutNotYetLive(kind: Kind, row: Record<string, string>): Record<stri
 async function statusOf(
   row: Record<string, string>,
   people?: People,
-): Promise<{ propertyStatus?: PropertyStatus; propertyStatusProblem?: string }> {
+): Promise<{ propertyStatus?: PropertyStatus; pdfUrl?: string; propertyStatusProblem?: string }> {
   try {
     const property = row as unknown as PoolProperty;
     const id = property.property_id ?? "";
-    const listed = Boolean(id && siteHouseOfPoolRow(id));
+    const house = id ? siteHouseOfPoolRow(id) : undefined;
+    const listed = Boolean(house);
     const [everyone, evidence, priceBook] = await Promise.all([
       people ?? readPeople(),
       id ? readPropertyEvidence(id) : NO_EVIDENCE,
       listed ? readPriceBook() : null,
     ]);
     const page = listed ? listingState(property, priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null) : null;
-    return { propertyStatus: propertyStatus(property, everyone, evidence, listed, page) };
+    const sitePhotos = house ? photoSet(house.photoSet).length : 0;
+    const status = propertyStatus(property, everyone, { ...evidence, sitePhotos }, listed, page);
+    const pdf = id && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0) ? pdfPath(property) : null;
+    return { propertyStatus: status, ...(pdf ? { pdfUrl: `${SITE_URL}${pdf}` } : {}) };
   } catch (error) {
     return { propertyStatusProblem: error instanceof Error ? error.message : "Its status could not be worked out." };
   }

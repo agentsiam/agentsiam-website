@@ -76,6 +76,7 @@ import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./
 import { describeRowChange } from "./change-words";
 import type { People } from "./property-person";
 import { NO_EVIDENCE, type PhotoTag, type PropertyEvidence } from "./property-status";
+import type { SheetWords } from "@/lib/pdf/sheet";
 import {
   CLIENT,
   CONTACT,
@@ -1482,23 +1483,24 @@ const POOL_SHEETS = `${CRM}/property-pool-sheets`;
 export async function readPropertyEvidence(propertyId: string): Promise<PropertyEvidence> {
   if (!PROPERTY_ID.test(propertyId)) return NO_EVIDENCE;
   const folder = `${POOL_PHOTOS}/${propertyId}`;
-  const specFile = `${POOL_SHEETS}/src/${propertyId.toLowerCase()}.json`;
-  const [names, ownerReplies, sheets, tagFile, spec] = await Promise.all([
+  const [names, ownerReplies, tagFile] = await Promise.all([
     listStored(folder),
     listStored(`${folder}/${OWNER_REPLIES}`),
-    listStored(POOL_SHEETS),
     readStored(`${folder}/photos.json`),
-    readStored(specFile),
   ]);
-  const prefix = `${propertyId.toLowerCase()}-`;
-  const builtFrom = spec ? parseJsonObject(specFile, spec.text).built_from : null;
   return {
-    sheetFacts: builtFrom && typeof builtFrom === "object" ? (builtFrom as Record<string, string>) : null,
     photos: names.filter((name) => PHOTO_NAME.test(name)).sort(),
     ownerReplies: ownerReplies.filter((name) => PHOTO_NAME.test(name)).sort(),
-    sheets: sheets.filter((name) => name.toLowerCase().startsWith(prefix) && /\.pdf$/i.test(name)),
     tags: tagFile ? (parseJsonObject(`${folder}/photos.json`, tagFile.text) as Record<string, PhotoTag>) : null,
   };
+}
+
+/** The wording of a property's PDF, or an empty one: a property with no file still gets a PDF. */
+export async function readSheetWords(propertyId: string): Promise<SheetWords> {
+  if (!PROPERTY_ID.test(propertyId)) return {};
+  const file = `${POOL_SHEETS}/src/${propertyId.toLowerCase()}.json`;
+  const stored = await readStored(file);
+  return stored ? (parseJsonObject(file, stored.text) as SheetWords) : {};
 }
 
 /** The image format the bytes themselves say, or null. The name a file arrives under is not

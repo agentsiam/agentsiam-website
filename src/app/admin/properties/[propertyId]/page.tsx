@@ -30,6 +30,10 @@ import { entriesOf, isReadable, type AvailabilityEntry } from "@/lib/admin/avail
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
+import { PdfLink } from "@/components/admin/pdf-link";
+import { pdfPath } from "@/lib/pdf/link";
+import { photoSet } from "@/lib/photos";
+import { SITE_URL } from "@/lib/site";
 
 /** One pool property. `offered_to` is shown and not edited: it is written when the property
  * is put to a guest lead, on the shortlist rather than here. */
@@ -107,7 +111,7 @@ export default async function PropertyPage({
       : propertyStatus(
           values,
           { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
-          evidence,
+          { ...evidence, sitePhotos: siteHouse ? photoSet(siteHouse.photoSet).length : 0 },
           Boolean(siteHouse),
           siteHouse
             ? listingState(values, priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null)
@@ -188,6 +192,15 @@ export default async function PropertyPage({
             </a>
           ) : null}
         </div>
+      ) : null}
+
+      {!isNew ? (
+        <PdfLink
+          path={pdfPath(values)}
+          site={SITE_URL}
+          missing={status?.lines.find((line) => line.output === "pdf")?.missing ?? []}
+          toCheck={status?.lines.find((line) => line.output === "pdf")?.toCheck ?? []}
+        />
       ) : null}
 
       {!isNew ? <PropertyStatusPanel status={status} /> : null}

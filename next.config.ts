@@ -42,6 +42,14 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/**": ["./src/photos/**/*", "./.git/**/*"],
   },
+  // The property PDF is printed by a Chrome that ships as files the tracer cannot see, and set in
+  // the site's own fonts. Only that one route carries them.
+  outputFileTracingIncludes: {
+    "/pdf/*/*": [
+      "./node_modules/@sparticuz/chromium/bin/**/*",
+      "./src/fonts/{poppins-latin-600,poppins-latin-700,ibm-plex-sans-latin,ibm-plex-mono-latin,unbounded-latin}.woff2",
+    ],
+  },
   async headers() {
     return [
       { source: "/admin", headers: NEVER_FRAMED },

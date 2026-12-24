@@ -12,7 +12,8 @@ import type { Contact, OwnerLead, PoolProperty } from "./types";
  * for the first two, and product-system.md's "Minimums" for the PDF and the listing. Worked out
  * on every read and never written, as a lead's gaps are in readiness.ts.
  *
- * A PDF and a page take their facts from the row, so each also says when it no longer matches it.
+ * The PDF is built from the row each time it is opened (src/lib/pdf), so it is done as soon as
+ * nothing is missing. A page takes its facts from the row too, and says when it does not match.
  *
  * Some of a bar is not in any field, such as whether a screenshot really says yes. Those are
  * answered as `toCheck`, so nothing here calls a property ready on a fact nobody has looked at.
@@ -28,16 +29,20 @@ export type PropertyEvidence = {
   tags: Record<string, PhotoTag> | null;
   /** Screenshots in its owner-replies/ folder. */
   ownerReplies: string[];
-  /** Its finished PDFs in property-pool-sheets/. */
-  sheets: string[];
-  /** The cells its PDF was built from, as build_presentation.py stamps them in the PDF's spec, or
-   * null for a PDF built before it did. */
-  sheetFacts: Record<string, string> | null;
+  /** How many photos its agentsiam.com page has. The PDF can use them, so they count for it. */
+  sitePhotos?: number;
 };
 
-export type PhotoTag = { space?: string; exclude?: string; same_as?: string };
+export type PhotoTag = {
+  space?: string;
+  room?: string;
+  label?: string;
+  quality?: number;
+  exclude?: string;
+  same_as?: string;
+};
 
-export const NO_EVIDENCE: PropertyEvidence = { photos: [], tags: null, ownerReplies: [], sheets: [], sheetFacts: null };
+export const NO_EVIDENCE: PropertyEvidence = { photos: [], tags: null, ownerReplies: [] };
 
 export type StatusLine = {
   output: "owner" | "property" | "pdf" | "listing";
@@ -139,16 +144,19 @@ function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: st
   const short = (count: number) => `${PDF_PHOTOS} usable photos, ${count} so far`;
   const untagged = photos.filter((name) => !tags?.[name]);
   const usable = photos.filter((name) => tags?.[name] && !tags[name].exclude && !tags[name].same_as);
-  const possible = usable.length + untagged.length;
+  const possible = Math.max(usable.length + untagged.length, evidence.sitePhotos ?? 0);
   const missing = possible < PDF_PHOTOS ? [short(possible)] : [];
-  if (untagged.length === 0) return { missing, toCheck: [] };
+  // Photos nobody has tagged are used only when the tagged ones and the page's are too few.
+  const enough = usable.length >= PDF_PHOTOS || (evidence.sitePhotos ?? 0) >= PDF_PHOTOS;
+  if (untagged.length === 0 || enough) return { missing, toCheck: [] };
   return {
     missing,
     toCheck: [`${untagged.length} ${untagged.length === 1 ? "photo" : "photos"} still to tag`],
   };
 }
 
-function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
+/** What the PDF is short of. The PDF itself asks this before it is built. */
+export function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
   const photo = photoGaps(evidence);
   const things = splitList(cell(row, "features"), ",").length;
   return {
@@ -167,39 +175,6 @@ function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missing: stri
       ...photo.missing,
     ],
     toCheck: photo.toCheck,
-  };
-}
-
-/** The row's cells a PDF prints, in plain words. The names are the spec's `built_from` keys. */
-const PDF_CELLS: Record<string, string> = {
-  property_type: "property type",
-  max_guests: "most guests",
-  bedrooms: "bedrooms",
-  bed_setup: "beds",
-  bathrooms: "bathrooms",
-  pool: "pool",
-  features: "what it has",
-  landmarks: "landmarks",
-};
-
-/** The PDF once there is one: done while it still says what the row says. */
-function builtPdf(row: PoolProperty, evidence: PropertyEvidence): StatusLine {
-  const from = evidence.sheetFacts;
-  const base = { output: "pdf" as const, label: "PDF" };
-  if (!from) {
-    const check = "it was built before its facts were recorded, so compare it with this record";
-    return { ...base, state: "done", missing: [], toCheck: [check], says: `done. To check: ${check}` };
-  }
-  const changed = Object.keys(PDF_CELLS)
-    .filter((key) => (from[key] ?? "").trim() !== cell(row, key))
-    .map((key) => PDF_CELLS[key]);
-  if (changed.length === 0) return { ...base, state: "done", missing: [], toCheck: [], says: "done" };
-  return {
-    ...base,
-    state: "missing",
-    missing: [`a rebuild, since these changed: ${changed.join(", ")}`],
-    toCheck: [],
-    says: `out of date, rebuild it. Changed since: ${changed.join(", ")}`,
   };
 }
 
@@ -293,7 +268,7 @@ export function propertyStatus(
   const lines = [
     line("owner", lead || !partnerId ? "Owner lead" : "Partner", { missing: person, done: person.length === 0 }),
     property,
-    evidence.sheets.length > 0 ? builtPdf(row, evidence) : line("pdf", "PDF", pdf),
+    line("pdf", "PDF", pdf, { ready: "ready to open", missing: "missing" }),
     page ? livePage(page) : line("listing", "Listing", listing),
   ];
   const id = cell(row, "property_id");
