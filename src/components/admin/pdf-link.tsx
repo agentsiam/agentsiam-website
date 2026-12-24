@@ -58,7 +58,7 @@ export function PdfLink({
       <p className="mt-2 text-muted" aria-live="polite">
         {copied === "no"
           ? `The link could not be copied. It is ${site}${path}`
-          : "Built from this record each time it is opened. Send the link rather than a saved copy, so it stays up to date."}
+          : "Built from this record each time it is opened, which takes a few seconds. Send the link rather than a saved copy, so it stays up to date."}
       </p>
       {toCheck.length > 0 ? <p className="mt-1 text-muted">Look at it before sending: {toCheck.join("; ")}.</p> : null}
     </div>
