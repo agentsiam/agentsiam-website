@@ -49,6 +49,7 @@ import {
 } from "./types";
 import { AREAS } from "@/lib/areas";
 import { isRealDay } from "./dates";
+import { LANDMARKS_PATTERN, PROPERTY_FEATURES } from "./property-features";
 
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
 const AREA_KEYS = AREAS.map((area) => area.slug);
@@ -500,9 +501,9 @@ export const PROPERTY: RecordSpec = {
     },
     {
       title: "The house",
-      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "pool", "walkable", "short_stay_licence"],
+      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "size_sqm", "pool", "features", "check_in", "check_out", "walkable", "short_stay_licence"],
     },
-    { title: "Location", keys: ["area", "area_key", "map_link", "public_point"] },
+    { title: "Location", keys: ["area", "area_key", "map_link", "public_point", "landmarks"] },
     {
       title: "Rates",
       hint: "The first two as advertised, conditions and all. The rest bare numbers, because the pool is ranked by them.",
@@ -592,6 +593,42 @@ export const PROPERTY: RecordSpec = {
       },
     },
     {
+      key: "landmarks",
+      label: "Landmarks",
+      kind: "text",
+      wide: true,
+      hint: "Measured from the public point: name | drive | 7 min | 2.4 km | 26/11/2026, then a semicolon before the next",
+      pattern: {
+        source: LANDMARKS_PATTERN,
+        says: "Each is name | walk or drive | minutes | distance | date, such as Wua Lai Walking Street | drive | 7 min | 2.4 km | 26/11/2026, with a semicolon between two.",
+      },
+    },
+    {
+      key: "features",
+      label: "What it has",
+      kind: "text",
+      wide: true,
+      hint: `Only what the owner or a photo shows, comma-separated, from: ${Object.keys(PROPERTY_FEATURES).join(", ")}`,
+      pattern: {
+        source: `(?:${Object.keys(PROPERTY_FEATURES).join("|")})(?:, ?(?:${Object.keys(PROPERTY_FEATURES).join("|")}))*`,
+        says: `It is words from this list, with commas between: ${Object.keys(PROPERTY_FEATURES).join(", ")}.`,
+      },
+    },
+    {
+      key: "size_sqm",
+      label: "Size, m²",
+      kind: "number",
+      hint: "The living area, a bare number",
+      pattern: { source: "[1-9]\\d{0,3}", says: "It is the living area in square metres, in digits only, such as 45." },
+    },
+    ...(["check_in", "check_out"] as const).map((key) => ({
+      key,
+      label: key === "check_in" ? "Check-in" : "Check-out",
+      kind: "text" as const,
+      hint: "As the owner gives it, such as 14:00",
+      pattern: { source: "(?:[01]\\d|2[0-3]):[0-5]\\d", says: "It is a time such as 14:00." },
+    })),
+    {
       key: "max_guests",
       label: "Most guests",
       kind: "number",
@@ -622,7 +659,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is the number of bathrooms, such as 2 or 2.5. Anything more goes in Notes.",
       },
     },
-    { key: "bed_setup", label: "Bed set-up", kind: "text", hint: "Plain words: king, two singles" },
+    { key: "bed_setup", label: "Bed set-up", kind: "text", hint: "A number before each kind: 1 king, 2 queen, 1 sofa bed. Remarks in brackets" },
     { key: "pool", label: "Pool", kind: "select", options: POOL_KINDS },
     { key: "walkable", label: "Walkable", kind: "select", options: WALKABLE },
     { key: "short_stay_licence", label: "Short-stay licence", kind: "select", options: LICENCES },

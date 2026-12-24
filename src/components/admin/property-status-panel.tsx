@@ -8,9 +8,9 @@ const WASH: Record<StatusLine["state"], string> = {
 
 const WORD: Record<StatusLine["state"], string> = { done: "Done", ready: "Ready", missing: "Missing" };
 
-/** Nothing missing but something still to look at is not yet ready. */
+/** Nothing missing but something still to look at is neither ready nor done. */
 function badge(line: StatusLine): { word: string; wash: string } {
-  if (line.state === "ready" && line.toCheck.length > 0) return { word: "To check", wash: WASH.missing };
+  if (line.state !== "missing" && line.toCheck.length > 0) return { word: "To check", wash: WASH.missing };
   return { word: WORD[line.state], wash: WASH[line.state] };
 }
 
@@ -29,7 +29,7 @@ export function PropertyStatusPanel({ status }: { status: PropertyStatus | null 
                 </span>
                 <span className="font-semibold text-text">{line.label}</span>
               </span>
-              {line.state === "done" ? null : (
+              {line.says === "done" ? null : (
                 <span className="text-muted">{line.says.charAt(0).toUpperCase() + line.says.slice(1)}</span>
               )}
             </li>

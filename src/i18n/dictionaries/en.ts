@@ -849,7 +849,6 @@ export const en = {
   beds: "Beds",
   factKitchen: "Kitchen",
   factRooftop: "Rooftop",
-  twoKingBeds: "2 king",
   ruleNoPets: "Pets not allowed",
   ruleLimitedMobility: "Not suitable for individuals with limited mobility",
   ruleWheelchair: "Wheelchair inaccessible",
@@ -1094,7 +1093,6 @@ export const en = {
   factLivingArea: "Living area",
   factLand: "Land",
   factParking: "Parking",
-  maeRimLivingAreaValue: "120 m²",
   maeRimLandValue: "1,412 m²",
   maeRimParkingValue: "2–3 cars",
   maeRimEnquireTitle: "Booking by enquiry",
@@ -1451,8 +1449,6 @@ export const en = {
 
   // -- Pool villas: bed configuration and the Before you book answers ------
   // Bed configurations for the villas. Estimates, recorded as ESTIMATE in each unit's property profile: the photographs show king beds and the count follows the bedrooms. villaFaqExactA is what tells a reader which numbers on the page are of that kind.
-  threeKingBeds: "3 king",
-  fourKingBeds: "4 king",
   // Parking is an estimate off the flyer's gated frontage, so the answer says the number is confirmed rather than stating it flat.
   villaFaqParkingA: "Gated parking on the property. The number of spaces differs by villa, and we confirm it for yours when you enquire.",
   // Deliberately not guessed. A pet rule is the owner's policy rather than a fact about the building, and inventing one is a claim about what somebody else permits.
@@ -1463,11 +1459,8 @@ export const en = {
 
   // -- Pool villas: bed configurations as the owner's own listings state them ----
   // Casa Sol H1 and Casa Jasmine H2 both state three 6-foot double beds. Not a guess: their Airbnb listings say it.
-  threeDoubleBeds: "3 double",
   // Horizon J1's listing gives a bed count and no configuration, so the strip gives the count and no configuration either.
-  threeBedsUnstated: "3 beds",
   // The Most M2 and Hillmont M1 state king or queen without saying which room is which.
-  fourKingOrQueenBeds: "4 king or queen",
 
   // -- Garden Villa --------------------------------------------------------
   gardenTagline: "Four bedrooms, a private garden and a large pool in Pa Daet, Chiang Mai",
@@ -1671,7 +1664,6 @@ export const en = {
   ckpvDesc2: "Four bathrooms inside and a fifth by the pool, one with a freestanding bathtub. A pool table, a table tennis table, a record player and a smart TV share the living space, the kitchen is fully equipped, and there is parking for four cars or more.",
   metaCkpvTitle: "Chang Khlan Pool Villa, Chang Khlan, Chiang Mai",
   metaCkpvDesc: "A five-bedroom private pool villa in Chang Khlan, Chiang Mai, for up to 12 guests, with a rooftop garden. Enquire for dates and a price.",
-  fiveKingTwoSingleBeds: "5 king, 2 single",
   ckpvFaqParkingA: "Parking on the property for four cars or more, with space for motorbikes.",
   ckpvFaqPetsA: "Pets are not allowed in this house.",
   ckpvFaqMinStayA: "The owner sets the minimum for your dates. Send them with your enquiry and we'll confirm it along with the price.",
@@ -1728,13 +1720,11 @@ export const en = {
   gpDesc2: "The bedroom has a king bed and its own bathroom. A large kitchen and dining room has space to work or sit, and both rooms are air-conditioned. Outside are a covered verandah over the garden, an outdoor cooking station with a sink, and a tiled area for eating and sitting. A washing machine is included, the bed sheets are changed weekly, and electricity and water are included. Let by the month only.",
   metaGpTitle: "Garden Pavilion, Don Kaeo, Mae Rim, Chiang Mai",
   metaGpDesc: "A one-bedroom wooden house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates.",
-  oneKingBed: "1 king",
   tghTagline: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim",
   tghDesc1: "Thai Garden House is a Thai-style house with one bedroom, in a private garden compound of about 1,600 m² in Don Kaeo, Mae Rim, north of Chiang Mai. It shares the compound and its pool with one other house, Garden Pavilion.",
   tghDesc2: "The bedroom has a queen bed, and there is also a sofa bed and a floor mattress. There is one bathroom, and electricity and water are included. Let by the month only.",
   metaTghTitle: "Thai Garden House, Don Kaeo, Mae Rim, Chiang Mai",
   metaTghDesc: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates and a price.",
-  oneQueenOneSofaBed: "1 queen, 1 sofa bed",
   donKaeoFaqPetsA: "Tell us in your enquiry if a pet is coming with you, and we will ask the owner before anything is agreed.",
   donKaeoFaqMinStayA: "One month. This house is let by the month only.",
   donKaeoFaqGuestsA: "2, the owner's own figure for this house.",
@@ -1744,7 +1734,6 @@ export const en = {
   acmTagline: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, gym and sauna in the building",
   acmDesc1: "A brand new one-bedroom condo of 32 m² in Arise Charoen Mueang, fully furnished with new furniture and appliances. The kitchen has an island and a range hood, and there is a washer and dryer in the unit.",
   acmDesc2: "The building has a saltwater pool, a sauna, a steam room, a gym and a library, and runs a free shuttle to Central Chiangmai, Makro and Big C. Central Festival, Bangkok Hospital and international schools are nearby. Let by the month only.",
-  acmSizeValue: "32 m²",
   acmPoolNote: "The pool is the building's, shared with other residents, and so are the sauna, steam room and gym.",
   acmFaqMinStayA: "One month. This condo is let by the month only, and a longer contract lowers the monthly rent.",
   acmFaqExactA: "The bedroom count and the size are the owner's own figures for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
@@ -1753,7 +1742,6 @@ export const en = {
   ckthTagline: "Three bedrooms for up to six in a village with 24-hour security in Chang Khlan, Chiang Mai, with a shared pool",
   ckthDesc1: "A whole townhouse in a village in Chang Khlan, south-east of the Old City moat, with security guards on duty around the clock. Downstairs are the living room, the dining area and an open kitchen with an electric stove and a microwave.",
   ckthDesc2: "The three bedrooms are upstairs: the master with a king bed, a sofa bed and a TV corner, and two rooms with queen beds. Two bathrooms, air conditioning, wifi, a washing machine and free parking; drinking water, tea and coffee are supplied, and on stays over seven days the house is cleaned and the linen changed once a week.",
-  ckthBeds: "1 king, 2 queen, 1 sofa bed",
   ckthFaqParkingA: "Free parking at the house.",
   ckthFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   ckthPoolNote: "The pool is the village's, shared with other residents rather than the house's own; children need an adult with them around it.",
@@ -1772,7 +1760,6 @@ export const en = {
   hdghDesc2: "There are two bedrooms, one with a king bed and one with a single bed, for up to 3 guests, and two bathrooms with showers. The house is furnished in teak and has internet installed. Let by the month only.",
   metaHdghTitle: "Hang Dong Garden House, Hang Dong, Chiang Mai",
   metaHdghDesc: "A two-bedroom house in a tree garden of about 3,000 m² with rice field views in Hang Dong, Chiang Mai. Let by the month only. Enquire for dates.",
-  oneKingOneSingleBed: "1 king, 1 single",
   hdghNoPool: "There is no pool; the space outside is the tree garden, looking over the rice fields.",
   hdghOffCentre: "The house is a little out of the centre, among rice fields and trees, so we recommend a car or scooter for getting around.",
   hdghPriceNote: "Electricity, water and internet are extra. The deposit is two months.",
@@ -1819,13 +1806,11 @@ export const en = {
   cncaDesc2: "There are two bedrooms, each with a queen bed, for up to 4 guests, and two bathrooms. The kitchen has a sink, a microwave and an electric stove, and there is a dining table and a washing machine. Let by the month, one month minimum.",
   metaCncaTitle: "Condo near Central Airport, Chiang Mai",
   metaCncaDesc: "A two-bedroom, two-bathroom condo of 60 m² with a mountain view, near Central Airport Plaza in Chiang Mai. Let by the month. Enquire for dates.",
-  cncaSizeValue: "60 m²",
   cncaNoPool: "There is no pool or gym; the building has no shared facilities.",
   cncaPriceNote: "Electricity, water and wifi are paid by the tenant.",
   cncaFaqPetsA: "Pets are not allowed in this condo.",
   cncaFaqExactA: "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   nearWatSriSuphan: "Wat Sri Suphan",
-  twoQueenBeds: "2 queen",
   cncaFaqGuestsA: "4, in two bedrooms with a queen bed each.",
   cncaFaqMinStayA: "One month. This condo is let by the month only.",
 
@@ -1835,7 +1820,6 @@ export const en = {
   sthDesc2: "There is one bedroom with its own half-bathroom, a separate spare room for a home office or a reading room, and a main bathroom with a rain shower. The kitchen has an electric oven, a glass-top stove and a range hood, and there is a washing machine and unlimited high-speed internet. The plot is fenced, with private parking and a small garden. Dogs and cats are welcome. Let by the month.",
   metaSthTitle: "Saraphi Tiny House I, Saraphi, Chiang Mai",
   metaSthDesc: "A newly built one-bedroom house of 45 m² with a spare room and a fenced garden in Saraphi, Chiang Mai. Pets welcome. Let by the month only. Enquire for dates.",
-  sthSizeValue: "45 m²",
   sthNoPool: "There is no pool.",
   sthNotTransport: "It is out of town and suits someone with their own transport: about 20 minutes' drive to Central Festival, and 25 to Nimman and the airport, by the owner's estimate.",
   sthFaqPetsA: "Yes. Dogs and cats are both welcome in this house. Tell us in your enquiry which animals are coming with you.",
@@ -1961,6 +1945,17 @@ export const en = {
   contactPickOwner: "I own a property",
   contactPickOwnerSub: "Management, a licence, or a study of whether it pays.",
   contactBookingNote: "Already have a booking with us?",
+
+  // -- Beds and size, worded from the CRM's own count ----------------------
+  bedKing: "{n} king",
+  bedQueen: "{n} queen",
+  bedDouble: "{n} double",
+  bedSingle: "{n} single",
+  bedSofa: "{n} sofa bed",
+  bedKingOrQueen: "{n} king or queen",
+  bedAny: "{n} beds",
+  bedsJoin: ", ",
+  sizeValue: "{n} m²",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

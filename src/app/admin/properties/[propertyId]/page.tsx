@@ -15,10 +15,13 @@ import {
   readOwnerLeads,
   readPartners,
   readProperty,
+  readPriceBook,
   readPropertyEvidence,
   storeProblem,
 } from "@/lib/admin/store";
 import { personOfProperty } from "@/lib/admin/property-person";
+import { listingState } from "@/lib/admin/listing-state";
+import { introductionFee } from "@/lib/admin/owner-delivery";
 import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
@@ -64,6 +67,7 @@ export default async function PropertyPage({
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const evidence = isNew ? null : await readPropertyEvidence(values.property_id).catch(() => null);
+  const priceBook = siteHouse ? await readPriceBook().catch(() => null) : null;
   const photos = (evidence ?? NO_EVIDENCE).photos;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
@@ -105,6 +109,9 @@ export default async function PropertyPage({
           { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
           evidence,
           Boolean(siteHouse),
+          siteHouse
+            ? listingState(values, priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null)
+            : null,
         );
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
