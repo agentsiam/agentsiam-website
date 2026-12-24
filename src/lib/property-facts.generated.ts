@@ -80,7 +80,11 @@ export const PROPERTY_FACTS = {
     "minStay": 30,
     "fromPrice": null,
     "features": [
-      "pool"
+      "pool",
+      "workspace",
+      "parking",
+      "tv",
+      "washer"
     ],
     "beds": [
       {
@@ -111,7 +115,8 @@ export const PROPERTY_FACTS = {
     "features": [
       "pool",
       "kitchen",
-      "washer"
+      "washer",
+      "wifi"
     ],
     "beds": [],
     "privatePool": false,
@@ -185,7 +190,8 @@ export const PROPERTY_FACTS = {
     "monthlyPrice": 25300,
     "features": [
       "kitchen",
-      "garden"
+      "garden",
+      "workspace"
     ],
     "beds": [
       {
@@ -214,7 +220,8 @@ export const PROPERTY_FACTS = {
     "fromPrice": 740,
     "monthlyPrice": 22000,
     "features": [
-      "washer"
+      "washer",
+      "tv"
     ],
     "beds": [
       {
@@ -295,7 +302,7 @@ export const PROPERTY_FACTS = {
     "lat": 18.6877,
     "lng": 98.9476,
     "bedrooms": 7,
-    "bathrooms": null,
+    "bathrooms": 7,
     "maxGuests": 15,
     "minStay": null,
     "fromPrice": 3260,
@@ -306,7 +313,12 @@ export const PROPERTY_FACTS = {
       "parking",
       "tv"
     ],
-    "beds": [],
+    "beds": [
+      {
+        "count": 7,
+        "kind": "any"
+      }
+    ],
     "privatePool": false,
     "sizeSqm": null,
     "nearby": [

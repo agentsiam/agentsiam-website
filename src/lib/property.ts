@@ -725,8 +725,8 @@ export const SARAPHI_TINY_HOUSE_II: Property = {
 
 /**
  * Four villas in one garden compound, let together and listed for enquiry only under S7 renter
- * introduction, renter-paid. Its facts come from its CRM row. Beds, bathrooms and the pool are
- * unanswered there, so nothing here mentions them: each appears once the row has it.
+ * introduction, renter-paid. Its facts come from its CRM row. The pool is unanswered there, so
+ * nothing here mentions it: it appears once the row has it.
  */
 export const BAN_TAWAI_GARDEN_ESTATE: Property = {
   ...PROPERTY_FACTS.bantawaigardenestate,

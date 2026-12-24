@@ -1609,7 +1609,7 @@ export const zh: Dictionary = {
   metaBtgeDesc: "清迈杭东 Ban Tawai 的四栋别墅，环绕同一座花园，整体出租，共七间卧室，最多可住 15 人。按月出租。欢迎咨询日期。",
   btgeNotTransport: "这里是清迈以南的村庄，不在市区内，出行以汽车或摩托车最为方便。",
   btgeFaqParkingA: "院内可以停车。咨询时请告诉我们有几辆车，我们会为您确认车位。",
-  btgeFaqExactA: "卧室数、入住人数和院落面积均为房东本人提供的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息，包括床和卫浴。",
+  btgeFaqExactA: "卧室、床和卫浴的数量、入住人数以及院落面积均来自房东本人的介绍，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息，包括床和卫浴。",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
   srStepOf: "第 {n} 步，共 3 步",
   srStepStay: "您的入住",
