@@ -393,7 +393,7 @@ export const zh: Dictionary = {
   metaAreaDesc: "{area}：{vibe}。了解这个区域，以及我们在当地管理的房源。",
   metaContactTitle: "联系我们",
   metaContactDesc:
-    "在清迈找住处，或在清迈拥有房产？告诉我们，由真人回复。",
+    "您是在清迈找住处，还是在清迈有房产？告诉我们您属于哪种情况，我们的工作人员会亲自回复您。",
   metaBusinessTitle: "企业服务",
   metaBusinessDesc: "为进入泰国市场的企业提供公司设立与合规、OEM与供应链、在LINE、TikTok、Shopee和Lazada启动电商业务及增长支持。",
   metaTermsTitle: "条款与条件",
@@ -1696,13 +1696,13 @@ export const zh: Dictionary = {
   reviewNeedConsent: "请勾选此项，以便我们发布您的评价。",
 
   // -- /contact, one question for both sides -------------------------------
-  contactAsk: "有什么可以帮您？",
-  contactAskSub: "请选择一项，我们只会询问答复所需的信息。",
+  contactAsk: "有什么可以帮您的吗？",
+  contactAskSub: "请先选一项，我们只会询问回复您所需的信息。",
   contactPickGuest: "我在找住处",
   contactPickGuestSub: "住几晚、一个月或更久。",
-  contactPickOwner: "我是房东",
-  contactPickOwnerSub: "托管、办理许可，或评估可行性与收益。",
-  contactBookingNote: "已经在我们这里预订了？",
+  contactPickOwner: "我是业主",
+  contactPickOwnerSub: "房屋托管、申请许可证，或评估出租是否划算。",
+  contactBookingNote: "您已经通过我们预订了住宿吗？",
 
   // -- Beds and size, worded from the CRM's own count ----------------------
   bedKing: "{n} 张特大床",
