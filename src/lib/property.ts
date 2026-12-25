@@ -131,10 +131,10 @@ export type Property = {
    */
   maxStay: number;
   /**
-   * Driving times from the door to named places, measured on a route rather than looked
+   * Walking or driving times to named places, measured on a route rather than looked
    * up. Absent where nothing is measured.
    */
-  nearby?: { labelKey: keyof Dictionary; driveMinutes: number; km: number }[];
+  nearby?: { labelKey: keyof Dictionary; mode: "walk" | "drive"; minutes: number; km: number }[];
   /** Tailwind background class for the tile fill. Solid brand colour, not a photo. */
   fill: string;
   /** Text colour that meets contrast on `fill`. */
@@ -725,8 +725,7 @@ export const SARAPHI_TINY_HOUSE_II: Property = {
 
 /**
  * Four villas in one garden compound, let together and listed for enquiry only under S7 renter
- * introduction, renter-paid. Its facts come from its CRM row. The pool is unanswered there, so
- * nothing here mentions it: it appears once the row has it.
+ * introduction, renter-paid. Its facts come from its CRM row.
  */
 export const BAN_TAWAI_GARDEN_ESTATE: Property = {
   ...PROPERTY_FACTS.bantawaigardenestate,
@@ -747,7 +746,7 @@ export const BAN_TAWAI_GARDEN_ESTATE: Property = {
     parkingA: "btgeFaqParkingA",
     petsA: "donKaeoFaqPetsA",
     exactA: "btgeFaqExactA",
-    poolNote: null,
+    poolNote: "btgePoolNote",
     addressA: "donKaeoFaqAddressA",
   },
   notLineKeys: ["btgeNotTransport"],

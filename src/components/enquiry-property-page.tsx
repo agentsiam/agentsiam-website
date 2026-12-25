@@ -248,7 +248,7 @@ export function EnquiryPropertyPage({
             <figcaption className="mt-2 text-[13px] text-muted">{t.areaMapNote}</figcaption>
           </figure>
 
-          {/* shape: fact-grid -- Getting around, by routed drive time. */}
+          {/* shape: fact-grid -- Getting around, by routed travel time. */}
           {nearby.length > 0 ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
@@ -258,10 +258,10 @@ export function EnquiryPropertyPage({
               <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
                 {nearby.map((place) => (
                   <li key={place.labelKey} className="flex items-center gap-3.5 py-3">
-                    <IconChip name="transfer" />
+                    <IconChip name={place.mode === "walk" ? "walk" : "transfer"} />
                     <span className="flex-1 text-[15px] text-body">{place.text}</span>
                     <span className="shrink-0 text-right text-[13px] text-muted">
-                      {t.minDrive.replace("{n}", String(place.driveMinutes))} ·{" "}
+                      {(place.mode === "walk" ? t.minWalk : t.minDrive).replace("{n}", String(place.minutes))} ·{" "}
                       {t.kmShort.replace("{n}", String(place.km))}
                     </span>
                   </li>

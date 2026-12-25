@@ -393,7 +393,7 @@ export const zh: Dictionary = {
   metaAreaDesc: "{area}：{vibe}。了解这个区域，以及我们在当地管理的房源。",
   metaContactTitle: "联系我们",
   metaContactDesc:
-    "在清迈找住处，或在清迈拥有房产？告诉我们，由真人回复。",
+    "您是在清迈找住处，还是在清迈有房产？告诉我们您属于哪种情况，我们的工作人员会亲自回复您。",
   metaBusinessTitle: "企业服务",
   metaBusinessDesc: "为进入泰国市场的企业提供公司设立与合规、OEM与供应链、在LINE、TikTok、Shopee和Lazada启动电商业务及增长支持。",
   metaTermsTitle: "条款与条件",
@@ -1228,7 +1228,7 @@ export const zh: Dictionary = {
   // -- K. Mike's pool villas: areas, features and per-villa copy -----------
   vibeChangKhian: "素贴山脚下的安静巷弄，开车不久即到尼曼",
   vibeChangPhueak: "古城以北，市场与大学街区",
-  vibePaDaet: "市中心以南，靠近清迈机场购物中心与环城路",
+  vibePaDaet: "位于市中心以南，靠近清迈中央机场购物中心和环城路",
   vibeCharoenMueang: "平河以东，Charoen Mueang 路和火车站一带",
   feature_tv: "电视",
   feature_bbq: "烧烤设备",
@@ -1268,8 +1268,9 @@ export const zh: Dictionary = {
   nearMaya: "Maya 购物中心",
   nearThaPhaeGate: "塔佩门与古城",
   nearCnxAirport: "清迈国际机场",
-  nearCentralAirport: "清迈机场中央购物中心",
-  villaGettingAroundBody: "以距住宅几分钟车程的一个公共地点为起点的驾车时间，按地图实际路线测得，而非估算。",
+  nearCentralAirport: "清迈中央机场购物中心",
+  nearCentralAirportPlaza: "清迈中央机场购物中心",
+  villaGettingAroundBody: "所列出行时间均以离房子几分钟路程的一处公共场所为起点，按地图上的具体路线测算，并非直接查到的现成数据。",
   villaPoolSupervision: "别墅设有私人泳池。儿童在泳池周边需有成人陪同，且并非每个房间都能看到泳池。",
 
   // -- Pool villas: bed configuration and the Before you book answers ------
@@ -1564,11 +1565,11 @@ export const zh: Dictionary = {
   psSegFamilyStay: "三到四个月，或一个学期",
 
   // -- Condo near Central Airport (P-0019), enquiry only --------------------
-  cncaTagline: "清迈 Central Airport Plaza 附近，60 平方米两卧室公寓，客厅可望山景",
-  cncaDesc1: "这套 60 平方米的两卧室公寓位于古城以南，步行约 18 分钟可到 Central Airport Plaza。客厅连着阳台，可眺望城市和远山。",
+  cncaTagline: "清迈中央机场购物中心附近的 60 平方米两居室公寓，从客厅就能看到山景",
+  cncaDesc1: "这套 60 平方米的两居室公寓位于古城以南，步行约 18 分钟就能到清迈中央机场购物中心。从客厅可以走到阳台上，越过市区望见远处的群山。",
   cncaDesc2: "共有两间卧室，每间配一张大床，最多可住 4 人；另有两间卫浴。厨房配有水槽、微波炉和电炉，另有餐桌和洗衣机。按月出租，最短一个月。",
-  metaCncaTitle: "Central Airport 附近公寓，清迈",
-  metaCncaDesc: "清迈 Central Airport Plaza 附近的两卧两卫公寓，60 平方米，可望山景。按月出租。欢迎咨询日期。",
+  metaCncaTitle: "清迈中央机场购物中心附近的公寓",
+  metaCncaDesc: "清迈中央机场购物中心附近的山景公寓，面积 60 平方米，两间卧室、两间卫生间，按月出租。您可以联系我们，查询想入住的日期是否有空房。",
   cncaNoPool: "没有泳池或健身房；这栋楼没有公共设施。",
   cncaPriceNote: "电费、水费和网费由租客支付。",
   cncaFaqPetsA: "这套公寓不允许携带宠物。",
@@ -1604,12 +1605,13 @@ export const zh: Dictionary = {
   nearKadFarangVillage: "Kad Farang Village 购物村",
   btgeTagline: "清迈杭东 Ban Tawai，四栋别墅环绕同一座花园，整体出租，共七间卧室，最多可住 15 人",
   btgeDesc1: "Ban Tawai Garden Estate 由四栋独立别墅组成，位于清迈市区以南杭东的木雕村 Ban Tawai，坐落在约 4,800 平方米的私家院落内。四栋别墅整体出租，花园小径穿行其间，两旁是棕榈和树木。",
-  btgeDesc2: "共有七间卧室，最多可住 15 人。主别墅为两层，有两间卧室；另外两栋单层别墅各有两间卧室。第四栋是公共空间，设有带电视的客厅、用餐区、设备齐全的西式厨房，另有一间卧室。每栋别墅都有自己的卫浴，两栋单层别墅的每间卧室都配有卫浴。花园里有户外座位，并提供停车位。按月出租。",
+  btgeDesc2: "共有七间卧室，最多可住 15 人。主别墅有两层，设有两间卧室。另有两栋单层别墅，各有两间卧室。第四栋别墅里有供大家共用的客厅、用餐区和设备齐全的西式厨房。客厅里有电视，这栋别墅里还有一间卧室。每栋别墅都有自己的卫生间，其中两栋单层别墅的每间卧室都带独立卫生间。院内有私人泳池和停车位，花园里也有露天座位。按月出租。",
   metaBtgeTitle: "Ban Tawai Garden Estate，清迈杭东",
-  metaBtgeDesc: "清迈杭东 Ban Tawai 的四栋别墅，环绕同一座花园，整体出租，共七间卧室，最多可住 15 人。按月出租。欢迎咨询日期。",
+  metaBtgeDesc: "清迈杭东 Ban Tawai 的四栋别墅围着同一座花园，按月整租。共七间卧室，最多可住 15 人，配有私人泳池。您可以联系我们查询可入住的日期。",
   btgeNotTransport: "这里是清迈以南的村庄，不在市区内，出行以汽车或摩托车最为方便。",
+  btgePoolNote: "院内设有私人泳池。儿童在泳池附近需有成人陪同。",
   btgeFaqParkingA: "院内可以停车。咨询时请告诉我们有几辆车，我们会为您确认车位。",
-  btgeFaqExactA: "卧室、床和卫浴的数量、入住人数以及院落面积均来自房东本人的介绍，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息，包括床和卫浴。",
+  btgeFaqExactA: "卧室、床和卫生间的数量、可入住人数以及整个院子的占地面积，都是房东提供的。本页所有信息均未经实地核实。您咨询后，我们会在双方达成任何约定前，向您书面确认全部信息，包括床和卫生间的具体情况。",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
   srStepOf: "第 {n} 步，共 3 步",
   srStepStay: "您的入住",
@@ -1694,13 +1696,13 @@ export const zh: Dictionary = {
   reviewNeedConsent: "请勾选此项，以便我们发布您的评价。",
 
   // -- /contact, one question for both sides -------------------------------
-  contactAsk: "有什么可以帮您？",
-  contactAskSub: "请选择一项，我们只会询问答复所需的信息。",
+  contactAsk: "有什么可以帮您的吗？",
+  contactAskSub: "请先选一项，我们只会询问回复您所需的信息。",
   contactPickGuest: "我在找住处",
   contactPickGuestSub: "住几晚、一个月或更久。",
-  contactPickOwner: "我是房东",
-  contactPickOwnerSub: "托管、办理许可，或评估可行性与收益。",
-  contactBookingNote: "已经在我们这里预订了？",
+  contactPickOwner: "我是业主",
+  contactPickOwnerSub: "房屋托管、申请许可证，或评估出租是否划算。",
+  contactBookingNote: "您已经通过我们预订了住宿吗？",
 
   // -- Beds and size, worded from the CRM's own count ----------------------
   bedKing: "{n} 张特大床",

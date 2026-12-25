@@ -60,6 +60,8 @@ console.log("\nwhat a row puts on a page");
   check("a floor mattress is not a bed", readBeds("1 queen bed, plus 1 floor mattress").beds.length === 1);
   check("the plain kind of a feature is not shown as the better one", JSON.stringify(read.facts.features) === '["pool","kitchen"]');
   check("a landmark with no translation stays off and is said", read.facts.nearby.length === 1 && read.notShown.some((one) => one.includes("A school")));
+  const near = facts({ landmarks: "Central Airport Plaza | walk | 18 min | 1.33 km | 11/12/2026" });
+  check("a walk to a named place is shown as a walk", JSON.stringify(near.facts.nearby) === '[{"labelKey":"nearCentralAirportPlaza","mode":"walk","minutes":18,"km":1.33}]' && near.notShown.length === 0);
   check("the renter's fee is inside the price", read.facts.monthlyPrice === 18400 && read.facts.fromPrice === 620);
   check("a row's own fee wins", facts({ monthly_short_let_thb: "20000", fee_pct_renter: "10" }).facts.monthlyPrice === 22000);
   check("an owner-paid house shows the owner's price", facts({ fee_paid_by: "owner", monthly_short_let_thb: "", nightly_from_thb: "14000" }).facts.fromPrice === 14000);

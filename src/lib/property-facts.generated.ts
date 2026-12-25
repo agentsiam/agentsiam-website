@@ -160,17 +160,20 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearWuaLai",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 2.4
       },
       {
         "labelKey": "nearNightBazaar",
-        "driveMinutes": 10,
+        "mode": "drive",
+        "minutes": 10,
         "km": 3.5
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 11,
+        "mode": "drive",
+        "minutes": 11,
         "km": 6.1
       }
     ],
@@ -234,13 +237,21 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearWatSriSuphan",
-        "driveMinutes": 4,
+        "mode": "drive",
+        "minutes": 4,
         "km": 2.3
       },
       {
         "labelKey": "nearWuaLai",
-        "driveMinutes": 4,
+        "mode": "drive",
+        "minutes": 4,
         "km": 2.7
+      },
+      {
+        "labelKey": "nearCentralAirportPlaza",
+        "mode": "walk",
+        "minutes": 18,
+        "km": 1.33
       }
     ],
     "checkIn": "",
@@ -324,22 +335,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearKadFarangVillage",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 4.9
       },
       {
         "labelKey": "nearCentralAirport",
-        "driveMinutes": 16,
+        "mode": "drive",
+        "minutes": 16,
         "km": 13.4
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 18,
+        "mode": "drive",
+        "minutes": 18,
         "km": 14.9
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 21,
+        "mode": "drive",
+        "minutes": 21,
         "km": 16.8
       }
     ],
@@ -400,22 +415,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearRajabhatMaeRim",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 4.1
       },
       {
         "labelKey": "nearTaweerotMarket",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 3.1
       },
       {
         "labelKey": "nearPremSchool",
-        "driveMinutes": 21,
+        "mode": "drive",
+        "minutes": 21,
         "km": 16.9
       },
       {
         "labelKey": "nearKadFarangMaeRim",
-        "driveMinutes": 26,
+        "mode": "drive",
+        "minutes": 26,
         "km": 20.9
       }
     ],
@@ -451,22 +470,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 4.9
       },
       {
         "labelKey": "nearMaya",
-        "driveMinutes": 6,
+        "mode": "drive",
+        "minutes": 6,
         "km": 4.3
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 11,
+        "mode": "drive",
+        "minutes": 11,
         "km": 7.3
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 17,
+        "mode": "drive",
+        "minutes": 17,
         "km": 11.4
       }
     ],
@@ -501,22 +524,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 4.9
       },
       {
         "labelKey": "nearMaya",
-        "driveMinutes": 6,
+        "mode": "drive",
+        "minutes": 6,
         "km": 4.3
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 11,
+        "mode": "drive",
+        "minutes": 11,
         "km": 7.3
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 17,
+        "mode": "drive",
+        "minutes": 17,
         "km": 11.4
       }
     ],
@@ -552,22 +579,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 7,
+        "mode": "drive",
+        "minutes": 7,
         "km": 4.9
       },
       {
         "labelKey": "nearMaya",
-        "driveMinutes": 6,
+        "mode": "drive",
+        "minutes": 6,
         "km": 4.3
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 11,
+        "mode": "drive",
+        "minutes": 11,
         "km": 7.3
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 17,
+        "mode": "drive",
+        "minutes": 17,
         "km": 11.4
       }
     ],
@@ -602,22 +633,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 6,
+        "mode": "drive",
+        "minutes": 6,
         "km": 4.1
       },
       {
         "labelKey": "nearMaya",
-        "driveMinutes": 6,
+        "mode": "drive",
+        "minutes": 6,
         "km": 3.4
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 11,
+        "mode": "drive",
+        "minutes": 11,
         "km": 6.3
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 17,
+        "mode": "drive",
+        "minutes": 17,
         "km": 10.5
       }
     ],
@@ -653,22 +688,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearCentralAirport",
-        "driveMinutes": 5,
+        "mode": "drive",
+        "minutes": 5,
         "km": 3.9
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 8,
+        "mode": "drive",
+        "minutes": 8,
         "km": 5.4
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 10,
+        "mode": "drive",
+        "minutes": 10,
         "km": 7.3
       },
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 10,
+        "mode": "drive",
+        "minutes": 10,
         "km": 7.6
       }
     ],
@@ -704,22 +743,26 @@ export const PROPERTY_FACTS = {
     "nearby": [
       {
         "labelKey": "nearCentralAirport",
-        "driveMinutes": 5,
+        "mode": "drive",
+        "minutes": 5,
         "km": 3.9
       },
       {
         "labelKey": "nearCnxAirport",
-        "driveMinutes": 8,
+        "mode": "drive",
+        "minutes": 8,
         "km": 5.4
       },
       {
         "labelKey": "nearThaPhaeGate",
-        "driveMinutes": 10,
+        "mode": "drive",
+        "minutes": 10,
         "km": 7.3
       },
       {
         "labelKey": "nearNimmanhaemin",
-        "driveMinutes": 10,
+        "mode": "drive",
+        "minutes": 10,
         "km": 7.6
       }
     ],
