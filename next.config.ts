@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import { messageLinkRedirects } from "./src/lib/message-links";
 
 /**
  * The admin, its sign-in page and its API are never shown inside another page. A page on any
@@ -127,17 +128,8 @@ const nextConfig: NextConfig = {
       { source: "/ecommerce", destination: "/business-services", permanent: true },
       { source: "/growth", destination: "/business-services", permanent: true },
 
-      // The Google Maps pin and the Grab destination for Lotus House, as the guest messages
-      // send them. A short link (maps.app.goo.gl, r.grab.com) in a message sent through
-      // Trip.com was reported to stop the email rendering, so the message carries an
-      // address on our own domain instead. Not permanent: a browser remembers a permanent
-      // redirect for good, and a guest would keep an old pin.
-      //
-      // The map goes to the full Google address of the listing (its cid), not to the short
-      // link. Grab publishes no long form of its link, and the short one is what opens the
-      // app, so that one is passed on as it is.
-      { source: "/lotushouse/map", destination: "https://www.google.com/maps?cid=7017306978236204226", permanent: false },
-      { source: "/lotushouse/grab", destination: "https://r.grab.com/o/2iENJzam", permanent: false },
+      // /<property>/map and /<property>/grab, the links guest messages carry.
+      ...messageLinkRedirects,
 
       // Uncorqt (a Barcelona wine bar AgentSiam consults for) keeps its stock app on Google
       // Apps Script. This is a short address for it. Not permanent: the Apps Script URL
