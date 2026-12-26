@@ -6,29 +6,41 @@ import {
   AVAILABILITY_CHANNELS,
   AVAILABILITY_SOURCES,
   FREE_CURRENT_DAYS,
-  isCurrentFree,
-  isPast,
+  headline,
+  kindWords,
+  periodsOf,
   rangeWords,
+  sourcesWords,
   toldWords,
   type AvailabilityEntry,
+  type AvailabilityPeriod,
+  type NightKind,
 } from "@/lib/admin/availability";
+import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { ADDED_PARAM } from "@/lib/admin/saved";
 import { otaCheckLinks, type OtaLink } from "@/lib/admin/ota-links";
 
 /**
- * A pool house's availability on its own page: every answer the owner or the listing gave,
- * newest first, and a short form to add one. The answer belongs to the house, so whoever is
- * looking for the next renter reads it here and in the guest lead's suggestions.
+ * A pool house's availability on its own page: one calendar from today on, worked out from every
+ * answer the owner or the listing gave, and a short form to add an answer that shows the
+ * calendar it will make before it is saved. Nights already past are not shown; the file keeps
+ * them. The answers a period rests on are folded under it, for whoever needs the exact words.
  */
 
 const INPUT = "mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text";
 const LABEL = "block text-xs font-semibold text-muted";
 
-function tone(entry: AvailabilityEntry, today: string): { label: string; className: string } {
-  if (isPast(entry, today)) return { label: "past", className: "bg-surface-2 text-muted" };
-  if (entry.state === "booked") return { label: "booked", className: "bg-wash-red text-deep-red" };
-  if (isCurrentFree(entry, today)) return { label: "free", className: "bg-wash-green text-deep-green" };
-  return { label: "free, recheck", className: "bg-wash-gold text-deep-gold" };
+const TONE: Record<NightKind, string> = {
+  booked: "bg-wash-red text-deep-red",
+  free: "bg-wash-green text-deep-green",
+  listing: "bg-wash-green text-deep-green",
+  recheck: "bg-wash-gold text-deep-gold",
+  unknown: "bg-surface-2 text-muted",
+};
+
+/** What the calendar says and nothing else, to tell whether an answer would change it. */
+function shape(periods: AvailabilityPeriod[]): string {
+  return periods.map((period) => `${period.kind} ${period.from} ${period.to}`).join("|");
 }
 
 export function AvailabilityPanel({
@@ -40,7 +52,7 @@ export function AvailabilityPanel({
   listings,
 }: {
   propertyId: string;
-  /** This house's answers, newest first. */
+  /** This house's answers, every one, past included. */
   entries: AvailabilityEntry[];
   /** Rows for this house that a hand edit left unreadable, by id. */
   unreadable: string[];
@@ -61,6 +73,32 @@ export function AvailabilityPanel({
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const periods = periodsOf(entries, propertyId, today);
+  // The calendar as it will read once the answer in the form is saved. Its id sorts after every
+  // real one, as the id the store gives it will.
+  const draft =
+    from && to && from < to && toldOn
+      ? periodsOf(
+          [
+            ...entries,
+            {
+              availability_id: "AV-~",
+              property_id: propertyId,
+              from_date: from,
+              to_date: to,
+              state,
+              source,
+              channel,
+              told_on: toldOn,
+              recorded_by: "",
+              note,
+            },
+          ],
+          propertyId,
+          today,
+        )
+      : null;
+  const changes = draft !== null && shape(draft) !== shape(periods);
   // Opened with the dates being recorded, once both are in and in order.
   const links = listings ? otaCheckLinks(listings, from && to && from < to ? { checkIn: from, checkOut: to } : null) : [];
 
@@ -115,31 +153,18 @@ export function AvailabilityPanel({
 
       {problem ? <p className="mt-3 rounded-[10px] bg-wash-red p-3 text-deep-red">{problem}</p> : null}
 
-      {!problem && entries.length === 0 ? (
-        <p className="mt-3 text-muted">No answer on record yet.</p>
+      {!problem && periods.length === 0 ? (
+        <p className="mt-3 text-muted">No answer on record for today or later.</p>
       ) : null}
 
-      {entries.length > 0 ? (
-        <ul className="mt-3 divide-y divide-hairline">
-          {entries.map((entry) => {
-            const shown = tone(entry, today);
-            return (
-              <li key={entry.availability_id} className="py-2.5">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className={`rounded-box px-2 py-0.5 text-xs font-semibold ${shown.className}`}>
-                    {shown.label}
-                  </span>
-                  <span className="font-mono font-medium text-text">{rangeWords(entry)}</span>
-                  <span className="text-muted">{toldWords(entry)}</span>
-                </div>
-                {entry.note ? <p className="mt-1 text-text">{entry.note}</p> : null}
-                <p className="mt-0.5 text-xs text-muted">
-                  {entry.availability_id}, recorded by {entry.recorded_by || "nobody named"}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+      {periods.length > 0 ? (
+        <>
+          <p className="mt-3 font-semibold text-text">{headline(periods)}</p>
+          <PeriodList periods={periods} answers />
+          <p className="mt-2 text-xs text-muted">
+            Nothing on record from {proseDate(periods[periods.length - 1].to)}.
+          </p>
+        </>
       ) : null}
 
       {unreadable.length > 0 ? (
@@ -243,6 +268,16 @@ export function AvailabilityPanel({
               />
             </div>
           </div>
+          {draft ? (
+            <div className="mt-4 rounded-[10px] bg-bg p-3">
+              <p className="text-xs font-semibold text-muted">
+                {changes
+                  ? "Once saved, the house will read"
+                  : "This will not change the calendar: it already reads this way, a newer answer covers these nights, or the owner's booking stands over the listing."}
+              </p>
+              {changes ? <PeriodList periods={draft} /> : null}
+            </div>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="submit"
@@ -262,6 +297,54 @@ export function AvailabilityPanel({
         </form>
       ) : null}
     </section>
+  );
+}
+
+/** The calendar, one line per period. With `answers`, each period's answers fold out under it. */
+function PeriodList({ periods, answers = false }: { periods: AvailabilityPeriod[]; answers?: boolean }) {
+  return (
+    <ul className="mt-2 divide-y divide-hairline">
+      {periods.map((period) => {
+        const nights = daysBetween(period.from, period.to) ?? 0;
+        return (
+          <li key={period.from} className="py-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-mono font-medium text-text">
+                {proseDate(period.from)} to {proseDate(period.to)}
+              </span>
+              <span className={`rounded-box px-2 py-0.5 text-xs font-semibold ${TONE[period.kind]}`}>
+                {kindWords(period.kind)}
+              </span>
+              <span className="text-muted">
+                {nights} {nights === 1 ? "night" : "nights"}
+              </span>
+            </div>
+            {period.listingOpen.length > 0 ? (
+              <p className="mt-1 text-xs text-deep-gold">
+                The listing shows {period.listingOpen.map((open) => `${proseDate(open.from)} to ${proseDate(open.to)}`).join(", ")} free.
+                The owner&apos;s booking stands until they say otherwise.
+              </p>
+            ) : null}
+            {answers && period.entries.length > 0 ? (
+              <details className="mt-1 text-xs text-muted">
+                <summary className="cursor-pointer">{sourcesWords(period)}</summary>
+                <ul className="mt-1 space-y-2 border-l border-hairline pl-3">
+                  {period.entries.map((entry) => (
+                    <li key={entry.availability_id}>
+                      <span className="text-text">{rangeWords(entry)}</span>, {toldWords(entry)}
+                      {entry.note ? <span className="block text-text">{entry.note}</span> : null}
+                      <span className="block">
+                        {entry.availability_id}, recorded by {entry.recorded_by || "nobody named"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

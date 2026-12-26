@@ -1040,11 +1040,14 @@ Vercel refuses a request over 4.5 MB. It only adds.
 `/api/agent/availability`, behind the same key, is when pool houses are booked or free,
 `01-crm/property-availability.csv`. `GET ?from=YYYY-MM-DD&to=YYYY-MM-DD` answers every pool house
 with what its record says about that stay, `booked`, `free`, `recheck` or `unknown`, and why; `to`
-is the check-out day. `GET ?property=P-0015` answers one house's answers, newest first. `POST
+is the check-out day. `GET ?property=P-0015` answers one house's calendar from today, every answer combined
+(`periods`), then the answers behind it, newest first. `POST
 {property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun?}` adds one;
 rows are never changed, and a later answer for the same nights is read over an earlier one. The
-rules, a booked night anywhere in a stay and a free answer current for 7 days, are in
-`src/lib/admin/availability.ts`, which the admin pages read too.
+rules, a booked night anywhere in a stay, a free answer current for 7 days, and the owner's booking
+standing over a listing that shows the nights free, are in `src/lib/admin/availability.ts`, which
+combines the answers into one calendar per house for the admin pages too. Past nights are left out
+of the pages; the file keeps every row.
 
 `POST /api/agent/availability/listing-check {from, to, property_ids?, dryRun?}`, behind the same
 key, reads pool houses' Airbnb calendars for one stay instead of a person opening each listing,

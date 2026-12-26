@@ -30,7 +30,7 @@ import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
-import { entriesOf, isPast, isReadable, rangeWords, type AvailabilityEntry } from "@/lib/admin/availability";
+import { entriesOf, headline, isReadable, periodsOf, type AvailabilityEntry } from "@/lib/admin/availability";
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
@@ -157,7 +157,6 @@ export default async function PropertyPage({
   const pdf = status?.lines.find((line) => line.output === "pdf");
   const monthly = (values.monthly_short_let_thb ?? "").trim();
   const nightly = (values.nightly_from_thb ?? "").trim();
-  const answer = ownAvailability.find((entry) => !isPast(entry, today()));
   const activity = isNew ? null : await readActivity(POOL_FILE, values.property_id);
   const none = (words: string) => <span className="text-muted">{words}</span>;
 
@@ -189,7 +188,7 @@ export default async function PropertyPage({
                 label: "Availability",
                 value: (
                   <a href="#availability" className="text-primary hover:underline">
-                    {answer ? rangeWords(answer) : "no current answer"}
+                    {headline(periodsOf(ownAvailability, values.property_id, today()))}
                   </a>
                 ),
               },

@@ -14,6 +14,15 @@
  *   needing a recheck after that;
  * - a booking on any night of a stay makes the house unavailable for that stay.
  *
+ * The answers are combined into one calendar per house (Paul, 26/12/2026), `periodsOf`, and
+ * every reader uses it: the house's page, the guest lead's verdicts and the agent API. Two more
+ * rules come with combining:
+ * - a listing calendar that shows a night free never undoes the owner's booking, because owners
+ *   take bookings the listing never sees. The night stays booked and is marked to ask about;
+ * - a calendar check that found some nights blocked also saw the others free. Those nights are
+ *   read from the stay the check's note names, so a cancelled booking stops counting at the
+ *   next check.
+ *
  * Houses in Beds24 never appear here: Beds24 is their calendar, and they are not pool rows.
  *
  * Pure, so a page, the ranking, the agent API and the tests read it alike. Today is passed in.
@@ -127,31 +136,186 @@ export function toldWords(entry: AvailabilityEntry): string {
   return [entry.source, entry.channel, `told ${proseDate(entry.told_on)}`].filter(Boolean).join(", ");
 }
 
-/** Whether the range is over: its check-out day is today or earlier. */
-export function isPast(entry: AvailabilityEntry, today: string): boolean {
-  return (daysBetween(today, entry.to_date) ?? 1) <= 0;
-}
-
 /** Whether a "free" answer is still current on `today`. */
 export function isCurrentFree(entry: AvailabilityEntry, today: string): boolean {
-  return entry.state === "free" && (daysBetween(entry.told_on, today) ?? Infinity) <= FREE_CURRENT_DAYS;
+  return entry.state === "free" && isRecent(entry, today);
+}
+
+function isRecent(entry: AvailabilityEntry, today: string): boolean {
+  return (daysBetween(entry.told_on, today) ?? Infinity) <= FREE_CURRENT_DAYS;
+}
+
+/* ---------------------------------------------------------------------------------------
+ * One calendar per house, out of every answer.
+ * ------------------------------------------------------------------------------------- */
+
+/** How one night reads. free: the owner said so within FREE_CURRENT_DAYS. listing: only the
+ * listing's calendar said so, as recently. recheck: said free, but longer ago. unknown: nobody
+ * has said. */
+export type NightKind = "booked" | "free" | "listing" | "recheck" | "unknown";
+
+export type AvailabilityPeriod = {
+  kind: NightKind;
+  /** The first night. */
+  from: string;
+  /** The check-out day. */
+  to: string;
+  /** The answers these nights rest on, newest first. */
+  entries: AvailabilityEntry[];
+  /** Nights in a booked period that the listing's calendar has since shown free. */
+  listingOpen: { from: string; to: string }[];
+};
+
+/** The part of a calendar check's note that names the stay it read. airbnb-calendar.ts writes
+ * it with `readForStay`, so the writer and the reader cannot drift apart. */
+const READ_FOR_STAY = /Read for a stay (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/;
+
+export function readForStay(checkIn: string, checkOut: string): string {
+  return `Read for a stay ${checkIn} to ${checkOut}`;
+}
+
+type Claim = { from: string; to: string; state: "booked" | "free"; entry: AvailabilityEntry };
+type Night = { kind: NightKind; entry: AvailabilityEntry | null; listingOpen: boolean };
+
+const isOwners = (entry: AvailabilityEntry) => entry.source !== "listing calendar";
+const covers = (range: { from: string; to: string }, night: string) => range.from <= night && night < range.to;
+
+/** One house's answers as claims about nights, newest first: each row as written, plus the
+ * nights a calendar check read and did not find blocked. */
+function claimsOf(own: AvailabilityEntry[]): Claim[] {
+  const claims: Claim[] = own.map((entry) => ({
+    from: entry.from_date,
+    to: entry.to_date,
+    state: entry.state as Claim["state"],
+    entry,
+  }));
+  for (const entry of own) {
+    if (isOwners(entry) || entry.state !== "booked") continue;
+    const stay = READ_FOR_STAY.exec(entry.note ?? "");
+    if (!stay || !isRealDay(stay[1]) || !isRealDay(stay[2])) continue;
+    claims.push({ from: stay[1], to: stay[2], state: "free", entry });
+  }
+  // Within one day every blocked night stands over that day's free ones: a check does not write
+  // again a row it already added the same day, so the second check's rows can look incomplete.
+  const rank = (claim: Claim) => (claim.state === "free" && claim.entry.state === "booked" ? 1 : 0);
+  return claims.sort((a, b) =>
+    a.entry.told_on !== b.entry.told_on
+      ? a.entry.told_on < b.entry.told_on
+        ? 1
+        : -1
+      : rank(a) - rank(b) || newestFirst(a.entry, b.entry),
+  );
+}
+
+function readNight(claims: Claim[], night: string, today: string): Night {
+  const said = claims.filter((claim) => covers(claim, night));
+  const newest = said[0];
+  if (!newest) return { kind: "unknown", entry: null, listingOpen: false };
+  if (newest.state === "booked") return { kind: "booked", entry: newest.entry, listingOpen: false };
+  const free = (claim: Claim): Night => ({
+    kind: !isRecent(claim.entry, today) ? "recheck" : isOwners(claim.entry) ? "free" : "listing",
+    entry: claim.entry,
+    listingOpen: false,
+  });
+  if (isOwners(newest.entry)) return free(newest);
+  // The listing shows it free. The owner's own word about the night is worth more.
+  const index = said.findIndex((claim) => isOwners(claim.entry));
+  const owners = said[index];
+  if (owners?.state === "booked") return { kind: "booked", entry: owners.entry, listingOpen: true };
+  const blockedSince = said.slice(0, Math.max(index, 0)).some((claim) => claim.state === "booked");
+  if (owners && !blockedSince && isRecent(owners.entry, today)) return free(owners);
+  return free(newest);
+}
+
+function periodsBetween(own: AvailabilityEntry[], from: string, to: string, today: string): AvailabilityPeriod[] {
+  const claims = claimsOf(own);
+  const periods: AvailabilityPeriod[] = [];
+  for (let night = from; night < to; night = addDaysIso(night, 1)) {
+    const read = readNight(claims, night, today);
+    const next = addDaysIso(night, 1);
+    let period = periods[periods.length - 1];
+    if (period?.kind === read.kind) period.to = next;
+    else {
+      period = { kind: read.kind, from: night, to: next, entries: [], listingOpen: [] };
+      periods.push(period);
+    }
+    if (read.entry && !period.entries.includes(read.entry)) period.entries.push(read.entry);
+    if (read.listingOpen) {
+      const open = period.listingOpen[period.listingOpen.length - 1];
+      if (open?.to === night) open.to = next;
+      else period.listingOpen.push({ from: night, to: next });
+    }
+  }
+  for (const period of periods) period.entries.sort(newestFirst);
+  return periods;
+}
+
+/** The day after the last night any claim speaks of, `floor` when none goes past it. */
+function lastDay(own: AvailabilityEntry[], floor: string): string {
+  return claimsOf(own).reduce((last, claim) => (claim.to > last ? claim.to : last), floor);
+}
+
+/**
+ * One house's calendar from `today` on, every answer combined: periods in order, back to back,
+ * ending on the last night anyone has spoken of. Nights already past are not in it. Empty when
+ * nothing on record reaches today.
+ */
+export function periodsOf(entries: AvailabilityEntry[], propertyId: string, today: string): AvailabilityPeriod[] {
+  const own = entriesOf(entries, propertyId);
+  return periodsBetween(own, today, lastDay(own, today), today);
+}
+
+const KIND_WORDS: Record<NightKind, string> = {
+  booked: "Booked",
+  free: "Free",
+  listing: "Free on the listing, ask the owner",
+  recheck: "Was free, recheck",
+  unknown: "Not known, ask",
+};
+
+/** What a period's nights are, in the words every page uses. */
+export function kindWords(kind: NightKind): string {
+  return KIND_WORDS[kind];
+}
+
+/** Who a period rests on: each source once, with the day that matters. For a booking that is
+ * the latest time it was said; for free nights the oldest, since that one goes stale first. */
+export function sourcesWords(period: AvailabilityPeriod): string {
+  const bySource = new Map<string, AvailabilityEntry>();
+  for (const entry of period.entries) {
+    const key = `${entry.source} ${entry.channel}`;
+    if (!bySource.has(key) || period.kind !== "booked") bySource.set(key, entry);
+  }
+  return [...bySource.values()].map(toldWords).join("; ");
+}
+
+/** The house's calendar in one line, for the top of its page: where it stands today and what
+ * comes next. */
+export function headline(periods: AvailabilityPeriod[]): string {
+  const [now, next] = periods;
+  if (!now) return "no current answer";
+  const until = proseDate(now.to);
+  if (now.kind === "unknown") {
+    return next ? `Not known until ${until}, then ${KIND_WORDS[next.kind].toLowerCase()}` : "no current answer";
+  }
+  const first = `${KIND_WORDS[now.kind]}, to ${until}`;
+  if (now.kind !== "booked") return first;
+  return `Booked to ${until}, then ${next ? KIND_WORDS[next.kind].toLowerCase() : "not known"}`;
 }
 
 export type AvailabilityVerdict = {
   /** booked: some night is booked. free: every night free, by current answers. recheck: every
    * night free, but an answer is older than FREE_CURRENT_DAYS. unknown: some night has no answer. */
   state: "booked" | "free" | "recheck" | "unknown";
-  /** One line saying why, with the answer it rests on. */
+  /** One line saying why, with the answers it rests on. */
   says: string;
-  /** The answer the verdict rests on: the booking, or the oldest free answer. */
-  entry: AvailabilityEntry | null;
 };
 
-const UNKNOWN: AvailabilityVerdict = { state: "unknown", says: "no answer on record for these dates", entry: null };
+const UNKNOWN: AvailabilityVerdict = { state: "unknown", says: "no answer on record for these dates" };
 
 /**
- * What the record says about one house for a stay from `checkIn` to `checkOut` (the check-out
- * day, not a night). Night by night, the newest answer covering that night is read.
+ * What the combined calendar says about one house for a stay from `checkIn` to `checkOut` (the
+ * check-out day, not a night).
  */
 export function verdictFor(
   entries: AvailabilityEntry[],
@@ -163,33 +327,32 @@ export function verdictFor(
   const nights = daysBetween(checkIn, checkOut);
   if (nights === null || nights < 1) return { ...UNKNOWN, says: "no exact dates to check" };
   const own = entriesOf(entries, propertyId);
-  if (own.length === 0) return UNKNOWN;
+  const end = nights > MAX_NIGHTS ? addDaysIso(checkIn, MAX_NIGHTS) : checkOut;
+  const stay = periodsBetween(own, checkIn, end, today);
 
-  let oldestFree: AvailabilityEntry | null = null;
-  let unanswered = 0;
-  for (let index = 0; index < Math.min(nights, MAX_NIGHTS); index += 1) {
-    const night = addDaysIso(checkIn, index);
-    const answer = own.find((entry) => entry.from_date <= night && night < entry.to_date);
-    if (!answer) {
-      unanswered += 1;
-      continue;
-    }
-    if (answer.state === "booked") {
-      return { state: "booked", says: `${rangeWords(answer)} (${toldWords(answer)})`, entry: answer };
-    }
-    if (!oldestFree || answer.told_on < oldestFree.told_on) oldestFree = answer;
+  const booked = stay.find((period) => period.kind === "booked");
+  if (booked) {
+    // Said whole, not cut to the stay: a renter who can move is helped by when it ends.
+    const start = checkIn < today ? checkIn : today;
+    const whole =
+      periodsBetween(own, start, lastDay(own, end), today).find((period) => period.kind === "booked" && covers(period, booked.from)) ??
+      booked;
+    const open = whole.listingOpen.length > 0 ? ", though the listing shows some of it free: ask the owner" : "";
+    return { state: "booked", says: `Booked ${proseDate(whole.from)} to ${proseDate(whole.to)} (${sourcesWords(whole)})${open}` };
   }
-  if (unanswered > 0 || !oldestFree) {
-    return oldestFree
-      ? { state: "unknown", says: `free for some of these nights only (${toldWords(oldestFree)}); ask about the rest`, entry: oldestFree }
-      : UNKNOWN;
+  const answered = stay.filter((period) => period.kind !== "unknown");
+  if (answered.length === 0) return UNKNOWN;
+  const sources = sourcesWords({
+    ...answered[0],
+    entries: answered.flatMap((period) => period.entries).sort(newestFirst),
+  });
+  if (answered.length < stay.length) {
+    return { state: "unknown", says: `free for some of these nights only (${sources}); ask about the rest` };
   }
-  if (isCurrentFree(oldestFree, today)) {
-    return { state: "free", says: `free for these dates (${toldWords(oldestFree)})`, entry: oldestFree };
+  if (answered.some((period) => period.kind === "recheck")) {
+    return { state: "recheck", says: `was free for these dates, recheck (${sources})` };
   }
-  return {
-    state: "recheck",
-    says: `free as of ${proseDate(oldestFree.told_on)}, recheck (${toldWords(oldestFree)})`,
-    entry: oldestFree,
-  };
+  return answered.some((period) => period.kind === "listing")
+    ? { state: "free", says: `free on the listing's calendar, not confirmed by the owner (${sources})` }
+    : { state: "free", says: `free for these dates (${sources})` };
 }

@@ -5,6 +5,8 @@ import {
   availabilityInputProblem,
   entriesOf,
   isReadable,
+  periodsOf,
+  sourcesWords,
   verdictFor,
 } from "@/lib/admin/availability";
 import { CsvError } from "@/lib/admin/csv";
@@ -32,7 +34,8 @@ export const dynamic = "force-dynamic";
  * GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD   every pool house, with what its record says about that
  *                                       stay: booked, free, recheck or unknown, and why. `to` is
  *                                       the check-out day. Read this before proposing houses.
- * GET  ?property=P-0015                 one house's answers, newest first
+ * GET  ?property=P-0015                 one house's combined calendar from today (`periods`), then
+ *                                       every answer behind it, newest first
  * POST { property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun? }
  *                                       add one answer. Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
@@ -76,6 +79,13 @@ export async function GET(request: Request) {
       return NextResponse.json({
         property_id: property,
         today: day,
+        periods: periodsOf(entries, property, day).map((period) => ({
+          state: period.kind,
+          from: period.from,
+          to: period.to,
+          says: sourcesWords(period),
+          listing_shows_free: period.listingOpen,
+        })),
         availability: entriesOf(entries, property),
         unreadable: entries
           .filter((entry) => entry.property_id === property && !isReadable(entry))
