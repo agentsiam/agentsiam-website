@@ -8,40 +8,44 @@ import type { Contact } from "@/lib/admin/types";
  * (CRM migration phase 3a).
  */
 export function ContactPanel({ contact, title = "Their details" }: { contact: Contact; title?: string }) {
-  const rows: [string, string][] = [
+  const all: [string, string][] = [
     ["Email", contact.email],
     ["Phone", contact.phone],
     ["LINE ID", contact.line_id],
     ["Other ways to reach them", contact.contact_notes],
   ];
+  const rows = all.filter(([, value]) => value?.trim());
+  const empty = all.filter(([, value]) => !value?.trim());
   return (
     <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold text-text">
-          {title}:{" "}
-          <Link href={adminContactPath(contact.contact_id)} className="text-primary hover:underline">
-            {contact.name}
-          </Link>
-        </h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold text-text">{title}</h2>
         <Link
           href={adminContactPath(contact.contact_id)}
-          className="rounded-full border border-hairline px-3 py-1.5 text-sm font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
+          aria-label="Edit their details"
+          className="shrink-0 rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
         >
-          Edit their details
+          Edit
         </Link>
       </div>
-      {/* Label above value on a phone, side by side from sm up: two columns at 390px squeezed
-          an email address into a third of the width and broke it mid-word. */}
-      <dl className="mt-3 grid grid-cols-1 gap-y-1.5 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
+      <p className="mt-3 text-text wrap-anywhere">
+        <Link href={adminContactPath(contact.contact_id)} className="font-semibold text-primary hover:underline">
+          {contact.name}
+        </Link>
+      </p>
+      <dl className="mt-3 space-y-2">
         {rows.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">{label}</dt>
-            <dd className="min-w-0 text-text wrap-anywhere">{value?.trim() ? value : <span className="text-muted">none</span>}</dd>
+          <div key={label}>
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="min-w-0 text-text wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
+      {empty.length > 0 ? (
+        <p className="mt-3 text-xs text-muted">Not filled in: {empty.map(([label]) => label).join(", ")}</p>
+      ) : null}
       <p className="mt-2 text-xs text-muted">
-        Kept on the person, so they are the same on every lead, partner and house they are linked to.
+        Kept on the person, the same on every lead and house of theirs.
       </p>
       {contact.status !== "active" ? (
         <p className="mt-1 text-xs text-deep-gold">This person is marked {contact.status}.</p>

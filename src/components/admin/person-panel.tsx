@@ -52,22 +52,25 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
   const name = personName(person);
   return (
     <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold text-text">
-          {WHOSE[person.case]}:{" "}
-          <Link href={title.href} className="text-primary hover:underline">
-            {title.label}
-          </Link>
-        </h2>
-        <Link href={holder.href} className={BUTTON}>
-          Edit their details
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-base font-semibold text-text">{WHOSE[person.case]}</h2>
+        <Link
+          href={holder.href}
+          aria-label="Edit their details"
+          className="shrink-0 rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
+        >
+          Edit
         </Link>
       </div>
-      {/* Label above value on a phone, side by side from sm up, as the contact panel does. */}
-      <dl className="mt-3 grid grid-cols-1 gap-y-1.5 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
-        {name ? (
-          <div className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Person</dt>
+      <p className="mt-3 text-text wrap-anywhere">
+        <Link href={title.href} className="font-semibold text-primary hover:underline">
+          {title.label}
+        </Link>
+      </p>
+      <dl className="mt-3 space-y-2">
+        {name && !title.label.includes(name) ? (
+          <div>
+            <dt className="text-xs text-muted">Person</dt>
             <dd className="min-w-0 text-text">
               <Link href={holder.href} className="text-primary hover:underline">
                 {name}
@@ -76,40 +79,40 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
           </div>
         ) : null}
         {person.mainChannel ? (
-          <div className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Main channel</dt>
+          <div>
+            <dt className="text-xs text-muted">Main channel</dt>
             <dd className="min-w-0 text-text">
               <ChannelTag channel={person.mainChannel} />
             </dd>
           </div>
         ) : null}
         {person.channels ? (
-          <div className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Channels</dt>
+          <div>
+            <dt className="text-xs text-muted">Channels</dt>
             <dd className="min-w-0 text-text wrap-anywhere">{person.channels}</dd>
           </div>
         ) : null}
         {person.details.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">{label}</dt>
+          <div key={label}>
+            <dt className="text-xs text-muted">{label}</dt>
             <dd className="min-w-0 text-text wrap-anywhere">{value}</dd>
           </div>
         ))}
         {person.details.length === 0 ? (
-          <div className="contents">
-            <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Details</dt>
+          <div>
+            <dt className="text-xs text-muted">Details</dt>
             <dd className="min-w-0 text-muted">none recorded yet</dd>
           </div>
         ) : null}
-        <div className="contents">
-          <dt className="text-muted max-sm:mt-1.5 max-sm:text-xs">Last contact</dt>
+        <div>
+          <dt className="text-xs text-muted">Last contact</dt>
           <dd className="min-w-0 text-text">
             {person.lastContactDate ? proseDate(person.lastContactDate) : <span className="text-muted">{person.record ? "none recorded" : "no owner lead or partner to record it on"}</span>}
           </dd>
         </div>
       </dl>
       <p className="mt-2 text-xs text-muted">
-        Details live on the person, not the house, so a change there shows on every house they run.
+        Kept on the person, the same on every house they run.
       </p>
       {person.status ? <p className="mt-1 text-xs text-deep-gold">This person is marked {person.status}.</p> : null}
     </section>

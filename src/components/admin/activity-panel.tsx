@@ -1,4 +1,5 @@
 import { proseDates } from "@/lib/admin/dates";
+import { Fold } from "@/components/admin/fold";
 import type { Activity } from "@/lib/admin/store";
 
 /**
@@ -50,6 +51,7 @@ export function ActivityPanel({
   problem,
   more = false,
   label,
+  folded = false,
 }: {
   id: string;
   /** How the footnote names the record, where its id means nothing to the reader, such as
@@ -59,12 +61,29 @@ export function ActivityPanel({
   problem: string | null;
   /** The file has older commits than were searched. */
   more?: boolean;
+  /** One line until it is opened, where the page has nearer things to show. */
+  folded?: boolean;
 }) {
+  if (folded) {
+    return (
+      <Fold title={`Changes${entries.length > 0 ? ` (${entries.length})` : ""}`}>
+        <Changes id={id} label={label} entries={entries} problem={problem} more={more} />
+      </Fold>
+    );
+  }
   return (
     <section className="mt-8">
       <h2 className="text-sm font-semibold text-text">
         Changes{entries.length > 0 ? ` (${entries.length})` : ""}
       </h2>
+      <Changes id={id} label={label} entries={entries} problem={problem} more={more} />
+    </section>
+  );
+}
+
+function Changes({ id, label, entries, problem, more }: { id: string; label?: string; entries: Activity[]; problem: string | null; more: boolean }) {
+  return (
+    <>
       {problem ? (
         <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">{problem}</p>
       ) : entries.length === 0 ? (
@@ -97,6 +116,6 @@ export function ActivityPanel({
         {more ? "Only the file's latest commits were searched, up to a thousand; older ones are in its own history. " : ""}
         A change made by hand without naming it is in the file&apos;s history but not here.
       </p>
-    </section>
+    </>
   );
 }

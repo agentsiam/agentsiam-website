@@ -15,6 +15,9 @@ import { isClosedHouse } from "@/lib/admin/pool-state";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { ContactPanel } from "@/components/admin/contact-panel";
 import { S7Panel } from "@/components/admin/s7-panel";
+import { FactRows, Fold } from "@/components/admin/fold";
+import { HistoryPanel } from "@/components/admin/history-panel";
+import { ChannelTag } from "@/components/admin/mine-switch";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
@@ -49,10 +52,15 @@ import {
 } from "@/lib/admin/store";
 import { housesOfOwner, siteHouseOfPoolRow, type OwnerHouses } from "@/lib/admin/house-links";
 import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
-import { emptyOwnerLead, historyEntries, type Contact, type OwnerInquiry } from "@/lib/admin/types";
+import { emptyOwnerLead, type Contact, type OwnerInquiry } from "@/lib/admin/types";
 import { detailRows } from "@/lib/owner-enquiry";
 
-/** One owner lead, with its history shown beside the form that appends to it. */
+/**
+ * One owner lead, laid out as a guest lead's page is: how to reach them, the last contact, the ICP
+ * and the grade in one row under the name, then what is missing. The wide column is the work: what
+ * each renter introduction needs from them, the next step, the history. Beside it, their details,
+ * their houses and the rest of the row, as text until Edit.
+ */
 
 export const dynamic = "force-dynamic";
 
@@ -150,40 +158,34 @@ export default async function OwnerPage({
       ] as [string, string][])
     : [];
 
-  const history = historyEntries(values.history);
   const today = todayInBangkok();
   const contactDay = isoDay(values.last_contact_date);
   // A day after today has not happened, so it reads as in the future rather than as today.
   const contactAgo = contactDay ? agoWords(contactDay, today) : "";
-  const latest = history[history.length - 1] ?? "";
 
-  // The lead's properties, drawn inside the form's Source section: the pool rows that name
-  // this lead, the listed houses beside them, and a way to link one more.
+  // The lead's properties: the pool rows that name this lead, the listed houses beside them, and
+  // a way to link one more.
   const propertiesPanel = isNew ? null : (
-    <div className="border-t border-hairline pt-4 text-sm">
-        <h3 className="text-sm font-semibold text-text">
-          {houseCount === 0 ? "Properties" : `Properties (${houseCount})`}
-        </h3>
+    <section className="rounded-panel border border-hairline bg-bg p-5 text-sm">
+        <h2>{houseCount === 0 ? "Their houses" : `Their houses (${houseCount})`}</h2>
         {houseCount === 0 ? (
           <p className="mt-2 text-muted">
             No property is linked to this lead yet.
           </p>
         ) : (
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 space-y-2">
             {houses.pool.map((row) => (
               <li key={row.property_id}>
-                <Link href={adminPropertyPath(row.property_id)} className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
-                  <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">
-                    Pool {row.property_id}
-                  </span>
+                <Link href={adminPropertyPath(row.property_id)} className="flex items-baseline gap-2 text-text hover:underline">
+                  <span className="shrink-0 font-semibold text-primary">{row.property_id}</span>
                   {row.name}
                 </Link>
               </li>
             ))}
             {houses.site.map((house) => (
               <li key={house.slug}>
-                <a href={`/${house.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-text transition-colors duration-150 hover:bg-surface-2">
-                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-xs font-semibold text-deep-gold">
+                <a href={`/${house.slug}`} target="_blank" rel="noreferrer" className="flex items-baseline gap-2 text-text hover:underline">
+                  <span className="shrink-0 text-xs font-semibold text-muted">
                     agentsiam.com
                   </span>
                   {house.title}
@@ -200,55 +202,13 @@ export default async function OwnerPage({
           </Link>{" "}
           with this lead as its owner.
         </p>
-      </div>
+      </section>
   );
 
-  return (
+  // What the page asks before the next step: a lost lead's houses, a won lead's client record, and
+  // what each renter introduction still needs from this owner.
+  const top = (
     <>
-      {queue ? <QueueBar queue={queue} /> : null}
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
-      </h1>
-      {!isNew ? <SharedIdNotice id={ownerId} file={OWNER.file} lines={sharedLines} /> : null}
-      {!isNew ? <LineLink userId={values.line_user_id} /> : null}
-      {!isNew ? (
-        <Highlights
-          items={[
-            { label: "Grade", value: values.qualification || <span className="text-muted">not graded</span> },
-            {
-              label: "ICP",
-              value: values.icp || (values.icp_suggested ? `${values.icp_suggested} (suggested)` : <span className="text-muted">not set</span>),
-            },
-            {
-              label: "Last contact",
-              value:
-                contactDay && contactAgo ? (
-                  <>
-                    {contactAgo}{" "}
-                    <span className="text-xs text-muted">{proseDate(contactDay)}</span>
-                  </>
-                ) : (
-                  <span className="text-muted">none recorded</span>
-                ),
-            },
-            { label: "Properties", value: houseCount === 0 ? <span className="text-muted">none linked</span> : houseCount },
-            {
-              label: "Latest in the history",
-              wide: true,
-              value: latest ? (
-                <span className="line-clamp-2" title={proseDates(latest)}>
-                  {proseDates(latest)}
-                </span>
-              ) : (
-                <span className="text-muted">nothing yet</span>
-              ),
-            },
-          ]}
-        />
-      ) : null}
       <S7Panel steps={s7} who="owner" />
       {!isNew && values.stage.trim() === "lost" && openHouses.length > 0 ? (
         <section id="houses" className="mt-4 scroll-mt-32 rounded-panel border border-sand bg-wash-gold p-4 text-sm text-deep-gold">
@@ -303,6 +263,43 @@ export default async function OwnerPage({
           </div>
         )
       ) : null}
+    </>
+  );
+
+  return (
+    <>
+      {queue ? <QueueBar queue={queue} /> : null}
+      <h1>
+        {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
+      </h1>
+      {!isNew ? <SharedIdNotice id={ownerId} file={OWNER.file} lines={sharedLines} /> : null}
+      {!isNew ? (
+        <Highlights
+          items={[
+            {
+              label: "Reach them",
+              value: <ChannelTag channel={values.main_channel ?? ""} />,
+            },
+            {
+              label: "Last contact",
+              value:
+                contactDay && contactAgo ? (
+                  <>
+                    {contactAgo}{" "}
+                    <span className="text-xs text-muted">{proseDate(contactDay)}</span>
+                  </>
+                ) : (
+                  <span className="text-muted">none recorded</span>
+                ),
+            },
+            { label: "Grade", value: values.qualification || <span className="text-muted">not graded</span> },
+            {
+              label: "ICP",
+              value: values.icp || (values.icp_suggested ? `${values.icp_suggested} (suggested)` : <span className="text-muted">not set</span>),
+            },
+          ]}
+        />
+      ) : null}
       {!isNew ? <GapsPanel gaps={ownerGaps(values, houseCount, contact)} row={values} /> : null}
       {contactProblem ? (
         <p className="mt-5 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
@@ -311,31 +308,17 @@ export default async function OwnerPage({
       ) : null}
 
       <RowForm
-        afterNext={
-          isNew ? undefined : (
+        layout={{
+          top,
+          work: <HistoryPanel history={values.history} />,
+          side: (
             <>
               {contact ? <ContactPanel contact={contact} /> : null}
-              {history.length > 0 ? (
-                <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-                  <h2 className="text-base font-semibold text-text">Recent history</h2>
-                  <ol className="mt-3 space-y-2">
-                    {history.slice(-3).map((entry, index) => (
-                      <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                        {proseDates(entry)}
-                      </li>
-                    ))}
-                  </ol>
-                  {history.length > 3 ? (
-                    <a href="#history" className="mt-2 inline-block text-xs text-primary hover:underline">
-                      All {history.length} lines
-                    </a>
-                  ) : null}
-                </section>
-              ) : null}
+              <LineLink userId={values.line_user_id} />
+              {propertiesPanel}
             </>
-          )
-        }
-        slots={propertiesPanel ? { properties: propertiesPanel } : {}}
+          ),
+        }}
         spec={contact ? ownerSpecWithContact() : OWNER}
         values={values as unknown as Record<string, string>}
         enquiry={typeof enquiry === "string" ? enquiry : undefined}
@@ -347,72 +330,37 @@ export default async function OwnerPage({
         stageGuide={stageGuide}
       />
 
+      <div className="mt-8 space-y-3">
       {inquiry?.details && detailRows(inquiry.details).length > 0 ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-text">What the owner told the form</h2>
-          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-            {detailRows(inquiry.details).map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{label}</dt>
-                <dd className="min-w-0 text-text wrap-anywhere">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <Fold title="What the owner told the form">
+          <FactRows rows={detailRows(inquiry.details)} />
+        </Fold>
       ) : null}
 
       {inquiry ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-text">Where this lead came from</h2>
-          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-            {attribution.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{label}</dt>
-                <dd className="min-w-0 text-text wrap-anywhere">{value || <span className="text-muted">none</span>}</dd>
-              </div>
-            ))}
-          </dl>
+        <Fold title="Where this lead came from">
+          <FactRows rows={attribution} />
           <p className="mt-2 text-xs text-muted">
             From the enquiry as it arrived on {proseDates(inquiry.received_on)}, kept in owner-inquiries/
             beside the lead file.
           </p>
-        </section>
+        </Fold>
       ) : null}
 
       {inquiryProblem ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-text">Where this lead came from</h2>
-          <p className="mt-3 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
-            The enquiry record could not be read: {inquiryProblem}
-          </p>
-        </section>
-      ) : null}
-
-      {history.length > 0 ? (
-        <section id="history" className="mt-8 scroll-mt-32">
-          <h2 className="text-sm font-semibold text-text">History</h2>
-          {/* A history line can carry a link or a message ID with no space to break at. On a phone
-              it would push the page wider than the screen, so it breaks anywhere instead. */}
-          <ol className="mt-3 space-y-2 rounded-panel border border-hairline bg-bg p-5 text-sm">
-            {history.map((entry, index) => (
-              <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                {proseDates(entry)}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-xs text-muted">
-            Newest last, as the CRM keeps it. Added to by the box in Next step, never edited away.
-          </p>
-        </section>
+        <p className="rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+          Where this lead came from: the enquiry record could not be read: {inquiryProblem}
+        </p>
       ) : null}
 
       {/* The change log quotes what each save changed, so an erased lead does not show it. */}
       {activity && !isErased(values) ? (
         <>
-          <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+          <ActivityPanel folded id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
           <EraseLead id={ownerId} refusal={eraserRefusal(session.who) ?? eraseRefusal("owner", values as unknown as Record<string, string>)} />
         </>
       ) : null}
+      </div>
     </>
   );
 }

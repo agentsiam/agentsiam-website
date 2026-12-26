@@ -54,12 +54,16 @@ export function DueFlag({ row, today = todayInBangkok() }: { row: NextStepRow; t
   );
 }
 
+/** Past this many, a list says how many are missing and the lead's page says which. */
+const NAMED = 2;
+
 /** One cell for a list: what is missing for the next step, or that nothing is. */
 export function GapsCell({ gaps }: { gaps: Gaps }) {
   if (!gaps.step) return <span className="text-muted">nothing</span>;
   return (
-    <span className="text-xs">
-      <span className="font-semibold text-deep-gold">{gaps.step}:</span> {gaps.missing.join(", ")}
+    <span className="text-xs" title={gaps.missing.join(", ")}>
+      <span className="font-semibold text-deep-gold">{gaps.step}:</span>{" "}
+      {gaps.missing.length > NAMED ? `${gaps.missing.length} missing` : gaps.missing.join(", ")}
     </span>
   );
 }
@@ -75,17 +79,13 @@ export function GapsPanel({ gaps, row }: { gaps: Gaps; row: NextStepRow }) {
     dropped ? "There is no next step. A lead with no next action and no date is a lead you have dropped." : "",
   ].filter(Boolean);
   return (
-    <div className="mt-4 rounded-panel border border-hairline bg-wash-gold p-4 text-sm text-deep-gold">
+    <p className="mt-4 rounded-box bg-wash-gold px-4 py-2.5 text-sm text-deep-gold">
       {lines.map((line) => (
-        <p key={line} className="font-semibold">
-          {line}
-        </p>
+        <span key={line} className="font-semibold">
+          {line}{" "}
+        </span>
       ))}
-      {gaps.step ? (
-        <p className={lines.length ? "mt-1" : ""}>
-          Missing {gaps.step}: {gaps.missing.join(", ")}.
-        </p>
-      ) : null}
-    </div>
+      {gaps.step ? `Missing ${gaps.step}: ${gaps.missing.join(", ")}.` : null}
+    </p>
   );
 }

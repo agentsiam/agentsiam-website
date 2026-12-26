@@ -35,6 +35,21 @@ function Clamp({ text }: { text: string }) {
   );
 }
 
+/** The owner's own price, before our fee: by the month, by the night, or the advert's words where
+ * nobody has asked the owner yet, marked so it is not taken for a quote. */
+function Price({ row }: { row: Record<string, string> }) {
+  const figure = (value: string) => (/^\d+$/.test(value) ? Number(value).toLocaleString("en-GB") : value);
+  if (row.monthly_short_let_thb?.trim()) return <span>{figure(row.monthly_short_let_thb.trim())} a month</span>;
+  if (row.nightly_from_thb?.trim()) return <span>{figure(row.nightly_from_thb.trim())} a night</span>;
+  const advert = [row.monthly_rate_thb, row.nightly_rate_thb].map((value) => (value ?? "").trim()).find((value) => /\d/.test(value) && !/^unknown/i.test(value));
+  if (!advert) return <span className="text-muted">ask the owner</span>;
+  return (
+    <span className="line-clamp-2 text-xs text-muted" title={advert}>
+      Advert: {proseDates(advert)}
+    </span>
+  );
+}
+
 export default async function PropertiesPage({
   searchParams,
 }: {
@@ -111,27 +126,37 @@ export default async function PropertiesPage({
       ]}
       pathFor={adminPropertyPath}
       active={active}
-      blurb="Kept after a lead closes, so the next guest lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."
+      blurb="Start here for a new guest lead: area, size, price, then the dates."
       optionLabel={(key, value) => (key === "area_key" ? (areaBySlug(value)?.name ?? value) : value)}
       cellFor={{
         // AgentSiam's name, and under it the owner's name for the house when that is a different
-        // one. What the pool adds in brackets stays on the house page.
+        // one, then the latest note. What the pool adds in brackets stays on the house page.
         name: (row) => {
           const ours = ownerFacingName(row.name) || row.name;
+          const note = proseDates(isClosedHouse(row) ? closedWords(row.status) : row.status).trim();
           const theirs = ownerNameOf(row as unknown as { name: string; owner_property_name?: string });
           return (
-            <>
+            <span className="block min-w-52">
               <Clamp text={ours} />
               {theirs && theirs !== ours ? (
                 <span className="block text-xs text-muted">Owner calls it {theirs}</span>
               ) : null}
-            </>
+              {note ? (
+                <span className="line-clamp-1 text-xs text-muted" title={note}>
+                  {note}
+                </span>
+              ) : null}
+            </span>
           );
         },
         area: (row) => <Clamp text={areaBySlug(row.area_key)?.name ?? row.area} />,
-        property_type: (row) => <Clamp text={row.property_type} />,
-        bedrooms: (row) => <Clamp text={row.bedrooms} />,
-        status: (row) => <Clamp text={proseDates(isClosedHouse(row) ? closedWords(row.status) : row.status)} />,
+        bedrooms: (row) => (
+          <>
+            {row.bedrooms ? (/^\d+$/.test(row.bedrooms) ? `${row.bedrooms} bed` : row.bedrooms) : <span className="text-muted">beds not set</span>}
+            <span className="block text-xs text-muted">{row.property_type}</span>
+          </>
+        ),
+        monthly_short_let_thb: (row) => <Price row={row} />,
       }}
     />
   );

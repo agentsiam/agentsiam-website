@@ -515,7 +515,10 @@ and Add from pool copies none onto the candidate. Accepting the terms writes tod
 everyone linked to a house (`linkedHandles`), as well as the row's old contact cells while any
 of them still hold something. The agent API refuses a write of a removed column by name and says
 where the detail belongs. A partner's page and its agent API answer show the renter
-introductions through its houses, as an owner lead's do. The resolver, the two blocked cases and
+introductions through its houses, as an owner lead's do. Where the shortlist entry has no yes or
+no, the step reads the owner's own answer for the renter's exact dates from
+`property-availability.csv`, so an owner who has answered is not asked again; a listing's calendar
+never answers for them. The resolver, the two blocked cases and
 a partner's introductions are in `npm run test:crm-store` and `npm run test:crm-s7-steps`.
 
 `scripts/crm-migrate.mjs` reads a local checkout through `CRM_LOCAL_PATH` and proposes the
@@ -628,25 +631,43 @@ of chips, a row's date moves from one "Move date" button, and a list's filters o
 changed. Today and both lead lists show who owns each lead, "Unassigned" in red, with a Mine
 or Everyone switch on the name signed in; an owner lead's owner is `assigned_to`, set in its
 Next step. The owner lead list is a work list like Today, with the old table one link away.
-The pool list shows a house's short name and matching area, filters by area and beds, and
-leaves the licence, the full name and address to the house page, which shows six photos with
-the rest one tap away.
+Its seven filters sit behind a "Filters" button on every screen, as any list with more than four
+does, and a row that is short of more than two things says how many. The pool list shows a house's
+short name with its latest note, matching area, size and the owner's own price, by the month or the
+night; an advert's figure is marked "Advert", and a house with neither says "ask the owner". It
+filters by area and beds, and leaves the licence, the full name and address to the house page,
+which shows six photos with the rest one tap away.
 
 **"Work through" opens what is due one record after another.** Save, and the next one opens;
 Skip or Stop from the strip above the record. The queue travels in the address, the IDs still to
 come, so nothing is stored, a reload keeps it, and moving a date mid-queue cannot reorder it. A
-guest lead's page is laid out as an owner lead's is: main channel, where to reach them, when
-the enquiry came in and the houses offered in one row under the name, then the gaps, then the
-row as a form in its sections, Next step (with Main channel), Contact, What they need and
-Source, saved together under the same stage rule. Its old edit address forwards to it (Paul,
-07/12/2026). A lead's Next step, owner or renter, holds the "Add to history" box, so what
-happened and what happens next are one save, and the last three history lines follow it, after
-an owner lead's contact. A guest lead's page
-lists the houses offered to the renter, its shortlist: a pool house is added from a list,
-a house found elsewhere through the form, and either way its pool row records the lead in
-`offered_to`. Each pool house carries its owner messages, ask if it is free, the terms and
-the renter's details, folded under it. Below them, "Where this lead came from" reads the
-enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
+guest lead's old edit address forwards to its page (Paul, 07/12/2026).
+
+**A guest lead, an owner lead and a pool house share one layout** (Paul, 26/12/2026: the pages were
+too cluttered to work from). Under the name, one row of the facts that decide the next call, then one
+line saying what is overdue or missing. The wide column is the work in the order it is done, the
+narrow one the facts beside it, and what is needed now and then, where the lead came from, Changes,
+erasing and closing, is one line each at the foot. Only Next step is boxes from the start. Every
+other section is read as text, with what is not filled in named on one line, and Edit turns it into
+boxes. The save bar comes up once something has changed, and one save still writes every section. A
+new record is the whole form. The columns come from `layout` on `RowForm`, and a section marked `main`
+in `records.ts` goes in the wide one. The boxes name their form by id and do not sit inside it, so
+a panel with a form of its own can stand between two sections.
+
+| Page | Row under the name | Wide column | Narrow column |
+|---|---|---|---|
+| Guest lead | Stay, guests, budget, how to reach them | Next step, Houses offered, History | What they need, Contact, Source |
+| Owner lead | How to reach them, last contact, grade, ICP | Renter introductions, Next step, History | Their details, their houses, the rest of the row |
+| Pool house | Price, availability, offered to, its page | Availability, price and terms, the home, location, notes, photos | Status, PDF, the owner, links |
+
+A lead's Next step holds the "Add to history" box, so what happened and what happens next are one
+save. History is on the page once, newest first, though the file keeps it newest last. A guest
+lead's page lists the houses offered to the renter, its shortlist: a pool house is added from a
+list, a house found elsewhere through the form, and either way its pool row records the lead in
+`offered_to`. Each says what its owner is asked next, from the same `s7Steps` as the owner lead's
+page, and the houses that are out go last. The three owner messages, ask if it is free, the terms and
+the renter's details, are folded under it with the one due now open. "Where this lead came from"
+reads the enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
 they offered, the language to reply in and the consent to pass it to an owner. Paul replaced the ranked "top five" suggestions with
 this on 07/12/2026: of the six renter enquiries before it, none was answered from a house
 already in the pool. A queue holds
@@ -714,9 +735,7 @@ no other owner's contact details reach the browser, and it is a hint: two owners
 first name. The matching is `src/lib/admin/contact-keys.ts`, the same rules the enquiry route
 uses to find a returning owner.
 
-**An owner lead's page opens with its highlights**: grade, ICP, days since the last contact,
-how many properties are linked, and the latest line of its history, which the form puts at the
-foot of the page. A won lead says which client record it became, or offers to create it with
+**A won or lost owner lead asks for what comes next.** A won lead says which client record it became, or offers to create it with
 the owner lead and name filled in, because the README's exit criteria for won is that record.
 
 **Every lead and partner page lists its changes.** Since 06/12/2026 a save's commit says what it
@@ -999,9 +1018,7 @@ them too. They are worked out on every read by `src/lib/admin/property-status.ts
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
 met. The listing line says what the page is
-taking, what it does not take and why, and when its text needs reading again. The property page is laid out
-as every other record page is: highlights, what is missing, the sections of `records.ts`, the
-related panels, then Changes. Each empty field the PDF needs is marked while it is needed
+taking, what it does not take and why, and when its text needs reading again. Each empty field the PDF needs is marked while it is needed
 (`src/lib/admin/key-facts.ts`, which the status asks too). `npm run test:crm-property-status` holds the rules.
 
 **A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its

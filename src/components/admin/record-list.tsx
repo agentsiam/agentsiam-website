@@ -13,6 +13,9 @@ function shownValue(spec: RecordSpec, row: Record<string, string>, key: string):
   return row[key] || (column?.fallback ? row[column.fallback] ?? "" : "");
 }
 
+/** More filters than this are folded on every screen, so the list starts near the top. */
+const MANY_FILTERS = 4;
+
 /** Whether a row passes the filters in the URL. Exported so a page counting its view tabs
  * counts the rows the list will show, not every row in the file. */
 export function matchesFilters(spec: RecordSpec, row: Record<string, string>, active: Record<string, string>): boolean {
@@ -103,14 +106,13 @@ export function RecordList({
         </div>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length} in{" "}
-        {spec.file}. {blurb}
+        {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length}. {blurb}
       </p>
       {switcher}
       {tabs}
 
       {filters.length > 0 ? (
-        <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering}>
+        <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering} always={filters.length > MANY_FILTERS}>
           <form method="get" className="mt-3 flex flex-wrap items-end gap-3 text-sm sm:mt-0">
             {Object.entries(keep).map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />

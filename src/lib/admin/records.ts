@@ -141,8 +141,8 @@ export type FormSection = {
   /** Not drawn. Its fields stay in the file and stay writable through the API, and are not
    * swept into "Other". */
   hidden?: boolean;
-  /** A name the page can hang extra content on, drawn at the foot of the section. */
-  slot?: string;
+  /** Drawn in the wide column of a record's page rather than beside it. */
+  main?: boolean;
 };
 
 const NEXT_STEP_HINT = "What happens next, and when. Keep it current and the lead never goes cold.";
@@ -300,9 +300,8 @@ export const OWNER: RecordSpec = {
       keys: ["stage", "assigned_to", "main_channel", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
     {
-      title: "Source",
+      title: "Who they are",
       keys: ["lead_id", "name", "type", "contact_channel", "email", "line_id", "contact_info", "line_user_id"],
-      slot: "properties",
     },
     {
       title: "Their property",
@@ -488,15 +487,18 @@ export const PROPERTY: RecordSpec = {
     // owner lead, the guest lead or the partner.
     {
       title: "Price and terms",
+      main: true,
       hint: "The owner's own price, without our fee. The PDF and the page on agentsiam.com are made from these.",
       keys: ["monthly_short_let_thb", "nightly_from_thb", "min_nights", "g2_terms_agreed", "fee_paid_by", "fee_basis", "fee_pct_owner", "fee_pct_renter"],
     },
     {
       title: "The home",
+      main: true,
       keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "features", "pool", "size_sqm", "check_in", "check_out", "short_stay_licence"],
     },
     {
       title: "Location",
+      main: true,
       keys: ["area", "area_key", "walkable", "public_point", "map_link", "landmarks"],
     },
     {
@@ -514,14 +516,13 @@ export const PROPERTY: RecordSpec = {
       hint: "The house's own listing on each, as the full link. The Airbnb link lets the agents read its calendar.",
       keys: ["airbnb_url", "booking_url", "agoda_url"],
     },
-    { title: "Source and notes", keys: ["status", "source", "notes"] },
+    { title: "Source and notes", main: true, keys: ["status", "source", "notes"] },
   ],
   listColumns: [
-    { key: "name", label: "Name" },
+    { key: "name", label: "House" },
     { key: "area", label: "Area" },
-    { key: "property_type", label: "Type" },
-    { key: "bedrooms", label: "Beds" },
-    { key: "status", label: "Latest note" },
+    { key: "bedrooms", label: "Size" },
+    { key: "monthly_short_let_thb", label: "Owner's price, THB" },
     { key: "owner_lead_id", label: "Owner lead" },
     { key: "offered_to", label: "Offered to" },
   ],

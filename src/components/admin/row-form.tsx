@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Caption, INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { DateChips } from "@/components/admin/reschedule";
+import { SectionView } from "@/components/admin/section-view";
 import { StagePath } from "@/components/admin/stage-path";
 import {
   leadRowProblem,
@@ -29,6 +30,10 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  * Every rule is enforced in /api/admin/rows. This form shows what the row holds and what
  * the choices are; it does not decide what is allowed, so the two cannot drift. The one rule
  * it says out loud before a save, the stage rule, it says by calling the route's own check.
+ *
+ * Given `layout`, a saved record is drawn to be read first: its next step as boxes, every other
+ * section as text with an Edit button, in a wide column for the work and a narrow one for the
+ * facts beside it. A new record, and a page that passes no `layout`, is the form all the way down.
  *
  * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
  * admin, the browser's Back button, signing out or closing the tab.
@@ -65,6 +70,7 @@ function Field({
   onChange,
   blank = "none",
   need,
+  formId,
 }: {
   field: FieldSpec;
   value: string;
@@ -73,9 +79,11 @@ function Field({
    * an empty UTM or ICP field is one the enquiry never filled in. */
   blank?: string;
   need?: string;
+  /** The form these boxes belong to. They are drawn outside it, see RowForm. */
+  formId: string;
 }) {
   const id = `field-${field.key}`;
-  const common = { id, className: need ? `${INPUT} border-sand!` : INPUT, value, required: field.required };
+  const common = { id, form: formId, className: need ? `${INPUT} border-sand!` : INPUT, value, required: field.required };
   // Name and hint in one row, the input in the next, so two fields side by side line up however
   // long either hint is.
   const cell = `row-span-2 mb-4 grid min-w-0 grid-rows-subgrid gap-y-0 ${field.wide ? "sm:col-span-full" : ""}`.trim();
@@ -103,7 +111,21 @@ function Field({
     <div className={cell}>
       <Label htmlFor={id} label={field.label} hint={field.hint} need={need} />
       <div className="min-w-0">
-        {field.kind === "textarea" ? (
+        {field.key === "next_action" ? (
+          // One line in the file, often longer than a one-line box shows: it wraps here, Enter
+          // saves as it does in any one-line box, and a pasted line break becomes a space.
+          <textarea
+            {...common}
+            rows={2}
+            className={`${common.className} field-sizing-content`}
+            onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              event.currentTarget.form?.requestSubmit();
+            }}
+          />
+        ) : field.kind === "textarea" ? (
           <textarea {...common} rows={4} onChange={(event) => onChange(event.target.value)} />
         ) : field.kind === "select" ? (
           <select {...common} onChange={(event) => onChange(event.target.value)}>
@@ -183,7 +205,7 @@ export function MultiSelect({
  */
 function groupFields(
   spec: RecordSpec,
-): (Pick<FormSection, "title" | "hint" | "next" | "slot"> & { fields: RecordSpec["fields"] })[] {
+): (Pick<FormSection, "title" | "hint" | "next" | "main"> & { fields: RecordSpec["fields"] })[] {
   if (!spec.sections || spec.sections.length === 0) return [{ title: "", fields: spec.fields }];
   const byKey = new Map(spec.fields.map((field) => [field.key, field]));
   const placed = new Set<string>();
@@ -195,7 +217,7 @@ function groupFields(
     title: section.title,
     hint: section.hint,
     next: section.next,
-    slot: section.slot,
+    main: section.main,
     fields: section.keys.flatMap((key) => {
       const field = byKey.get(key);
       if (!field || placed.has(key)) return [];
@@ -204,9 +226,28 @@ function groupFields(
     }),
   }));
   const rest = spec.fields.filter((field) => !placed.has(field.key));
-  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, slot: undefined, fields: rest });
+  if (rest.length > 0) groups.push({ title: "Other", hint: undefined, next: false, main: false, fields: rest });
   return groups.filter((group) => group.fields.length > 0);
 }
+
+/** One column of a record's page. Its gap spaces the panels, so their own top margins go. */
+const COLUMN = "flex min-w-0 flex-col gap-5 [&>*]:mt-0";
+
+/** The order a next step is filled in on a record's page, the action before its details. */
+const NEXT_ORDER = ["next_action", "next_action_date", "owner", "assigned_to", "main_channel", "last_contact_date", "lost_reason"];
+
+/** What a record's page draws around the form's own sections. All of it may hold forms and
+ * buttons of its own. */
+export type RecordLayout = {
+  /** The wide column, above the next step. */
+  top?: ReactNode;
+  /** The wide column, under the next step and before the sections marked `main`. */
+  work?: ReactNode;
+  /** The wide column, last. */
+  end?: ReactNode;
+  /** The narrow column, above the sections. */
+  side?: ReactNode;
+};
 
 export function RowForm({
   spec,
@@ -217,12 +258,11 @@ export function RowForm({
   newRowBase,
   inquiryBox = false,
   enquiry,
-  slots = {},
-  afterNext,
   afterSave,
   lostLanding,
   stageGuide = [],
   listed,
+  layout,
 }: {
   spec: RecordSpec;
   values: Values;
@@ -240,16 +280,9 @@ export function RowForm({
   inquiryBox?: boolean;
   /** The LINE or WhatsApp conversation this new row is made from, joined to it on save. */
   enquiry?: string;
-  /** Content drawn at the foot of the section whose `slot` names it. It sits inside the form,
-   * so it must not be a form itself. */
-  slots?: Record<string, ReactNode>;
   /** A saved property only: whether it has a page on agentsiam.com. Given, each empty field its
    * PDF needs says so. */
   listed?: boolean;
-  /** Drawn straight after the Next step section, before the other sections: what a person
-   * reads while deciding the next step, such as the contact and the latest history. Inside
-   * the form, so it must not be a form itself. */
-  afterNext?: ReactNode;
   /** Where a saved existing row goes instead of `backTo`: the next record when this one was
    * opened from Today's "Work through". The button then says so. */
   afterSave?: string;
@@ -258,7 +291,13 @@ export function RowForm({
   lostLanding?: string;
   /** The CRM README's words for each stage, for the stage path. Empty shows the stages alone. */
   stageGuide?: StageGuideRow[];
+  /** Draws a saved record to be read first, in two columns, with these around the sections. */
+  layout?: RecordLayout;
 }) {
+  const formId = useId();
+  const reading = layout !== undefined && !isNew;
+  // The sections opened with Edit, by title and place.
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
   const [form, setForm] = useState<Values>(values);
   // What each field held when the form was opened, or when the page last gave it a value
   // nobody had touched: what a save is measured against and what it sends as `expect`.
@@ -305,12 +344,17 @@ export function RowForm({
       <Label
         htmlFor="history-entry"
         label="Add to history"
-        hint="What happened: dated and attributed on save, appended to the end. What they actually said, not a paraphrase."
+        hint={
+          reading
+            ? "What happened, in their words. The date and your name are added."
+            : "What happened: dated and attributed on save, appended to the end. What they actually said, not a paraphrase."
+        }
       />
       <textarea
         id="history-entry"
+        form={formId}
         className={INPUT}
-        rows={3}
+        rows={reading ? 2 : 3}
         value={historyEntry}
         onChange={(event) => setHistoryEntry(event.target.value)}
       />
@@ -461,8 +505,109 @@ export function RowForm({
     setBusy(false);
   }
 
+  /** One section of the form: its boxes, or while a record is being read, what they hold. */
+  function sectionOf(group: (typeof groups)[number], index: number) {
+    const key = `${index}-${group.title}`;
+    const isNext = group.next === true;
+    // A required field left empty has to stay on the page, or the browser cannot ask for it.
+    const incomplete = group.fields.some((field) => field.required && !(form[field.key] ?? "").trim());
+    const boxes = !reading || isNext || incomplete || editing.has(key);
+    const edited = group.fields.some((field) => (form[field.key] ?? "") !== (base[field.key] ?? ""));
+    const stageOnPath = isNext && stageField !== undefined && (stageField.options ?? []).includes(form.stage ?? "");
+    const fields =
+      reading && isNext
+        ? group.fields
+            // The path above the boxes sets the stage, and a reason is asked for once it is lost.
+            .filter((field) => !(field.key === "stage" && stageOnPath))
+            .filter((field) => field.key !== "lost_reason" || form.stage === "lost" || Boolean(form.lost_reason))
+            .sort((a, b) => NEXT_ORDER.indexOf(a.key) - NEXT_ORDER.indexOf(b.key))
+        : group.fields;
+    const toggle = () =>
+      setEditing((current) => {
+        const next = new Set(current);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      });
+    return (
+      <section
+        key={key}
+        className={`rounded-panel border bg-bg p-5 ${
+          isNext ? "border-sand shadow-[inset_4px_0_0_var(--color-sand)]" : "border-hairline"
+        }`}
+      >
+        {group.title ? (
+          <div className="mb-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-text">
+                {group.title}
+                {isNext && !reading ? (
+                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold text-deep-gold">
+                    Do this next
+                  </span>
+                ) : null}
+              </h2>
+              {reading && !isNext && !incomplete ? (
+                <button
+                  type="button"
+                  aria-expanded={boxes}
+                  aria-label={`${boxes ? "Close" : "Edit"} ${group.title}`}
+                  onClick={toggle}
+                  className="shrink-0 rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
+                >
+                  {boxes ? "Close" : "Edit"}
+                </button>
+              ) : null}
+            </div>
+            {group.hint && boxes && !(reading && isNext) ? <p className="mt-1 text-xs text-muted">{group.hint}</p> : null}
+            {!boxes && edited ? <p className="mt-1 text-xs font-semibold text-deep-gold">Changed, not saved yet.</p> : null}
+          </div>
+        ) : null}
+        {isNext && stageField && group.fields.some((field) => field.key === "stage") ? (
+          <StagePath
+            stages={stageField.options ?? []}
+            value={form.stage ?? ""}
+            saved={base.stage ?? ""}
+            guide={stageGuide}
+            onPick={(stage) => setForm((current) => ({ ...current, stage }))}
+          />
+        ) : null}
+        {isNext && stageProblem ? (
+          <p role="alert" className="mb-4 rounded-box bg-wash-gold px-3 py-2 text-xs font-semibold text-deep-gold">
+            {stageProblem}
+          </p>
+        ) : null}
+        {boxes ? (
+          <div className={`-mb-4 grid gap-x-4 ${reading && !isNext && !group.main ? "" : "sm:grid-cols-2"}`}>
+            {fields.map((field) => (
+              <Field
+                key={field.key}
+                formId={formId}
+                field={reading && isNext && field.key === "main_channel" ? { ...field, hint: undefined } : field}
+                value={form[field.key] ?? ""}
+                onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
+                blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
+                need={needs[field.key]}
+              />
+            ))}
+          </div>
+        ) : (
+          <SectionView fields={group.fields} values={form} needs={needs} idColumn={spec.idColumn} wide={group.main === true} />
+        )}
+        {/* What happened and what happens next are one task, so the history box sits with
+            the next step and the two save together. */}
+        {isNext && hasHistory && !isNew ? <div className="mt-5">{historyBox}</div> : null}
+      </section>
+    );
+  }
+
+  // While a record is only being read there is nothing to save, so the bar waits for a change.
+  const bar = !reading || dirty || busy || note !== "" || afterSave !== undefined;
+
   return (
-    <form ref={formRef} onSubmit={save} autoComplete="off" className="mt-6 space-y-6">
+    // The boxes name their form by id instead of sitting inside it, so a page can place a panel
+    // with a form of its own, such as an availability answer, between two sections.
+    <div className="mt-6 space-y-6">
+      <form ref={formRef} id={formId} onSubmit={save} autoComplete="off" className="hidden" />
       {error ? (
         <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
           {error}
@@ -479,59 +624,23 @@ export function RowForm({
         </p>
       ) : null}
 
-      {groups.map((group, index) => [
-        <section
-          key={`${index}-${group.title}`}
-          className={`rounded-panel border bg-bg p-5 ${
-            group.next ? "border-sand shadow-[inset_4px_0_0_var(--color-sand)]" : "border-hairline"
-          }`}
-        >
-          {group.title ? (
-            <div className="mb-4">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-text">
-                {group.title}
-                {group.next ? (
-                  <span className="rounded-full bg-wash-gold px-2 py-0.5 text-[0.76rem] font-semibold text-deep-gold">
-                    Do this next
-                  </span>
-                ) : null}
-              </h2>
-              {group.hint ? <p className="mt-1 text-xs text-muted">{group.hint}</p> : null}
-            </div>
-          ) : null}
-          {group.next && stageField && group.fields.some((field) => field.key === "stage") ? (
-            <StagePath
-              stages={stageField.options ?? []}
-              value={form.stage ?? ""}
-              saved={base.stage ?? ""}
-              guide={stageGuide}
-              onPick={(stage) => setForm((current) => ({ ...current, stage }))}
-            />
-          ) : null}
-          {group.next && stageProblem ? (
-            <p role="alert" className="mb-4 rounded-box bg-wash-gold px-3 py-2 text-xs font-semibold text-deep-gold">
-              {stageProblem}
-            </p>
-          ) : null}
-          <div className="-mb-4 grid gap-x-4 sm:grid-cols-2">
-            {group.fields.map((field) => (
-              <Field
-                key={field.key}
-                field={field}
-                value={form[field.key] ?? ""}
-                onChange={(next) => setForm((current) => ({ ...current, [field.key]: next }))}
-                blank={isNew && field.key === spec.idColumn ? "assigned on save" : "none"}
-                need={needs[field.key]}
-              />
-            ))}
+      {reading ? (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className={COLUMN}>
+            <Fragment>{layout.top}</Fragment>
+            {groups.map((group, index) => (group.next ? sectionOf(group, index) : null))}
+            <Fragment>{layout.work}</Fragment>
+            {groups.map((group, index) => (group.main && !group.next ? sectionOf(group, index) : null))}
+            <Fragment>{layout.end}</Fragment>
           </div>
-          {/* What happened and what happens next are one task, so the history box sits with
-              the next step and the two save together. */}
-          {group.next && hasHistory && !isNew ? <div className="mt-5">{historyBox}</div> : null}
-          {group.slot && slots[group.slot] ? <div className="mt-5">{slots[group.slot]}</div> : null}
-        </section>,
-        group.next && afterNext ? <div key={`${index}-after-next`} className="[&>*:first-child]:mt-0">{afterNext}</div> : null,
-      ])}
+          <div className={COLUMN}>
+            <Fragment>{layout.side}</Fragment>
+            {groups.map((group, index) => (group.main || group.next ? null : sectionOf(group, index)))}
+          </div>
+        </div>
+      ) : (
+        groups.map((group, index) => sectionOf(group, index))
+      )}
 
       {hasHistory && !isNew && !hasNext ? <section className="rounded-panel border border-hairline bg-bg p-5">{historyBox}</section> : null}
 
@@ -544,6 +653,7 @@ export function RowForm({
           />
           <textarea
             id="structured-inquiry"
+            form={formId}
             className={`${INPUT} font-mono`}
             rows={12}
             spellCheck={false}
@@ -562,6 +672,7 @@ export function RowForm({
           />
           <textarea
             id="client-body"
+            form={formId}
             className={`${INPUT} font-mono`}
             rows={22}
             value={prose}
@@ -570,6 +681,7 @@ export function RowForm({
         </section>
       ) : null}
 
+      {bar ? (
       <div data-save-bar className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-panel sm:border">
         {/* In the bar that stays on screen, because the fields it watches are halfway down. */}
         {isNew && spec.kind === "owner" ? (
@@ -583,6 +695,7 @@ export function RowForm({
         ) : null}
         <button
           type="submit"
+          form={formId}
           disabled={busy}
           className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg disabled:opacity-50"
         >
@@ -599,6 +712,7 @@ export function RowForm({
           {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
         </span>
       </div>
-    </form>
+      ) : null}
+    </div>
   );
 }

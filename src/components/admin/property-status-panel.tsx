@@ -22,8 +22,8 @@ export function PropertyStatusPanel({ status }: { status: PropertyStatus | null 
       {status ? (
         <ol className="mt-3 space-y-3">
           {status.lines.map((line) => (
-            <li key={line.output} className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-              <span className="flex shrink-0 items-start gap-2 sm:w-48">
+            <li key={line.output} className="flex flex-col gap-1">
+              <span className="flex shrink-0 items-start gap-2">
                 <span className="w-20 shrink-0 whitespace-nowrap">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge(line).wash}`}>
                     {badge(line).word}
