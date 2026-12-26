@@ -1022,6 +1022,15 @@ rows are never changed, and a later answer for the same nights is read over an e
 rules, a booked night anywhere in a stay and a free answer current for 7 days, are in
 `src/lib/admin/availability.ts`, which the admin pages read too.
 
+`/api/agent/shortlist`, behind the same key, is a guest lead's Houses offered. `GET ?lead=G-0022`
+answers the shortlist. `POST {lead_id, property_id, dryRun?}` puts a pool property on it and records
+the offer on the pool row, through the function the admin's button uses
+(`src/lib/admin/pool-to-shortlist.ts`), so a blocked operator is refused the same way; a closed lead
+or a closed house is refused too. `PATCH {lead_id, property_id, asked_on?, available?, told_on?,
+total_price_thb?, dryRun?}` records what the owner was asked and answered for that stay. Rejecting,
+marking ready, sent or booked, the owner's terms and taking a house off stay with a person.
+`npm run test:crm-agent-shortlist` holds the rules.
+
 `POST /api/agent/availability/listing-check {from, to, property_ids?, dryRun?}`, behind the same
 key, reads pool houses' Airbnb calendars for one stay instead of a person opening each listing,
 and adds what they say to the same file as `source = listing calendar`, `channel = Airbnb`. It

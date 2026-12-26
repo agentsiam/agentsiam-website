@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { NEW_CANDIDATE } from "@/lib/admin/routes";
-import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
-import { candidateFromPool } from "@/lib/admin/owner-delivery";
-import { linkedHandles, personOfProperty } from "@/lib/admin/property-person";
+import { addPoolPropertyToShortlist, PoolToShortlistError } from "@/lib/admin/pool-to-shortlist";
+import { personOfProperty } from "@/lib/admin/property-person";
 import {
   LEAD_ID,
   PROPERTY_ID,
-  readBlocked,
   readLead,
   readPeople,
   readProperty,
-  recordOffer,
   updateOwnerLead,
   updatePartner,
   updateProperty,
   updateShortlist,
 } from "@/lib/admin/store";
-import { candidateId, emptyCandidate, today, type Candidate } from "@/lib/admin/types";
+import { today } from "@/lib/admin/types";
 
 // Node runtime: the store reads the filesystem when it is pointed at a local checkout.
 export const runtime = "nodejs";
@@ -80,85 +76,12 @@ export async function POST(request: Request) {
     const property = await readProperty(propertyId);
     if (!property) return bad(`No property ${propertyId} in the pool.`, 404);
 
-    const candidate: Candidate = { ...emptyCandidate(), ...candidateFromPool(property) };
-
-    let blocked;
+    // The blocked check, the shortlist and the pool row's offer, as the agent API does it too.
     try {
-      blocked = await readBlocked();
+      await addPoolPropertyToShortlist(leadId, property, session.who, `${session.who} via the admin`);
     } catch (error) {
-      return bad(error instanceof Error ? error.message : "The blocked list is not readable.", 503);
-    }
-    // The whole pool row, not only what the candidate made from it keeps: the same check a
-    // candidate typed by name gets when its save links it to this row, with every handle of
-    // the people linked to it. Read in full or not at all.
-    let handles: string[];
-    try {
-      handles = linkedHandles(property, await readPeople());
-    } catch (error) {
-      return bad(
-        `Not added, because the owner leads, partners or contacts could not be read for the blocked check. ${
-          error instanceof Error ? error.message : ""
-        }`.trim(),
-        503,
-      );
-    }
-    const match = findBlockedPoolRow(blocked, property, handles);
-    if (match) return bad(refusalReason(match), 422);
-
-    // The shortlist first, because it is the decision, then the pool row's note that the
-    // house was put to this lead. The two files cannot be written in one commit, so a failure
-    // between them leaves the house on the shortlist with the pool row not yet saying so,
-    // and pressing Add again finishes the job: it never adds a second candidate, and it
-    // records the offer whether or not the shortlist needed writing. The other order left a
-    // pool row saying a house was offered to a lead whose shortlist never got it.
-    try {
-      const now = today();
-      await updateShortlist(
-        leadId,
-        (current) => {
-          // Already there: nothing to add, and no second candidate for one property.
-          if (current.candidates.some((entry) => entry.property_id === candidate.property_id)) {
-            return current;
-          }
-          return {
-            lead_id: leadId,
-            updated_on: now,
-            candidates: [
-              ...current.candidates,
-              {
-                ...candidate,
-                // "new" is the empty form's address: never a candidate's id.
-                id: candidateId(candidate.property_name, [
-                  ...current.candidates.map((entry) => entry.id),
-                  NEW_CANDIDATE,
-                ]),
-                added_by: session.who,
-                added_on: now,
-                updated_by: session.who,
-                updated_on: now,
-              },
-            ],
-          };
-        },
-        `Shortlist ${leadId}: add ${property.name} from the pool, ${propertyId} (${session.who} via the admin)`,
-      );
-    } catch (error) {
-      return failed(error, "The property was not added.");
-    }
-
-    // Only the offer is recorded on the pool row. The candidate's facts were read from this
-    // row through the candidate's fixed lists, so writing them back put "unknown" over a
-    // licence worded any other way and cut a list of channels down to its first.
-    try {
-      await recordOffer(property.property_id, leadId, session.who);
-    } catch (error) {
-      const why = error instanceof Error ? ` ${error.message.trim().replace(/\.?$/, ".")}` : "";
-      return bad(
-        `${propertyId} is on the shortlist for ${leadId}, but its pool row could not be updated ` +
-          `to say it was offered to this lead.${why} Press Add to shortlist again to record it; ` +
-          `it will not add the house twice.`,
-        502,
-      );
+      if (error instanceof PoolToShortlistError) return bad(error.message, error.status);
+      throw error;
     }
     return NextResponse.json({ ok: true });
   }
