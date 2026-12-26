@@ -34,8 +34,9 @@ export function PdfLink({
     { label: "PDF without price", path: unpriced, gap: null },
   ];
   return (
-    <div className="mt-4 text-sm">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <section className="rounded-panel border border-hairline bg-bg p-5 text-sm">
+      <h2>PDF to send</h2>
+      <div className="mt-3 space-y-2">
         {versions.map(({ label, path, gap }) =>
           gap ? (
             <p key={label} className="text-muted">
@@ -47,7 +48,7 @@ export function PdfLink({
                 href={path}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-white transition-opacity duration-150 hover:opacity-90"
+                className="inline-flex min-h-9 items-center rounded-full bg-primary px-4 text-xs font-semibold text-white transition-opacity duration-150 hover:opacity-90"
               >
                 {label}
               </a>
@@ -55,7 +56,7 @@ export function PdfLink({
                 type="button"
                 onClick={() => copy(path)}
                 aria-label={`Copy the link of the ${label}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-bg px-5 font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
+                className="inline-flex min-h-9 items-center rounded-full border border-hairline bg-bg px-4 text-xs font-semibold text-text transition-colors duration-150 hover:bg-surface-2"
               >
                 {copied?.ok && copied.path === path ? "Copied" : "Copy link"}
               </button>
@@ -63,11 +64,11 @@ export function PdfLink({
           ),
         )}
       </div>
-      <p className="mt-2 text-muted" aria-live="polite">
+      <p className="mt-3 text-xs text-muted" aria-live="polite">
         {copied && !copied.ok
           ? `The link could not be copied. It is ${site}${copied.path}`
-          : "Built from this record each time it is opened, which takes a few seconds. Send the link rather than a saved copy, so it stays up to date."}
+          : "Send the link, not a saved copy: it is built from this record each time it is opened."}
       </p>
-    </div>
+    </section>
   );
 }

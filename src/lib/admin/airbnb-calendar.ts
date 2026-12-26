@@ -25,7 +25,7 @@
  * touches the network.
  */
 
-import { rangeWords, toldWords, type AvailabilityEntry, type AvailabilityInput } from "./availability";
+import { rangeWords, readForStay, toldWords, type AvailabilityEntry, type AvailabilityInput } from "./availability";
 import { addDaysIso, daysBetween, isRealDay, proseDate } from "./dates";
 import type { PoolProperty } from "./types";
 
@@ -202,7 +202,7 @@ export function rowsFromCheck(
       from_date: run.from,
       to_date: run.to,
       state: "booked",
-      note: `Blocked on the Airbnb calendar of ${listingUrl(listingId)}: booked, closed by the owner or inside the notice window. Read for a stay ${checkIn} to ${checkOut}.${extra}`,
+      note: `Blocked on the Airbnb calendar of ${listingUrl(listingId)}: booked, closed by the owner or inside the notice window. ${readForStay(checkIn, checkOut)}.${extra}`,
     }));
   }
   if (stay.state === "free") {
@@ -239,7 +239,7 @@ export function ownerBooking(
         entry.source === "owner" &&
         entry.state === "booked" &&
         entry.from_date < checkOut &&
-        checkIn < entry.to_date,
+        (!entry.to_date || checkIn < entry.to_date),
     ) ?? null
   );
 }

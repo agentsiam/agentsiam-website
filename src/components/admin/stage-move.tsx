@@ -77,12 +77,15 @@ export function StageMove({
   nextDate,
   cells,
   lostReasons,
+  houses,
 }: {
   id: string;
   stage: string;
   stages: readonly string[];
   /** The codes `lost` takes, from the CRM README's list. */
   lostReasons: readonly string[];
+  /** The IDs of their pool houses that are still open. */
+  houses: string[];
   nextDate: string;
   /** The row's cells as stored, untrimmed, for `expect`. */
   cells: BoardCells;
@@ -212,6 +215,12 @@ export function StageMove({
         <fieldset className="mt-2 text-xs">
           <legend className="font-semibold text-muted">Lost reason: what happened goes in the lead&apos;s history</legend>
           <MultiSelect field={{ options: lostReasons }} value={reason} onChange={setReason} />
+          {houses.length > 0 ? (
+            <p className="mt-2 text-muted">
+              {houses.join(", ")} {houses.length === 1 ? "stays" : "stay"} in the pool. If we can no longer offer{" "}
+              {houses.length === 1 ? "it" : "them"}, open the lead after this move to close {houses.length === 1 ? "it" : "them"}.
+            </p>
+          ) : null}
         </fieldset>
       ) : null}
       {target === "nurture" ? (

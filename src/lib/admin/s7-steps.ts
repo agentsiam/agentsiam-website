@@ -11,6 +11,12 @@
  *   the renter's shortlist entry for the house  asked_on, available, total_price_thb, status
  *   the pool row                                g2_terms_agreed
  *   the guest lead                             whether it is still open, and its dates
+ *   the house's availability answers           what the owner has already said about those dates
+ *
+ * The last is read because the owner's answer is recorded on the house, once, for every renter
+ * (product-system.md, "Availability answer"). Without it an owner who had said the house was
+ * booked was still down to be asked (P-0015 for G-0022, 26/12/2026). Only the owner's own word
+ * counts here: a listing's calendar never answers for them.
  *
  * Whether the owner has been reached and is replying is the owner lead's own `stage`, not
  * this. A house offered to a renter with no shortlist entry for it says so, because then
@@ -18,10 +24,11 @@
  * the guest lead first.
  */
 
+import { verdictFor, type AvailabilityEntry } from "./availability";
 import { addDaysIso, proseDate, proseDates } from "./dates";
 import { isoDay, isWorked } from "./readiness";
-import { readLeads, readProperties, readShortlist } from "./store";
-import { offeredTo, type Candidate, type Lead, type PoolProperty } from "./types";
+import { readAvailability, readLeads, readProperties, readShortlist } from "./store";
+import { offeredTo, today, type Candidate, type Lead, type PoolProperty } from "./types";
 
 /** Days after asking before an unanswered owner is chased (Paul, 07/12/2026). */
 export const CHASE_AFTER_DAYS = 3;
@@ -53,11 +60,32 @@ export type S7Step = {
   chaseOn: string;
 };
 
+/** What the owner has said about one house for one stay. */
+export type OwnerAnswer = { state: "booked" | "free"; says: string };
+
+/**
+ * The owner's own current answer for a renter's dates, or null when they have not given one. Only
+ * two exact dates and nothing else are read: a renter who can move is not turned down on a guess.
+ */
+export function ownerAnswer(
+  entries: AvailabilityEntry[],
+  propertyId: string,
+  datesRequested: string,
+  day: string,
+): OwnerAnswer | null {
+  const stay = /^\s*(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})\s*$/.exec(datesRequested);
+  if (!stay) return null;
+  const own = entries.filter((entry) => entry.source === "owner");
+  const verdict = verdictFor(own, propertyId, stay[1], stay[2], day);
+  return verdict.state === "booked" || verdict.state === "free" ? { state: verdict.state, says: verdict.says } : null;
+}
+
 export function s7StepFor(
   house: Pick<PoolProperty, "property_id" | "name" | "g2_terms_agreed">,
   renter: Pick<Lead, "lead_id" | "name" | "stage" | "next_action" | "dates_requested"> | null,
   renterId: string,
   candidate: Pick<Candidate, "asked_on" | "available" | "total_price_thb" | "status"> | null,
+  answer: OwnerAnswer | null = null,
 ): S7Step {
   const base = {
     propertyId: house.property_id,
@@ -88,7 +116,12 @@ export function s7StepFor(
   if (candidate.status === "booked") return step("booked", false, `Booked by ${renterId}.`);
   if (candidate.status === "rejected") return step("ruled out", false, `Ruled out for ${renterId}.`);
 
-  const available = (candidate.available ?? "").trim().toLowerCase();
+  // The shortlist's own yes or no stands; where it has none, the house's record answers.
+  const typed = (candidate.available ?? "").trim().toLowerCase();
+  const available = typed === "yes" || typed === "no" ? typed : answer?.state === "free" ? "yes" : typed;
+  if (available !== "yes" && available !== "no" && answer?.state === "booked") {
+    return step("not available", false, `Not available${forDates}. ${answer.says}.`);
+  }
   if (available === "no") return step("not available", false, `Not available${forDates}.`);
 
   const askedOn = isoDay(candidate.asked_on ?? "") ?? "";
@@ -114,6 +147,8 @@ export function s7Steps(
   houses: PoolProperty[],
   renters: Lead[],
   shortlists: Map<string, Candidate[]>,
+  availability: AvailabilityEntry[] = [],
+  day: string = today(),
 ): S7Step[] {
   const byId = new Map(renters.map((lead) => [lead.lead_id, lead]));
   const steps: S7Step[] = [];
@@ -121,7 +156,9 @@ export function s7Steps(
     for (const renterId of offeredTo(house.offered_to ?? "")) {
       const candidate =
         (shortlists.get(renterId) ?? []).find((entry) => entry.property_id === house.property_id) ?? null;
-      steps.push(s7StepFor(house, byId.get(renterId) ?? null, renterId, candidate));
+      const renter = byId.get(renterId) ?? null;
+      const answer = ownerAnswer(availability, house.property_id, renter?.dates_requested ?? "", day);
+      steps.push(s7StepFor(house, renter, renterId, candidate, answer));
     }
   }
   return steps.sort((a, b) => Number(b.open) - Number(a.open));
@@ -140,10 +177,12 @@ export async function readS7Steps(personId: string, pool?: PoolProperty[]): Prom
   const houses = housesOf(personId, rows);
   const renterIds = [...new Set(houses.flatMap((row) => offeredTo(row.offered_to ?? "")))];
   if (renterIds.length === 0) return [];
-  const [renters, ...lists] = await Promise.all([
+  const [renters, availability, ...lists] = await Promise.all([
     readLeads(),
+    // Soft: without the answers the steps read as the shortlists alone say.
+    readAvailability().catch(() => [] as AvailabilityEntry[]),
     ...renterIds.map((id) => readShortlist(id)),
   ]);
   const shortlists = new Map(renterIds.map((id, index) => [id, (lists[index] as { candidates: Candidate[] }).candidates]));
-  return s7Steps(houses, renters as Lead[], shortlists);
+  return s7Steps(houses, renters as Lead[], shortlists, availability as AvailabilityEntry[]);
 }

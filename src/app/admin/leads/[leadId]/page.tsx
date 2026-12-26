@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { EraseLead } from "@/components/admin/erase-lead";
+import { eraseRefusal, isErased } from "@/lib/admin/erase-rules";
+import { eraserRefusal } from "@/lib/drafts";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { GapsPanel } from "@/components/admin/readiness";
 import { renterGaps } from "@/lib/admin/readiness";
-import { ADMIN_TODAY, adminCandidatePath, adminLeadPath, NEW_CANDIDATE } from "@/lib/admin/routes";
+import { ADMIN_TODAY, adminCandidatePath, adminLeadPath, adminPropertyPath, NEW_CANDIDATE } from "@/lib/admin/routes";
+import { FactRows, Fold } from "@/components/admin/fold";
 import { Highlights } from "@/components/admin/highlights";
+import { HistoryPanel } from "@/components/admin/history-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
@@ -39,25 +44,26 @@ import {
   termsMessage,
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
+import { isClosedHouse } from "@/lib/admin/pool-state";
+import { ownerAnswer, s7StepFor, type S7Step } from "@/lib/admin/s7-steps";
 import { RENTER } from "@/lib/admin/records";
-import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
+import { agoWords, proseDates } from "@/lib/admin/dates";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
 import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
 import { linkedHandles, messageChannel, personLine, personTitle, personOfProperty, type People } from "@/lib/admin/property-person";
-import { historyEntries, isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
+import { isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
 
 /**
  * One guest lead and the houses offered to it.
  *
- * Laid out as an owner lead is: the facts that decide the next call in one row under the name,
- * main channel first, then the gaps, then the row itself as a form in its sections, Next step
- * with its history box, Contact, What they need and Source. Below that come the houses offered and where the lead
- * came from. The row used to be edited on a page of its own, which left the lead page with no
- * contact details and no main channel (Paul, 07/12/2026).
+ * Read from the top: the stay, the party, the budget and how to reach them in one row under the
+ * name, then what is missing. The wide column is the work, in the order it is done: the next step,
+ * the houses offered with what each owner is asked next, the history. Beside it, what they need
+ * and their contact, as text until Edit. What is needed now and then is folded at the foot.
  *
  * The lead's own facts are read from renter-leads.csv and shown as they are written there,
  * including the requirements cell, because that cell is what the candidates have to answer
@@ -87,6 +93,19 @@ function statusTone(candidate: Candidate): string {
   return "bg-surface-2 text-muted";
 }
 
+/** What they need sits at the top of the narrow column: it is read beside the houses. */
+const NEEDS_FIRST = {
+  ...RENTER,
+  sections: [...(RENTER.sections ?? [])].sort(
+    (a, b) => Number(b.keys.includes("requirements")) - Number(a.keys.includes("requirements")),
+  ),
+};
+
+/** Whether nothing more is to be done about a house for this renter. */
+function isOver({ candidate, step }: { candidate: Candidate; step: S7Step | null }): boolean {
+  return step ? !step.open : candidate.status === "rejected" || candidate.status === "booked";
+}
+
 export default async function LeadPage({
   params,
   searchParams,
@@ -94,7 +113,7 @@ export default async function LeadPage({
   params: Promise<{ leadId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession();
+  const session = await requireSession();
   const { leadId } = await params;
   if (!LEAD_ID.test(leadId)) notFound();
 
@@ -229,6 +248,7 @@ export default async function LeadPage({
         : people
           ? "no owner or partner linked"
           : "",
+      ownerLabel: person ? personTitle(person).label : "",
       handleHref: person ? personTitle(person).href : undefined,
       status: match.property.status,
       checkLinks: otaCheckLinks(match.property, stayForLinks),
@@ -262,14 +282,16 @@ export default async function LeadPage({
   const rowById = new Map(deliveryRows.map((row) => [row.propertyId, row]));
   const onList = new Set(shortlist.candidates.map((candidate) => candidate.property_id).filter(Boolean));
   const addable = properties
-    .filter((property) => !onList.has(property.property_id) && !refused.has(property.property_id))
+    .filter(
+      (property) =>
+        !isClosedHouse(property) && !onList.has(property.property_id) && !refused.has(property.property_id),
+    )
     .map((property) => ({
       id: property.property_id,
       label: [
         `${property.property_id} ${property.name}`,
         property.area,
         property.bedrooms ? `${property.bedrooms} bed` : "",
-        /^not available/i.test(property.status.trim()) ? "not available" : "",
         pickerWords(verdictOf(property.property_id)),
       ]
         .filter(Boolean)
@@ -303,8 +325,6 @@ export default async function LeadPage({
   const todayHere = todayInBangkok();
   const receivedDay = isoDay(lead.received_date);
   const receivedAgo = receivedDay ? agoWords(receivedDay, todayHere) : "";
-  const history = historyEntries(lead.history ?? "");
-  const sent = shortlist.candidates.filter((candidate) => candidate.status === "sent to guest").length;
 
   const origin: Array<[string, string]> = inquiry
     ? [
@@ -321,129 +341,46 @@ export default async function LeadPage({
       ]
     : [];
 
-  return (
-    <>
-      {queue ? <QueueBar queue={queue} /> : null}
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        {lead.lead_id} {lead.name}
-      </h1>
-      <SharedIdNotice id={leadId} file={RENTER.file} lines={sharedLines} />
-      <LineLink userId={lead.line_user_id} />
-      <Highlights
-        items={[
-          { label: "Main channel", value: <ChannelTag channel={channel} /> },
-          {
-            label: "Reach them at",
-            value: reachAt ? (
-              <span className="wrap-anywhere">{reachAt}</span>
-            ) : (
-              <span className="text-muted">{channel ? "not on the row" : "set the main channel first"}</span>
-            ),
-          },
-          {
-            label: "Received",
-            value:
-              receivedDay && receivedAgo ? (
-                <>
-                  {receivedAgo} <span className="text-xs text-muted">{proseDate(receivedDay)}</span>
-                </>
-              ) : (
-                <span className="text-muted">not recorded</span>
-              ),
-          },
-          {
-            label: "Houses offered",
-            value:
-              shortlist.candidates.length === 0 ? (
-                <span className="text-muted">none yet</span>
-              ) : (
-                `${shortlist.candidates.length}, ${sent} sent`
-              ),
-          },
-        ]}
-      />
-      <GapsPanel gaps={renterGaps(lead)} row={lead} />
+  // What the owner is asked next for each house, worked out as the owner lead's page does it.
+  const stepOf = (candidate: Candidate): S7Step | null => {
+    const house = properties.find((property) => property.property_id === candidate.property_id);
+    if (!house) return null;
+    const dates = requirement.checkIn && requirement.checkOut ? `${requirement.checkIn} to ${requirement.checkOut}` : "";
+    return s7StepFor(house, lead, leadId, candidate, ownerAnswer(availability, house.property_id, dates, day));
+  };
+  // Still to do first, in the order they were added.
+  const offers = shortlist.candidates
+    .map((candidate) => ({ candidate, step: stepOf(candidate) }))
+    .sort((a, b) => Number(isOver(a)) - Number(isOver(b)));
+  const none = (words: string) => <span className="text-muted">{words}</span>;
 
-      <RowForm
-        spec={RENTER}
-        values={lead as unknown as Record<string, string>}
-        isNew={false}
-        backTo={queue ? ADMIN_TODAY : adminLeadPath(leadId)}
-        newRowBase="/admin/leads"
-        afterSave={queue ? nextInQueue(queue) : undefined}
-        stageGuide={stageGuide}
-        afterNext={
-          history.length > 0 ? (
-            <section className="mt-5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-              <h2 className="text-base font-semibold text-text">Recent history</h2>
-              <ol className="mt-3 space-y-2">
-                {history.slice(-3).map((entry, index) => (
-                  <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                    {proseDates(entry)}
-                  </li>
-                ))}
-              </ol>
-              {history.length > 3 ? (
-                <a href="#history" className="mt-2 inline-block text-xs text-primary hover:underline">
-                  All {history.length} lines
-                </a>
-              ) : null}
-            </section>
-          ) : undefined
-        }
-      />
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2
-          className="text-lg font-semibold text-text"
-          style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-        >
-          Houses offered
-        </h2>
-        <Link
-          href={adminCandidatePath(leadId, NEW_CANDIDATE)}
-          className="rounded-full bg-ink transition-opacity duration-150 hover:opacity-90 px-4 py-2 text-sm font-semibold text-bg"
-        >
+  const houses = (
+    <section id="houses" className="scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2>Houses offered{offers.length > 0 ? ` (${offers.length})` : ""}</h2>
+        <Link href={adminCandidatePath(leadId, NEW_CANDIDATE)} className="text-xs font-semibold text-primary hover:underline">
           Add a house not in the pool
         </Link>
       </div>
-
-      <p className="mt-2 text-sm text-muted">
-        Every house put to this renter, from the pool or found for them, goes here: that is
-        what records it on the house&apos;s pool row as offered to {leadId}. Ready to send needs
-        all four: available yes, a total price, a short-stay licence status, and at least one
-        photo link.
-      </p>
-
       <AddPoolHouse leadId={leadId} houses={addable} />
 
       {poolProblem.map((line) => (
-        <p
-          key={line}
-          className="mt-3 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red"
-        >
+        <p key={line} className="mt-3 rounded-box bg-wash-red p-3 text-xs text-deep-red">
           {line}
         </p>
       ))}
 
-      {shortlist.candidates.length === 0 ? (
-        <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">
-          No house offered yet.
-        </p>
+      {offers.length === 0 ? (
+        <p className="mt-4 text-muted">No house offered yet. Add one before asking its owner.</p>
       ) : (
-        <ul className="mt-5 space-y-3">
-          {shortlist.candidates.map((candidate) => {
+        <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
+          {offers.map(({ candidate, step }) => {
             const missing = missingForReady(candidate);
             const owner = candidate.property_id ? rowById.get(candidate.property_id) : undefined;
             const verdict = candidate.property_id ? verdictOf(candidate.property_id) : null;
+            const over = isOver({ candidate, step });
             return (
-              <li
-                key={candidate.id}
-                className="rounded-panel border border-hairline bg-bg p-5 text-sm"
-              >
+              <li key={candidate.id} className="py-4 last:pb-0">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <Link
                     href={adminCandidatePath(leadId, candidate.id)}
@@ -451,76 +388,81 @@ export default async function LeadPage({
                   >
                     {candidate.property_name || candidate.id}
                   </Link>
-                  <span
-                    className={`rounded-box px-2 py-0.5 text-xs font-semibold ${statusTone(candidate)}`}
-                  >
+                  {candidate.property_id ? (
+                    <Link href={adminPropertyPath(candidate.property_id)} className="text-xs text-muted hover:underline">
+                      {candidate.property_id}
+                    </Link>
+                  ) : null}
+                  <span className={`rounded-box px-2 py-0.5 text-xs font-semibold ${statusTone(candidate)}`}>
                     {candidate.status}
                   </span>
-                  {missing.length === 0 ? (
-                    <span className="text-xs font-semibold text-deep-green">
-                      complete enough to send
-                    </span>
-                  ) : (
-                    <span className="text-xs text-muted">still missing: {missing.join(", ")}</span>
-                  )}
-                </div>
-
-                <div className="mt-2 grid gap-x-8 gap-y-1 text-xs text-muted sm:grid-cols-3">
-                  <div>
-                    {candidate.area || "area not recorded"}
-                    {candidate.bedrooms ? `, ${candidate.bedrooms} bed` : ""}
-                    {candidate.bed_set_up ? `, ${candidate.bed_set_up}` : ""}
-                  </div>
-                  <div>
-                    {candidate.pool ? `pool: ${candidate.pool}` : "pool not recorded"}
-                    {candidate.walkable ? `, walkable: ${candidate.walkable}` : ""}
-                  </div>
-                  <div>
+                  <span className="text-xs text-text sm:ml-auto">
                     {candidate.total_price_thb === null
-                      ? "no total price yet"
-                      : `${candidate.total_price_thb.toLocaleString("en-GB")} THB total`}
-                    {candidate.available ? `, available: ${candidate.available}` : ""}
-                  </div>
+                      ? "no total rent yet"
+                      : `THB ${candidate.total_price_thb.toLocaleString("en-GB")} total`}
+                  </span>
                 </div>
 
-                {verdict && verdict.state !== "unknown" ? (
-                  <p className={`mt-2 rounded-[10px] px-3 py-2 text-xs ${VERDICT_TONE[verdict.state]}`}>
+                <p className="mt-1 line-clamp-2 text-xs text-muted" title={candidate.area}>
+                  {[candidate.bedrooms ? `${candidate.bedrooms} bed` : "", candidate.pool ? `pool: ${candidate.pool}` : "", candidate.area || "area not recorded"]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+
+                {step ? (
+                  <p className={`mt-2 ${over ? "text-muted" : "font-semibold text-text"}`}>{step.says}</p>
+                ) : null}
+                {/* Said once: an owner's booking is already in the step above. */}
+                {verdict && verdict.state !== "unknown" && step?.kind !== "not available" ? (
+                  <p className={`mt-2 rounded-box px-3 py-1.5 text-xs ${VERDICT_TONE[verdict.state]}`}>
                     {verdict.state === "booked" ? "Not free for these dates: " : "On the house's record: "}
                     {verdict.says}
                   </p>
                 ) : null}
-
-                {owner?.checkLinks && owner.checkLinks.length > 0 ? (
-                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                    <span className="text-muted">
-                      {!owner.checkLinksDated
-                        ? "No dates on this lead yet. Open the listing on"
-                        : linksApproximate
-                          ? "Check this lead's rough dates on"
-                          : "Check this lead's dates on"}
-                    </span>
-                    {owner.checkLinks.map((link) => (
-                      <a key={link.site} href={link.url} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
-                        {link.site}
-                      </a>
-                    ))}
-                  </p>
-                ) : null}
-
                 {candidate.rejected_reason ? (
-                  <p className="mt-2 text-xs text-deep-red">
-                    Rejected: {candidate.rejected_reason}
-                  </p>
+                  <p className="mt-2 text-xs text-deep-red">Rejected: {candidate.rejected_reason}</p>
                 ) : null}
+
+                {over ? null : (
+                  <p className="mt-2 text-xs text-muted">
+                    {missing.length === 0 ? (
+                      <span className="font-semibold text-deep-green">Complete enough to send to the renter</span>
+                    ) : (
+                      <>Before it goes to the renter: {missing.join(", ")}</>
+                    )}
+                  </p>
+                )}
 
                 {owner ? (
+                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs wrap-anywhere">
+                    <span className="text-muted">
+                      Owner:{" "}
+                      {owner.handleHref ? (
+                        <Link href={owner.handleHref} className="text-primary hover:underline">
+                          {owner.ownerLabel}
+                        </Link>
+                      ) : (
+                        owner.handle || "not known"
+                      )}
+                      {owner.channel ? ` via ${owner.channel}` : ""}
+                    </span>
+                    {over || !owner.checkLinks || owner.checkLinks.length === 0 ? null : (
+                      <span className="text-muted">
+                        {!owner.checkLinksDated ? "Open on" : linksApproximate ? "Check the rough dates on" : "Check the dates on"}{" "}
+                        {owner.checkLinks.map((link) => (
+                          <a key={link.site} href={link.url} target="_blank" rel="noreferrer" className="mr-2 font-semibold text-primary hover:underline">
+                            {link.site}
+                          </a>
+                        ))}
+                      </span>
+                    )}
+                  </p>
+                ) : null}
+
+                {owner && step ? (
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-xs font-semibold text-primary">
-                      Owner messages: ask if it is free, the terms, the renter&apos;s details
-                    </summary>
-                    <ul className="mt-2">
-                      <OwnerDeliveryRow leadId={leadId} consent={requirement.consent} row={owner} />
-                    </ul>
+                    <summary className="cursor-pointer text-xs font-semibold text-primary">Messages to the owner</summary>
+                    <OwnerDeliveryRow leadId={leadId} consent={requirement.consent} row={owner} at={step.kind} />
                   </details>
                 ) : null}
               </li>
@@ -530,8 +472,8 @@ export default async function LeadPage({
       )}
 
       {unmatchable.length > 0 ? (
-        <div className="mt-8 rounded-panel border border-hairline bg-wash-gold p-5 text-sm text-deep-gold">
-          <p className="font-semibold">What the blocked check cannot catch</p>
+        <details className="mt-4 border-t border-hairline pt-3 text-xs text-muted">
+          <summary className="cursor-pointer font-semibold">What the blocked check cannot catch</summary>
           <ul className="mt-2 space-y-1">
             {unmatchable.map(({ operator, outlet }) => (
               <li key={`${operator}-${outlet.value}`}>
@@ -540,43 +482,76 @@ export default async function LeadPage({
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       ) : null}
+    </section>
+  );
 
-      {origin.length > 0 ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-text">Where this lead came from</h2>
-          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 rounded-panel border border-hairline bg-bg p-5 text-sm">
-            {origin.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{label}</dt>
-                <dd className="min-w-0 text-text wrap-anywhere">{value || <span className="text-muted">none</span>}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 text-xs text-muted">
-            From the enquiry as it arrived, kept in inquiries/ beside the lead file.
-          </p>
-        </section>
-      ) : null}
+  return (
+    <>
+      {queue ? <QueueBar queue={queue} /> : null}
+      <h1>
+        {lead.lead_id} {lead.name}
+      </h1>
+      <SharedIdNotice id={leadId} file={RENTER.file} lines={sharedLines} />
+      <Highlights
+        items={[
+          {
+            label: "Stay",
+            value: lead.dates_requested ? (
+              <>
+                {proseDates(lead.dates_requested)}
+                {lead.nights ? <span className="text-xs text-muted"> {lead.nights} nights</span> : null}
+              </>
+            ) : (
+              none("no dates yet")
+            ),
+          },
+          { label: "Guests", value: lead.guests || none("not recorded") },
+          { label: "Budget, THB", value: lead.budget_thb || none("not recorded") },
+          {
+            label: "Reach them",
+            value: (
+              <>
+                <ChannelTag channel={channel} />
+                <span className="block text-xs text-muted wrap-anywhere">
+                  {reachAt ?? (channel ? "not on the row" : "set the main channel first")}
+                </span>
+              </>
+            ),
+          },
+        ]}
+      />
+      <GapsPanel gaps={renterGaps(lead)} row={lead} />
 
-      {history.length > 0 ? (
-        <section id="history" className="mt-8 scroll-mt-32">
-          <h2 className="text-sm font-semibold text-text">History</h2>
-          <ol className="mt-3 space-y-2 rounded-panel border border-hairline bg-bg p-5 text-sm">
-            {history.map((entry, index) => (
-              <li key={`${index}-${entry.slice(0, 24)}`} className="text-text wrap-anywhere">
-                {proseDates(entry)}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-xs text-muted">
-            Newest last, as the CRM keeps it. Added to by the box in Next step, never edited away.
-          </p>
-        </section>
-      ) : null}
+      <RowForm
+        spec={NEEDS_FIRST}
+        values={lead as unknown as Record<string, string>}
+        isNew={false}
+        backTo={queue ? ADMIN_TODAY : adminLeadPath(leadId)}
+        newRowBase="/admin/leads"
+        afterSave={queue ? nextInQueue(queue) : undefined}
+        stageGuide={stageGuide}
+        layout={{ work: houses, end: <HistoryPanel history={lead.history ?? ""} />, side: <LineLink userId={lead.line_user_id} /> }}
+      />
 
-      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      <div className="mt-8 space-y-3">
+        {origin.length > 0 ? (
+          <Fold title={`Where this lead came from${receivedDay && receivedAgo ? `, ${receivedAgo}` : ""}`}>
+            <FactRows rows={origin} />
+            <p className="mt-2 text-xs text-muted">
+              From the enquiry as it arrived, kept in inquiries/ beside the lead file.
+            </p>
+          </Fold>
+        ) : null}
+        {/* The change log quotes what each save changed, so an erased lead does not show it. */}
+        {isErased(lead) ? null : (
+          <>
+            <ActivityPanel folded id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+            <EraseLead id={leadId} refusal={eraserRefusal(session.who) ?? eraseRefusal("renter", lead as unknown as Record<string, string>)} />
+          </>
+        )}
+      </div>
 
       <p className="mt-8 text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">

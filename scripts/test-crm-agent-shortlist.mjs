@@ -91,6 +91,7 @@ console.log("\nadding a house");
   check("a lead that is not there is refused", (await send("POST", { ...one, lead_id: "G-0099" })).status === 404);
   check("a house that is not there is refused", (await send("POST", { ...one, property_id: "P-0099" })).status === 404);
   check("a closed house is refused", (await send("POST", { ...one, property_id: "P-0003" })).status === 400);
+  check("and in a dry run", (await send("POST", { ...one, property_id: "P-0003", dryRun: true })).status === 400);
   check("a blocked operator's house is refused, dry run too", (await send("POST", { ...one, property_id: "P-0004" })).status === 422 && (await send("POST", { ...one, property_id: "P-0004", dryRun: true })).status === 422);
   check("a field it does not take is refused", (await send("POST", { ...one, status: "booked" })).status === 400);
   check("none of those wrote anything", commits.length === 2);

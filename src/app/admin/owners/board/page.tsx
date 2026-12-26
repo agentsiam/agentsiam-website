@@ -8,8 +8,9 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { agoWords } from "@/lib/admin/dates";
 import { byDue, dueOf, isoDay } from "@/lib/admin/readiness";
 import { ADMIN_OWNER_BOARD, ADMIN_OWNERS, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
+import { isClosedHouse } from "@/lib/admin/pool-state";
 import { OWNER } from "@/lib/admin/records";
-import { readOwnerLeads, readStageGuide, storeProblem } from "@/lib/admin/store";
+import { readOwnerLeads, readProperties, readStageGuide, storeProblem } from "@/lib/admin/store";
 import { OWNER_LOST_REASONS, OWNER_STAGES, type OwnerLead } from "@/lib/admin/types";
 
 /**
@@ -31,7 +32,7 @@ function lastContact(lead: OwnerLead, today: string): string {
   return ago ? `Last contact ${ago}` : "No contact recorded";
 }
 
-function Card({ lead, today }: { lead: OwnerLead; today: string }) {
+function Card({ lead, today, houses }: { lead: OwnerLead; today: string; houses: string[] }) {
   const icp = lead.icp || (lead.icp_suggested ? `${lead.icp_suggested} (suggested)` : "");
   return (
     <li className="rounded-box border border-hairline bg-bg p-3 text-sm">
@@ -61,6 +62,7 @@ function Card({ lead, today }: { lead: OwnerLead; today: string }) {
         stages={OWNER_STAGES}
         lostReasons={OWNER_LOST_REASONS}
         nextDate={isoDay(lead.next_action_date) ?? ""}
+        houses={houses}
         cells={{ stage: lead.stage, next_action_date: lead.next_action_date, lost_reason: lead.lost_reason }}
       />
     </li>
@@ -81,6 +83,14 @@ export default async function OwnerBoardPage() {
   }
   const guide = new Map((await readStageGuide()).map((row) => [row.stage, row]));
   const today = todayInBangkok();
+
+  // The houses each owner still has in the pool, said when their lead is moved to lost. A failed
+  // read costs that line, never the board.
+  const housesOf = new Map<string, string[]>();
+  for (const row of await readProperties().catch(() => [])) {
+    const owner = (row.owner_lead_id ?? "").trim();
+    if (owner && !isClosedHouse(row)) housesOf.set(owner, [...(housesOf.get(owner) ?? []), row.property_id]);
+  }
 
   const known = new Set<string>(OWNER_STAGES);
   const other = Array.from(new Set(leads.map((lead) => lead.stage.trim()).filter((stage) => !known.has(stage))));
@@ -141,7 +151,7 @@ export default async function OwnerBoardPage() {
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {inStage.map((lead) => (
-                      <Card key={lead.lead_id} lead={lead} today={today} />
+                      <Card key={lead.lead_id} lead={lead} today={today} houses={housesOf.get(lead.lead_id) ?? []} />
                     ))}
                   </ul>
                 )}

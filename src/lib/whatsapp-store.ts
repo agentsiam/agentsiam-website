@@ -147,6 +147,18 @@ export async function getConversation(waId: string): Promise<Conversation | unde
   return raw ? (JSON.parse(raw) as Conversation) : undefined;
 }
 
+/** Delete one conversation: its messages, their delivery statuses and its place in the index. */
+export async function deleteConversation(c: Pick<Conversation, "waId" | "userId">): Promise<void> {
+  const raw = await redis<string[]>(["LRANGE", messagesKey(c.waId), 0, -1]);
+  const ids = raw.map((r) => (JSON.parse(r) as StoredMessage).id);
+  if (ids.length > 0) await redis(["HDEL", STATUSES, ...ids]);
+  await redis(["DEL", messagesKey(c.waId)]);
+  // The BSUID pointer is an identifier for a person, so it goes with the conversation it
+  // points at rather than outliving the twelve months the policy promises.
+  if (c.userId) await redis(["HDEL", BSUIDS, c.userId]);
+  await redis(["HDEL", CONVERSATIONS, c.waId]);
+}
+
 /**
  * Drop every conversation whose last message is older than the retention window, with the
  * delivery statuses of whatever messages are still listed under it.
@@ -160,17 +172,7 @@ async function pruneExpired(entries: Conversation[]): Promise<Conversation[]> {
   const expired = entries.filter((c) => c.lastTs < cutoff);
   if (expired.length === 0) return entries;
 
-  for (const c of expired) {
-    const raw = await redis<string[]>(["LRANGE", messagesKey(c.waId), 0, -1]);
-    const ids = raw.map((r) => (JSON.parse(r) as StoredMessage).id);
-    if (ids.length > 0) await redis(["HDEL", STATUSES, ...ids]);
-    await redis(["DEL", messagesKey(c.waId)]);
-  }
-  // The BSUID pointer is an identifier for a person, so it goes with the conversation it
-  // points at rather than outliving the twelve months the policy promises.
-  const userIds = expired.map((c) => c.userId).filter((id): id is string => Boolean(id));
-  if (userIds.length > 0) await redis(["HDEL", BSUIDS, ...userIds]);
-  await redis(["HDEL", CONVERSATIONS, ...expired.map((c) => c.waId)]);
+  for (const c of expired) await deleteConversation(c);
 
   return entries.filter((c) => c.lastTs >= cutoff);
 }

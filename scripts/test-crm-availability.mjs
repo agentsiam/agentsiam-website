@@ -66,8 +66,62 @@ check("state must be booked or free", problem({ state: "not available" }) !== nu
 check("source defaults to owner from a request", av.availabilityInput({ property_id: "P-0015" }).source === "owner");
 
 // Words.
-check("past ranges are past", av.isPast(row({ to_date: "2026-12-07" }), today) && !av.isPast(row({}), today));
 check("newest first", av.entriesOf([row({ told_on: "2026-11-01" }), row({ told_on: "2026-12-01" })], "P-0015")[0].told_on === "2026-12-01");
+
+// One calendar per house.
+const lines = (entries, day = today) =>
+  av.periodsOf(entries, "P-0015", day).map((p) => `${p.kind} ${p.from} ${p.to}`).join(", ");
+const airbnb = (from, to, read, told, over) =>
+  row({
+    from_date: from, to_date: to, source: "listing calendar", channel: "Airbnb", told_on: told,
+    note: `Blocked on the Airbnb calendar: booked. ${av.readForStay(...read)}.`, ...over,
+  });
+check("an answer that ended is not shown", lines([row({ from_date: "2026-11-01", to_date: "2026-12-07" })]) === "");
+check("a running booking starts from today", lines([row({ from_date: "2026-11-01", to_date: "2026-12-20" })]) === "booked 2026-12-07 2026-12-20");
+check("bookings that touch or overlap are one", lines([row({ to_date: "2026-12-20" }), row({ from_date: "2026-12-18", to_date: "2026-12-31" })]) === "booked 2026-12-07 2026-12-31");
+check("free inside a booking splits it", lines([row({ told_on: "2026-12-01" }), free({ from_date: "2026-12-10", to_date: "2026-12-12" })]) === "booked 2026-12-07 2026-12-10, free 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-31");
+check("a gap nobody spoke of is unknown", lines([row({ to_date: "2026-12-10" }), row({ from_date: "2026-12-12", to_date: "2026-12-14" })]) === "booked 2026-12-07 2026-12-10, unknown 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-14");
+check("a check's unblocked nights read as free on the listing", lines([airbnb("2026-12-10", "2026-12-12", ["2026-12-07", "2026-12-20"], "2026-12-06")]) === "listing 2026-12-07 2026-12-10, booked 2026-12-10 2026-12-12, listing 2026-12-12 2026-12-20");
+check("a booking gone at the next check stops counting", lines([
+  airbnb("2026-12-10", "2026-12-12", ["2026-12-07", "2026-12-20"], "2026-12-05"),
+  airbnb("2026-12-15", "2026-12-16", ["2026-12-07", "2026-12-20"], "2026-12-06"),
+]) === "listing 2026-12-07 2026-12-15, booked 2026-12-15 2026-12-16, listing 2026-12-16 2026-12-20");
+check("two checks on one day add up", lines([
+  airbnb("2026-12-10", "2026-12-12", ["2026-12-07", "2026-12-14"], "2026-12-06"),
+  airbnb("2026-12-15", "2026-12-20", ["2026-12-07", "2026-12-20"], "2026-12-06"),
+]) === "listing 2026-12-07 2026-12-10, booked 2026-12-10 2026-12-12, listing 2026-12-12 2026-12-15, booked 2026-12-15 2026-12-20");
+const stands = av.periodsOf([
+  row({ to_date: "2026-12-20", told_on: "2026-12-01" }),
+  free({ from_date: "2026-12-07", to_date: "2026-12-10", source: "listing calendar", channel: "Airbnb" }),
+], "P-0015", today);
+check("a free listing never undoes the owner's booking, and is marked", stands.length === 1 && stands[0].kind === "booked" && stands[0].listingOpen[0].to === "2026-12-10");
+check("the owner's current free is kept over the listing's", lines([
+  free({ from_date: "2026-12-07", to_date: "2026-12-10", told_on: "2026-12-05" }),
+  free({ from_date: "2026-12-07", to_date: "2026-12-10", source: "listing calendar" }),
+]) === "free 2026-12-07 2026-12-10");
+check("a verdict names the whole booking, not one row of it", verdict([row({ to_date: "2026-12-31" }), row({ from_date: "2026-12-31", to_date: "2027-01-20" })]).says.includes("to 20/01/2027"));
+check("free on the listing alone says the owner has not confirmed", verdict([free({ source: "listing calendar", channel: "Airbnb" })]).says.includes("not confirmed by the owner"));
+check("the headline says where it stands and what is next", av.headline(av.periodsOf([row({})], "P-0015", today)) === "Booked to 31/12/2026, then not known");
+check("no answer, no headline", av.headline([]) === "no current answer");
+
+// Answers with no end.
+const onwards = (over) => free({ from_date: "2026-12-31", to_date: "", ...over });
+check("an answer with no end passes", problem({ to_date: "" }) === null);
+check("a malformed end is still refused", problem({ to_date: "soon" }) !== null);
+check("free onwards leaves the last period open", lines([row({}), onwards({})]) === "booked 2026-12-07 2026-12-31, free 2026-12-31 ");
+check("free onwards covers a stay far ahead", verdict([onwards({})], "2027-06-01", "2027-07-01").state === "free");
+check("free onwards goes stale like any free answer", verdict([onwards({ told_on: "2026-11-01" })], "2027-06-01", "2027-07-01").state === "recheck");
+check("a newer booking cuts into it, and it runs on after", lines([onwards({ told_on: "2026-12-05" }), row({ from_date: "2027-01-10", to_date: "2027-01-20" })]) === "unknown 2026-12-07 2026-12-31, free 2026-12-31 2027-01-10, booked 2027-01-10 2027-01-20, free 2027-01-20 ");
+const letOut = [row({ to_date: "" })];
+check("booked with no end says so", verdict(letOut).says.includes("onwards") && av.headline(av.periodsOf(letOut, "P-0015", today)) === "Booked, no end date given");
+check("a far start with no end still shows", lines([onwards({ from_date: "2027-06-01" })]) === "unknown 2026-12-07 2027-06-01, free 2027-06-01 ");
+
+// The longest opening, for the pool list.
+const opening = (entries) => av.longestOpening(av.periodsOf(entries, "P-0015", today));
+check("the longest opening wins, not the first", opening([free({ from_date: "2026-12-08", to_date: "2026-12-10" }), free({ from_date: "2026-12-20", to_date: "2027-01-10" })]).from === "2026-12-20");
+check("free nights of different kinds are one opening", opening([free({ from_date: "2026-12-20", to_date: "2026-12-25" }), free({ from_date: "2026-12-25", to_date: "2026-12-31", source: "listing calendar" })]).to === "2026-12-31");
+check("an opening with no end beats any other", opening([free({ from_date: "2026-12-08", to_date: "2027-03-10" }), onwards({ from_date: "2027-04-01" })]).to === "");
+check("a booked house has no opening", opening([row({})]) === null);
 
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);

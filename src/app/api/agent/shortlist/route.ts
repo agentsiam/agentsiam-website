@@ -4,7 +4,7 @@ import { isRealDay } from "@/lib/admin/dates";
 import {
   addPoolPropertyToShortlist,
   PoolToShortlistError,
-  refuseBlockedHouse,
+  refuseHouse,
 } from "@/lib/admin/pool-to-shortlist";
 import { isWorked } from "@/lib/admin/readiness";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
  * POST  { lead_id, property_id, dryRun? }
  *                                       put a pool property on it and record the offer on the
  *                                       pool row: Houses offered on the lead's page, by the same
- *                                       function, blocked operators refused
+ *                                       function, closed houses and blocked operators refused
  * PATCH { lead_id, property_id, asked_on?, available?, told_on?, total_price_thb?, dryRun? }
  *                                       what the owner was asked and answered for this stay
  *
@@ -120,13 +120,9 @@ export async function POST(request: Request) {
     if (problem) return problem;
     const property = await readProperty(propertyId);
     if (!property) return refuse(`${propertyId} is not in the property pool.`, 404);
-    // A closed house is never offered (CRM README, "Closing a pool house").
-    if (/^(?:closed|eliminated)/i.test((property.status ?? "").trim())) {
-      return refuse(`${propertyId} is closed (${property.status.trim()}), so it is not offered.`, 400);
-    }
 
     if (dryRun) {
-      await refuseBlockedHouse(property);
+      await refuseHouse(property);
       const { candidates } = await readShortlist(leadId);
       const already = candidates.some((entry) => entry.property_id === propertyId);
       return NextResponse.json({

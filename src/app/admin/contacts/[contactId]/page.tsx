@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { isErased } from "@/lib/admin/erase-rules";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { Problem } from "@/components/admin/problem";
@@ -155,7 +156,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
 
       <RowForm spec={CONTACT} values={values} isNew={isNew} backTo={ADMIN_CONTACTS} newRowBase={ADMIN_CONTACTS} />
 
-      {activity ? (
+      {activity && !isErased(values) ? (
         <ActivityPanel id={contactId} label="this contact" entries={activity.entries} problem={activity.problem} more={activity.more} />
       ) : null}
     </>

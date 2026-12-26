@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { proseDate } from "@/lib/admin/dates";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
 import { adminCandidatePath, adminPropertyPath } from "@/lib/admin/routes";
+import type { S7StepKind } from "@/lib/admin/s7-steps";
 
 /**
  * Asking pool owners about one guest lead, by hand.
@@ -27,6 +28,8 @@ export type DeliveryRow = {
   channel: string;
   /** The linked person and their details in one line, read live from that person. */
   handle: string;
+  /** The person alone, such as "L-0003 Tanat". */
+  ownerLabel: string;
   /** Where the details are edited: the person's Contact, owner lead or partner page. */
   handleHref?: string;
   status: string;
@@ -42,42 +45,12 @@ export type DeliveryRow = {
    * the price book could not be read. */
   terms: { th: string; en: string } | null;
   details: { th: string; en: string } | null;
-  /** The four ranking steps, in order, when the row comes from the top-five ranking. They
-   * replace `fits` and `misses` on screen, which only ever knew area and bedrooms. */
-  steps?: StepChip[];
-  /** Its place in the top five, counting from 1. */
-  rank?: number;
-  /** A thumbnail of its first saved photo, when it has one. */
-  photo?: string | null;
   /** The house's OTA listings, opened with this lead's dates and guests filled in, for a
    * person to check by eye. Empty when the pool row has no listing link. */
   checkLinks?: { site: string; url: string }[];
   /** Whether the links carry the lead's dates, which they do only when both dates read. */
   checkLinksDated?: boolean;
-  /** Set when the row fills a top-five place only because fewer than five passed. */
-  nearMiss?: string;
 };
-
-export type StepChip = { label: string; grade: "fits" | "lower" | "out"; reason: string };
-
-const GRADE_TONE: Record<StepChip["grade"], string> = {
-  fits: "bg-wash-green text-deep-green",
-  lower: "bg-wash-gold text-deep-gold",
-  out: "bg-wash-red text-deep-red",
-};
-
-/** The four steps as one line of chips, shared with the site-house cards on the lead page. */
-export function StepChips({ steps }: { steps: StepChip[] }) {
-  return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
-      {steps.map((step) => (
-        <li key={step.label} className={`rounded-box px-2 py-0.5 text-xs ${GRADE_TONE[step.grade]}`}>
-          <span className="font-semibold">{step.label}:</span> {step.reason}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 type Language = "th" | "en";
 
@@ -88,7 +61,7 @@ const PRIMARY =
 
 /** A message to copy. `label` names the box, which has no visible label of its own: the step
  * above it says what it is, but a screen reader reached the box with no name at all. */
-function CopyBox({ text, label, disabled }: { text: string; label: string; disabled?: boolean }) {
+function CopyBox({ text, label, disabled, children }: { text: string; label: string; disabled?: boolean; children?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-2">
@@ -99,10 +72,11 @@ function CopyBox({ text, label, disabled }: { text: string; label: string; disab
         rows={Math.min(14, text.split("\n").length + 1)}
         className="w-full rounded-box border border-hairline bg-surface-2 p-3 font-mono text-xs text-text"
       />
+      <div className="mt-2 flex flex-wrap items-center gap-2">
       <button
         type="button"
         disabled={disabled}
-        className={`${BUTTON} mt-1`}
+        className={PRIMARY}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -115,19 +89,51 @@ function CopyBox({ text, label, disabled }: { text: string; label: string; disab
       >
         {copied ? "Copied" : "Copy message"}
       </button>
+      {children}
+      </div>
     </div>
   );
 }
 
-/** One pool property with its asking tools. Exported so the lead page can list it among the
- * top five beside houses that are not in the pool. */
+/** Which of the three messages an introduction is at, or 0 when it has ended. */
+const AT_STEP: Record<S7StepKind, 0 | 1 | 2 | 3> = {
+  "not on shortlist": 1,
+  ask: 1,
+  waiting: 1,
+  rent: 1,
+  terms: 2,
+  ready: 3,
+  "not available": 0,
+  "ruled out": 0,
+  booked: 0,
+  "renter closed": 0,
+};
+
+/** One of the three messages: open when it is the one to send next, one line otherwise. */
+function Step({ number, title, note, open, children }: { number: number; title: string; note?: string; open: boolean; children: ReactNode }) {
+  return (
+    <details open={open} className="border-t border-hairline py-2.5">
+      <summary className="cursor-pointer text-xs font-semibold text-text">
+        {number}. {title}
+        {note ? <span className="font-normal text-muted"> {note}</span> : null}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+/** The three owner messages for one pool house on a guest lead's shortlist, in the order they are
+ * sent. The house itself, its owner and where it stands are the card's, on the lead's page. */
 export function OwnerDeliveryRow({
   leadId,
   row,
   consent,
+  at,
 }: {
   leadId: string;
   row: DeliveryRow;
+  /** Where the introduction stands, which decides the message shown open. */
+  at: S7StepKind;
   consent: "yes" | "no" | "not recorded";
 }) {
   const router = useRouter();
@@ -137,7 +143,7 @@ export function OwnerDeliveryRow({
   const [error, setError] = useState("");
   const [contact, setContact] = useState("");
 
-  async function act(action: "add" | "asked" | "terms") {
+  async function act(action: "asked" | "terms") {
     if (
       action === "terms" &&
       !window.confirm(
@@ -178,102 +184,26 @@ export function OwnerDeliveryRow({
   const detailsAllowed = row.termsAgreed && consent === "yes" && row.candidateId !== null;
   const details = row.details ? row.details[language].replace(CONTACT_SLOT, contact.trim()) : "";
 
+  const step = AT_STEP[at];
+  const lines = [
+    row.fits.length > 0 ? `Fits: ${row.fits.join("; ")}.` : "",
+    row.misses.length > 0 ? `May not fit: ${row.misses.join("; ")}.` : "",
+  ].filter(Boolean);
+
   return (
-    <li className="rounded-panel border border-hairline bg-bg p-5 text-sm">
-      <div className="flex items-start gap-4">
-        {row.photo ? (
-          // The photo goes where the property's name beside it goes. It is left out of the tab
-          // order and of what a screen reader reads, which met it as a link with no name.
-          <a href={adminPropertyPath(row.propertyId)} tabIndex={-1} aria-hidden="true" className="shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a signed-in route, see PoolPhotos */}
-            <img
-              src={row.photo}
-              alt=""
-              loading="lazy"
-              className="h-16 w-16 rounded-box object-cover"
-            />
-          </a>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-semibold">
-              {row.rank ? <span className="text-text">{row.rank}. </span> : null}
-              <a
-                href={adminPropertyPath(row.propertyId)}
-                className="text-primary hover:underline"
-              >
-                {row.propertyId} {row.name}
-              </a>
-            </span>
-            <span
-              className={`rounded-box px-2 py-0.5 text-xs font-semibold ${
-                row.termsAgreed ? "bg-wash-green text-deep-green" : "bg-surface-2 text-muted"
-              }`}
-            >
-              {row.termsAgreed ? "terms accepted" : "terms not accepted"}
-            </span>
-            {row.askedOn ? (
-              <span className="text-xs font-semibold text-deep-green">asked {row.askedOn}</span>
-            ) : null}
-          </div>
-
-          {/* The handle can be a whole link, with no space to break at: it breaks anywhere, so a
-              phone does not get a page wider than its screen. */}
-          <p className="mt-1 text-xs text-muted wrap-anywhere">
-            {[row.area, row.bedrooms ? `${row.bedrooms} bed` : "", row.channel, row.handleHref ? "" : row.handle]
-              .filter(Boolean)
-              .join(", ") || (row.handleHref ? "" : "no details recorded")}
-            {row.handleHref ? (
-              <>
-                {row.area || row.bedrooms || row.channel ? ", " : ""}
-                <Link href={row.handleHref} className="text-primary hover:underline">
-                  {row.handle}
-                </Link>
-              </>
-            ) : null}
-            {row.status ? `. Pool status: ${row.status}` : ""}
-          </p>
-        </div>
-      </div>
-
-      {row.nearMiss ? (
-        <p className="mt-2 text-xs font-semibold text-deep-red">Near miss: {row.nearMiss}</p>
-      ) : null}
-      {row.steps ? (
-        <StepChips steps={row.steps} />
-      ) : (
-        <p className="mt-2 text-xs">
-          {row.fits.length > 0 ? (
-            <span className="text-deep-green">Fits: {row.fits.join("; ")}. </span>
-          ) : null}
-          {row.misses.length > 0 ? (
-            <span className="text-deep-red">May not fit: {row.misses.join("; ")}.</span>
-          ) : null}
-        </p>
-      )}
-
+    <div className="mt-3 text-sm">
+      {lines.length > 0 ? <p className="mb-2 text-xs text-muted">{lines.join(" ")}</p> : null}
       {row.askedForEarlier.length > 0 ? (
-        <p className="mt-2 rounded-box bg-wash-gold p-2 text-xs text-deep-gold">
+        <p className="mb-2 rounded-box bg-wash-gold p-2 text-xs text-deep-gold">
           Already asked for the same renter:{" "}
           {row.askedForEarlier.map((entry) => `${entry.leadId} on ${entry.askedOn}`).join(", ")}.
           Do not ask this owner again for this repeat.
         </p>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {row.candidateId === null ? (
-          <button type="button" className={PRIMARY} disabled={busy} onClick={() => act("add")}>
-            Add to shortlist
-          </button>
-        ) : (
-          <a
-            href={adminCandidatePath(leadId, row.candidateId)}
-            className="text-xs text-primary hover:underline"
-          >
-            Edit this house for the lead
-          </a>
-        )}
-        <span className="text-xs text-muted">Message in</span>
+      {row.handle ? <p className="mb-2 text-xs text-text wrap-anywhere">{row.handle}</p> : null}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <span className="text-xs text-muted">Messages in</span>
         {(["th", "en"] as const).map((value) => (
           <button
             key={value}
@@ -287,85 +217,97 @@ export function OwnerDeliveryRow({
         ))}
       </div>
 
-      <p className="mt-3 text-xs font-semibold text-muted">
-        1. Ask if it is free. The requirement only: no fee, no name, no contact, no budget.
-      </p>
-      {row.ask ? (
-        <CopyBox text={row.ask[language]} label={`${row.propertyId}: ask if it is free, in ${languageName}`} />
-      ) : (
-        <p className="mt-1 text-xs text-deep-red">
-          No message: this house&apos;s name in the pool is all notes in brackets, which never reach an
-          owner, so the message would name no house. Give the pool row the name its owner knows it by.
-        </p>
-      )}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className={BUTTON}
-          disabled={busy || row.candidateId === null}
-          title={row.candidateId === null ? "Add it to the shortlist first" : undefined}
-          onClick={() => act("asked")}
-        >
-          I sent it: record asked today
-        </button>
-      </div>
-
-      <p className="mt-4 text-xs font-semibold text-muted">
-        2. The terms, once the owner says it is free.
-      </p>
-      {row.termsAgreed ? (
-        <p className="mt-1 text-xs text-deep-green">Terms already accepted: skip to step 3.</p>
-      ) : (
-        <>
-          {row.terms ? (
-            <CopyBox text={row.terms[language]} label={`${row.propertyId}: the terms, in ${languageName}`} />
-          ) : (
-            <p className="mt-1 text-xs text-deep-red">
-              No terms message: the fee could not be read from the price book.
-            </p>
+      <Step number={1} title="Ask if it is free" note={row.askedOn ? `asked ${proseDate(row.askedOn)}` : undefined} open={step === 1}>
+        <p className="mt-1 text-xs text-muted">The requirement only: no fee, no name, no contact, no budget.</p>
+        {row.ask ? (
+          <CopyBox text={row.ask[language]} label={`${row.propertyId}: ask if it is free, in ${languageName}`}>
+            <button
+              type="button"
+              className={BUTTON}
+              disabled={busy || row.candidateId === null}
+              title={row.candidateId === null ? "Add it to the shortlist first" : undefined}
+              onClick={() => act("asked")}
+            >
+              I sent it: record asked today
+            </button>
+          </CopyBox>
+        ) : (
+          <p className="mt-1 text-xs text-deep-red">
+            No message: this house&apos;s name in the pool is all notes in brackets, which never reach an
+            owner, so the message would name no house. Give the pool row the name its owner knows it by.
+          </p>
+        )}
+        <p className="mt-3 text-xs text-muted">
+          They answered? Dates go on{" "}
+          <a href={`${adminPropertyPath(row.propertyId)}#availability`} className="font-semibold text-primary hover:underline">
+            the house&apos;s availability
+          </a>
+          {row.candidateId === null ? null : (
+            <>
+              , the total rent on{" "}
+              <a href={adminCandidatePath(leadId, row.candidateId)} className="font-semibold text-primary hover:underline">
+                this offer
+              </a>
+            </>
           )}
-          <div className="mt-2">
+          .
+        </p>
+      </Step>
+
+      <Step number={2} title="Send the terms" note={row.termsAgreed ? "accepted" : "once the owner says it is free"} open={step === 2}>
+        {row.termsAgreed ? (
+          <p className="mt-1 text-xs text-deep-green">Terms already accepted: skip to step 3.</p>
+        ) : row.terms ? (
+          <CopyBox text={row.terms[language]} label={`${row.propertyId}: the terms, in ${languageName}`}>
             <button type="button" className={BUTTON} disabled={busy} onClick={() => act("terms")}>
               Owner accepted the terms
             </button>
-          </div>
-        </>
-      )}
+          </CopyBox>
+        ) : (
+          <>
+            <p className="mt-1 text-xs text-deep-red">
+              No terms message: the fee could not be read from the price book.
+            </p>
+            <button type="button" className={`${BUTTON} mt-2`} disabled={busy} onClick={() => act("terms")}>
+              Owner accepted the terms
+            </button>
+          </>
+        )}
+      </Step>
 
-      <p className="mt-4 text-xs font-semibold text-muted">
-        3. The renter&rsquo;s details, once the owner has accepted the terms.
-      </p>
-      {detailsAllowed && row.details ? (
-        <>
-          <label className="mt-2 block text-xs text-muted">
-            Paste how to reach the renter, from the request email for {leadId} in
-            hi@agentsiam.com
-            <input
-              value={contact}
-              onChange={(event) => setContact(event.target.value)}
-              className="mt-1 w-full rounded-box border border-hairline bg-bg p-2 text-sm text-text"
-              maxLength={200}
+      <Step number={3} title="Pass on the renter&rsquo;s details" note="once the owner has accepted the terms" open={step === 3}>
+        {detailsAllowed && row.details ? (
+          <>
+            <label className="mt-2 block text-xs text-muted">
+              Paste how to reach the renter, from the request email for {leadId} in
+              hi@agentsiam.com
+              <input
+                value={contact}
+                onChange={(event) => setContact(event.target.value)}
+                className="mt-1 w-full rounded-box border border-hairline bg-bg p-2 text-sm text-text"
+                maxLength={200}
+              />
+            </label>
+            <CopyBox
+              text={details}
+              label={`${row.propertyId}: the renter's details, in ${languageName}`}
+              disabled={contact.trim().length === 0}
             />
-          </label>
-          <CopyBox
-            text={details}
-            label={`${row.propertyId}: the renter's details, in ${languageName}`}
-            disabled={contact.trim().length === 0}
-          />
-        </>
-      ) : (
-        <p className="mt-1 text-xs text-muted">
-          {consent !== "yes"
-            ? consent === "no"
-              ? "Not offered: the renter did not tick the box allowing their request to be passed to an owner."
-              : "Not offered: this lead was entered by hand, so there is no consent on record. Ask the renter first."
-            : !row.termsAgreed
-              ? "Not offered until the owner accepts the terms."
-              : "Add it to the shortlist first."}
-        </p>
-      )}
+          </>
+        ) : (
+          <p className="mt-1 text-xs text-muted">
+            {consent !== "yes"
+              ? consent === "no"
+                ? "Not offered: the renter did not tick the box allowing their request to be passed to an owner."
+                : "Not offered: this lead was entered by hand, so there is no consent on record. Ask the renter first."
+              : !row.termsAgreed
+                ? "Not offered until the owner accepts the terms."
+                : "Add it to the shortlist first."}
+          </p>
+        )}
+      </Step>
 
-      {error ? <p className="mt-2 text-xs text-deep-red">{error}</p> : null}
-    </li>
+      {error ? <p role="alert" className="mt-2 text-xs text-deep-red">{error}</p> : null}
+    </div>
   );
 }

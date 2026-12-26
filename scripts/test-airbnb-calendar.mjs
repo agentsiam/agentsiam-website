@@ -67,6 +67,7 @@ check("unknown adds nothing", cal.rowsFromCheck("P-0016", "1", "2027-02-20", "20
 // An owner's booking stands over a free calendar (P-0015, 12/12/2026).
 const said = { availability_id: "AV-0003", property_id: "P-0015", from_date: "2026-12-07", to_date: "2026-12-31", state: "booked", source: "owner", channel: "LINE", told_on: "2026-12-07", recorded_by: "Paul", note: "" };
 check("an owner's booking overlapping the stay is found", cal.ownerBooking([said], "P-0015", "2026-12-29", "2027-01-05") === said);
+check("one with no end is found for any later stay", cal.ownerBooking([{ ...said, to_date: "" }], "P-0015", "2027-06-01", "2027-06-05") !== null);
 check("one ending on check-in day is not", cal.ownerBooking([said], "P-0015", "2026-12-31", "2027-01-05") === null);
 check("another house's is not", cal.ownerBooking([said], "P-0016", "2026-12-29", "2027-01-05") === null);
 check("a calendar's own booked row is not an owner's", cal.ownerBooking([{ ...said, source: "listing calendar" }], "P-0015", "2026-12-29", "2027-01-05") === null);

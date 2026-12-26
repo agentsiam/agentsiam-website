@@ -75,8 +75,7 @@ export async function POST(request: Request) {
     if (!PROPERTY_ID.test(propertyId)) return bad("That is not a property ID.");
     const property = await readProperty(propertyId);
     if (!property) return bad(`No property ${propertyId} in the pool.`, 404);
-
-    // The blocked check, the shortlist and the pool row's offer, as the agent API does it too.
+    // The closed and blocked checks, the shortlist and the pool row's offer, as the agent API does it too.
     try {
       await addPoolPropertyToShortlist(leadId, property, session.who, `${session.who} via the admin`);
     } catch (error) {

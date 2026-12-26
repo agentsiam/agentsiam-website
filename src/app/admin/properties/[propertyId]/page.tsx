@@ -6,8 +6,7 @@ import { RowForm } from "@/components/admin/row-form";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { Highlights } from "@/components/admin/highlights";
 import { PersonPanel } from "@/components/admin/person-panel";
-import { ChannelTag } from "@/components/admin/mine-switch";
-import { ADMIN_PROPERTIES, adminLeadPath, adminOwnerPath, NEW_RECORD } from "@/lib/admin/routes";
+import { ADMIN_PROPERTIES, adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import {
   OWNER_ID,
@@ -30,18 +29,27 @@ import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
-import { entriesOf, isPast, isReadable, rangeWords, type AvailabilityEntry } from "@/lib/admin/availability";
+import { entriesOf, headline, isReadable, periodsOf, type AvailabilityEntry } from "@/lib/admin/availability";
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
+import { ClosedNotice, CloseProperty } from "@/components/admin/close-property";
+import { isClosedHouse, specForPoolRow } from "@/lib/admin/pool-state";
 import { PdfLink } from "@/components/admin/pdf-link";
 import { pdfPath } from "@/lib/pdf/link";
 import { priceGap } from "@/lib/pdf/sheet";
+import { areaBySlug } from "@/lib/areas";
 import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
 
-/** One pool property. `offered_to` is shown and not edited: it is written when the property
- * is put to a guest lead, on the shortlist rather than here. */
+/**
+ * One pool property. Under the name, the house in one line, then its price, whether it is free,
+ * who it was offered to and its page. The wide column is what changes, availability first, then
+ * the price and the house's own facts; beside it, what is still missing, its PDFs and its owner.
+ *
+ * `offered_to` is shown and not edited: it is written when the property
+ * is put to a guest lead, on the shortlist rather than here.
+ */
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +80,6 @@ export default async function PropertyPage({
   }
 
   const offered = offeredTo(values.offered_to);
-  const ownerId = (values.owner_lead_id ?? "").trim();
   const siteHouse = isNew ? undefined : siteHouseOfPoolRow(values.property_id);
   // Fails soft: a folder that cannot be read costs the gallery, never the record.
   const evidence = isNew ? null : await readPropertyEvidence(values.property_id).catch(() => null);
@@ -99,7 +106,6 @@ export default async function PropertyPage({
     readPartners().catch(() => null),
     readContactsIfAny().catch(() => null),
   ]);
-  const owner = ownerLeads?.find((lead) => lead.lead_id === ownerId) ?? null;
   // The house's contact details, read live from the person linked to it: a change there shows
   // here at once, and nothing is copied onto the pool row. Soft like the photos, but said: a
   // list that cannot be read would otherwise read as nobody linked.
@@ -155,21 +161,36 @@ export default async function PropertyPage({
   const pdf = status?.lines.find((line) => line.output === "pdf");
   const monthly = (values.monthly_short_let_thb ?? "").trim();
   const nightly = (values.nightly_from_thb ?? "").trim();
-  const answer = ownAvailability.find((entry) => !isPast(entry, today()));
   const activity = isNew ? null : await readActivity(POOL_FILE, values.property_id);
+  // The house in one line, as a person would say it.
+  const count = (value: string | undefined, one: string, many: string) => {
+    const text = (value ?? "").trim();
+    return text ? (/^\d/.test(text) ? `${text} ${text === "1" ? one : many}` : text) : "";
+  };
+  const summary = [
+    values.property_type,
+    count(values.bedrooms, "bedroom", "bedrooms"),
+    count(values.bathrooms, "bathroom", "bathrooms"),
+    count(values.max_guests, "guest", "guests"),
+    areaBySlug(values.area_key)?.name ?? values.area,
+  ]
+    .map((part) => (part ?? "").trim())
+    .filter(Boolean)
+    .join(", ");
   const none = (words: string) => <span className="text-muted">{words}</span>;
 
   return (
     <>
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
+      <h1>
         {isNew ? "New property" : `${values.property_id} ${values.name}`}
       </h1>
 
       {!isNew ? (
         <>
+          {summary ? <p className="mt-1 text-sm text-muted">{summary}</p> : null}
+          {isClosedHouse(values) ? (
+            <ClosedNotice propertyId={values.property_id} status={values.status} page={siteHouse ? `/${siteHouse.slug}` : null} />
+          ) : null}
           <Highlights
             items={[
               {
@@ -184,7 +205,7 @@ export default async function PropertyPage({
                 label: "Availability",
                 value: (
                   <a href="#availability" className="text-primary hover:underline">
-                    {answer ? rangeWords(answer) : "no current answer"}
+                    {headline(periodsOf(ownAvailability, values.property_id, today()))}
                   </a>
                 ),
               },
@@ -212,46 +233,21 @@ export default async function PropertyPage({
                   none("no page")
                 ),
               },
-              {
-                label: "Owner lead",
-                wide: true,
-                value: owner ? (
-                  <>
-                    <Link href={adminOwnerPath(owner.lead_id)} className="text-primary hover:underline">
-                      {owner.lead_id} {owner.name}
-                    </Link>{" "}
-                    <ChannelTag channel={owner.main_channel ?? ""} />
-                  </>
-                ) : (
-                  none(ownerId ? `${ownerId} not found` : "none linked")
-                ),
-              },
             ]}
           />
-          {pdf && pdf.missing.length > 0 ? null : (
-            <PdfLink
-              priced={pdfPath(values, { priced: true })}
-              unpriced={pdfPath(values, { priced: false })}
-              priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
-              site={SITE_URL}
-            />
-          )}
-          <PropertyStatusPanel status={status} />
         </>
       ) : null}
 
       <RowForm
-        spec={spec}
+        spec={specForPoolRow(spec, values)}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
         backTo={ADMIN_PROPERTIES}
         newRowBase={ADMIN_PROPERTIES}
         listed={isNew ? undefined : Boolean(siteHouse)}
-      />
-
-      {!isNew ? (
-        <>
-          <PersonPanel person={person} problem={peopleProblem || undefined} />
+        layout={{
+          top: (
+            <>
           <AvailabilityPanel
             propertyId={values.property_id}
             entries={ownAvailability}
@@ -260,17 +256,45 @@ export default async function PropertyPage({
             problem={availabilityProblem}
             listings={{ booking_url: values.booking_url, agoda_url: values.agoda_url }}
           />
+            </>
+          ),
+          end: (
           <section id="photos" className="mt-5 scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
             <h2 className="text-base font-semibold text-text">
               {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
             </h2>
             <PoolPhotos propertyId={values.property_id} names={photos} />
           </section>
-        </>
-      ) : null}
+          ),
+          side: (
+            <>
+              <PropertyStatusPanel status={status} />
+              {(pdf && pdf.missing.length > 0) || isClosedHouse(values) ? null : (
+            <PdfLink
+              priced={pdfPath(values, { priced: true })}
+              unpriced={pdfPath(values, { priced: false })}
+              priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
+              site={SITE_URL}
+            />
+          )}
+              <PersonPanel person={person} problem={peopleProblem || undefined} />
+            </>
+          ),
+        }}
+      />
 
       {activity ? (
-        <ActivityPanel id={values.property_id} entries={activity.entries} problem={activity.problem} more={activity.more} />
+        <div className="mt-8 space-y-3">
+          <ActivityPanel folded id={values.property_id} entries={activity.entries} problem={activity.problem} more={activity.more} />
+          {isClosedHouse(values) ? null : (
+            <CloseProperty
+              propertyId={values.property_id}
+              status={values.status ?? ""}
+              page={siteHouse ? `/${siteHouse.slug}` : null}
+              today={today()}
+            />
+          )}
+        </div>
       ) : null}
     </>
   );

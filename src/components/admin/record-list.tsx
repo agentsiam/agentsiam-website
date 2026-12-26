@@ -13,6 +13,9 @@ function shownValue(spec: RecordSpec, row: Record<string, string>, key: string):
   return row[key] || (column?.fallback ? row[column.fallback] ?? "" : "");
 }
 
+/** More filters than this are folded on every screen, so the list starts near the top. */
+const MANY_FILTERS = 4;
+
 /** Whether a row passes the filters in the URL. Exported so a page counting its view tabs
  * counts the rows the list will show, not every row in the file. */
 export function matchesFilters(spec: RecordSpec, row: Record<string, string>, active: Record<string, string>): boolean {
@@ -51,8 +54,9 @@ export function RecordList({
   /** The filters in the URL, by column. A plain GET form sets them, so a filtered list is a
    * link that can be sent to someone. */
   active?: Record<string, string>;
-  /** Columns computed from the row rather than read from it, drawn after the spec's own. */
-  extraColumns?: { label: string; render: (row: Record<string, string>) => ReactNode }[];
+  /** Columns computed from the row rather than read from it, drawn after the spec's own.
+   * `head` is drawn in place of the label when a heading needs more than words. */
+  extraColumns?: { label: string; head?: ReactNode; render: (row: Record<string, string>) => ReactNode }[];
   /** How many rows the file holds, when `rows` is already a view of them. */
   total?: number;
   /** Drawn under the count line, above the filters: the list's view tabs. */
@@ -102,14 +106,13 @@ export function RecordList({
         </div>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length} in{" "}
-        {spec.file}. {blurb}
+        {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length}. {blurb}
       </p>
       {switcher}
       {tabs}
 
       {filters.length > 0 ? (
-        <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering}>
+        <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering} always={filters.length > MANY_FILTERS}>
           <form method="get" className="mt-3 flex flex-wrap items-end gap-3 text-sm sm:mt-0">
             {Object.entries(keep).map(([name, value]) => (
               <input key={name} type="hidden" name={name} value={value} />
@@ -199,7 +202,7 @@ export function RecordList({
                   ))}
                   {extraColumns.map((column) => (
                     <th key={column.label} className="px-3 py-2">
-                      {column.label}
+                      {column.head ?? column.label}
                     </th>
                   ))}
                 </tr>

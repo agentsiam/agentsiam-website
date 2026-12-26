@@ -1,5 +1,6 @@
 import { findBlockedPoolRow, refusalReason } from "./blocked";
 import { candidateFromPool } from "./owner-delivery";
+import { offerRefusal } from "./pool-state";
 import { linkedHandles } from "./property-person";
 import { NEW_CANDIDATE } from "./routes";
 import { readBlocked, readPeople, recordOffer, updateShortlist } from "./store";
@@ -24,10 +25,12 @@ function because(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-/** Refuses a house that matches a blocked operator. The whole pool row is checked, not only
+/** Refuses a closed house, then one that matches a blocked operator. The whole pool row is checked, not only
  * what the candidate made from it keeps, with every handle of the people linked to it. Read in
  * full or not at all: a list that cannot be read refuses too. */
-export async function refuseBlockedHouse(property: PoolProperty): Promise<void> {
+export async function refuseHouse(property: PoolProperty): Promise<void> {
+  const closed = offerRefusal(property);
+  if (closed) throw new PoolToShortlistError(closed, 400);
   let blocked;
   try {
     blocked = await readBlocked();
@@ -65,7 +68,7 @@ export async function addPoolPropertyToShortlist(
   who: string,
   via: string,
 ): Promise<{ added: boolean }> {
-  await refuseBlockedHouse(property);
+  await refuseHouse(property);
 
   const candidate: Candidate = { ...emptyCandidate(), ...candidateFromPool(property) };
   let added = false;

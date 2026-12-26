@@ -81,9 +81,8 @@ export default async function AdminHome({
         </Link>
       </div>
       <p className="mt-2 text-sm text-muted">
-        {leads.length === all.length ? leads.length : `${leads.length} of ${all.length}`} in {LEADS_FILE}, overdue
-        first, then by date. Open one to build its shortlist or edit its row. Add one here when the enquiry came by
-        email, phone or a forward rather than the form on the site.
+        {leads.length === all.length ? leads.length : `${leads.length} of ${all.length}`}. Overdue
+        first, then by date. Add one here when the enquiry came by email, phone or a forward.
       </p>
       <MineSwitch mine={mine} who={session.who} params={view === "all" ? {} : { [VIEW_PARAM]: view }} />
       <ViewTabs current={view} counts={viewCounts(all, today)} params={mine ? { [MINE_PARAM]: "1" } : {}} />
@@ -99,13 +98,11 @@ export default async function AdminHome({
           <thead>
             <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
               <th className="px-3 py-2">Lead</th>
-              <th className="px-3 py-2">Dates</th>
-              <th className="px-3 py-2">Nights</th>
-              <th className="px-3 py-2">Guests</th>
+              <th className="px-3 py-2">Stay</th>
               <th className="px-3 py-2">Stage</th>
               <th className="px-3 py-2">Due</th>
               <th className="px-3 py-2">Owner</th>
-              <th className="px-3 py-2">Shortlist</th>
+              <th className="px-3 py-2">Houses</th>
               <th className="px-3 py-2">Missing</th>
             </tr>
           </thead>
@@ -128,11 +125,16 @@ export default async function AdminHome({
                       {lead.lead_id}
                     </Link>
                     <div className="text-text">{lead.name}</div>
-                    <div className="text-xs text-muted">{lead.area_wanted}</div>
+                    <div className="line-clamp-1 text-xs text-muted" title={lead.area_wanted}>
+                      {lead.area_wanted}
+                    </div>
                   </td>
-                  <td className="px-3 py-3 align-top">{proseDates(lead.dates_requested)}</td>
-                  <td className="px-3 py-3 align-top">{lead.nights}</td>
-                  <td className="px-3 py-3 align-top">{lead.guests}</td>
+                  <td className="px-3 py-3 align-top">
+                    {proseDates(lead.dates_requested)}
+                    <div className="text-xs text-muted">
+                      {[lead.nights ? `${lead.nights} nights` : "", lead.guests ? `guests: ${lead.guests}` : ""].filter(Boolean).join(", ")}
+                    </div>
+                  </td>
                   <td className="px-3 py-3 align-top">
                     <StagePill stage={lead.stage} />
                   </td>
@@ -151,7 +153,7 @@ export default async function AdminHome({
                     ) : (
                       <>
                         <div>
-                          {candidates.length} {candidates.length === 1 ? "candidate" : "candidates"}
+                          {candidates.length} offered
                         </div>
                         <div className="text-xs text-muted">
                           {ready} ready to send{sent > 0 ? `, ${sent} sent or booked` : ""}

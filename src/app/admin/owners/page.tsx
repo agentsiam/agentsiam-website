@@ -122,7 +122,7 @@ export default async function OwnersPage({
       rowView={(row) => {
         const lead = byId.get(row.lead_id)!;
         return (
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
             <div className="min-w-0">
               <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
                 {lead.lead_id}
