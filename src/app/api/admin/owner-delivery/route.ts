@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { NEW_CANDIDATE } from "@/lib/admin/routes";
 import { findBlockedPoolRow, refusalReason } from "@/lib/admin/blocked";
+import { offerRefusal } from "@/lib/admin/pool-state";
 import { candidateFromPool } from "@/lib/admin/owner-delivery";
 import { linkedHandles, personOfProperty } from "@/lib/admin/property-person";
 import {
@@ -79,6 +80,8 @@ export async function POST(request: Request) {
     if (!PROPERTY_ID.test(propertyId)) return bad("That is not a property ID.");
     const property = await readProperty(propertyId);
     if (!property) return bad(`No property ${propertyId} in the pool.`, 404);
+    const refusal = offerRefusal(property);
+    if (refusal) return bad(refusal);
 
     const candidate: Candidate = { ...emptyCandidate(), ...candidateFromPool(property) };
 

@@ -1,4 +1,5 @@
 import { currentSession } from "@/lib/admin/guard";
+import { isClosedHouse } from "@/lib/admin/pool-state";
 import { readProperties } from "@/lib/admin/store";
 import { sheetFileName } from "@/lib/pdf/sheet";
 import { PDF_TOKEN, rowOfToken } from "@/lib/pdf/link";
@@ -22,6 +23,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     const opened = rowOfToken(token, await readProperties());
     if (!opened) return say("There is no such page.", 404);
     const { row, priced } = opened;
+    if (isClosedHouse(row)) {
+      return (await currentSession())
+        ? say(`${row.property_id} is closed, so its PDF does not open. Reopen it on its page in the admin first.`, 410)
+        : say("This home is no longer offered. Write to hi@agentsiam.com and we will help you find another.", 410);
+    }
 
     const site = async (path: string) => {
       const answer = await fetch(new URL(path, request.url), {

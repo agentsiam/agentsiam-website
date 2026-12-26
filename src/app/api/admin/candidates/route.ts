@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { offerRefusal } from "@/lib/admin/pool-state";
 import { currentSession } from "@/lib/admin/guard";
 import { NEW_CANDIDATE } from "@/lib/admin/routes";
 import {
@@ -339,6 +340,9 @@ export async function POST(request: Request) {
     );
   }
   const poolRow = poolRowFor(candidate, properties);
+  // A closed house takes no new guest lead. One already on the shortlist can still be edited.
+  const refusal = poolRow && !candidate.id ? offerRefusal(poolRow) : null;
+  if (refusal) return badRequest(refusal);
   // The people linked to that row hold its contact details, so they are checked too. Read in
   // full or not at all: a house is never passed on a partial read.
   let rowMatch = null;

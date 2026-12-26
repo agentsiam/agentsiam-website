@@ -1,15 +1,17 @@
 import { createHmac } from "node:crypto";
 import { knownPeople } from "@/lib/cleaning/devices";
 import { lineOf } from "@/lib/cleaning/line";
-import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
+import { deleteDraftsTo, DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { redis } from "@/lib/email/store";
-import { listConversations as listLine, STORE_READY } from "@/lib/line-store";
-import { listConversations as listWhatsApp } from "@/lib/whatsapp-store";
+import { deleteConversation as deleteLine, listConversations as listLine, STORE_READY } from "@/lib/line-store";
+import { deleteConversation as deleteWhatsApp, getConversation as getWhatsApp, listConversations as listWhatsApp } from "@/lib/whatsapp-store";
+import { phoneKey } from "./contact-keys";
 import {
   chatKey,
   prefillOf,
   REMEMBER_SECONDS,
   sortChats,
+  whatsAppNumber,
   type Chat,
   type Decision,
   type Entry,
@@ -163,4 +165,41 @@ export async function answeredBefore(key: string): Promise<string | null> {
 
 export async function restoreAnswered(key: string, before: string | null): Promise<void> {
   await redis(before === null ? ["HDEL", ANSWERED, key] : ["HSET", ANSWERED, key, before]);
+}
+
+/**
+ * Delete the conversations of one lead, with their drafts and what was decided about them. Found
+ * by the record they were joined to, the LINE account, or the phone number; `isTheirs` answers for
+ * a guest, whose number is only ever kept as a fingerprint. Null when there is no message store.
+ */
+export async function forgetChats(person: {
+  recordId: string;
+  lineUserIds: string[];
+  phones: string[];
+  isTheirs: (number: string) => boolean;
+}): Promise<number | null> {
+  if (!STORE_READY) return null;
+  const [chats, decisions] = await Promise.all([readChats(), readDecisions()]);
+  const theirs = chats.filter((chat) => {
+    // A conversation a person joined to another record is that record's, whatever its number.
+    const joined = decisions.get(chat.key)?.recordId;
+    if (joined) return joined === person.recordId;
+    if (chat.channel === "line") return person.lineUserIds.includes(chat.id);
+    const number = whatsAppNumber(chat.id);
+    return Boolean(number) && (person.phones.includes(phoneKey(number) ?? "") || person.isTheirs(number));
+  });
+  if (DRAFTS_READY) {
+    await deleteDraftsTo([
+      ...theirs.map((chat) => ({ channel: chat.channel, to: chat.id })),
+      ...person.lineUserIds.map((to) => ({ channel: "line" as const, to })),
+    ]);
+  }
+  for (const chat of theirs) {
+    if (chat.channel === "line") await deleteLine(chat.id);
+    else await deleteWhatsApp({ waId: chat.id, userId: (await getWhatsApp(chat.id))?.userId });
+    await redis(["HDEL", ANSWERED, chat.key]);
+    // Last, because it is how the conversation is found if this stops part way.
+    await redis(["HDEL", DECIDED, chat.key]);
+  }
+  return theirs.length;
 }

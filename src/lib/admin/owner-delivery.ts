@@ -14,6 +14,7 @@
  * Pure functions only, so the page and the API can share them and a test can call them.
  */
 
+import { isClosedHouse } from "./pool-state";
 import { getDictionary } from "@/i18n";
 import { DATE_FLEXIBILITY } from "@/lib/stay-request";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
@@ -297,7 +298,7 @@ export function matchPool(
       );
     }
 
-    if (/^not available/i.test(property.status.trim())) {
+    if (isClosedHouse(property)) {
       misses.push(`pool status: ${property.status}`);
     }
 

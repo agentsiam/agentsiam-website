@@ -1,3 +1,4 @@
+import { isClosedHouse } from "./pool-state";
 import { ownerGaps } from "./readiness";
 import type { ListingState } from "./listing-state";
 import type { People } from "./property-person";
@@ -251,7 +252,7 @@ export function propertyStatus(
   ];
   const id = cell(row, "property_id");
   const ids = [id, lead ? `owner lead ${leadId}` : partnerId ? `partner ${partnerId}` : ""].filter(Boolean);
-  const title = `${cell(row, "name") || "No name yet"}${ids.length > 0 ? ` (${ids.join(", ")})` : ""}`;
+  const title = `${cell(row, "name") || "No name yet"}${ids.length > 0 ? ` (${ids.join(", ")})` : ""}${isClosedHouse(row) ? ", closed: do not offer it" : ""}`;
   return {
     title,
     lines,

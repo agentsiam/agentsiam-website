@@ -166,6 +166,12 @@ export async function markUnsent(userId: string, messageId: string): Promise<boo
   return true;
 }
 
+/** Delete one person's conversation and its messages, when they asked to be erased. */
+export async function deleteConversation(userId: string): Promise<void> {
+  await redis(["DEL", messagesKey(userId)]);
+  await redis(["HDEL", CONVERSATIONS, userId]);
+}
+
 async function pruneExpired(entries: LineConversation[]): Promise<LineConversation[]> {
   const cutoff = Math.floor(Date.now() / 1000) - RETENTION_SECONDS;
   const expired = entries.filter((c) => c.lastTs < cutoff);

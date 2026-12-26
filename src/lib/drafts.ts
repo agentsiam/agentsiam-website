@@ -62,6 +62,11 @@ export function decisionRefusal(who: string): string | null {
   return `Only ${names} can send or discard follow-ups.`;
 }
 
+/** Why this person may not erase a lead's personal data, or null. The same names as above. */
+export function eraserRefusal(who: string): string | null {
+  return decisionRefusal(who) ? "Only the people who may send follow-ups, the names in DRAFT_APPROVERS, can erase personal data." : null;
+}
+
 export type DraftChannel = "line" | "whatsapp";
 export type DraftStatus = "pending" | "sent" | "discarded" | "unknown";
 
@@ -175,6 +180,14 @@ export async function readDrafts(): Promise<{ drafts: Draft[]; unreadable: strin
 /** Every readable draft still kept, newest first. */
 export async function listDrafts(): Promise<Draft[]> {
   return (await readDrafts()).drafts;
+}
+
+/** Delete every draft to these people, sent or not, when they asked to be erased. */
+export async function deleteDraftsTo(people: { channel: DraftChannel; to: string }[]): Promise<void> {
+  const ids = (await listDrafts())
+    .filter((draft) => people.some((one) => one.channel === draft.channel && one.to === draft.to))
+    .map((draft) => draft.id);
+  if (ids.length > 0) await redis(["HDEL", DRAFTS, ...ids]);
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; status: number; error: string };

@@ -52,6 +52,7 @@ import {
   writeManualInquiry,
 } from "@/lib/admin/store";
 import { appendHistory, type Contact, type OwnerLead, type PoolProperty } from "@/lib/admin/types";
+import { isClosedHouse } from "@/lib/admin/pool-state";
 import { personOfProperty, removedColumnRefusal, type People } from "@/lib/admin/property-person";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { listingState } from "@/lib/admin/listing-state";
@@ -231,7 +232,8 @@ async function statusOf(
     const page = listed ? listingState(property, ratePct) : null;
     const sitePhotos = house ? photoSet(house.photoSet).length : 0;
     const status = propertyStatus(property, everyone, { ...evidence, sitePhotos }, listed, page);
-    const ready = id && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0);
+    // A closed house gives no PDF link, because the links do not open.
+    const ready = id && !isClosedHouse(property) && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0);
     const priced = ready && priceGap(property, ratePct, listed) === null ? pdfPath(property, { priced: true }) : null;
     const unpriced = ready ? pdfPath(property, { priced: false }) : null;
     return {
@@ -622,6 +624,17 @@ export async function PATCH(request: Request) {
     const shared = await sharedId(which.spec, id, matching.length);
     if (shared) return shared;
     const current = matching[0];
+    // Closing and reopening a house is a person's choice, made on its page in the admin.
+    if (
+      isProperty &&
+      "status" in cleaned.changes &&
+      (isClosedHouse(current) || isClosedHouse({ status: cleaned.changes.status }))
+    ) {
+      return refuse(
+        `Only a person closes or reopens a house, on its page in the admin, so the status of ${id} was not changed. Put what you learned in notes.`,
+        400,
+      );
+    }
 
     // An owner lead with a Contact: its contact columns are the Contact's, so a change to them
     // is written there, compared with what the Contact holds (CRM migration phase 3a).

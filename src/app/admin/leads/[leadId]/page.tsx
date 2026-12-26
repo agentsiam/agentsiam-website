@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
+import { EraseLead } from "@/components/admin/erase-lead";
+import { eraseRefusal, isErased } from "@/lib/admin/erase-rules";
+import { eraserRefusal } from "@/lib/drafts";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { GapsPanel } from "@/components/admin/readiness";
@@ -39,6 +42,7 @@ import {
   termsMessage,
 } from "@/lib/admin/owner-delivery";
 import { CONTACT_SLOT } from "@/lib/admin/owner-delivery-slot";
+import { isClosedHouse } from "@/lib/admin/pool-state";
 import { RENTER } from "@/lib/admin/records";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
@@ -94,7 +98,7 @@ export default async function LeadPage({
   params: Promise<{ leadId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession();
+  const session = await requireSession();
   const { leadId } = await params;
   if (!LEAD_ID.test(leadId)) notFound();
 
@@ -262,14 +266,16 @@ export default async function LeadPage({
   const rowById = new Map(deliveryRows.map((row) => [row.propertyId, row]));
   const onList = new Set(shortlist.candidates.map((candidate) => candidate.property_id).filter(Boolean));
   const addable = properties
-    .filter((property) => !onList.has(property.property_id) && !refused.has(property.property_id))
+    .filter(
+      (property) =>
+        !isClosedHouse(property) && !onList.has(property.property_id) && !refused.has(property.property_id),
+    )
     .map((property) => ({
       id: property.property_id,
       label: [
         `${property.property_id} ${property.name}`,
         property.area,
         property.bedrooms ? `${property.bedrooms} bed` : "",
-        /^not available/i.test(property.status.trim()) ? "not available" : "",
         pickerWords(verdictOf(property.property_id)),
       ]
         .filter(Boolean)
@@ -576,7 +582,13 @@ export default async function LeadPage({
         </section>
       ) : null}
 
-      <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      {/* The change log quotes what each save changed, so an erased lead does not show it. */}
+      {isErased(lead) ? null : (
+        <>
+          <ActivityPanel id={leadId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+          <EraseLead id={leadId} refusal={eraserRefusal(session.who) ?? eraseRefusal("renter", lead as unknown as Record<string, string>)} />
+        </>
+      )}
 
       <p className="mt-8 text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">

@@ -220,6 +220,7 @@ export function RowForm({
   slots = {},
   afterNext,
   afterSave,
+  lostLanding,
   stageGuide = [],
   listed,
 }: {
@@ -252,6 +253,9 @@ export function RowForm({
   /** Where a saved existing row goes instead of `backTo`: the next record when this one was
    * opened from Today's "Work through". The button then says so. */
   afterSave?: string;
+  /** Where a save that sets the stage to lost goes instead of both: the lead's own page, when
+   * it still has a question to answer there. */
+  lostLanding?: string;
   /** The CRM README's words for each stage, for the stage path. Empty shows the stages alone. */
   stageGuide?: StageGuideRow[];
 }) {
@@ -383,8 +387,9 @@ export function RowForm({
   }, []);
 
   /** Where to go once the save has landed, carrying the ID so the next page can say so. */
-  function landing(id: string): string {
-    const url = new URL(isNew ? `${newRowBase}/${id}` : (afterSave ?? backTo), window.location.origin);
+  function landing(id: string, lost: boolean): string {
+    const next = lost && lostLanding ? lostLanding : (afterSave ?? backTo);
+    const url = new URL(isNew ? `${newRowBase}/${id}` : next, window.location.origin);
     url.searchParams.set(isNew ? ADDED_PARAM : SAVED_PARAM, id);
     return `${url.pathname}${url.search}${url.hash}`;
   }
@@ -428,7 +433,7 @@ export function RowForm({
         const id = body.id ?? form[spec.idColumn];
         leaving.current = true;
         saved.current = true;
-        window.location.assign(landing(id));
+        window.location.assign(landing(id, changes.stage === "lost"));
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string; duplicate?: boolean };

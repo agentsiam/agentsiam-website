@@ -64,6 +64,12 @@ export function nextInQueue(queue: Queue): string {
   return href ? withQueue(href, rest, queue.of) : `${ADMIN_TODAY}?worked=${queue.of}`;
 }
 
+/** A record's own page again, still in its queue when it was opened from one. */
+export function sameRecord(id: string, queue: Queue | null): string {
+  const href = recordHref(id) ?? ADMIN_TODAY;
+  return queue ? withQueue(href, queue.rest, queue.of) : href;
+}
+
 /** The queue a page was opened with, or null when it was opened on its own. */
 export function readQueue(params: Record<string, string | string[] | undefined>): Queue | null {
   const raw = params[QUEUE_PARAM];

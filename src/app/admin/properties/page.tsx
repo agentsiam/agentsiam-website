@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { areaBySlug } from "@/lib/areas";
+import { closedWords, isClosedHouse } from "@/lib/admin/pool-state";
 import { proseDates } from "@/lib/admin/dates";
 import { ownerFacingName, ownerNameOf } from "@/lib/admin/owner-delivery";
 import { adminPropertyPath } from "@/lib/admin/routes";
@@ -19,14 +20,8 @@ import type { PoolProperty } from "@/lib/admin/types";
 
 export const dynamic = "force-dynamic";
 
-/** The query parameter that brings eliminated houses back into the list. */
-const ELIMINATED_PARAM = "eliminated";
-
-/** A house ruled out for good: its status starts with "eliminated". The row stays in the file,
- * because guest leads and shortlists point at it, but the list leaves it out unless asked. */
-function isEliminated(row: Record<string, string>): boolean {
-  return (row.status ?? "").trim().toLowerCase().startsWith("eliminated");
-}
+/** The query parameter that brings closed houses back into the list. */
+const CLOSED_PARAM = "closed";
 
 /** Long text in a cell, held to two lines with the whole of it on hover and on the house page. */
 function Clamp({ text }: { text: string }) {
@@ -50,7 +45,7 @@ export default async function PropertiesPage({
     const value = params[key];
     if (typeof value === "string" && value) active[key] = value;
   }
-  const showEliminated = params[ELIMINATED_PARAM] === "show";
+  const showClosed = params[CLOSED_PARAM] === "show";
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
@@ -67,11 +62,11 @@ export default async function PropertiesPage({
   }
 
   const all = properties as unknown as Record<string, string>[];
-  const eliminated = all.filter(isEliminated).length;
-  const rows = showEliminated ? all : all.filter((row) => !isEliminated(row));
-  const keep: Record<string, string> = showEliminated ? { [ELIMINATED_PARAM]: "show" } : {};
+  const closed = all.filter(isClosedHouse).length;
+  const rows = showClosed ? all : all.filter((row) => !isClosedHouse(row));
+  const keep: Record<string, string> = showClosed ? { [CLOSED_PARAM]: "show" } : {};
   const switchQuery = new URLSearchParams(active);
-  if (!showEliminated) switchQuery.set(ELIMINATED_PARAM, "show");
+  if (!showClosed) switchQuery.set(CLOSED_PARAM, "show");
 
   return (
     <RecordList
@@ -80,13 +75,13 @@ export default async function PropertiesPage({
       total={all.length}
       keep={keep}
       tabs={
-        eliminated > 0 ? (
+        closed > 0 ? (
           <p className="mt-3 text-xs text-muted">
-            {showEliminated
-              ? `Showing the ${eliminated} eliminated ${eliminated === 1 ? "house" : "houses"}. `
-              : `${eliminated} eliminated ${eliminated === 1 ? "house is" : "houses are"} hidden. `}
+            {showClosed
+              ? `Showing the ${closed} closed ${closed === 1 ? "house" : "houses"}. `
+              : `${closed} closed ${closed === 1 ? "house is" : "houses are"} hidden. `}
             <Link href={`?${switchQuery.toString()}`} className="font-semibold text-primary hover:underline">
-              {showEliminated ? "Hide eliminated" : "Show eliminated"}
+              {showClosed ? "Hide closed" : "Show closed"}
             </Link>
           </p>
         ) : null
@@ -113,7 +108,7 @@ export default async function PropertiesPage({
         area: (row) => <Clamp text={areaBySlug(row.area_key)?.name ?? row.area} />,
         property_type: (row) => <Clamp text={row.property_type} />,
         bedrooms: (row) => <Clamp text={row.bedrooms} />,
-        status: (row) => <Clamp text={proseDates(row.status)} />,
+        status: (row) => <Clamp text={proseDates(isClosedHouse(row) ? closedWords(row.status) : row.status)} />,
       }}
     />
   );

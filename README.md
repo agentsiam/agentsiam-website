@@ -736,6 +736,30 @@ opened with, so a save over a colleague's change is refused with the edits kept,
 would change nothing says so. Back after a save shows the record as it now is. A record that is
 not there shows the admin's own not-found page.
 
+**Closing a pool house, and erasing a person** (Paul, 26/12/2026). When each is used is the CRM
+README's "Closing a pool house" and "When a person asks us to delete their data". Both are rare, so
+both are folded at the foot of a page rather than put on top.
+
+- **Close property** writes `closed DD/MM/YYYY: <reason code>, <note>` in the pool row's `status`,
+  the one place it is kept. `src/lib/admin/pool-state.ts` reads it and holds the reasons, and
+  `eliminated` still counts as closed. The pool list hides a closed house behind "Show closed", the
+  guest lead's picker leaves it out, Add from pool and a new candidate refuse it, `/pdf` answers 410,
+  and the agent API gives no PDF link and refuses to close or reopen one. A lead saved as lost lands
+  on its own page while its owner still has an open house, and asks about each; the board says which
+  houses stay.
+- **Erase personal data** is `POST /api/admin/erase`, for the names in `DRAFT_APPROVERS`, with the
+  lead's ID typed again. `src/lib/admin/erase.ts` holds the order: conversations and drafts in
+  Upstash, then the lead's files, then an owner's Contact, then the row, which goes last because it
+  holds the handles the rest is found by. A run that stopped part way is finished by running it
+  again. `erase-rules.ts` lists the columns kept; any other column, one added later included, is
+  emptied. A conversation joined to another record is left to that record. No commit message names the
+  person, and an erased lead does not show its Changes, which quote old values. Git history still
+  holds the earlier versions, and the screen says so.
+
+```bash
+npm run test:crm-close-erase
+```
+
 **Lost reasons are a fixed list**, the CRM README's "Lost reasons": `OWNER_LOST_REASONS` and
 `RENTER_LOST_REASONS` in `src/lib/admin/types.ts`, picked as checkboxes on the lead form, the
 guest lead's next step and the owner board. A save refuses anything else. A reason written

@@ -19,8 +19,9 @@ const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".avif"];
 /** Compile `files` (paths from the repo root) and return a require for the output plus a
  * cleanup. `name` labels the temporary folder. With `images`, a module that imports a
  * photograph (the photo manifest, and so property.ts and search.ts) compiles and loads:
- * each image is typed as Next's StaticImageData and loads as `{ src: <path> }`. */
-export function compile(name, files, { images = false } = {}) {
+ * each image is typed as Next's StaticImageData and loads as `{ src: <path> }`. With `strict`, it
+ * compiles as the site does, which a module that narrows an `ok: true | false` answer needs. */
+export function compile(name, files, { images = false, strict = false } = {}) {
   const cache = join(repo, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   const out = mkdtempSync(join(cache, `${name}-`));
@@ -46,6 +47,7 @@ export function compile(name, files, { images = false } = {}) {
         module: "commonjs",
         moduleResolution: "node",
         target: "es2022",
+        strict,
         esModuleInterop: true,
         skipLibCheck: true,
         resolveJsonModule: true,

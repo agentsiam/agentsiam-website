@@ -30,11 +30,12 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, unlink } from "node:fs/promises";
 import { promisify } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { erasedContact, erasedLead, eraseRefusal, mentions, type Trace } from "./erase-rules";
 import { appendCsvRow, csvColumn, linesOfId, nextId, parseCsvObjects, updateCsvRow } from "./csv";
 import type { BlockedList } from "./blocked";
 import type { GuestReviewFile } from "@/lib/guest-reviews/types";
@@ -410,6 +411,41 @@ async function writeStored(
 }
 
 export class ConflictError extends StoreError {}
+
+/** Delete a file. False when it was not there. A conflict re-reads the newer sha and tries again,
+ * because whatever was just written to it is to go as well. */
+async function deleteStored(path: string, message: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const stored = await readStored(path);
+    if (!stored) return false;
+    if (storeMode() === "local") {
+      await unlink(localPath(path));
+      return true;
+    }
+    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURI(path)}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: inMessage(message, MESSAGE_MAX),
+        sha: stored.sha,
+        branch: BRANCH,
+        committer: { name: "agentsiam", email: CONTACT_EMAIL },
+        author: { name: "agentsiam", email: CONTACT_EMAIL },
+      }),
+      cache: "no-store",
+    });
+    if (response.ok) return true;
+    if (response.status !== 409) {
+      throw new StoreError(`GitHub answered ${response.status} deleting ${path}. ${await shortBody(response)}`);
+    }
+  }
+  throw new StoreError(`Could not delete ${path} after three attempts.`);
+}
 
 async function shortBody(response: Response): Promise<string> {
   try {
@@ -998,6 +1034,74 @@ export async function updateOwnerLead(
   );
 }
 
+/* ---------------------------------------------------------------------------------------
+ * Erasing a lead's personal data. The order and the rules are in erase.ts and erase-rules.ts.
+ * No commit message here names the person or says what a cell held, as an edit's does.
+ * ------------------------------------------------------------------------------------- */
+
+export async function eraseLeadRow(kind: "owner" | "renter", id: string, who: string): Promise<void> {
+  const path = kind === "owner" ? OWNERS_FILE : LEADS_FILE;
+  await updateCsv(
+    path,
+    changeRow(path, kind === "owner" ? OWNER : RENTER, id, {}, (row) => {
+      if (!row) return {};
+      const refused = eraseRefusal(kind, row);
+      if (refused) throw new RefusedError(refused);
+      return erasedLead(kind, row, appendHistory("", historyLine("Personal data erased", who)));
+    }),
+    `${kind === "owner" ? "Owner" : "Guest"} lead ${id}: personal data erased in the admin by ${who}`,
+  );
+}
+
+export async function eraseContactRow(contactId: string, who: string): Promise<void> {
+  await updateCsv(
+    CONTACTS_FILE,
+    changeRow(CONTACTS_FILE, CONTACT, contactId, {}, (row) => (row ? erasedContact(row) : {})),
+    `Contact ${contactId}: personal data erased in the admin by ${who}`,
+  );
+}
+
+/** Deletes the files kept for one lead, and answers with the ones that were there. */
+export async function eraseLeadFiles(kind: "owner" | "renter", id: string, who: string): Promise<string[]> {
+  const files =
+    kind === "owner" ? [ownerInquiryFile(id), activityLogFile(id)] : [inquiryFile(id), shortlistFile(id), activityLogFile(id)];
+  const gone: string[] = [];
+  for (const path of files) {
+    if (await deleteStored(path, `${id}: personal data erased in the admin by ${who}`)) gone.push(path.slice(CRM.length + 1));
+  }
+  return gone;
+}
+
+/** The other CRM records that still hold the person's name or a handle of theirs. */
+export async function findMentions(trace: Trace, except: string): Promise<string[]> {
+  if (trace.words.length === 0 && trace.phones.length === 0) return [];
+  const found: string[] = [];
+  const tables: [string, string][] = [
+    [OWNERS_FILE, "lead_id"],
+    [LEADS_FILE, "lead_id"],
+    [POOL_FILE, "property_id"],
+    [CONTACTS_FILE, "contact_id"],
+    [PARTNERS_FILE, "partner_id"],
+    [REGISTRATIONS_FILE, "registration_id"],
+    [AVAILABILITY_FILE, "availability_id"],
+    [OPPORTUNITIES_FILE, "opportunity_id"],
+  ];
+  for (const [path, column] of tables) {
+    const stored = await readStored(path);
+    for (const row of stored ? parseCsvObjects(stored.text) : []) {
+      if (row[column] !== except && mentions(Object.values(row).join(" \n "), trace)) found.push(row[column] || path);
+    }
+  }
+  for (const folder of ["shortlists", "inquiries", "owner-inquiries", "activity"]) {
+    for (const name of await listStored(`${CRM}/${folder}`)) {
+      if (!name.endsWith(".json")) continue;
+      const stored = await readStored(`${CRM}/${folder}/${name}`);
+      if (stored && mentions(stored.text, trace)) found.push(`${folder}/${name}`);
+    }
+  }
+  return found;
+}
+
 /** A history entry as it is written, with who added it after it. */
 export function historyLine(entry: string, who: string): string {
   return `${entry.trim()} (${who})`;
@@ -1330,7 +1434,7 @@ export async function linkCandidateToPool(
         // never overwritten from a candidate afterwards.
         status:
           candidate.available === "no"
-            ? "not available"
+            ? `not free for ${leadId}`
             : candidate.available === "yes"
               ? "available"
               : "available, not yet contacted",

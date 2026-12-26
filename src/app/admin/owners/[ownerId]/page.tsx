@@ -7,6 +7,11 @@ import { LinkProperty, type PoolChoice } from "@/components/admin/link-property"
 import { Problem } from "@/components/admin/problem";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
+import { EraseLead } from "@/components/admin/erase-lead";
+import { eraseRefusal, isErased } from "@/lib/admin/erase-rules";
+import { eraserRefusal } from "@/lib/drafts";
+import { CloseProperty } from "@/components/admin/close-property";
+import { isClosedHouse } from "@/lib/admin/pool-state";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { ContactPanel } from "@/components/admin/contact-panel";
 import { S7Panel } from "@/components/admin/s7-panel";
@@ -15,7 +20,7 @@ import { GapsPanel } from "@/components/admin/readiness";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
 import { isoDay, ownerGaps } from "@/lib/admin/readiness";
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { nextInQueue, readQueue } from "@/lib/admin/queue";
+import { nextInQueue, readQueue, sameRecord } from "@/lib/admin/queue";
 import {
   ADMIN_CLIENTS,
   ADMIN_OWNERS,
@@ -42,7 +47,7 @@ import {
   storeProblem,
   type ClientRecord,
 } from "@/lib/admin/store";
-import { housesOfOwner, type OwnerHouses } from "@/lib/admin/house-links";
+import { housesOfOwner, siteHouseOfPoolRow, type OwnerHouses } from "@/lib/admin/house-links";
 import { readS7Steps, type S7Step } from "@/lib/admin/s7-steps";
 import { emptyOwnerLead, historyEntries, type Contact, type OwnerInquiry } from "@/lib/admin/types";
 import { detailRows } from "@/lib/owner-enquiry";
@@ -58,7 +63,7 @@ export default async function OwnerPage({
   params: Promise<{ ownerId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireSession();
+  const session = await requireSession();
   const { ownerId } = await params;
 
   const isNew = ownerId === NEW_RECORD;
@@ -115,6 +120,8 @@ export default async function OwnerPage({
       .map((row) => ({ id: row.property_id, name: row.name, linkedTo: (row.owner_lead_id ?? "").trim() }))
       .sort((a, b) => Number(Boolean(a.linkedTo)) - Number(Boolean(b.linkedTo)) || a.id.localeCompare(b.id));
   }
+  // Losing an owner is when a house stops being ours to offer, so that is when it is asked.
+  const openHouses = houses.pool.filter((row) => !isClosedHouse(row));
   const houseCount = houses.pool.length + houses.site.length;
   const stageGuide = await readStageGuide();
 
@@ -243,6 +250,30 @@ export default async function OwnerPage({
         />
       ) : null}
       <S7Panel steps={s7} who="owner" />
+      {!isNew && values.stage.trim() === "lost" && openHouses.length > 0 ? (
+        <section id="houses" className="mt-4 scroll-mt-32 rounded-panel border border-sand bg-wash-gold p-4 text-sm text-deep-gold">
+          <p>
+            <span className="font-semibold">
+              This lead is lost. Can we still offer {openHouses.length === 1 ? "their house" : "their houses"} to guests?
+            </span>{" "}
+            If yes, leave {openHouses.length === 1 ? "it" : "them"} as {openHouses.length === 1 ? "it is" : "they are"}. If no,
+            close {openHouses.length === 1 ? "it" : "each one"} here.
+          </p>
+          {openHouses.map((row) => {
+            const site = siteHouseOfPoolRow(row.property_id);
+            return (
+              <CloseProperty
+                key={row.property_id}
+                propertyId={row.property_id}
+                name={row.name}
+                status={row.status ?? ""}
+                page={site ? `/${site.slug}` : null}
+                today={today}
+              />
+            );
+          })}
+        </section>
+      ) : null}
       {won ? (
         clients.length > 0 ? (
           <p className="mt-4 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
@@ -312,6 +343,7 @@ export default async function OwnerPage({
         backTo={queue ? ADMIN_TODAY : ADMIN_OWNERS}
         newRowBase={ADMIN_OWNERS}
         afterSave={queue ? nextInQueue(queue) : undefined}
+        lostLanding={openHouses.length > 0 ? `${sameRecord(ownerId, queue)}#houses` : undefined}
         stageGuide={stageGuide}
       />
 
@@ -374,8 +406,12 @@ export default async function OwnerPage({
         </section>
       ) : null}
 
-      {activity ? (
-        <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+      {/* The change log quotes what each save changed, so an erased lead does not show it. */}
+      {activity && !isErased(values) ? (
+        <>
+          <ActivityPanel id={ownerId} entries={activity.entries} problem={activity.problem} more={activity.more} />
+          <EraseLead id={ownerId} refusal={eraserRefusal(session.who) ?? eraseRefusal("owner", values as unknown as Record<string, string>)} />
+        </>
       ) : null}
     </>
   );

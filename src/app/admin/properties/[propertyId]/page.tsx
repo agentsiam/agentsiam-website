@@ -34,6 +34,8 @@ import { entriesOf, isPast, isReadable, rangeWords, type AvailabilityEntry } fro
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
+import { ClosedNotice, CloseProperty } from "@/components/admin/close-property";
+import { isClosedHouse, specForPoolRow } from "@/lib/admin/pool-state";
 import { PdfLink } from "@/components/admin/pdf-link";
 import { pdfPath } from "@/lib/pdf/link";
 import { priceGap } from "@/lib/pdf/sheet";
@@ -170,6 +172,9 @@ export default async function PropertyPage({
 
       {!isNew ? (
         <>
+          {isClosedHouse(values) ? (
+            <ClosedNotice propertyId={values.property_id} status={values.status} page={siteHouse ? `/${siteHouse.slug}` : null} />
+          ) : null}
           <Highlights
             items={[
               {
@@ -228,7 +233,7 @@ export default async function PropertyPage({
               },
             ]}
           />
-          {pdf && pdf.missing.length > 0 ? null : (
+          {(pdf && pdf.missing.length > 0) || isClosedHouse(values) ? null : (
             <PdfLink
               priced={pdfPath(values, { priced: true })}
               unpriced={pdfPath(values, { priced: false })}
@@ -241,7 +246,7 @@ export default async function PropertyPage({
       ) : null}
 
       <RowForm
-        spec={spec}
+        spec={specForPoolRow(spec, values)}
         values={values as unknown as Record<string, string>}
         isNew={isNew}
         backTo={ADMIN_PROPERTIES}
@@ -266,6 +271,14 @@ export default async function PropertyPage({
             </h2>
             <PoolPhotos propertyId={values.property_id} names={photos} />
           </section>
+          {isClosedHouse(values) ? null : (
+            <CloseProperty
+              propertyId={values.property_id}
+              status={values.status ?? ""}
+              page={siteHouse ? `/${siteHouse.slug}` : null}
+              today={today()}
+            />
+          )}
         </>
       ) : null}
 
