@@ -335,6 +335,26 @@ export function headline(periods: AvailabilityPeriod[]): string {
   return `Booked to ${until}, then ${next ? KIND_WORDS[next.kind].toLowerCase() : "not known"}`;
 }
 
+/**
+ * The longest run of nights nobody has said are booked, out of what is on record: free, free on
+ * the listing, or free when last asked. `to` is blank when it has no end, which beats any
+ * length. `only` says there is no other. Null when there is none.
+ */
+export function longestOpening(periods: AvailabilityPeriod[]): { from: string; to: string; only: boolean } | null {
+  const runs: { from: string; to: string }[] = [];
+  for (const { kind, from, to } of periods) {
+    if (kind === "booked" || kind === "unknown") continue;
+    const last = runs[runs.length - 1];
+    if (last?.to === from) last.to = to;
+    else runs.push({ from, to });
+  }
+  const length = (run: { from: string; to: string }) => daysBetween(run.from, run.to || NO_END) ?? 0;
+  const [first, ...rest] = runs;
+  if (!first) return null;
+  const longest = rest.reduce((best, run) => (length(run) > length(best) ? run : best), first);
+  return { ...longest, only: rest.length === 0 };
+}
+
 export type AvailabilityVerdict = {
   /** booked: some night is booked. free: every night free, by current answers. recheck: every
    * night free, but an answer is older than FREE_CURRENT_DAYS. unknown: some night has no answer. */

@@ -51,8 +51,9 @@ export function RecordList({
   /** The filters in the URL, by column. A plain GET form sets them, so a filtered list is a
    * link that can be sent to someone. */
   active?: Record<string, string>;
-  /** Columns computed from the row rather than read from it, drawn after the spec's own. */
-  extraColumns?: { label: string; render: (row: Record<string, string>) => ReactNode }[];
+  /** Columns computed from the row rather than read from it, drawn after the spec's own.
+   * `head` is drawn in place of the label when a heading needs more than words. */
+  extraColumns?: { label: string; head?: ReactNode; render: (row: Record<string, string>) => ReactNode }[];
   /** How many rows the file holds, when `rows` is already a view of them. */
   total?: number;
   /** Drawn under the count line, above the filters: the list's view tabs. */
@@ -199,7 +200,7 @@ export function RecordList({
                   ))}
                   {extraColumns.map((column) => (
                     <th key={column.label} className="px-3 py-2">
-                      {column.label}
+                      {column.head ?? column.label}
                     </th>
                   ))}
                 </tr>

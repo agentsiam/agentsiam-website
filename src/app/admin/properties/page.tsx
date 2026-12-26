@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
+import { AvailabilityBar, AvailabilityBarHead, AvailabilityBarKey } from "@/components/admin/availability-bar";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { areaBySlug } from "@/lib/areas";
+import { periodsOf, type AvailabilityEntry } from "@/lib/admin/availability";
 import { closedWords, isClosedHouse } from "@/lib/admin/pool-state";
 import { proseDates } from "@/lib/admin/dates";
 import { ownerFacingName, ownerNameOf } from "@/lib/admin/owner-delivery";
 import { adminPropertyPath } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
-import { readProperties, storeProblem } from "@/lib/admin/store";
-import type { PoolProperty } from "@/lib/admin/types";
+import { readAvailability, readProperties, storeProblem } from "@/lib/admin/store";
+import { today, type PoolProperty } from "@/lib/admin/types";
 
 /**
  * The property pool: every row of property-pool.csv.
@@ -61,6 +63,10 @@ export default async function PropertiesPage({
     );
   }
 
+  // Soft: answers that cannot be read are said in the column, and the list still opens.
+  const answers: AvailabilityEntry[] | null = await readAvailability().catch(() => null);
+  const day = today();
+
   const all = properties as unknown as Record<string, string>[];
   const closed = all.filter(isClosedHouse).length;
   const rows = showClosed ? all : all.filter((row) => !isClosedHouse(row));
@@ -75,17 +81,34 @@ export default async function PropertiesPage({
       total={all.length}
       keep={keep}
       tabs={
-        closed > 0 ? (
-          <p className="mt-3 text-xs text-muted">
-            {showClosed
-              ? `Showing the ${closed} closed ${closed === 1 ? "house" : "houses"}. `
-              : `${closed} closed ${closed === 1 ? "house is" : "houses are"} hidden. `}
-            <Link href={`?${switchQuery.toString()}`} className="font-semibold text-primary hover:underline">
-              {showClosed ? "Hide closed" : "Show closed"}
-            </Link>
-          </p>
-        ) : null
+        <>
+          {closed > 0 ? (
+            <p className="mt-3 text-xs text-muted">
+              {showClosed
+                ? `Showing the ${closed} closed ${closed === 1 ? "house" : "houses"}. `
+                : `${closed} closed ${closed === 1 ? "house is" : "houses are"} hidden. `}
+              <Link href={`?${switchQuery.toString()}`} className="font-semibold text-primary hover:underline">
+                {showClosed ? "Hide closed" : "Show closed"}
+              </Link>
+            </p>
+          ) : null}
+          <AvailabilityBarKey />
+        </>
       }
+      extraColumns={[
+        {
+          label: "Availability",
+          head: <AvailabilityBarHead today={day} />,
+          render: (row) =>
+            isClosedHouse(row) ? (
+              <span className="text-muted">closed</span>
+            ) : answers ? (
+              <AvailabilityBar periods={periodsOf(answers, row.property_id, day)} today={day} />
+            ) : (
+              <span className="text-deep-red">The availability answers could not be read.</span>
+            ),
+        },
+      ]}
       pathFor={adminPropertyPath}
       active={active}
       blurb="Kept after a lead closes, so the next guest lead starts from what we already know. Each row is the short version: the house page holds the full name, address, licence and notes."

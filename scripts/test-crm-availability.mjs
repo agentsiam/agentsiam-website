@@ -116,6 +116,13 @@ const letOut = [row({ to_date: "" })];
 check("booked with no end says so", verdict(letOut).says.includes("onwards") && av.headline(av.periodsOf(letOut, "P-0015", today)) === "Booked, no end date given");
 check("a far start with no end still shows", lines([onwards({ from_date: "2027-06-01" })]) === "unknown 2026-12-07 2027-06-01, free 2027-06-01 ");
 
+// The longest opening, for the pool list.
+const opening = (entries) => av.longestOpening(av.periodsOf(entries, "P-0015", today));
+check("the longest opening wins, not the first", opening([free({ from_date: "2026-12-08", to_date: "2026-12-10" }), free({ from_date: "2026-12-20", to_date: "2027-01-10" })]).from === "2026-12-20");
+check("free nights of different kinds are one opening", opening([free({ from_date: "2026-12-20", to_date: "2026-12-25" }), free({ from_date: "2026-12-25", to_date: "2026-12-31", source: "listing calendar" })]).to === "2026-12-31");
+check("an opening with no end beats any other", opening([free({ from_date: "2026-12-08", to_date: "2027-03-10" }), onwards({ from_date: "2027-04-01" })]).to === "");
+check("a booked house has no opening", opening([row({})]) === null);
+
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
 process.exit(failures() === 0 ? 0 : 1);

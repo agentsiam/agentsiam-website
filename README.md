@@ -384,7 +384,7 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 | Today | Every next step that is due, across guest leads, owner leads and partners, and what is waiting on a person | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
 | Guest leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
 | Owner leads | The acquisition pipeline, with dated history, as a list or as a board with a column per stage | `01-crm/leads.csv` |
-| Property pool | Properties AgentSiam does not manage, found while sourcing | `01-crm/property-pool.csv` |
+| Property pool | Properties AgentSiam does not manage, found while sourcing. The list draws each house's next 90 days as a bar | `01-crm/property-pool.csv` |
 | Availability, on a pool house's page | When the owner said the house is booked or free, kept on the house for every renter after; marked on the guest lead's pool picker and on each house offered | `01-crm/property-availability.csv` |
 | Owner clients | Signed agreements, one markdown record each. The owner as a person is their owner lead | `01-crm/clients/C-####-slug.md` |
 | Partners | Agents and agencies in the Partner Referral Programme, and each property they registered, with its pre-check | `01-crm/partners.csv`, `01-crm/partner-registrations.csv` |
