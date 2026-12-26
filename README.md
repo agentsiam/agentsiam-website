@@ -257,6 +257,12 @@ dies between paying and the page redirecting must still get their stay. Stripe s
 and retries for days, which is the durability a confirmation needs. `STRIPE_WEBHOOK_SECRET` is
 therefore load-bearing: without it, payments succeed and nothing is ever confirmed.
 
+**A declined card keeps the hold.** The guest can try another card on the same payment, so the
+nights stay theirs until the hold runs out. If a payment ever clears on a hold that was released,
+the booking is confirmed only when every night is still free. When they have gone, nothing is
+confirmed and Paul gets an email headed "ACTION NEEDED, paid but not booked": refunding is his to
+do, in Stripe. `npm run test:paid-hold` holds both.
+
 ### Abandoned checkouts
 
 A guest who closes the tab mid-payment generates **no Stripe event at all**, so nothing will ever
@@ -267,6 +273,9 @@ all six channels indefinitely.
 It is deliberately paranoid: it cancels only bookings that Beds24 says are ours and awaiting
 payment (`custom1` starts `stripe:`) **and** that Stripe confirms did not succeed. Trusting
 elapsed time alone would eventually cancel a stay somebody paid for.
+
+It closes the Stripe payment first and gives the nights back second, so a page left open cannot
+take money for nights that are on sale again.
 
 ### Shape of it
 
@@ -280,7 +289,7 @@ elapsed time alone would eventually cancel a stay somebody paid for.
   the UI is allowed to show as a total; adding nightly rates up in the browser would ignore
   length-of-stay pricing and quote a figure Beds24 would not honour.
 - `src/app/api/booking/checkout` — holds the nights, then opens a Stripe payment.
-- `src/app/api/stripe/webhook` — confirms or releases, depending on what the money did.
+- `src/app/api/stripe/webhook` — confirms, keeps or releases, depending on what the money did.
 - `src/app/api/booking/release-holds` — sweeps abandoned checkouts. Cron, every 10 min.
 - `src/lib/stripe.ts` — Stripe client and the minor-units conversion. THB is a two-decimal
   currency in Stripe, so ฿7,000 is 700000 satang; getting that factor wrong is a hundredfold

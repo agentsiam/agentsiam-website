@@ -33,6 +33,7 @@
     "test:airbnb-calendar": "node scripts/test-airbnb-calendar.mjs",
     "test:search-min-stay": "node scripts/test-search-min-stay.mjs",
     "test:contact-route": "node scripts/test-contact-route.mjs",
+    "test:paid-hold": "node scripts/test-paid-hold.mjs",
     "guide:import": "node scripts/import-guide-sheet.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "cleaning:icons": "node scripts/build-cleaning-icons.mjs",

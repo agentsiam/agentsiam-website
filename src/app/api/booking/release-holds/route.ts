@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 /**
  * Releases holds for checkouts nobody finished.
  *
- * A guest who closes the tab halfway through paying generates no Stripe event whatsoever.
+ * A guest whose card is declined keeps their hold, so they can try another one, and a guest
+ * who closes the tab halfway through paying generates no Stripe event whatsoever.
  * Nothing will ever arrive to tell us those nights are free again, so they have to be
  * found by looking. Skipping this would mean every abandoned checkout blocks its nights on
  * all six channels indefinitely -- strictly worse than not offering online payment.
@@ -117,10 +118,14 @@ async function run(request: Request) {
         continue;
       }
 
-      await cancelBooking(hold.id, `Unpaid, released after ${HOLD_MINUTES} minutes`);
+      // The payment is closed before the nights are given back, never after. The page may
+      // still be open with a card form on it, and Stripe refuses to cancel a payment that has
+      // just cleared, so a guest who beats the sweep keeps their stay and one who does not
+      // cannot pay for nights that are back on sale.
       if (intent.status !== "canceled") {
         await stripe().paymentIntents.cancel(intent.id, { cancellation_reason: "abandoned" });
       }
+      await cancelBooking(hold.id, `Unpaid, released after ${HOLD_MINUTES} minutes`);
       released.push(hold.id);
     } catch (error) {
       // Stripe unreachable, or the intent is gone. Either way we do not know that this

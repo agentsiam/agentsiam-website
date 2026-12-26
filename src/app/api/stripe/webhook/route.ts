@@ -19,11 +19,16 @@ export const dynamic = "force-dynamic";
  * browser that says "I paid" is not evidence. Stripe signs these calls and retries them
  * for days if we fail, which is exactly the durability a confirmation needs.
  *
- * Two outcomes are handled:
+ * Three outcomes are handled:
  *
- * - `payment_intent.succeeded` confirms the held booking and records the money against it.
- * - `payment_intent.payment_failed` / `.canceled` releases the hold, so a declined card
- *   does not keep the nights off the market.
+ * - `payment_intent.succeeded` confirms the held booking and records the money against it. If
+ *   the hold was released and the nights have gone since, nothing is confirmed and Paul is
+ *   emailed instead.
+ * - `payment_intent.payment_failed` keeps the hold. A declined card is not the end of the
+ *   payment: the same PaymentIntent takes another card, and the page offers that, so nights
+ *   let go here could sell elsewhere before the second card clears. release-holds gives them
+ *   back once the hold runs out.
+ * - `payment_intent.canceled` releases the hold, because that payment can never succeed.
  *
  * Anything else is acknowledged and ignored. Returning a non-2xx makes Stripe retry, so
  * the only things that may fail here are the ones worth retrying.
@@ -67,13 +72,26 @@ export async function POST(request: Request) {
     switch (event.type) {
       case "payment_intent.succeeded": {
         const amount = fromMinorUnits(intent.amount_received || intent.amount, intent.currency);
-        const { alreadyDone } = await confirmPaidBooking({
+        const outcome = await confirmPaidBooking({
           bookingId,
           paymentIntentId: intent.id,
           amount,
           chargeDescription: `${LOTUS_HOUSE.title}, ${intent.metadata.arrival} to ${intent.metadata.departure}`,
+          arrival: intent.metadata.arrival ?? "",
+          departure: intent.metadata.departure ?? "",
         });
 
+        if (outcome === "nights_gone") {
+          console.error("[stripe/webhook] paid, but the nights have gone", bookingId, intent.id);
+          // Unlike the emails below, this one is the only sign that a guest has paid for
+          // nothing. If it cannot be sent, fail, so Stripe calls again and it is tried again.
+          if (!(await notifyNightsGone(intent, bookingId, amount))) {
+            throw new Error("The email about a paid stay with no nights was not sent.");
+          }
+          return NextResponse.json({ ok: true, unconfirmed: bookingId });
+        }
+
+        const alreadyDone = outcome === "already_done";
         if (!alreadyDone) {
           // The hold already removed these nights from the calendar, but the status change
           // is worth publishing anyway so nothing downstream is looking at a stale copy.
@@ -85,8 +103,10 @@ export async function POST(request: Request) {
       }
 
       case "payment_intent.payment_failed":
+        return NextResponse.json({ ok: true, held: bookingId });
+
       case "payment_intent.canceled": {
-        await cancelBooking(bookingId, "Payment failed");
+        await cancelBooking(bookingId, "Payment cancelled");
         revalidateTag(ALLOTMENT_TAG, { expire: 0 });
         return NextResponse.json({ ok: true, released: bookingId });
       }
@@ -103,14 +123,13 @@ export async function POST(request: Request) {
   }
 }
 
-/** Best effort. A failure here must not make Stripe retry a payment we already booked. */
-async function notifyHost(
+function hostRows(
   intent: Stripe.PaymentIntent,
   bookingId: number,
   amount: number,
-): Promise<void> {
+): [string, string][] {
   const meta = intent.metadata ?? {};
-  const rows: [string, string][] = [
+  return [
     ["Property", LOTUS_HOUSE.title],
     ["Arrival", meta.arrival ?? "?"],
     ["Departure", meta.departure ?? "?"],
@@ -124,10 +143,39 @@ async function notifyHost(
     ["Beds24 booking", String(bookingId)],
     ["Stripe payment", intent.id],
   ];
+}
 
+/** A guest has paid and there is no stay. A person decides what happens to the money. */
+async function notifyNightsGone(
+  intent: Stripe.PaymentIntent,
+  bookingId: number,
+  amount: number,
+): Promise<boolean> {
+  const meta = intent.metadata ?? {};
+  const { html, text } = notificationBody(
+    "Paid, but NOT booked: the nights have gone",
+    hostRows(intent, bookingId, amount),
+    undefined,
+    "This guest's hold had been released, and the nights were no longer free when the payment cleared. Nothing was confirmed and the guest has not been told. Write to them, then refund the payment in Stripe or agree other dates.",
+  );
+  return sendMail({
+    subject: `ACTION NEEDED, paid but not booked: ${meta.arrival} \u2192 ${meta.departure} (${meta.guestName ?? "guest"})`,
+    html,
+    text,
+    replyTo: typeof meta.guestEmail === "string" ? meta.guestEmail : undefined,
+  });
+}
+
+/** Best effort. A failure here must not make Stripe retry a payment we already booked. */
+async function notifyHost(
+  intent: Stripe.PaymentIntent,
+  bookingId: number,
+  amount: number,
+): Promise<void> {
+  const meta = intent.metadata ?? {};
   const { html, text } = notificationBody(
     "Paid booking, confirmed in Beds24",
-    rows,
+    hostRows(intent, bookingId, amount),
     undefined,
     "Payment has cleared and the booking is confirmed. Nothing further is needed to hold it.",
   );

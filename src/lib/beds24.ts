@@ -610,26 +610,41 @@ export async function attachPaymentIntent(
  * Idempotent. Stripe retries webhooks, and a retried `payment_intent.succeeded` must not
  * add a second payment line -- so the booking's existing lines are read first and the
  * invoice write is skipped when this PaymentIntent is already on it.
+ *
+ * A hold that is still open owns its nights, so it is confirmed as it stands. One that was
+ * released owns nothing, and the nights may have sold on another channel since. It is
+ * confirmed only if every night is still free, read fresh, and with `checkAvailability` on the
+ * write in case one goes in between. Otherwise the answer is `nights_gone`, nothing is written,
+ * and the caller has a paid guest to tell Paul about.
  */
 export async function confirmPaidBooking(input: {
   bookingId: number;
   paymentIntentId: string;
   amount: number;
   chargeDescription: string;
-}): Promise<{ alreadyDone: boolean }> {
+  arrival: string;
+  departure: string;
+}): Promise<"confirmed" | "already_done" | "nights_gone"> {
   const existing = await apiGetUncached<{
     data?: { id?: number; status?: string; invoiceItems?: { description?: string }[] }[];
   }>("/bookings", { id: input.bookingId, includeInvoiceItems: true });
 
   const booking = existing.data?.[0];
+  // A booking Beds24 does not return is treated as released: it cannot be holding nights.
+  const released = !booking || booking.status === "cancelled";
   const alreadyPaid = booking?.invoiceItems?.some((item) =>
     (item.description ?? "").includes(input.paymentIntentId),
   );
-  if (alreadyPaid && booking?.status === "confirmed") {
-    return { alreadyDone: true };
+  // Paid and since cancelled is a stay somebody called off. A late retry must not revive it.
+  if (alreadyPaid && (booking?.status === "confirmed" || released)) {
+    return "already_done";
   }
 
-  await apiPost<BookingPostResponse>("/bookings", [
+  if (released && !(await nightsAreFree(input.arrival, input.departure))) {
+    return "nights_gone";
+  }
+
+  const payload = await apiPost<BookingPostResponse>("/bookings", [
     {
       id: input.bookingId,
       status: "confirmed",
@@ -652,13 +667,43 @@ export async function confirmPaidBooking(input: {
               },
             ],
           }),
-      actions: { notifyHost: true, notifyGuest: false, allowWebhooks: true },
+      actions: {
+        ...(released ? { checkAvailability: true } : {}),
+        notifyHost: true,
+        notifyGuest: false,
+        allowWebhooks: true,
+      },
     },
   ]);
-  return { alreadyDone: false };
+
+  // Beds24 reports a refused write inside a 200. Refused on a released hold means the nights
+  // went a moment ago; refused on an open one is a fault, so it throws and Stripe retries.
+  if (released && !payload?.[0]?.success) {
+    console.error("[beds24] would not confirm released hold", input.bookingId, payload?.[0]?.errors);
+    return "nights_gone";
+  }
+  bookingIdFrom(payload);
+  return "confirmed";
 }
 
-/** Releases a hold. Used when a payment fails, is abandoned, or is swept. */
+/** Whether every night of a stay is free right now. A night Beds24 does not list is not free. */
+async function nightsAreFree(arrival: string, departure: string): Promise<boolean> {
+  if (!isValidDate(arrival) || !isValidDate(departure) || departure <= arrival) return false;
+  const payload = await apiGetUncached<CalendarResponse>("/inventory/rooms/calendar", {
+    roomId: ROOM_ID,
+    startDate: arrival,
+    endDate: addDays(departure, -1),
+    includeNumAvail: true,
+  });
+  const ranges = payload.data?.[0]?.calendar ?? [];
+  for (let date = arrival; date < departure; date = addDays(date, 1)) {
+    const range = ranges.find((one) => one.from <= date && date <= one.to);
+    if (!range || (range.numAvail ?? 0) <= 0) return false;
+  }
+  return true;
+}
+
+/** Releases a hold. Used when a payment cannot start, is cancelled at Stripe, or is swept. */
 export async function cancelBooking(bookingId: number, why: string): Promise<void> {
   await apiPost<BookingPostResponse>("/bookings", [
     {
