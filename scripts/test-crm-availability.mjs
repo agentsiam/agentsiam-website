@@ -104,6 +104,18 @@ check("free on the listing alone says the owner has not confirmed", verdict([fre
 check("the headline says where it stands and what is next", av.headline(av.periodsOf([row({})], "P-0015", today)) === "Booked to 31/12/2026, then not known");
 check("no answer, no headline", av.headline([]) === "no current answer");
 
+// Answers with no end.
+const onwards = (over) => free({ from_date: "2026-12-31", to_date: "", ...over });
+check("an answer with no end passes", problem({ to_date: "" }) === null);
+check("a malformed end is still refused", problem({ to_date: "soon" }) !== null);
+check("free onwards leaves the last period open", lines([row({}), onwards({})]) === "booked 2026-12-07 2026-12-31, free 2026-12-31 ");
+check("free onwards covers a stay far ahead", verdict([onwards({})], "2027-06-01", "2027-07-01").state === "free");
+check("free onwards goes stale like any free answer", verdict([onwards({ told_on: "2026-11-01" })], "2027-06-01", "2027-07-01").state === "recheck");
+check("a newer booking cuts into it, and it runs on after", lines([onwards({ told_on: "2026-12-05" }), row({ from_date: "2027-01-10", to_date: "2027-01-20" })]) === "unknown 2026-12-07 2026-12-31, free 2026-12-31 2027-01-10, booked 2027-01-10 2027-01-20, free 2027-01-20 ");
+const letOut = [row({ to_date: "" })];
+check("booked with no end says so", verdict(letOut).says.includes("onwards") && av.headline(av.periodsOf(letOut, "P-0015", today)) === "Booked, no end date given");
+check("a far start with no end still shows", lines([onwards({ from_date: "2027-06-01" })]) === "unknown 2026-12-07 2027-06-01, free 2027-06-01 ");
+
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
 process.exit(failures() === 0 ? 0 : 1);

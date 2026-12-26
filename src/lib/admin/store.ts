@@ -1270,7 +1270,7 @@ export async function addAvailability(input: AvailabilityInput, who: string): Pr
     "AV",
     { ...input, recorded_by: who },
     (id) =>
-      `Availability ${id} for ${input.property_id} ${inMessage(house.name)}: ${input.state} ${input.from_date} to ${input.to_date}, added by ${inMessage(who)}`,
+      `Availability ${id} for ${input.property_id} ${inMessage(house.name)}: ${input.state} ${input.from_date} ${input.to_date ? `to ${input.to_date}` : "onwards"}, added by ${inMessage(who)}`,
   );
 }
 

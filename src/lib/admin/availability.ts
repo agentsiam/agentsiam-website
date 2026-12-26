@@ -23,6 +23,9 @@
  *   read from the stay the check's note names, so a cancelled booking stops counting at the
  *   next check.
  *
+ * `to_date` is blank when the owner gave no end ("free from 1 February onwards", Paul,
+ * 26/12/2026). Such an answer runs until a newer one covers the nights.
+ *
  * Houses in Beds24 never appear here: Beds24 is their calendar, and they are not pool rows.
  *
  * Pure, so a page, the ranking, the agent API and the tests read it alike. Today is passed in.
@@ -81,10 +84,12 @@ export function availabilityInput(body: Record<string, unknown>): AvailabilityIn
 export function availabilityInputProblem(input: AvailabilityInput, today: string): string | null {
   if (!PROPERTY.test(input.property_id)) return "property_id must be a pool row, such as P-0015.";
   if (!isRealDay(input.from_date)) return "from_date must be the first night, as YYYY-MM-DD.";
-  if (!isRealDay(input.to_date)) return "to_date must be the check-out day, as YYYY-MM-DD.";
-  const nights = daysBetween(input.from_date, input.to_date) ?? 0;
-  if (nights < 1) return "to_date is the check-out day, so it must be after from_date.";
-  if (nights > MAX_NIGHTS) return `One answer covers at most ${MAX_NIGHTS} nights; add a row per range the owner gave.`;
+  if (input.to_date) {
+    if (!isRealDay(input.to_date)) return "to_date must be the check-out day, as YYYY-MM-DD, or blank when no end was given.";
+    const nights = daysBetween(input.from_date, input.to_date) ?? 0;
+    if (nights < 1) return "to_date is the check-out day, so it must be after from_date.";
+    if (nights > MAX_NIGHTS) return `One answer covers at most ${MAX_NIGHTS} nights; add a row per range the owner gave.`;
+  }
   if (!(AVAILABILITY_STATES as readonly string[]).includes(input.state)) {
     return `state must be ${AVAILABILITY_STATES.join(" or ")}.`;
   }
@@ -107,8 +112,7 @@ export function isReadable(entry: AvailabilityEntry): boolean {
   return (
     PROPERTY.test(entry.property_id ?? "") &&
     isRealDay(entry.from_date ?? "") &&
-    isRealDay(entry.to_date ?? "") &&
-    (daysBetween(entry.from_date, entry.to_date) ?? 0) >= 1 &&
+    (!entry.to_date || (isRealDay(entry.to_date) && (daysBetween(entry.from_date, entry.to_date) ?? 0) >= 1)) &&
     (AVAILABILITY_STATES as readonly string[]).includes(entry.state ?? "") &&
     isRealDay(entry.told_on ?? "")
   );
@@ -125,10 +129,15 @@ export function entriesOf(entries: AvailabilityEntry[], propertyId: string): Ava
   return entries.filter((entry) => entry.property_id === propertyId && isReadable(entry)).sort(newestFirst);
 }
 
-/** "Booked 31/12/2026 to 02/01/2027", the check-out day as the end. */
+/** "31/12/2026 to 02/01/2027", the check-out day as the end, or "01/02/2027 onwards". */
+export function spanWords(from: string, to: string): string {
+  return to ? `${proseDate(from)} to ${proseDate(to)}` : `${proseDate(from)} onwards`;
+}
+
+/** "Booked 31/12/2026 to 02/01/2027". */
 export function rangeWords(entry: AvailabilityEntry): string {
   const state = entry.state === "booked" ? "Booked" : "Free";
-  return `${state} ${proseDate(entry.from_date)} to ${proseDate(entry.to_date)}`;
+  return `${state} ${spanWords(entry.from_date, entry.to_date)}`;
 }
 
 /** Who said it, how and when: "owner, LINE, told 06/12/2026". */
@@ -158,7 +167,7 @@ export type AvailabilityPeriod = {
   kind: NightKind;
   /** The first night. */
   from: string;
-  /** The check-out day. */
+  /** The check-out day. Blank on a last period that has no end. */
   to: string;
   /** The answers these nights rest on, newest first. */
   entries: AvailabilityEntry[];
@@ -174,6 +183,9 @@ export function readForStay(checkIn: string, checkOut: string): string {
   return `Read for a stay ${checkIn} to ${checkOut}`;
 }
 
+/** Later than any day a file holds: where an answer with no end stops. */
+const NO_END = "9999-12-31";
+
 type Claim = { from: string; to: string; state: "booked" | "free"; entry: AvailabilityEntry };
 type Night = { kind: NightKind; entry: AvailabilityEntry | null; listingOpen: boolean };
 
@@ -185,7 +197,7 @@ const covers = (range: { from: string; to: string }, night: string) => range.fro
 function claimsOf(own: AvailabilityEntry[]): Claim[] {
   const claims: Claim[] = own.map((entry) => ({
     from: entry.from_date,
-    to: entry.to_date,
+    to: entry.to_date || NO_END,
     state: entry.state as Claim["state"],
     entry,
   }));
@@ -250,19 +262,38 @@ function periodsBetween(own: AvailabilityEntry[], from: string, to: string, toda
   return periods;
 }
 
-/** The day after the last night any claim speaks of, `floor` when none goes past it. */
+/** The day from which nothing changes any more, `floor` when that is earlier: the last end any
+ * claim gives, or the start of one that has no end. */
 function lastDay(own: AvailabilityEntry[], floor: string): string {
-  return claimsOf(own).reduce((last, claim) => (claim.to > last ? claim.to : last), floor);
+  return claimsOf(own).reduce((last, claim) => {
+    const day = claim.to === NO_END ? claim.from : claim.to;
+    return day > last ? day : last;
+  }, floor);
+}
+
+/** Every period from `from` on. An answer with no end leaves the last one open. */
+function allPeriods(own: AvailabilityEntry[], from: string, today: string): AvailabilityPeriod[] {
+  const last = lastDay(own, from);
+  // One night past the last change stands for all the nights after it.
+  const periods = periodsBetween(own, from, addDaysIso(last, 1), today);
+  const tail = periods[periods.length - 1];
+  if (tail.kind !== "unknown") {
+    tail.to = "";
+    const open = tail.listingOpen[tail.listingOpen.length - 1];
+    if (open && open.to > last) open.to = "";
+  } else if (tail.from === last) periods.pop();
+  else tail.to = last;
+  return periods;
 }
 
 /**
  * One house's calendar from `today` on, every answer combined: periods in order, back to back,
- * ending on the last night anyone has spoken of. Nights already past are not in it. Empty when
+ * ending on the last night anyone has spoken of, or open when an answer has no end. Nights already past are not in it. Empty when
  * nothing on record reaches today.
  */
 export function periodsOf(entries: AvailabilityEntry[], propertyId: string, today: string): AvailabilityPeriod[] {
   const own = entriesOf(entries, propertyId);
-  return periodsBetween(own, today, lastDay(own, today), today);
+  return allPeriods(own, today, today);
 }
 
 const KIND_WORDS: Record<NightKind, string> = {
@@ -294,6 +325,7 @@ export function sourcesWords(period: AvailabilityPeriod): string {
 export function headline(periods: AvailabilityPeriod[]): string {
   const [now, next] = periods;
   if (!now) return "no current answer";
+  if (!now.to) return `${KIND_WORDS[now.kind]}, no end date given`;
   const until = proseDate(now.to);
   if (now.kind === "unknown") {
     return next ? `Not known until ${until}, then ${KIND_WORDS[next.kind].toLowerCase()}` : "no current answer";
@@ -335,10 +367,11 @@ export function verdictFor(
     // Said whole, not cut to the stay: a renter who can move is helped by when it ends.
     const start = checkIn < today ? checkIn : today;
     const whole =
-      periodsBetween(own, start, lastDay(own, end), today).find((period) => period.kind === "booked" && covers(period, booked.from)) ??
-      booked;
+      allPeriods(own, start, today).find(
+        (period) => period.kind === "booked" && covers({ from: period.from, to: period.to || NO_END }, booked.from),
+      ) ?? booked;
     const open = whole.listingOpen.length > 0 ? ", though the listing shows some of it free: ask the owner" : "";
-    return { state: "booked", says: `Booked ${proseDate(whole.from)} to ${proseDate(whole.to)} (${sourcesWords(whole)})${open}` };
+    return { state: "booked", says: `Booked ${spanWords(whole.from, whole.to)} (${sourcesWords(whole)})${open}` };
   }
   const answered = stay.filter((period) => period.kind !== "unknown");
   if (answered.length === 0) return UNKNOWN;

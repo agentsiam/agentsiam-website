@@ -11,6 +11,7 @@ import {
   periodsOf,
   rangeWords,
   sourcesWords,
+  spanWords,
   toldWords,
   type AvailabilityEntry,
   type AvailabilityPeriod,
@@ -77,7 +78,7 @@ export function AvailabilityPanel({
   // The calendar as it will read once the answer in the form is saved. Its id sorts after every
   // real one, as the id the store gives it will.
   const draft =
-    from && to && from < to && toldOn
+    from && (!to || from < to) && toldOn
       ? periodsOf(
           [
             ...entries,
@@ -161,9 +162,11 @@ export function AvailabilityPanel({
         <>
           <p className="mt-3 font-semibold text-text">{headline(periods)}</p>
           <PeriodList periods={periods} answers />
-          <p className="mt-2 text-xs text-muted">
-            Nothing on record from {proseDate(periods[periods.length - 1].to)}.
-          </p>
+          {periods[periods.length - 1].to ? (
+            <p className="mt-2 text-xs text-muted">
+              Nothing on record from {proseDate(periods[periods.length - 1].to)}.
+            </p>
+          ) : null}
         </>
       ) : null}
 
@@ -198,9 +201,9 @@ export function AvailabilityPanel({
             </div>
             <div>
               <label htmlFor="av-to" className={LABEL}>
-                To, the check-out day
+                To, the check-out day (empty if no end given)
               </label>
-              <input id="av-to" type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} required />
+              <input id="av-to" type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
             </div>
             {links.length > 0 ? (
               <div className="sm:col-span-2 -mt-2">
@@ -281,7 +284,7 @@ export function AvailabilityPanel({
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="submit"
-              disabled={busy || !from || !to || !toldOn}
+              disabled={busy || !from || !toldOn}
               className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
             >
               {busy ? "Saving" : "Save answer"}
@@ -305,23 +308,25 @@ function PeriodList({ periods, answers = false }: { periods: AvailabilityPeriod[
   return (
     <ul className="mt-2 divide-y divide-hairline">
       {periods.map((period) => {
-        const nights = daysBetween(period.from, period.to) ?? 0;
+        const nights = period.to ? (daysBetween(period.from, period.to) ?? 0) : null;
         return (
           <li key={period.from} className="py-2.5">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-mono font-medium text-text">
-                {proseDate(period.from)} to {proseDate(period.to)}
+                {spanWords(period.from, period.to)}
               </span>
               <span className={`rounded-box px-2 py-0.5 text-xs font-semibold ${TONE[period.kind]}`}>
                 {kindWords(period.kind)}
               </span>
-              <span className="text-muted">
-                {nights} {nights === 1 ? "night" : "nights"}
-              </span>
+              {nights === null ? null : (
+                <span className="text-muted">
+                  {nights} {nights === 1 ? "night" : "nights"}
+                </span>
+              )}
             </div>
             {period.listingOpen.length > 0 ? (
               <p className="mt-1 text-xs text-deep-gold">
-                The listing shows {period.listingOpen.map((open) => `${proseDate(open.from)} to ${proseDate(open.to)}`).join(", ")} free.
+                The listing shows {period.listingOpen.map((open) => spanWords(open.from, open.to)).join(", ")} free.
                 The owner&apos;s booking stands until they say otherwise.
               </p>
             ) : null}

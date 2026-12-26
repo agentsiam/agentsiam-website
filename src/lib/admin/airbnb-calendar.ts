@@ -239,7 +239,7 @@ export function ownerBooking(
         entry.source === "owner" &&
         entry.state === "booked" &&
         entry.from_date < checkOut &&
-        checkIn < entry.to_date,
+        (!entry.to_date || checkIn < entry.to_date),
     ) ?? null
   );
 }

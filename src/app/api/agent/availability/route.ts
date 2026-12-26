@@ -37,7 +37,9 @@ export const dynamic = "force-dynamic";
  * GET  ?property=P-0015                 one house's combined calendar from today (`periods`), then
  *                                       every answer behind it, newest first
  * POST { property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun? }
- *                                       add one answer. Rows are only added; a later answer for
+ *                                       add one answer. Leave to_date out when no end was given,
+ *                                       and a period with no end comes back with `to` blank.
+ *                                       Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
  *
  * Rules in src/lib/admin/availability.ts: a booked night anywhere in a stay makes the house
