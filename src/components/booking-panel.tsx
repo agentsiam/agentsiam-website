@@ -112,6 +112,9 @@ const HORIZON_DAYS = 365;
  * freshly mounted panel that knows nothing: no dates, no confirmation, no client secret.
  * Before this existed, the rational thing for that guest to do was pay again.
  *
+ * It is written as soon as the nights are held, so a guest who only reloads the page finds
+ * their payment again too, rather than their own nights shown as taken.
+ *
  * sessionStorage rather than localStorage: it is scoped to the tab that left, which is
  * exactly the trip we are trying to survive, and it does not outlive the visit.
  */
@@ -161,6 +164,20 @@ function readStoredPayment(): StoredPayment | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The payment a freshly loaded page should pick up again. Not when the link asks for other
+ * nights: somebody who searched again wants those, not the ones they were paying for.
+ */
+function resumablePayment(): StoredPayment | null {
+  const stored = readStoredPayment();
+  if (!stored) return null;
+  const query = new URLSearchParams(window.location.search);
+  const from = query.get("from");
+  const to = query.get("to");
+  if (from && to && (to <= stored.arrival || from >= stored.departure)) return null;
+  return stored;
 }
 
 function writeStoredPayment(value: StoredPayment): void {
@@ -434,10 +451,11 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
      * honour it: every night free and no longer than books online. Otherwise the calendar
      * opens on the arrival month with nothing chosen, so they see the nights that are taken
      * rather than a selection quietly different from the one they asked for. A return from
-     * a payment (`?paid=1`) is the other effect's, and wins. */
+     * a payment (`?paid=1`), or a payment left open by a reload, is the other effect's, and
+     * wins. */
     function adoptSearchedStay(payload: Availability) {
       const query = new URLSearchParams(window.location.search);
-      if (query.get("paid") === "1") return;
+      if (query.get("paid") === "1" || resumablePayment()) return;
       const isoDate = /^\d{4}-\d{2}-\d{2}$/;
       const from = query.get("from") ?? "";
       const to = query.get("to") ?? "";
@@ -482,9 +500,50 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
   useEffect(() => {
     let cancelled = false;
 
+    /* The page was reloaded with a payment open. Stripe is asked first, so a payment that
+     * ended while the page was away is not offered again. No answer leaves the calendar as it
+     * is and the record where it was, for the next load. */
+    async function resumeAfterReload() {
+      const held = resumablePayment();
+      if (!held) return;
+      const result = await retrievePaymentStatus(held.clientSecret);
+      if (cancelled || !result) return;
+      if (result.status === "canceled") {
+        clearStoredPayment();
+        return;
+      }
+      setArrival(held.arrival);
+      setDeparture(held.departure);
+      setMonth(held.arrival.slice(0, 8) + "01");
+      setAdults(held.adults);
+      setChildren(held.children);
+      setGuest((current) => ({ ...current, email: current.email || held.email }));
+      setOutcome({
+        bookingId: held.bookingId,
+        total: held.total,
+        arrival: held.arrival,
+        departure: held.departure,
+        email: held.email,
+      });
+      if (result.status === "succeeded" || result.status === "processing") {
+        clearStoredPayment();
+        setMode("paid");
+        return;
+      }
+      setPayment({
+        clientSecret: held.clientSecret,
+        total: held.total,
+        bookingId: held.bookingId,
+        holdMinutes: held.holdMinutes,
+      });
+    }
+
     async function resume() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("paid") !== "1") return;
+      if (params.get("paid") !== "1") {
+        await resumeAfterReload();
+        return;
+      }
 
       const stored = readStoredPayment();
       // Stripe puts the intent's client secret on the return URL itself, so a guest whose
@@ -889,6 +948,14 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
         holdMinutes: typeof payload.holdMinutes === "number" ? payload.holdMinutes : null,
       };
       setPayment(held);
+      writeStoredPayment({
+        ...held,
+        arrival: arrival ?? "",
+        departure: departure ?? "",
+        adults,
+        children,
+        email: guest.email.trim(),
+      });
       setOutcome({
         bookingId: held.bookingId,
         total: held.total,
@@ -1118,6 +1185,16 @@ export function BookingPanel({ t, locale, privacyHref }: Props) {
                     .replace("{n}", String(effectiveMinStay))
                 : t.minStayError.replace("{n}", String(effectiveMinStay))}
             </p>
+          ) : payment ? (
+            // The nights are held for this guest, so a fresh quote would call them taken.
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-sm text-body">
+                {stayNights} {stayNights === 1 ? t.night : t.nights}
+              </span>
+              <span className="font-display text-[22px] font-extrabold tracking-[-0.02em]">
+                {money.format(payment.total)}
+              </span>
+            </div>
           ) : quoting ? (
             <p className="text-sm text-muted">{t.pricing}</p>
           ) : priced ? (

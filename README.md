@@ -299,7 +299,8 @@ take money for nights that are on sale again.
 - `src/app/api/booking/request` — re-quotes, writes to Beds24, then emails us and the guest. In that order:
   a booking without a notification is recoverable from the Beds24 calendar, a notification
   without a booking sends someone chasing a reservation that does not exist.
-- `src/components/booking-panel.tsx` — the calendar, the quote and the request form.
+- `src/components/booking-panel.tsx` — the calendar, the quote and the request form. A page reloaded
+  while a payment is open asks Stripe how it stands, then offers that payment again.
 
 The write passes Beds24's `checkAvailability` action, so Beds24 refuses to save a request for
 nights that went while the form was open, rather than accepting a booking that collides with
