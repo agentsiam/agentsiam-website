@@ -344,6 +344,7 @@ export function CleaningConfirm({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const help = useId();
   const name = person.charAt(0).toUpperCase() + person.slice(1);
 
   async function confirm() {
@@ -358,15 +359,27 @@ export function CleaningConfirm({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={confirm}
-        disabled={busy}
-        title={`Use this when ${name} has already told you yes. The app stops asking.`}
-        className="rounded-full border border-ink px-3 py-1 text-xs font-semibold text-text disabled:opacity-40"
-      >
-        {name} said yes
-      </button>
+      <span className="relative inline-flex">
+        <button
+          type="button"
+          onClick={confirm}
+          disabled={busy}
+          aria-describedby={help}
+          className="peer rounded-full border border-ink px-3 py-1 text-xs font-semibold text-text hover:bg-surface-2 disabled:opacity-40"
+        >
+          {name} said yes
+        </button>
+        {/* Ours rather than a `title`, which the browser shows late and never on a keyboard.
+            Paul, 27/12/2026. */}
+        <span
+          id={help}
+          role="tooltip"
+          className="fixed inset-x-4 bottom-4 z-20 hidden rounded-box bg-ink px-3 py-2 text-xs font-normal text-bg peer-hover:block peer-focus-visible:block sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-1.5 sm:w-64"
+        >
+          Press this when {name} has already told you yes, by phone or in person. The clean is
+          marked accepted, and the app and LINE stop asking. To undo it, use “Ask her again”.
+        </span>
+      </span>
       {message ? <span className="text-xs text-deep-red">{message}</span> : null}
     </>
   );
