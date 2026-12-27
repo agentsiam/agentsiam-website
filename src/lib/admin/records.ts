@@ -50,6 +50,7 @@ import {
 } from "./types";
 import { AREAS } from "@/lib/areas";
 import { isRealDay } from "./dates";
+import { readMapPoint } from "./map-point";
 import { LANDMARKS_PATTERN, PROPERTY_FEATURES } from "./property-features";
 
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
@@ -97,6 +98,8 @@ export type FieldSpec = {
    * match, kept as a string because the spec crosses to the form as plain data; `says` is
    * the sentence the refusal ends with. A blank value always passes. */
   pattern?: { source: string; says: string };
+  /** A place on the map: what Google Maps gives is read into `latitude, longitude` first. */
+  mapPoint?: boolean;
 };
 
 /** The records the admin and the agent API serve today. */
@@ -591,8 +594,9 @@ export const PROPERTY: RecordSpec = {
       hint: "Latitude, longitude of a public place near it, such as a 7-Eleven. At least 100 m from the house, never the house",
       pattern: {
         source: "(?:1[6-9]|20)\\.\\d{2,6}, ?(?:9[7-9]|10[01])\\.\\d{2,6}",
-        says: "It is latitude then longitude in northern Thailand, such as 18.7690, 98.9924.",
+        says: "It is latitude then longitude in northern Thailand, such as 18.7690, 98.9924. In Google Maps, right-click the place and click the numbers to copy them. A short maps.app.goo.gl link does not hold them.",
       },
+      mapPoint: true,
     },
     {
       key: "landmarks",
@@ -1443,6 +1447,7 @@ export function cleanChanges(
     if (field.kind === "number" && /^\d{1,3}(?:[, ]\d{3})+$/.test(value)) {
       value = value.replace(/[, ]/g, "");
     }
+    if (field.mapPoint) value = readMapPoint(value);
     if (field.kind === "multiselect" && field.options) {
       const options = field.options;
       const separator = field.separator ?? MULTI_SEPARATOR;

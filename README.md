@@ -1042,7 +1042,9 @@ the document store, the CRM README's "Minimum data" and `product-system.md`, "Mi
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
 met. The listing line says what the page is
 taking, what it does not take and why, and when its text needs reading again. Each empty field the PDF needs is marked while it is needed
-(`src/lib/admin/key-facts.ts`, which the status asks too). `npm run test:crm-property-status` holds the rules.
+(`src/lib/admin/key-facts.ts`, which the status asks too). The public point takes what
+Google Maps copies, coordinates or a full address, and stores it as `latitude, longitude`
+(`src/lib/admin/map-point.ts`); a short maps.app.goo.gl link is refused, because it holds no place. `npm run test:crm-property-status` holds the rules.
 
 **A property's PDF is built when it is opened.** `/pdf/<token>/<name>.pdf` reads the pool row, its
 wording file (`property-pool-sheets/src/<p-id>.json` in the document store) and its photos, and

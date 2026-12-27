@@ -142,6 +142,22 @@ put(`${CRM}/property-pool.csv`, table([pool]));
   const patched = await send("PATCH", { id: "P-0001", changes: { max_guests: 6, public_point: "18.7690, 98.9924" } });
   check("the two new fields are saved", patched.status === 200 && patched.changed.length === 2 && !patched.propertyStatus.text.includes("most guests"));
   check("a point given the wrong way round is refused", (await send("PATCH", { id: "P-0001", changes: { public_point: "98.9924, 18.7690" } })).status === 400);
+  for (const [what, given, kept] of [
+    ["many decimals and a full stop", "18.7131512,98.9358299.", "18.713151, 98.935830"],
+    ["what a right click copies", "18.723151234567891, 98.94582991234567", "18.723151, 98.945830"],
+    ["brackets", "(18.7690, 98.9924)", "18.7690, 98.9924"],
+    ["a rounded point, still rounded", "18.68,98.92", "18.68, 98.92"],
+    ["degrees, minutes and seconds", `18°42'47.3"N 98°56'09.0"E`, "18.713139, 98.935833"],
+    ["a place's address, its pin and not the screen", "https://www.google.com/maps/place/Market/@18.7,98.9,17z/data=!3m1!4b1!4m6!3m5!8m2!3d18.7131512!4d98.9358299!16s", "18.713151, 98.935830"],
+    ["a search address", "https://www.google.com/maps/search/?api=1&query=18.7331512%2C98.9558299", "18.733151, 98.955830"],
+  ]) {
+    const saved = await send("PATCH", { id: "P-0001", changes: { public_point: given } });
+    const cell = (await (await leads.GET(new Request("http://localhost/api/agent/leads?kind=property&id=P-0001", { headers: auth }))).json());
+    check(`a pasted point is read: ${what}`, saved.status === 200 && JSON.stringify(cell).includes(`"public_point":"${kept}"`));
+  }
+  for (const given of ["https://maps.app.goo.gl/abc123", "https://www.google.com/maps/@18.7131512,98.9358299,17z", "98.9358299,18.7131512", "near the market"]) {
+    check(`and refused: ${given}`, (await send("PATCH", { id: "P-0001", changes: { public_point: given } })).status === 400);
+  }
   check("taking the owner lead away is refused", (await send("PATCH", { id: "P-0001", changes: { owner_lead_id: "" } })).missing?.length === 1);
   check("swapping it for a partner is not", (await send("PATCH", { id: "P-0001", changes: { owner_lead_id: "", partner_id: "PT-0001" }, dryRun: true })).status === 200);
   const read = await (await leads.GET(new Request("http://localhost/api/agent/leads?kind=property&id=P-0001", { headers: auth }))).json();
