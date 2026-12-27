@@ -170,7 +170,7 @@ function livePage(state: ListingState): StatusLine {
   ];
   return {
     output: "listing",
-    label: "Listing",
+    label: "Page on agentsiam.com",
     state: "done",
     missing: [],
     toCheck,
@@ -233,8 +233,8 @@ export function propertyStatus(
   const offer = offerGaps(row, evidence.photos.length > 0 || listed);
   const property: StatusLine =
     record.length > 0
-      ? line("property", "Property", { missing: [...new Set([...record, ...offer])] })
-      : line("property", "Property", { missing: offer }, {
+      ? line("property", "Offer to guests", { missing: [...new Set([...record, ...offer])] })
+      : line("property", "Offer to guests", { missing: offer }, {
           ready: "recorded and ready to offer",
           missing: "recorded. To offer it, missing",
         });
@@ -258,7 +258,7 @@ export function propertyStatus(
     line("owner", lead || !partnerId ? "Owner lead" : "Partner", { missing: person, done: person.length === 0 }),
     property,
     pdfLine(row, evidence, listed),
-    page ? livePage(page) : line("listing", "Listing", listing),
+    page ? livePage(page) : line("listing", "Page on agentsiam.com", listing),
   ];
   const id = cell(row, "property_id");
   const ids = [id, lead ? `owner lead ${leadId}` : partnerId ? `partner ${partnerId}` : ""].filter(Boolean);

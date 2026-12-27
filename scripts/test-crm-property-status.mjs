@@ -81,7 +81,7 @@ const at = (result, output) => result.lines.find((line) => line.output === outpu
 console.log("\nthe four lines");
 {
   const bare = status({});
-  check("the text is a title and four numbered lines", /^Test house \(P-0001, owner lead L-0001\)\n1\. Owner lead: done\n2\. Property: recorded\. To offer it, missing: .+\n3\. PDF: missing: .+\n4\. Listing: missing: .+$/.test(bare.text));
+  check("the text is a title and four numbered lines", /^Test house \(P-0001, owner lead L-0001\)\n1\. Owner lead: done\n2\. Offer to guests: recorded\. To offer it, missing: .+\n3\. PDF: missing: .+\n4\. Page on agentsiam\.com: missing: .+$/.test(bare.text));
   check("guests and the public point are asked for", ["most guests", "a public point near it"].every((gap) => at(bare, "pdf").missing.includes(gap)));
   check("no price is asked for the PDF", !at(bare, "pdf").missing.some((gap) => /price|terms/.test(gap)));
   const done = status(full, { photos: nine, tags });

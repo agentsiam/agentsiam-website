@@ -1040,7 +1040,7 @@ each with what is missing, and `text`, the same four lines ready to post. The pr
 them too. They are worked out on every read by `src/lib/admin/property-status.ts` from the bars in
 the document store, the CRM README's "Minimum data" and `product-system.md`, "Minimums"; a change
 to a bar there is a change here. What no field holds comes back as `toCheck` and is never counted as
-met. The listing line says what the page is
+met. The "Page on agentsiam.com" line says what the page is
 taking, what it does not take and why, and when its text needs reading again. Each empty field the PDF needs is marked while it is needed
 (`src/lib/admin/key-facts.ts`, which the status asks too). The public point takes what
 Google Maps copies, coordinates or a full address, and stores it as `latitude, longitude`
