@@ -321,7 +321,7 @@ export default async function PropertiesPage({
       </div>
 
       <div className="mx-auto max-w-(--container-chrome) px-5 pb-18">
-        {/* shape: stay-length
+        {/* shape: route-grid
             -- Four ways to set the dates without opening a calendar, after the Plum Guide
             reference, one card per guest segment in narrative-system.md section 4. Each card
             is a link that keeps the filters and sets `from` and `to`, so the dates then travel
@@ -378,7 +378,7 @@ export default async function PropertiesPage({
           </ul>
         </section>
 
-        {/* shape: why-book
+        {/* shape: value-glyph-grid
             -- Three reasons, after the reference's "Book with" row, in the same tile shape as
             the stay cards. Each tile holds one generated object that names its claim
             (signpost: two ways; phone: a person answers; key: no platform between), sources in
