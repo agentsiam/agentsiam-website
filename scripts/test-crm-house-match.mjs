@@ -59,15 +59,16 @@ const need = (over) => needOf(requirementOf(lead(), inquiry(over)), budgetOf(inq
 const run = (one, { ask = {}, availability = [], shortlist = [], refused = new Map() } = {}) =>
   matchHouses({ need: need(ask), houses: [house(one)], shortlist, availability, ratePct: 15, refused, today });
 const why = (result) => (result.left_out[0]?.reasons ?? []).join("; ");
-const only = (result) => result.confirmed[0] ?? result.ask[0];
+const all = (result) => [...result.ask_now, ...result.asked, ...result.next_in_line, ...result.has_problem];
+const only = (result) => result.confirmed[0] ?? all(result)[0];
 
 console.log("\nthe limits");
-check("one bedroom over is allowed", run({ bedrooms: "3" }).ask.length === 1);
+check("one bedroom over is allowed", all(run({ bedrooms: "3" })).length === 1);
 check("two over is out, and says so", /too big: 4 bedrooms, needs 2, at most 3/.test(why(run({ bedrooms: "4" }))));
 check("too few is out", /too small/.test(why(run({ bedrooms: "1" }))));
 check("a studio is one bedroom", /too small: 1 bedroom/.test(why(run({ bedrooms: "studio" }))));
 check("bedrooms not recorded is asked, not guessed", only(run({ bedrooms: "" })).to_ask.includes("bedrooms"));
-check("5+ has no upper limit", run({ bedrooms: "7" }, { ask: { bedrooms_minimum: "5+" } }).ask.length === 1);
+check("5+ has no upper limit", all(run({ bedrooms: "7" }, { ask: { bedrooms_minimum: "5+" } })).length === 1);
 check("a booked night in the stay is out", /Booked/.test(why(run({}, { availability: [answer({ state: "booked", to_date: day(12) })] }))));
 check("a closed house is out", why(run({ status: "closed 26/12/2026: other, gone" })) === "closed");
 check("a blocked operator's house is out", why(run({}, { refused: new Map([["P-0001", "blocked operator: X"]]) })) === "blocked operator: X");
@@ -77,10 +78,10 @@ check("a must-have known to be missing is out", why(run({ pool: "none" })) === "
 check("a pool nobody recorded is asked", only(run({ pool: "" })).to_ask.includes("pool"));
 
 console.log("\nthe price the guest pays");
-check("at 115% of budget is allowed", run({ monthly_short_let_thb: "74750" }).ask.length === 1);
+check("at 115% of budget is allowed", all(run({ monthly_short_let_thb: "74750" })).length === 1);
 check("over 115% is out", /over budget/.test(why(run({ monthly_short_let_thb: "75000" }))));
 check("our share counts where the guest pays it", /over budget/.test(why(run({ monthly_short_let_thb: "70000", fee_paid_by: "renter" }))));
-check("and not where the owner pays it", run({ monthly_short_let_thb: "70000", fee_paid_by: "owner" }).ask.length === 1);
+check("and not where the owner pays it", all(run({ monthly_short_let_thb: "70000", fee_paid_by: "owner" })).length === 1);
 const nightly = only(run({ monthly_short_let_thb: "", nightly_from_thb: "9000" }));
 check("a nightly rate alone never rules a month out", nightly.to_ask.includes("monthly price") && /probably too expensive/.test(nightly.doubts[0]));
 const quote = [{ ...types.emptyCandidate(), property_id: "P-0001", total_price_thb: 90000 }];
@@ -89,9 +90,9 @@ check("a budget in another currency is not converted", need({ budget_currency: "
 
 console.log("\nthe two lists");
 check("the owner's current yes is confirmed", run({}, { availability: [answer({})] }).confirmed.length === 1);
-check("the listing's calendar is not", run({}, { availability: [answer({ source: "listing calendar" })] }).ask.length === 1);
-check("a yes older than seven days is not", run({}, { availability: [answer({ told_on: day(-8) })] }).ask.length === 1);
-check("no answer is asked", run({}).ask.length === 1);
+check("the listing's calendar is not", all(run({}, { availability: [answer({ source: "listing calendar" })] })).length === 1);
+check("a yes older than seven days is not", all(run({}, { availability: [answer({ told_on: day(-8) })] })).length === 1);
+check("no answer is asked", all(run({})).length === 1);
 
 console.log("\npoints and order");
 check("everything met is 100", only(run({})).points === 100);
@@ -100,7 +101,38 @@ const several = matchHouses({
   need: need({}), shortlist: [], availability: [], ratePct: 15, refused: new Map(), today,
   houses: [house({ property_id: "P-0001", owner_lead_id: "" }), house({ property_id: "P-0002", bedrooms: "3" }), house({ property_id: "P-0003" })],
 });
-check("best first, and a house nobody can ask goes last", several.ask.map((one) => one.property_id).join() === "P-0003,P-0002,P-0001");
+check("best first, and a house nobody can ask goes last", all(several).map((one) => one.property_id).join() === "P-0003,P-0002,P-0001");
+
+console.log("\nwho is asked, and when it stops");
+const row = (n, over = {}) => house({ property_id: `P-${String(n).padStart(4, "0")}`, ...over });
+const pool = Array.from({ length: 12 }, (_, i) => row(i + 1));
+const on = (n, over) => ({ ...types.emptyCandidate(), property_id: row(n).property_id, available: "unknown", ...over });
+const plan = (shortlist = [], availability = [], houses = pool, ask = {}) =>
+  matchHouses({ need: need(ask), houses, shortlist, availability, ratePct: 15, refused: new Map(), today });
+const sizes = (r) => [r.confirmed, r.ask_now, r.asked, r.next_in_line, r.has_problem].map((list) => list.length).join();
+const ids = (list) => list.map((one) => one.property_id).join();
+check("five at once, the rest in line", sizes(plan()) === "0,5,0,7,0", sizes(plan()));
+const two = [1, 2].map((n) => on(n, { asked_on: today }));
+check("owners asked today hold their places", sizes(plan(two)) === "0,3,2,7,0", sizes(plan(two)));
+const late = [1, 2].map((n) => on(n, { asked_on: day(-1) }));
+check("from the next day they no longer do, and stay listed", sizes(plan(late)) === "0,5,2,5,0" && ids(plan(late).asked) === "P-0001,P-0002");
+const no = [on(1, { asked_on: today, available: "no" })];
+check("a no frees its place at once", sizes(plan(no)) === "0,5,0,6,0" && plan(no).left_out.length === 1);
+const nine = Array.from({ length: 9 }, (_, i) => on(i + 1, { asked_on: day(-1) }));
+check("ten owners at most, whatever they answered", plan(nine).ask_now.length === 1);
+const ten = Array.from({ length: 10 }, (_, i) => on(i + 1, { asked_on: day(-1) }));
+check("then it goes back to the guest", plan(ten).ask_now.length === 0 && /10 owners have been asked/.test(plan(ten).next_step));
+const yes = (n) => answer({ availability_id: `AV-${n}`, property_id: row(n).property_id });
+check("one confirmed is not enough", plan([], [yes(1)]).ask_now.length === 5);
+check("two confirmed stops it", plan([], [yes(1), yes(2)]).ask_now.length === 0 && /ask nobody else/.test(plan([], [yes(1), yes(2)]).next_step));
+const noPrice = pool.map((one, i) => (i < 2 ? { ...one, monthly_short_let_thb: "" } : one));
+check("free without a price does not count, and holds a place", plan([], [yes(1), yes(2)], noPrice).ask_now.length === 3);
+check("a house with a problem is never asked by itself", sizes(plan([], [], [row(1, { owner_lead_id: "" })])) === "0,0,0,0,1");
+const stale = [on(1, { asked_on: day(-20), available: "yes", availability_confirmed_on: day(-19) })];
+check("an old yes is asked again", ids(plan(stale).ask_now).startsWith("P-0001"));
+check("and once asked again it waits", ids(plan([{ ...stale[0], asked_on: today }]).asked) === "P-0001");
+const undated = plan([], [], pool, { check_in: "", check_out: "", nights: null });
+check("no exact dates, no owner is asked", undated.ask_now.length === 0 && /exact dates/.test(undated.next_step));
 
 console.log("\nwhat the guest needs");
 const page = need({ bedrooms_minimum: "5", property_ref: "somehouse", adults: 2, children: 0 });
@@ -112,7 +144,7 @@ check("and its areas by name", Array.isArray(byHand.areas) && byHand.areas.lengt
 
 const unsized = needOf(requirementOf(lead({ dates_requested: `${from} to ${to}`, area_wanted: "Not stated (asks about the Old City)" }), null), { amount: null, unit: "", currency: "THB" }, null);
 const none = matchHouses({ need: unsized, houses: [house({})], shortlist: [], availability: [], ratePct: 15, refused: new Map(), today });
-check("with no guests and no bedrooms, nothing is matched", none.ask.length + none.confirmed.length + none.left_out.length === 0 && /Ask the guest/.test(unsized.notes.join()));
+check("with no guests and no bedrooms, nothing is matched", all(none).length + none.confirmed.length + none.left_out.length === 0 && /Ask the guest/.test(unsized.notes.join()));
 check("an area only mentioned is not one asked for", unsized.areas === "any");
 
 console.log("\nthe agent route");

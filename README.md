@@ -680,8 +680,8 @@ page, and the houses that are out go last. The three owner messages, ask if it i
 the renter's details, are folded under it with the one due now open. "Where this lead came from"
 reads the enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
 they offered, the language to reply in and the consent to pass it to an owner. Above the houses offered, "Houses that fit" lists
-the pool houses that pass the limits for this guest, best first, in two lists, owner confirmed free and ask
-the owner, with what is still to ask and, folded, every house left out and why. A house offered that is
+the pool houses that pass the limits for this guest, best first: what to do next in one line, owner confirmed
+free, ask now, asked with no answer yet and, folded, next in line, has a problem, and every house left out and why. A house offered that is
 outside the limits says so. The rule is the CRM README's in agentsiam-consulting, "Choosing houses for a guest
 lead", and `src/lib/admin/house-match.ts` is that rule as code: change the README first. `npm run
 test:crm-house-match` holds it. A queue holds
@@ -1092,7 +1092,8 @@ marking ready, sent or booked, the owner's terms and taking a house off stay wit
 `npm run test:crm-agent-shortlist` holds the rules.
 
 `GET /api/agent/house-match?lead=G-0022`, behind the same key, answers which pool houses fit that lead: what
-was matched on (`need`), then `confirmed`, `ask` and `left_out`, the list on the lead's page, by the same
+was matched on (`need`), `next_step`, then `confirmed`, `ask_now`, `asked`, `next_in_line`, `has_problem` and
+`left_out`, the list on the lead's page, by the same
 functions. It only reads, and refuses a closed lead. When any file it needs cannot be read it answers an error
 rather than a list worked out without it.
 

@@ -6,9 +6,9 @@
  *
  * A house first has to pass every limit: no booked night, not closed, the minimum stay, the beds,
  * the bedrooms, the price and no must-have known to be missing. One that fails is listed with the
- * reasons and never suggested. What passes is in two lists, free as its owner confirmed, and to be
- * asked, each ordered by points out of 100. What nobody has recorded gets half its points and is
- * named, so a blank never reads as a yes or a no.
+ * reasons and never suggested. What passes is ordered by points out of 100. What nobody has recorded
+ * gets half its points and is named, so a blank never reads as a yes or a no. Only the first few
+ * owners are asked at once, `ask_now`; the rest wait in line until one says no or does not answer.
  *
  * It suggests; a person decides. Nothing here writes to a shortlist or asks an owner. Pure.
  */
@@ -30,6 +30,16 @@ export const PRICE_LIMIT = 1.15;
 export const EXTRA_BEDROOMS = 1;
 /** Points out of 100. */
 export const POINTS = { bedrooms: 30, price: 30, mustHaves: 25, area: 15 } as const;
+
+/** The most owners asked and not yet answered at once, for one guest. */
+export const ASK_AT_ONCE = 5;
+/** The most owners asked in all, for one guest. */
+export const ASK_AT_MOST = 10;
+/** With this many houses confirmed free at a known price, nobody else is asked. */
+export const ENOUGH_CONFIRMED = 2;
+/** Days an ask holds its place. `asked_on` is a day with no hour, so the next house is asked from
+ * the day after. */
+const ASK_WAITS_DAYS = 1;
 
 /** Area centres at most this far apart, crow-flies, count as neighbours. */
 const NEIGHBOUR_KM = 5;
@@ -383,15 +393,27 @@ export type MatchedHouse = {
   /** The note on the pool row, as written. */
   status_note: string;
   on_shortlist: boolean;
+  /** The day the owner was asked for this guest and has not answered since; blank when not. */
+  asked_on: string;
 };
 
 export type LeftOutHouse = { property_id: string; name: string; reasons: string[]; on_shortlist: boolean };
 
 export type HouseMatches = {
+  /** What to do now, in one line. */
+  next_step: string;
+  /** How many owners have been asked for this guest, whatever they answered. */
+  owners_asked: number;
   /** Every night free, as the owner said in the last seven days. */
   confirmed: MatchedHouse[];
-  /** Fits as far as is known; the owner has to say the nights are free. */
-  ask: MatchedHouse[];
+  /** The owners to ask today. */
+  ask_now: MatchedHouse[];
+  /** Asked for this guest and not answered yet. A late answer still counts. */
+  asked: MatchedHouse[];
+  /** Fits, and is asked when a place comes free. */
+  next_in_line: MatchedHouse[];
+  /** Passes the limits but has a doubt, so its owner is asked only when a person says so. */
+  has_problem: MatchedHouse[];
   left_out: LeftOutHouse[];
 };
 
@@ -407,8 +429,18 @@ export function matchHouses(input: {
   today: string;
 }): HouseMatches {
   const { need, today } = input;
-  const result: HouseMatches = { confirmed: [], ask: [], left_out: [] };
+  const result: HouseMatches = {
+    next_step: "Ask the guest how many people are coming, or how many bedrooms they need.",
+    owners_asked: input.shortlist.filter((entry) => entry.asked_on).length,
+    confirmed: [],
+    ask_now: [],
+    asked: [],
+    next_in_line: [],
+    has_problem: [],
+    left_out: [],
+  };
   if (need.bedrooms === null) return result;
+  const fits: MatchedHouse[] = [];
   const rank = new Map<string, number>();
 
   for (const house of input.houses) {
@@ -445,7 +477,7 @@ export function matchHouses(input: {
     const saidHere = said !== null && said >= 0 && said <= FREE_CURRENT_DAYS;
     const confirmed = saidHere || (verdict.state === "free" && verdict.byOwner === true);
     rank.set(id, ["free", "recheck", "unknown"].indexOf(verdict.state));
-    (confirmed ? result.confirmed : result.ask).push({
+    (confirmed ? result.confirmed : fits).push({
       property_id: id,
       name: house.name,
       points: Math.round(parts.reduce((sum, part) => sum + part.points, 0)),
@@ -462,6 +494,7 @@ export function matchHouses(input: {
       ].filter(Boolean),
       status_note: house.status,
       on_shortlist: onShortlist,
+      asked_on: candidate && isUnanswered(candidate) ? candidate.asked_on : "",
     });
   }
 
@@ -472,6 +505,49 @@ export function matchHouses(input: {
     (a.guest_price_for_stay ?? Infinity) - (b.guest_price_for_stay ?? Infinity) ||
     a.property_id.localeCompare(b.property_id);
   result.confirmed.sort(order);
-  result.ask.sort(order);
+  fits.sort(order);
+  shareOut(result, fits, need, today);
   return result;
+}
+
+/** Asked, with no answer since. An old yes that was asked about again waits like a first ask. */
+function isUnanswered(entry: Candidate): boolean {
+  if (!entry.asked_on) return false;
+  return entry.available !== "yes" || entry.asked_on > (entry.availability_confirmed_on || "");
+}
+
+/** Who is asked now and who waits, out of the houses that fit, best first. */
+function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today: string) {
+  const isSettled = (house: MatchedHouse) =>
+    house.guest_price_for_stay !== null && !house.price_from_nightly_rate && house.doubts.length === 0;
+  const settled = result.confirmed.filter(isSettled).length;
+  result.asked = fits.filter((house) => house.asked_on);
+  result.has_problem = fits.filter((house) => !house.asked_on && house.doubts.length > 0);
+  const line = fits.filter((house) => !house.asked_on && house.doubts.length === 0);
+
+  const waiting = result.asked.filter((house) => (daysBetween(house.asked_on, today) ?? 0) < ASK_WAITS_DAYS).length;
+  // An owner who said yes without a price is still being talked to, so they hold a place too.
+  const talking = result.confirmed.length - settled;
+  const hasDates = Boolean(need.checkIn && need.checkOut);
+  const places =
+    settled >= ENOUGH_CONFIRMED || !hasDates
+      ? 0
+      : Math.max(0, Math.min(ASK_AT_ONCE - waiting - talking, ASK_AT_MOST - result.owners_asked));
+  result.ask_now = line.slice(0, places);
+  result.next_in_line = line.slice(places);
+
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const guestChoice = "offer the guest what is confirmed, or ask them to change the budget, the dates or the size";
+  result.next_step =
+    settled >= ENOUGH_CONFIRMED
+      ? `${settled} houses are confirmed free with a price. Send the guest the options and ask nobody else.`
+      : !hasDates
+        ? "Ask the guest for exact dates before any owner is asked."
+        : result.ask_now.length > 0
+          ? `Ask ${count(result.ask_now.length, "owner", "owners")} now: the nights and the total price first.`
+          : result.owners_asked >= ASK_AT_MOST
+            ? `${result.owners_asked} owners have been asked, the most for one guest. Now ${guestChoice}.`
+            : waiting + talking > 0
+              ? `Wait for ${count(waiting + talking, "owner", "owners")} to answer.`
+              : `No other house in the pool fits without a problem. Look for a new house, ${guestChoice}.`;
 }
