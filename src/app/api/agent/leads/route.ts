@@ -40,6 +40,7 @@ import {
   readPeople,
   readProperties,
   readPriceBook,
+  readPageJson,
   readPagePhotos,
   readPropertyEvidence,
   RefusedError,
@@ -228,7 +229,7 @@ async function statusOf(
       listed ? readPriceBook() : readPriceBook().catch(() => null),
     ]);
     const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
-    const page = listed ? listingState(property, ratePct, await readPagePhotos(id).catch(() => null)) : null;
+    const page = listed ? listingState(property, ratePct, await readPagePhotos(id).catch(() => null), await readPageJson(id)) : null;
     const status = propertyStatus(property, everyone, evidence, listed, page);
     // A closed house gives no PDF link, because the links do not open.
     const ready = id && !isClosedHouse(property) && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0);

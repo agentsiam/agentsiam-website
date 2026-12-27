@@ -80,8 +80,8 @@ export function CloseProperty({
       </p>
       {page ? (
         <p className="mt-2 font-semibold text-deep-red">
-          Its page on agentsiam.com, {page}, stays up. Ask a Claude session to take it down, the same day if the owner
-          withdrew.
+          Its page on agentsiam.com, {page}, stays up. Switch it off under Page on agentsiam.com, the same day if
+          the owner withdrew.
         </p>
       ) : null}
       <div className="mt-3 max-w-md space-y-3">
@@ -138,7 +138,7 @@ export function ClosedNotice({ propertyId, status, page }: { propertyId: string;
       <div className="min-w-0">
         <p className="font-semibold">Closed: do not offer this house</p>
         <p className="mt-1 wrap-anywhere">{closedWords(status)}</p>
-        {page ? <p className="mt-1 font-semibold">Its page is still on agentsiam.com at {page}. Ask a Claude session to take it down.</p> : null}
+        {page ? <p className="mt-1 font-semibold">Its page is still on agentsiam.com at {page}. Switch it off below, under Page on agentsiam.com.</p> : null}
         <p role="alert" className="mt-1 text-xs">
           {error}
         </p>

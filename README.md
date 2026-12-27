@@ -26,6 +26,7 @@ three languages.
 | `/destinations` + `/destinations/<area>` | Real. Eight neighbourhoods, prerendered per locale. |
 | `/lotushouse` | Real. Live Beds24 availability, prices, instant booking and requests. |
 | `/lotushouse/local-guide` | Real. The guest guide, filterable. Place prose is English on every locale. |
+| `/<house>` | Real. Every other house, one route, `src/app/[locale]/[house]`, whole from the CRM. See "A listed house's page comes whole from the CRM". |
 | `/management/<city>` | Real. Owner pages for Phuket and Bangkok, from `src/lib/management-cities.ts`. |
 | `/contact` | Real. Asks one question, renting or owning, then opens that side's form: the renter request (`/api/stay-request`) or the owner intake (`/api/contact`). `?for=guest` and `?for=owner` skip the question. Where the header's Contact goes from each page is `src/lib/contact-route.ts`, held by `npm run test:contact-route`. |
 | `/journal` + `/host-newsletter` | Real. The two editorial hubs: masthead, lead piece, email sign-up through `/api/subscribe`, a rail into the rest of the site. One article each. |
@@ -365,8 +366,8 @@ what it fetched in `.next/cache`. The admin and `/api/cron/listing-facts` compar
 `src/lib/admin/house-photos.generated.ts`, what is live, with the CRM, and a difference asks for a
 build as a changed fact does. If the CRM cannot be read a production build fails and the live site
 stays as it is; elsewhere the houses are built without photos, with a warning. `src/lib/admin/page-photos.ts`
-holds the rules and `npm run test:page-photos` checks them. A new house gets its `page.json` with its
-row in `src/lib/admin/site-house-rows.ts`.
+holds the rules and `npm run test:page-photos` checks them. A new house gets its `page.json`
+when its page words are first saved in the admin.
 
 What follows is Lotus House, which has no pool row, and the sets that are not a house.
 Drop files in `src/photos/<property-slug>/` and the gallery, lightbox and homepage card
@@ -1075,19 +1076,33 @@ token is an HMAC of the ID under `ADMIN_COOKIE_SECRET`: changing that secret cha
 already sent. A property with no wording file gets a plain title made from its facts. Locally it
 prints with the Google Chrome installed on the Mac. `npm run test:property-pdf` holds the rules.
 
-**Listing facts come from the CRM (Paul, 24/12/2026: automatic).** For a house AgentSiam does not
-manage, type, area, guests, bedrooms, beds, bathrooms, size, features, landmarks, times, minimum stay
-and price are read from its property pool row, never written in `src/lib/property.ts`, which keeps
-its wording and rating. `src/lib/admin/public-facts.ts` reads a row and is the only way out:
-nothing it does not name can reach a page. `scripts/build-property-facts.mjs` writes
-`src/lib/property-facts.generated.ts`, live from the CRM in a production build and from the committed
-copy everywhere else. `/api/cron/listing-facts` compares the CRM with the live pages every ten
-minutes and asks Vercel for a build when they differ, through `LISTING_DEPLOY_HOOK_URL`; without that
-variable a change waits for the next deploy. If the CRM or the fee cannot be read, the build fails and
-the live site stays as it is. A live page's map point never moves by itself. Run `npm run facts` and
-commit the result when a house gets a page (its row goes in `src/lib/admin/site-house-rows.ts`), when
-a map point moves, and after a page's text was read against changed facts, which clears the notice on
-the status. `npm run test:property-facts` holds the rules.
+**A listed house's page comes whole from the CRM (Paul, 24/12/2026 and 27/12/2026: automatic).** Every
+house but Lotus House is one row and one file in the document store: its facts are its property pool
+row, and `page.json` in its photo folder holds the rest, which is whether it is shown, its address,
+its words in three languages, answers, rules, rating, map circle and photo list. The shape of that
+file is `src/lib/listed-house.ts` and `src/lib/admin/house-page.ts`. No house has a file here: one
+route, `src/app/[locale]/[house]`, serves them all, and search, the map, the sitemap and the admin
+read the same list. `cosmoshouse/local-guide` is the one page of a house that is still its own.
+
+- **Changing a page** is the admin's "Page on agentsiam.com" on the property, for a signed-in person
+  only; the agent API cannot. **Show on agentsiam.com** needs the owner's terms set to Yes, their
+  screenshot on file and looked at, words in all three languages, a photo and a checked name and map
+  point. Taking a page off is always allowed.
+- `scripts/build-listed-houses.mjs` writes `listed-houses.generated.ts`, `house-pages.generated.ts`
+  and `admin/site-house-rows.generated.ts`, live from the CRM in a production build and from the
+  committed copy everywhere else. `/api/cron/listing-facts` compares the CRM with the live pages every
+  ten minutes and asks Vercel for a build when they differ, through `LISTING_DEPLOY_HOOK_URL`; without
+  that variable a change waits for the next deploy.
+- **One bad value never stops a build.** A detail that cannot be used is left off; a house that cannot
+  be read whole keeps the page the last build gave it; a new house stays off until it can. The admin
+  says which. Only a CRM or a fee that cannot be read at all fails the build, and the live site stays.
+- The public name and the map point are the ones a person last checked (`checked` in the file). A
+  changed one waits for the next check, because either could say where the house is. A public address
+  never changes.
+- Run `npm run houses` and commit the result now and then: previews and the tests use that copy, and it
+  is the fallback for a house that cannot be read when Vercel's build cache is empty.
+
+`npm run test:house-page` and `npm run test:property-facts` hold the rules.
 
 **A pool house's landmarks fill themselves (Paul, 27/12/2026: automatic).** `/api/cron/landmarks` runs
 every ten minutes and fills `landmarks` on each open pool house that has a public point and none: one

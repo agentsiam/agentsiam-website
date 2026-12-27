@@ -19,7 +19,9 @@ export async function heroDataUri(slug: string, preference: string[] = []): Prom
     // are fetched into src/house-photos by the build; every other set is in src/photos.
     const from = (folder: string) => path.join(/* turbopackIgnore: true */ process.cwd(), folder, slug, hero.file);
     const bytes = await readFile(from("src/house-photos")).catch(() => readFile(from("src/photos")));
-    return `data:image/jpeg;base64,${bytes.toString("base64")}`;
+    // Satori reads JPEG and PNG only, and a house's first photo can be any kind a page can show.
+    const jpeg = /\.jpe?g$/i.test(hero.file) ? bytes : await (await import("sharp")).default(bytes).jpeg().toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
   } catch {
     // A missing file must not fail the build. Falls back to the flat brand panel, the same
     // treatment the gallery uses when a photo set is empty.

@@ -18,6 +18,7 @@ import {
   readOwnerLeads,
   readPartners,
   readProperty,
+  readPageJson,
   readPagePhotos,
   readPriceBook,
   readPropertyEvidence,
@@ -33,6 +34,10 @@ import { AvailabilityPanel } from "@/components/admin/availability-panel";
 import { entriesOf, headline, isReadable, periodsOf, type AvailabilityEntry } from "@/lib/admin/availability";
 import { today } from "@/lib/admin/types";
 import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
+import { pageStamp, switchNeeds } from "@/lib/admin/house-page";
+import { LIVE_HOUSES } from "@/lib/admin/live-houses";
+import { publicFacts } from "@/lib/admin/public-facts";
+import { HousePageForm } from "@/components/admin/house-page-form";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 import { ClosedNotice, CloseProperty } from "@/components/admin/close-property";
 import { isClosedHouse, specForPoolRow } from "@/lib/admin/pool-state";
@@ -90,6 +95,8 @@ export default async function PropertyPage({
   const never = Object.fromEntries(
     Object.entries(evidence?.tags ?? {}).flatMap(([name, tag]) => (tag.exclude ? [[name, tag.exclude]] : [])),
   );
+  // What page.json says now, which the live page may still be catching up with.
+  const pageFile = isNew ? null : await readPageJson(values.property_id).catch(() => "page.json could not be read. Reload the page.");
   const pagePhotos = siteHouse ? await readPagePhotos(values.property_id).catch(() => null) : null;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
@@ -130,7 +137,7 @@ export default async function PropertyPage({
           { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
           evidence,
           Boolean(siteHouse),
-          siteHouse ? listingState(values, ratePct, pagePhotos) : null,
+          listingState(values, ratePct, pagePhotos, pageFile),
         );
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
@@ -195,6 +202,29 @@ export default async function PropertyPage({
     .map((part) => (part ?? "").trim())
     .filter(Boolean)
     .join(", ");
+  const switchFacts = {
+    row: values,
+    ratePct,
+    closed: isClosedHouse(values),
+    photos: (evidence ?? NO_EVIDENCE).page.length,
+    ownerReplies: (evidence ?? NO_EVIDENCE).ownerReplies.length,
+    taken: LIVE_HOUSES.filter((one) => one.row !== values.property_id).map((one) => one.house.slug),
+  };
+  const facts = publicFacts(values, ratePct);
+  const housePage = (
+    <HousePageForm
+      propertyId={values.property_id}
+      file={pageFile}
+      stamp={pageStamp(typeof pageFile === "string" ? null : pageFile)}
+      live={siteHouse?.slug ?? null}
+      name={values.name}
+      point={values.public_point ?? ""}
+      closed={isClosedHouse(values)}
+      needs={typeof pageFile === "string" ? [pageFile] : switchNeeds(pageFile, switchFacts)}
+      suggested={values.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}
+      auto={{ guests: facts.facts?.maxGuests ?? null, nights: facts.facts?.minStay ?? null }}
+    />
+  );
   const none = (words: string) => <span className="text-muted">{words}</span>;
 
   return (
@@ -277,12 +307,15 @@ export default async function PropertyPage({
             </>
           ),
           end: (
+          <>
+          {isNew ? null : housePage}
           <section id="photos" className="mt-5 scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
             <h2 className="text-base font-semibold text-text">
               {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
             </h2>
-            <PoolPhotos propertyId={values.property_id} names={photos} onPage={siteHouse ? (evidence ?? NO_EVIDENCE).page : null} never={never} />
+            <PoolPhotos propertyId={values.property_id} names={photos} onPage={siteHouse || pageFile !== null ? (evidence ?? NO_EVIDENCE).page : null} never={never} />
           </section>
+          </>
           ),
           side: (
             <>

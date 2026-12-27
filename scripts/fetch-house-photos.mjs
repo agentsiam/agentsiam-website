@@ -25,6 +25,8 @@ const OUT = join(repo, "src/house-photos");
 const LIVE = join(repo, "src/lib/admin/house-photos.generated.ts");
 // Vercel keeps .next/cache from one build to the next, so only a new photo is downloaded.
 const CACHE = join(repo, ".next/cache/house-photos");
+/** Each page's photos as the last build had them. */
+const LAST = join(CACHE, "last.json");
 const CLEANED = "v1";
 const AT_ONCE = 6;
 
@@ -57,9 +59,15 @@ try {
     const live = {};
     const index = {};
     const wanted = [];
+    const cached = (sha) => join(CACHE, `${CLEANED}-${sha}`);
+    const last = existsSync(LAST) ? JSON.parse(await readFile(LAST, "utf8")) : {};
     for (const [slug, id] of Object.entries(SITE_HOUSE_POOL_ROWS)) {
       const page = await readPagePhotos(id);
-      if (page.problem) throw new Error(`${slug} (${id}): ${page.problem}`);
+      // A list that cannot be used leaves the page the photos the last build gave it.
+      if (page.problem) {
+        console.warn(`[house photos] ${slug} (${id}): ${page.problem}`);
+        page.photos = (last[slug] ?? []).filter((photo) => existsSync(cached(photo.sha)));
+      }
       for (const file of page.gone) console.warn(`[house photos] ${slug} (${id}): ${file} is on its page's list and no longer in the folder, so it leaves the page`);
       live[slug] = page.photos;
       index[slug] = page.photos.map((photo) => ({ file: setPath(photo), room: photo.room ?? "", caption: photo.alt, title: "" }));
@@ -67,7 +75,7 @@ try {
     }
 
     await mkdir(CACHE, { recursive: true });
-    const cached = (sha) => join(CACHE, `${CLEANED}-${sha}`);
+    const unusable = new Set();
     let fetched = 0;
     await each(new Map(wanted.map((one) => [one.photo.sha, one])).values(), async ({ id, photo }) => {
       if (existsSync(cached(photo.sha))) return;
@@ -75,18 +83,27 @@ try {
       if (!bytes) throw new Error(`${id}: ${photo.file} could not be read`);
       const sha = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
       if (sha !== photo.sha) throw new Error(`${id}: ${photo.file} changed while it was read. Build again.`);
-      await writeFile(cached(photo.sha), await cleanPhoto(bytes));
-      fetched += 1;
+      try {
+        await writeFile(cached(photo.sha), await cleanPhoto(bytes));
+        fetched += 1;
+      } catch (error) {
+        // One damaged file leaves the page, and the page stays.
+        unusable.add(photo.sha);
+        console.warn(`[house photos] ${id}: ${photo.file} cannot be opened, so it is left off (${error.message})`);
+      }
     });
 
     await rm(OUT, { recursive: true, force: true });
     for (const { photo, path } of wanted) {
+      if (unusable.has(photo.sha)) continue;
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, await readFile(cached(photo.sha)));
     }
     const used = new Set(wanted.map((one) => `${CLEANED}-${one.photo.sha}`));
-    for (const name of await readdir(CACHE)) if (!used.has(name)) await rm(join(CACHE, name));
+    for (const name of await readdir(CACHE)) if (!used.has(name) && name !== "last.json") await rm(join(CACHE, name));
+    for (const slug of Object.keys(index)) index[slug] = index[slug].filter((_, at) => !unusable.has(live[slug][at].sha));
     await writeFile(join(OUT, "index.json"), JSON.stringify(index, null, 1));
+    await writeFile(LAST, JSON.stringify(live));
     await writeFile(
       LIVE,
       "// GENERATED FILE -- do not edit by hand.\n// Written by scripts/fetch-house-photos.mjs from page.json in each house's photo folder in the CRM.\n" +

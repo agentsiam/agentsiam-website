@@ -15,9 +15,8 @@ import { type Dictionary, getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { pickPhoto } from "@/lib/photos";
 import {
-  COSMOS_HOUSE,
   FEATURED_PROPERTY,
-  MAE_RIM_HOUSE,
+  listedHouse,
   propertyCoverPhoto,
   unitKey,
 } from "@/lib/property";
@@ -109,8 +108,8 @@ export default async function HowItWorksPage({
   // House and Mae Rim House came from the owner and carry no such flag. If a flagged
   // property is ever cleared, or a real shoot replaces a flyer frame, this list is where
   // that shows up.
-  const proofHouses = [FEATURED_PROPERTY, COSMOS_HOUSE, MAE_RIM_HOUSE].flatMap((property) => {
-    const photo = propertyCoverPhoto(property);
+  const proofHouses = [FEATURED_PROPERTY, listedHouse("cosmoshouse"), listedHouse("maerimhouse")].flatMap((property) => {
+    const photo = property && propertyCoverPhoto(property);
     return photo ? [{ property, photo }] : [];
   });
 

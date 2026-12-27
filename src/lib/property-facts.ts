@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n";
  *
  * The house's row in the CRM's property pool is the only place these are kept. This file holds
  * the shape, and nothing else, because it reaches the browser: the reading of a row is
- * src/lib/admin/public-facts.ts, and the values are property-facts.generated.ts. (Paul, 24/12/2026)
+ * src/lib/admin/public-facts.ts, and the values are in listed-houses.generated.ts. (Paul, 24/12/2026)
  */
 export type BedKind = "king" | "queen" | "double" | "single" | "sofa" | "kingOrQueen" | "any";
 

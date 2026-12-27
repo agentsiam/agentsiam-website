@@ -47,10 +47,10 @@ const relax = search.loosestFilter(tight);
 check("the dates are named as the filter to relax", relax?.key === "dates" && relax.count === 1, JSON.stringify(relax));
 check("no dates, nothing to name", search.loosestFilter(search.parseSearch({ area: "charoen-mueang", type: "villa" }))?.key !== "dates");
 
-check("Thai Garden House carries no price of Garden Pavilion's", property.THAI_GARDEN_HOUSE.fromPrice === null && property.THAI_GARDEN_HOUSE.monthlyPrice === undefined);
-check("Garden Pavilion reads 960 a night", property.GARDEN_PAVILION.fromPrice === 960);
-check("Arise reads 850 a night", property.ARISE_CHAROEN_MUEANG.fromPrice === 850);
-check("monthly figure: total over 30, up to the next 10", [property.GARDEN_PAVILION, property.ARISE_CHAROEN_MUEANG].every((p) => p.fromPrice === Math.ceil(p.monthlyPrice / 30 / 10) * 10));
+check("Thai Garden House carries no price of Garden Pavilion's", property.listedHouse("thaigardenhouse").fromPrice === null && property.listedHouse("thaigardenhouse").monthlyPrice === undefined);
+check("Garden Pavilion reads 960 a night", property.listedHouse("gardenpavilion").fromPrice === 960);
+check("Arise reads 850 a night", property.listedHouse("arisecharoenmueang").fromPrice === 850);
+check("monthly figure: total over 30, up to the next 10", [property.listedHouse("gardenpavilion"), property.listedHouse("arisecharoenmueang")].every((p) => p.fromPrice === Math.ceil(p.monthlyPrice / 30 / 10) * 10));
 
 built.done();
 if (failures()) {

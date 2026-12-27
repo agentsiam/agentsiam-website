@@ -840,14 +840,6 @@ export const en = {
 
   // -- Lotus House copy, moved out of the data layer -----------------------
   // The property's tagline, description, fact labels and house rules were literals in src/lib/property.ts and rendered in English on /th and /zh, on the homepage and the property page both. The guest review quote stays English, because a guest's own words translated are no longer the guest's words; it is marked lang=en instead.
-  // -- Cosmos House preview copy. Facts only from fields the property profile asserts.
-  metaCosmosTitle: "Cosmos House, Chang Khlan, Chiang Mai",
-  metaCosmosDesc: "Two bedrooms, two bathrooms and space for four guests in Chang Khlan, Chiang Mai. Booking by enquiry: send us your dates for availability and price.",
-  cosmosTagline: "Two bedrooms and two bathrooms for up to four guests, in Chang Khlan, Chiang Mai",
-  cosmosNotOpenTitle: "Booking by enquiry",
-  cosmosNotOpenBody: "Send us your arrival and departure dates and the number of guests. We'll reply personally with availability and a price for your stay.",
-  cosmosEnquire: "Enquire about availability",
-
   lotusTagline: "A three-storey townhouse with a rooftop terrace, within walking distance of the Night Bazaar.",
   lotusDesc1: "Lotus House is your base for adventure and local living in Chiang Mai. Tucked on a quiet street among friendly neighbours, this three-storey home blends comfort with character, offering spacious rooms and a rooftop terrace to relax after exploring the city's vibrant markets, temples, and nightlife.",
   lotusDesc2: "Lotus House features two king bedrooms, three dining spaces (indoor table, kitchen island, and rooftop terrace), a fully equipped kitchen, and a rooftop soaking tub. Fast Wi-Fi, smart TV, and a safety box are included. Gated parking for one car and motorbike rental are available, with a 7-Eleven a 4-minute walk away.",
@@ -1081,33 +1073,13 @@ export const en = {
   consentBody: "May we use Google Analytics to see how this site is used? It sets cookies only if you accept.",
   consentAccept: "Accept",
   consentDecline: "Decline",
-
-  // -- cosmos house: description and house rules ---------------------------
-  cosmosDesc1: "Cosmos House is a townhouse over three levels in Chang Khlan. The top level is a roof terrace with a freestanding bathtub, an outdoor shower and a table with chairs, and there is a small paved courtyard with a table as well.",
-  cosmosDesc2: "Inside are two king bedrooms, two bathrooms, a full kitchen with a breakfast bar, a dining table, and a second lounge that opens onto a balcony. Two work desks, a smart TV, air conditioning, Wi-Fi, a washing machine and a safety box are included.",
   ruleNoSmokingIndoors: "No smoking indoors",
   ruleNoEvents: "No parties or events",
-
-  // -- mae rim house: enquiry-only listing ---------------------------------
-  metaMaeRimTitle: "Mae Rim House, Mae Rim, Chiang Mai",
-  metaMaeRimDesc: "Two-bedroom detached house with a work room and garden in Mae Rim, Chiang Mai. Booking by enquiry: send us your dates for availability and price.",
-  maeRimTagline: "Two bedrooms, a work room and a garden on 1,412 m² of land in Mae Rim, Chiang Mai",
-  maeRimDesc1: "Mae Rim House is a detached house with 120 m² of living space, not counting the covered parking, on 1,412 m² of land in Mae Rim, north of Chiang Mai. Garden surrounds the house, and there is an outdoor seating area.",
-  maeRimDesc2: "Inside are two bedrooms and a living room, all air-conditioned; two bathrooms, both with water heaters; a work room; and a dining room with a kitchen area and range hood. A washing machine is included.",
-  factWorkRoom: "Work room",
   factLivingArea: "Living area",
-  factLand: "Land",
-  factParking: "Parking",
-  maeRimLandValue: "1,412 m²",
-  maeRimParkingValue: "2–3 cars",
-  maeRimEnquireTitle: "Booking by enquiry",
-  maeRimEnquireBody: "Send us your arrival and departure dates and the number of guests. We'll reply personally with availability and a price for your stay.",
-  maeRimEnquire: "Enquire about availability",
   nearRajabhatMaeRim: "Chiang Mai Rajabhat University, Mae Rim campus",
   nearTaweerotMarket: "Taweerot Market",
   nearPremSchool: "Prem Tinsulanonda International School",
   nearKadFarangMaeRim: "Kad Farang Mae Rim",
-  maeRimGettingAroundBody: "Driving times from the house, measured on Google Maps.",
   kmShort: "{n} km",
 
   // -- how-it-works hero proof chips ---------------------------------------
@@ -1414,31 +1386,6 @@ export const en = {
   villaEnquireTitle: "Booking by enquiry",
   villaEnquireBody: "Send us your arrival and departure dates and the number of guests. We'll reply personally with availability and a price for your stay.",
   villaEnquire: "Enquire about availability",
-  courtyardTagline: "Three bedrooms and a private pool in Chang Khian, Chiang Mai",
-  courtyardDesc1: "Courtyard Villa is a three-bedroom pool villa in Chang Khian, at the foot of Doi Suthep. Every bedroom opens onto a garden courtyard of its own, and the pool sits at the centre of the house.",
-  courtyardDesc2: "It is one of three villas in the same Chang Khian development, with Jasmine Villa and Silver Oak Villa, and each has a pool of its own. The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaCourtyardTitle: "Courtyard Villa, Chang Khian, Chiang Mai",
-  metaCourtyardDesc: "A three-bedroom private pool villa in Chang Khian, Chiang Mai, with a garden courtyard off every bedroom. Enquire for dates and a price.",
-  jasmineTagline: "Three bedrooms, a large pool and a poolside terrace in Chang Khian, Chiang Mai",
-  jasmineDesc1: "Jasmine Villa is a three-bedroom pool villa in Chang Khian, at the foot of Doi Suthep. It has a large private pool with a terrace running beside it.",
-  jasmineDesc2: "It is one of three villas in the same Chang Khian development, with Courtyard Villa and Silver Oak Villa, and each has a pool of its own. The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaJasmineTitle: "Jasmine Villa, Chang Khian, Chiang Mai",
-  metaJasmineDesc: "A three-bedroom private pool villa in Chang Khian, Chiang Mai, with a large pool and a terrace beside it. Enquire for dates and a price.",
-  silverOakTagline: "Three bedrooms, a very large pool and a sunken lounge in Chang Khian, Chiang Mai",
-  silverOakDesc1: "Silver Oak Villa is a three-bedroom pool villa in Chang Khian, at the foot of Doi Suthep. It has a very large private pool, a silver oak garden, and a sunken lounge beside the water for coffee or a barbecue.",
-  silverOakDesc2: "It is one of three villas in the same Chang Khian development, with Courtyard Villa and Jasmine Villa, and each has a pool of its own. The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaSilverOakTitle: "Silver Oak Villa, Chang Khian, Chiang Mai",
-  metaSilverOakDesc: "A three-bedroom private pool villa in Chang Khian, Chiang Mai, with a very large pool and a sunken lounge beside it. Enquire for dates and a price.",
-  midCenturyTagline: "Three bedrooms and a large private pool in Chang Phueak, Chiang Mai",
-  midCenturyDesc1: "Mid-Century Villa is a three-bedroom pool villa in Chang Phueak, north of the old city. It is built in a modern mid-century style, with open living space and a large private pool.",
-  midCenturyDesc2: "The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaMidCenturyTitle: "Mid-Century Villa, Chang Phueak, Chiang Mai",
-  metaMidCenturyDesc: "A three-bedroom private pool villa in Chang Phueak, Chiang Mai, in a modern mid-century style. Enquire for dates and a price.",
-  atriumTagline: "Four bedrooms, a double-height living room and a private pool in Pa Daet, Chiang Mai",
-  atriumDesc1: "Atrium Villa is a four-bedroom pool villa in Pa Daet, south of the centre. The living room is double height and opens onto the private garden and the pool.",
-  atriumDesc2: "The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaAtriumTitle: "Atrium Villa, Pa Daet, Chiang Mai",
-  metaAtriumDesc: "A four-bedroom private pool villa in Pa Daet, Chiang Mai, with a double-height living room opening to the garden and pool. Enquire for dates and a price.",
 
   // -- Pool villas: landmarks, getting around and the pool disclosure ------
   // Landmark labels for the villas' nearby lists. The minutes beside them are measured map routes from a public point, recorded in each unit's property profile with the date.
@@ -1462,19 +1409,6 @@ export const en = {
   villaFaqExactQ: "How exact are the numbers on this page?",
   // The honest compensation for having estimated. It names which figures are checked and which are read off the owner's material, and gives the route to a confirmed answer, in the same breath rather than a paragraph later.
   villaFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own published figures for this villa. The driving times we measured ourselves, on a route rather than looked up. We confirm everything in writing when you enquire, before anything is agreed.",
-
-  // -- Pool villas: bed configurations as the owner's own listings state them ----
-  // Casa Sol H1 and Casa Jasmine H2 both state three 6-foot double beds. Not a guess: their Airbnb listings say it.
-  // Horizon J1's listing gives a bed count and no configuration, so the strip gives the count and no configuration either.
-  // The Most M2 and Hillmont M1 state king or queen without saying which room is which.
-
-  // -- Garden Villa --------------------------------------------------------
-  gardenTagline: "Four bedrooms, a private garden and a large pool in Pa Daet, Chiang Mai",
-  // Every fact here is a field in the property profile, which took them from the owner's own Airbnb listing: two storeys, the pool's dimensions, the bedroom and bathroom counts.
-  gardenDesc1: "Garden Villa is a four-bedroom pool villa in Pa Daet, south of the centre. It stands over two storeys around a nine by four metre saltwater pool, with the living space opening onto its own garden.",
-  gardenDesc2: "Five bathrooms and parking for three cars. The kitchen has a barbecue, and Wi-Fi, a television, towels, soap and shampoo are included.",
-  metaGardenTitle: "Garden Villa, Pa Daet, Chiang Mai",
-  metaGardenDesc: "A four-bedroom private pool villa in Pa Daet, Chiang Mai, over two storeys with its own garden. Enquire for dates and a price.",
 
   // -- neighbourhood names: the three added for K. Mike's villas -----------
   // Chang Khian is not Chang Khlan. The Thai spelling is the one in the property profile, Paul 11/11/2026. Chinese leaves these three in Latin, as the villa descriptions already do.
@@ -1663,17 +1597,7 @@ export const en = {
   cityNameChiangMai: "Chiang Mai",
   cityNameBangkok: "Bangkok",
   cityNamePhuket: "Phuket",
-  // -- Chang Khlan Pool Villa (26/11/2026) ------------------------------
-  // Every fact is a field in pending_ChangKhlanPoolVilla's property profile, from the owner's own Airbnb listing and her messages. No distance is given: none is measured.
-  ckpvTagline: "Five bedrooms and a private saltwater pool in Chang Khlan, Chiang Mai",
-  ckpvDesc1: "Chang Khlan Pool Villa is a five-bedroom house in Chang Khlan, the neighbourhood of the Night Bazaar. It has two storeys, a private saltwater pool with a spa jet, and a rooftop garden and terrace.",
-  ckpvDesc2: "Four bathrooms inside and a fifth by the pool, one with a freestanding bathtub. A pool table, a table tennis table, a record player and a smart TV share the living space, the kitchen is fully equipped, and there is parking for four cars or more.",
-  metaCkpvTitle: "Chang Khlan Pool Villa, Chang Khlan, Chiang Mai",
-  metaCkpvDesc: "A five-bedroom private pool villa in Chang Khlan, Chiang Mai, for up to 12 guests, with a rooftop garden. Enquire for dates and a price.",
-  ckpvFaqParkingA: "Parking on the property for four cars or more, with space for motorbikes.",
-  ckpvFaqPetsA: "Pets are not allowed in this house.",
   ckpvFaqMinStayA: "The owner sets the minimum for your dates. Send them with your enquiry and we'll confirm it along with the price.",
-  ckpvFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own published figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
   ckpvPoolNote: "The house has its own pool. Children need an adult with them around it.",
 
   // -- Photo viewer --------------------------------------------------------
@@ -1719,57 +1643,15 @@ export const en = {
   reviewsDirectSummary: "{r} out of 5 from {n} reviews",
   reviewsDirectSummaryOne: "{r} out of 5 from 1 review",
   reviewRequestMessage: "Thank you for staying at {name}. If you have two minutes, we would love to hear how it went: {link}\n\nYour review goes on our website, and we publish every review, good or bad, unless it shares private details, is abusive or is not about the stay.\n\nThank you,\nThe AgentSiam team",
-
-  // -- Garden Pavilion and Thai Garden House, S7 enquiry pages. Thai and Chinese await Paul's review ----
-  gpTagline: "One bedroom, a covered verandah and a shared pool in a private garden in Don Kaeo, Mae Rim",
-  gpDesc1: "Garden Pavilion is a hand-built wooden house with one bedroom, in a private garden compound of about 1,600 m² in Don Kaeo, Mae Rim, north of Chiang Mai. It shares the compound and its pool with one other house, Thai Garden House.",
-  gpDesc2: "The bedroom has a king bed and its own bathroom. A large kitchen and dining room has space to work or sit, and both rooms are air-conditioned. Outside are a covered verandah over the garden, an outdoor cooking station with a sink, and a tiled area for eating and sitting. A washing machine is included, the bed sheets are changed weekly, and electricity and water are included. Let by the month only.",
-  metaGpTitle: "Garden Pavilion, Don Kaeo, Mae Rim, Chiang Mai",
-  metaGpDesc: "A one-bedroom wooden house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates.",
-  tghTagline: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim",
-  tghDesc1: "Thai Garden House is a Thai-style house with one bedroom, in a private garden compound of about 1,600 m² in Don Kaeo, Mae Rim, north of Chiang Mai. It shares the compound and its pool with one other house, Garden Pavilion.",
-  tghDesc2: "The bedroom has a queen bed, and there is also a sofa bed and a floor mattress. There is one bathroom, and electricity and water are included. Let by the month only.",
-  metaTghTitle: "Thai Garden House, Don Kaeo, Mae Rim, Chiang Mai",
-  metaTghDesc: "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates and a price.",
   donKaeoFaqPetsA: "Tell us in your enquiry if a pet is coming with you, and we will ask the owner before anything is agreed.",
   donKaeoFaqMinStayA: "One month. This house is let by the month only.",
-  donKaeoFaqGuestsA: "2, the owner's own figure for this house.",
   donKaeoFaqAddressA: "Once your stay is agreed. This page shows the area only.",
-  donKaeoFaqExactA: "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
-  donKaeoPoolNote: "The pool is shared with the one other house in the compound.",
-  acmTagline: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, gym and sauna in the building",
-  acmDesc1: "A brand new one-bedroom condo of 32 m² in Arise Charoen Mueang, fully furnished with new furniture and appliances. The kitchen has an island and a range hood, and there is a washer and dryer in the unit.",
-  acmDesc2: "The building has a saltwater pool, a sauna, a steam room, a gym and a library, and runs a free shuttle to Central Chiangmai, Makro and Big C. Central Festival, Bangkok Hospital and international schools are nearby. Let by the month only.",
-  acmPoolNote: "The pool is the building's, shared with other residents, and so are the sauna, steam room and gym.",
-  acmFaqMinStayA: "One month. This condo is let by the month only, and a longer contract lowers the monthly rent.",
-  acmFaqExactA: "The bedroom count and the size are the owner's own figures for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
-  metaAcmTitle: "Arise Charoen Mueang 1-Bed, Charoen Mueang, Chiang Mai",
-  metaAcmDesc: "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, sauna and gym in the building. Let by the month only. Enquire for dates.",
-  ckthTagline: "Three bedrooms for up to six in a village with 24-hour security in Chang Khlan, Chiang Mai, with a shared pool",
-  ckthDesc1: "A whole townhouse in a village in Chang Khlan, south-east of the Old City moat, with security guards on duty around the clock. Downstairs are the living room, the dining area and an open kitchen with an electric stove and a microwave.",
-  ckthDesc2: "The three bedrooms are upstairs: the master with a king bed, a sofa bed and a TV corner, and two rooms with queen beds. Two bathrooms, air conditioning, wifi, a washing machine and free parking; drinking water, tea and coffee are supplied, and on stays over seven days the house is cleaned and the linen changed once a week.",
-  ckthFaqParkingA: "Free parking at the house.",
-  ckthFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
-  ckthPoolNote: "The pool is the village's, shared with other residents rather than the house's own; children need an adult with them around it.",
   nearWuaLai: "Wua Lai Walking Street",
   nearNightBazaar: "Chiang Mai Night Bazaar",
-  metaCkthTitle: "Chang Khlan Townhouse, 3 bedrooms, Chang Khlan, Chiang Mai",
-  metaCkthDesc: "A three-bedroom townhouse for up to six in Chang Khlan, Chiang Mai, in a village with 24-hour security and a shared pool. Enquire for dates and price.",
 
   // -- Contact page phone line ---------------------------------------------
   // Label before CONTACT_TELEPHONE on the contact page. The footer shows the number unlabelled, like the email.
   contactPhoneLabel: "Phone and WhatsApp:",
-
-  // -- Hang Dong Garden House (P-0023), enquiry only -----------------------
-  hdghTagline: "A two-bedroom house with teak furniture in a tree garden of about 3,000 m², looking over rice fields in Hang Dong",
-  hdghDesc1: "Hang Dong Garden House stands in a tree garden of about 3,000 m² in Hang Dong, south of Chiang Mai, with views over the rice fields. A gardener looks after the garden and the trees, and that is included in the rent.",
-  hdghDesc2: "There are two bedrooms, one with a king bed and one with a single bed, for up to 3 guests, and two bathrooms with showers. The house is furnished in teak and has internet installed. Let by the month only.",
-  metaHdghTitle: "Hang Dong Garden House, Hang Dong, Chiang Mai",
-  metaHdghDesc: "A two-bedroom house in a tree garden of about 3,000 m² with rice field views in Hang Dong, Chiang Mai. Let by the month only. Enquire for dates.",
-  hdghNoPool: "There is no pool; the space outside is the tree garden, looking over the rice fields.",
-  hdghOffCentre: "The house is a little out of the centre, among rice fields and trees, so we recommend a car or scooter for getting around.",
-  hdghPriceNote: "Electricity, water and internet are extra. The deposit is two months.",
-  hdghFaqExactA: "Bedrooms, beds, bathrooms, guests and the garden size are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
 
   // -- Footer contact icons ------------------------------------------------
   // Accessible names for the round contact icons in the footer. LINE reuses lineFooterLink.
@@ -1805,55 +1687,11 @@ export const en = {
   // Family segment: families relocating or trying the city, often with children in international school.
   psSegFamilyTitle: "Trying the city as a family",
   psSegFamilyStay: "Three to four months, or a school term",
-
-  // -- Condo near Central Airport (P-0019), enquiry only --------------------
-  cncaTagline: "A two-bedroom condo of 60 m² with a mountain view from the living room, near Central Airport Plaza",
-  cncaDesc1: "A two-bedroom condo of 60 m² south of the Old City, about 18 minutes on foot from Central Airport Plaza. The living room opens onto a balcony, with a view over the city to the mountains.",
-  cncaDesc2: "There are two bedrooms, each with a queen bed, for up to 4 guests, and two bathrooms. The kitchen has a sink, a microwave and an electric stove, and there is a dining table and a washing machine. Let by the month, one month minimum.",
-  metaCncaTitle: "Condo near Central Airport, Chiang Mai",
-  metaCncaDesc: "A two-bedroom, two-bathroom condo of 60 m² with a mountain view, near Central Airport Plaza in Chiang Mai. Let by the month. Enquire for dates.",
-  cncaNoPool: "There is no pool or gym; the building has no shared facilities.",
-  cncaPriceNote: "Electricity, water and wifi are paid by the tenant.",
-  cncaFaqPetsA: "Pets are not allowed in this condo.",
-  cncaFaqExactA: "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   nearWatSriSuphan: "Wat Sri Suphan",
-  cncaFaqGuestsA: "4, in two bedrooms with a queen bed each.",
-  cncaFaqMinStayA: "One month. This condo is let by the month only.",
-
-  // -- Saraphi Tiny House (P-0039), enquiry only --------------------------
-  sthTagline: "A newly built 45 m² house in Saraphi with a double-height living room, a spare room and a fenced garden. Pets welcome",
-  sthDesc1: "A newly built, fully furnished house of 45 m² in a quiet neighbourhood of Saraphi, south-east of Chiang Mai, next to a longan orchard. The living room has a double-height ceiling and plenty of natural light, and both floors are air-conditioned.",
-  sthDesc2: "There is one bedroom with its own half-bathroom, a separate spare room for a home office or a reading room, and a main bathroom with a rain shower. The kitchen has an electric oven, a glass-top stove and a range hood, and there is a washing machine and unlimited high-speed internet. The plot is fenced, with private parking and a small garden. Dogs and cats are welcome. Let by the month.",
-  metaSthTitle: "Saraphi Tiny House I, Saraphi, Chiang Mai",
-  metaSthDesc: "A newly built one-bedroom house of 45 m² with a spare room and a fenced garden in Saraphi, Chiang Mai. Pets welcome. Let by the month only. Enquire for dates.",
-  sthNoPool: "There is no pool.",
-  sthNotTransport: "It is out of town and suits someone with their own transport: about 20 minutes' drive to Central Festival, and 25 to Nimman and the airport, by the owner's estimate.",
   sthFaqPetsA: "Yes. Dogs and cats are both welcome in this house. Tell us in your enquiry which animals are coming with you.",
-  sthFaqParkingA: "Private parking on a concrete drive inside the fenced plot.",
-  sthFaqMinStayA: "One month. This house is let by the month only, and a contract of six or twelve months lowers the monthly rent.",
-  sthFaqExactA: "The room count, the size and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   vibeSaraphi: "south-east of the city past the Superhighway, villages and longan orchards",
   areaSaraphi: "Saraphi",
-
-  // -- Saraphi Tiny House II (P-0040), enquiry only -----------------------
-  sth2Tagline: "A newly built house in Saraphi with a double-height living room, a home office room and a fenced yard. Pets welcome",
-  sth2Desc1: "A newly built, fully furnished house in a quiet neighbourhood of Saraphi, south-east of Chiang Mai, beside a longan orchard and next door to Saraphi Tiny House I. The living room has a double-height ceiling and plenty of natural light.",
-  sth2Desc2: "There is one bedroom, a separate home office room with a built-in desk, and one and a half bathrooms, with a rain shower and a water heater. The kitchen has a new glass-top stove, a range hood and a microwave. High-speed internet, a washing machine and two air-conditioning units are included. The yard is fully fenced, with private parking. Dogs and cats are welcome. Let by the month.",
-  metaSth2Title: "Saraphi Tiny House II, Saraphi, Chiang Mai",
-  metaSth2Desc: "A newly built one-bedroom house with a home office room and a fenced yard in Saraphi, Chiang Mai. Pets welcome. Let by the month only. Enquire for dates.",
-  sth2NotTransport: "It is out of town and suits someone with their own car or scooter: about 20 minutes' drive to Central Festival, and 25 to Nimman or the airport, by the owner's estimate.",
-  sth2FaqParkingA: "Private parking inside the fully fenced yard.",
-  sth2FaqExactA: "The room count and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
   nearKadFarangVillage: "Kad Farang Village",
-  btgeTagline: "Four villas around one garden in Ban Tawai, Hang Dong, let together, with seven bedrooms for up to 15 guests",
-  btgeDesc1: "Ban Tawai Garden Estate is four detached villas in one private compound of about 4,800 m² in Ban Tawai, the woodcarving village in Hang Dong, south of Chiang Mai. The four are let together. Garden paths run between them, among palms and trees.",
-  btgeDesc2: "There are seven bedrooms, for up to 15 guests. The main villa has two floors and two bedrooms, and two single-storey villas have two bedrooms each. The fourth villa is the shared one: a living room with a television, a dining area, a fully equipped Western kitchen and one more bedroom. Every villa has its own bathroom, and in the two single-storey villas each bedroom has one. There is a private pool, seating outside in the garden, and parking. Let by the month.",
-  metaBtgeTitle: "Ban Tawai Garden Estate, Hang Dong, Chiang Mai",
-  metaBtgeDesc: "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests, and a private pool. Let by the month. Enquire for dates.",
-  btgeNotTransport: "It is a village south of Chiang Mai, not the city: a car or scooter is the practical way to get around.",
-  btgePoolNote: "The compound has its own pool. Children need an adult with them around it.",
-  btgeFaqParkingA: "There is parking on the property. Tell us how many cars you will bring and we will confirm the spaces when you enquire.",
-  btgeFaqExactA: "The bedrooms, beds, bathrooms, number of guests and size of the compound come from the owner's own description, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
   // -- the multi-screen forms: stay request, owner enquiry, filter count ----
   // The stay request is three screens: the stay, the house, how we reach you. Contact comes last because it is the largest ask.
   srStepOf: "Step {n} of 3",

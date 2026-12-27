@@ -4,7 +4,7 @@ import { LocalGuide } from "@/components/local-guide";
 import { getDictionary } from "@/i18n";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { GUIDE_PLACES } from "@/lib/guide.generated";
-import { COSMOS_HOUSE } from "@/lib/property";
+import { listedHouse } from "@/lib/property";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { alt as ogAlt } from "./opengraph-image";
 
@@ -21,14 +21,15 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/cosmoshouse/local-guide">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  const house = listedHouse("cosmoshouse");
+  if (!isLocale(locale) || !house) notFound();
   const t = getDictionary(locale);
 
   return pageMeta({
-    title: t.metaGuideTitle.replace("{property}", COSMOS_HOUSE.title),
+    title: t.metaGuideTitle.replace("{property}", house.title),
     description: t.metaGuideDesc
       .replace("{n}", String(GUIDE_PLACES.length))
-      .replace("{property}", COSMOS_HOUSE.title),
+      .replace("{property}", house.title),
     path: "/cosmoshouse/local-guide",
     locale,
     image: routeOgImage(locale, "/cosmoshouse/local-guide", ogAlt),
@@ -40,12 +41,13 @@ export default async function CosmosLocalGuidePage({
   searchParams,
 }: PageProps<"/[locale]/cosmoshouse/local-guide">) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  const house = listedHouse("cosmoshouse");
+  if (!isLocale(locale) || !house) notFound();
   return (
     <LocalGuide
       locale={locale}
       query={await searchParams}
-      property={COSMOS_HOUSE}
+      property={house}
       bookable={false}
     />
   );

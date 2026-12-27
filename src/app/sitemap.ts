@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ROUTES, absoluteUrl, assetUrl, languageAlternates, localeAlternates } from "@/lib/site";
+import { LISTED_HOUSES } from "@/lib/listed-houses.generated";
 import { PHOTOS } from "@/lib/photos.generated";
 import { LOCALES } from "@/i18n/config";
 
@@ -16,26 +17,7 @@ import { LOCALES } from "@/i18n/config";
  */
 const ROUTE_PHOTO_SET: Record<string, string> = {
   "/lotushouse": "lotushouse",
-  "/cosmoshouse": "cosmoshouse",
-  "/maerimhouse": "maerimhouse",
-  // The villas render their whole set in the gallery, as the three above do. Each is
-  // empty until K. Mike's photographs land, and an empty set contributes no <image:loc>.
-  "/courtyardvilla": "courtyardvilla",
-  "/jasminevilla": "jasminevilla",
-  "/silveroakvilla": "silveroakvilla",
-  "/midcenturyvilla": "midcenturyvilla",
-  "/atriumvilla": "atriumvilla",
-  "/gardenvilla": "gardenvilla",
-  "/changkhlanpoolvilla": "changkhlanpoolvilla",
-  "/gardenpavilion": "gardenpavilion",
-  "/thaigardenhouse": "thaigardenhouse",
-  "/arisecharoenmueang": "arisecharoenmueang",
-  "/changkhlantownhouse": "changkhlantownhouse",
-  "/hangdonggardenhouse": "hangdonggardenhouse",
-  "/condonearcentralairport": "condonearcentralairport",
-  "/saraphitinyhouse": "saraphitinyhouse",
-  "/saraphitinyhouse2": "saraphitinyhouse2",
-  "/bantawaigardenestate": "bantawaigardenestate",
+  ...Object.fromEntries(LISTED_HOUSES.map(({ slug }) => [`/${slug}`, slug])),
 };
 
 /**

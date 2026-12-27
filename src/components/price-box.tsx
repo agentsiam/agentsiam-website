@@ -14,10 +14,13 @@ export function PriceBox({
   t,
   property,
   locale,
+  priceNote,
 }: {
   t: Dictionary;
   property: Property;
   locale: Locale;
+  /** What the price leaves out, in the reader's language. */
+  priceNote?: string;
 }) {
   const money = new Intl.NumberFormat(
     locale === "th" ? "th-TH-u-ca-gregory" : locale === "zh" ? "zh-Hans" : "en-GB",
@@ -46,13 +49,10 @@ export function PriceBox({
             {property.currency}&nbsp;{money.format(property.monthlyPrice)}
           </span>{" "}
           {t.forFullMonth}
-          {property.monthlySuffixKey ? (
-            <span className="block">{t[property.monthlySuffixKey]}</span>
-          ) : null}
         </p>
       ) : null}
-      {property.priceNoteKey ? (
-        <p className="mt-1.5 text-[13.5px] text-muted">{t[property.priceNoteKey]}</p>
+      {priceNote ? (
+        <p className="mt-1.5 text-[13.5px] text-muted">{priceNote}</p>
       ) : null}
     </div>
   );

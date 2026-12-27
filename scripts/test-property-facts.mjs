@@ -22,6 +22,11 @@ globalThis.fetch = async (input, init = {}) => {
   }
   const path = decodeURIComponent(new URL(url).pathname.replace("/repos/test/store/contents/", ""));
   if (new URL(url).pathname === "/repos/test/store") return Response.json({});
+  const POOL_PHOTOS = "as-salesmarketing/01-crm/property-pool-photos";
+  if (path === "as-salesmarketing/01-crm") return Response.json([{ name: "property-pool-photos", path: POOL_PHOTOS, type: "dir", sha: "tree" }]);
+  if (path === "/repos/test/store/git/trees/tree") {
+    return Response.json({ tree: Object.keys(files).filter((key) => key.startsWith(`${POOL_PHOTOS}/`)).map((key) => ({ path: key.slice(POOL_PHOTOS.length + 1) })), truncated: false });
+  }
   const inside = Object.keys(files).filter((key) => key.startsWith(`${path}/`));
   if (inside.length > 0) return Response.json(inside.map((key) => ({ name: key.slice(path.length + 1), type: "file", sha: "x" })));
   if (!url.startsWith("https://api.github.com") || files[path] === undefined) return new Response("{}", { status: 404 });
@@ -29,16 +34,18 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const built = compile("property-facts-test", [
-  "src/lib/admin/public-facts.ts", "src/lib/admin/listing-state.ts", "src/lib/admin/records.ts",
+  "src/lib/admin/public-facts.ts", "src/lib/admin/listing-state.ts", "src/lib/admin/live-houses.ts", "src/lib/admin/site-house-rows.ts", "src/lib/admin/records.ts",
   "src/app/api/cron/listing-facts/route.ts", "src/lib/property.ts",
 ], { images: true });
-const { publicFacts, mergeLive, readBeds, textToCheck, factsChanged } = built.load("lib/admin/public-facts.js");
+const { publicFacts, readBeds, textToCheck, factsChanged } = built.load("lib/admin/public-facts.js");
 const { readLandmarks } = built.load("lib/admin/property-features.js");
 const { LANDMARKS_PATTERN } = built.load("lib/admin/property-features.js");
 const { SITE_HOUSE_POOL_ROWS } = built.load("lib/admin/site-house-rows.js");
 const { listingState } = built.load("lib/admin/listing-state.js");
 const { PROPERTIES } = built.load("lib/property.js");
-const { PROPERTY_FACTS } = built.load("lib/property-facts.generated.js");
+const { LISTED_HOUSES } = built.load("lib/listed-houses.generated.js");
+const { LIVE_HOUSES } = built.load("lib/admin/live-houses.js");
+const PROPERTY_FACTS = Object.fromEntries(LISTED_HOUSES.map((one) => [one.slug, one.facts]));
 const { GET } = built.load("app/api/cron/listing-facts/route.js");
 const { check, failures } = checker();
 
@@ -76,10 +83,7 @@ console.log("\nwhat a row puts on a page");
 console.log("\na page that is live");
 {
   const live = facts().facts;
-  const moved = mergeLive(live, facts({ public_point: "18.75, 98.95", max_guests: "8" }));
-  check("a changed fact is taken and a moved point waits", moved.facts.maxGuests === 8 && moved.facts.lat === 18.769 && moved.held.length === 1);
-  check("a row that cannot be read leaves the page alone", mergeLive(live, facts({ bedrooms: "" })).facts === live);
-  check("the change is said in words", factsChanged(live, moved.facts).join() === "most guests 6 to 8");
+  check("a change is said in words", factsChanged(live, facts({ max_guests: "8" }).facts).join() === "most guests 6 to 8");
   check("a price change does not ask for the text to be read", textToCheck(live, facts({ monthly_short_let_thb: "17000" }).facts).length === 0);
 }
 
@@ -90,7 +94,7 @@ console.log("\nthe form and the committed facts");
   check("and refuses a landmark with no date", !whole.test("Wua Lai | drive | 7 min | 2.4 km"));
   const enquiry = PROPERTIES.filter((one) => !one.beds24).map((one) => one.slug).sort().join();
   check("every house without Beds24 has a CRM row and facts", enquiry === Object.keys(SITE_HOUSE_POOL_ROWS).sort().join() && enquiry === Object.keys(PROPERTY_FACTS).sort().join());
-  check("no CRM ID is in the public file", !/[PL]-\d{4}/.test(JSON.stringify(PROPERTY_FACTS)));
+  check("no CRM ID is in the public file", !/[PL]-\d{4}/.test(JSON.stringify(LISTED_HOUSES)));
 }
 
 console.log("\nthe rebuild");
@@ -98,7 +102,7 @@ console.log("\nthe rebuild");
   const POOL = "as-salesmarketing/01-crm/property-pool.csv";
   const live = PROPERTY_FACTS.changkhlantownhouse;
   const same = {
-    property_id: "P-0015", property_type: "townhouse", area_key: live.areaSlug, bedrooms: String(live.bedrooms), bathrooms: String(live.bathrooms),
+    property_id: "P-0015", name: "Chang Khlan Townhouse", g2_terms_agreed: "yes", property_type: "townhouse", area_key: live.areaSlug, bedrooms: String(live.bedrooms), bathrooms: String(live.bathrooms),
     bed_setup: "1 king, 2 queen, 1 sofa bed", pool: "shared", public_point: `${live.lat}, ${live.lng}`, max_guests: String(live.maxGuests),
     features: "full-kitchen, washer, tv, parking", check_in: live.checkIn, check_out: live.checkOut,
     landmarks: "Wua Lai Walking Street | drive | 7 min | 2.4 km | 26/11/2026; Chiang Mai Night Bazaar | drive | 10 min | 3.5 km | 26/11/2026; Chiang Mai International Airport | drive | 11 min | 6.1 km | 26/11/2026",
@@ -106,13 +110,18 @@ console.log("\nthe rebuild");
   const write = (one) => { files[POOL] = `${Object.keys(one).join(",")}\n${Object.values(one).map((cell) => `"${cell}"`).join(",")}\n`; };
   const run = async (auth = "Bearer s") => { const answer = await GET(new Request("http://localhost/", { headers: { authorization: auth } })); return { status: answer.status, ...(await answer.json()) }; };
   const BOOK = "as-context/00-company/price-book.md";
+  const PHOTOS = "as-salesmarketing/01-crm/property-pool-photos/P-0015";
+  const { house, page, since } = LIVE_HOUSES.find((one) => one.row === "P-0015");
+  const file = { show: true, address: house.slug, since, checked: { name: house.title, point: `${live.lat}, ${live.lng}` }, ...page };
+  const save = (one) => { files[`${PHOTOS}/page.json`] = JSON.stringify(one); };
+  save(file);
   write(same);
   check("an unreadable fee changes nothing", (await run()).status === 503 && builds === 0);
   files[BOOK] = "  renter_introduction:\n    status: agreed\n    rate_pct: 15\n    cap: one month's rent\n";
   check("without the secret it answers nothing", (await run("Bearer no")).status === 401);
   const quiet = await run();
   check("no change, no build", quiet.ok && quiet.changes.length === 0 && builds === 0, JSON.stringify(quiet));
-  check("and the status has nothing to say", Object.values(listingState(same, 15, null)).every((one) => one.length === 0));
+  check("and the status has nothing to say", Object.values(listingState(same, 15, null, file)).every((one) => one.length === 0));
   write({ ...same, max_guests: "8" });
   const first = await run();
   check("a changed fact asks for one build", first.rebuilding && builds === 1, JSON.stringify(first));
@@ -121,17 +130,25 @@ console.log("\nthe rebuild");
   write({ ...same, max_guests: "9" });
   await run();
   check("a different change does", builds === 2);
-  const PHOTOS = "as-salesmarketing/01-crm/property-pool-photos/P-0015";
   files[`${PHOTOS}/new.jpg`] = "x";
   const unlisted = await run();
   check("a photo that is only saved asks for no build", builds === 2 && !JSON.stringify(unlisted.changes).includes("photos"));
-  files[`${PHOTOS}/page.json`] = JSON.stringify({ photos: [{ file: "new.jpg", alt: "The front" }] });
+  save({ ...file, photos: [{ file: "new.jpg", alt: "The front" }] });
   const shown = await run();
   check("a photo put on the page does", builds === 3 && shown.changes.some((one) => one.includes("photos (")), JSON.stringify(shown));
   const asked = JSON.parse(kv.get("admin:listing-facts:asked"));
   kv.set("admin:listing-facts:asked", JSON.stringify({ ...asked, at: 0, times: 3 }));
   await run();
   check("after three tries it stops", builds === 3);
+  save({ ...file, words: { ...file.words, en: { ...file.words.en, tagline: "A new line" } } });
+  const reworded = await run();
+  check("new words ask for one", builds === 4 && reworded.changes.some((one) => one.includes("the page's words")), JSON.stringify(reworded.changes));
+  files[`${PHOTOS}/page.json`] = "{ broken";
+  const broken = await run();
+  check("a file that is not JSON changes nothing on the page", !broken.changes.some((one) => /words|taken down/.test(one)), JSON.stringify(broken.changes));
+  save({ ...file, show: false });
+  const down = await run();
+  check("switching the page off asks for one", down.changes.some((one) => one === "P-0015 changkhlantownhouse: the page is taken down"), JSON.stringify(down.changes));
   delete process.env.LISTING_DEPLOY_HOOK_URL;
   check("without the rebuild link it says so", (await run()).status === 503);
 }

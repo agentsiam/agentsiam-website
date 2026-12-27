@@ -159,8 +159,9 @@ export function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missin
 }
 
 /** The page once there is one: its facts follow the row by themselves, its text does not. */
-function livePage(state: ListingState): StatusLine {
+function livePage(state: ListingState, agreed: boolean): StatusLine {
   const toCheck = [
+    ...(agreed ? [] : [`${TERMS_LABEL} is not Yes`]),
     ...(state.updating.length > 0 ? [`the page is taking a change within the hour: ${state.updating.join(", ")}`] : []),
     ...state.held.map((one) => `not on the page: ${one}`),
     ...(state.text.length > 0
@@ -173,7 +174,7 @@ function livePage(state: ListingState): StatusLine {
     state: "done",
     missing: [],
     toCheck,
-    says: toCheck.length > 0 ? `live. To check: ${toCheck.join("; ")}` : "done",
+    says: state.updating[0] === "the page goes up" ? "switched on, and up within the hour" : toCheck.length > 0 ? `live. To check: ${toCheck.join("; ")}` : "done",
   };
 }
 
@@ -257,7 +258,7 @@ export function propertyStatus(
     line("owner", lead || !partnerId ? "Owner lead" : "Partner", { missing: person, done: person.length === 0 }),
     property,
     pdfLine(row, evidence, listed),
-    page ? livePage(page) : line("listing", "Page on agentsiam.com", listing),
+    page ? livePage(page, agreed) : line("listing", "Page on agentsiam.com", listing),
   ];
   const id = cell(row, "property_id");
   const ids = [id, lead ? `owner lead ${leadId}` : partnerId ? `partner ${partnerId}` : ""].filter(Boolean);

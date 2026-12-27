@@ -9,6 +9,7 @@ import {
 } from "@/i18n/config";
 import { AREAS } from "@/lib/areas";
 import { ARTICLES, articlePath, HOST_LOCALES, JOURNAL_LOCALES } from "@/lib/editorial";
+import { LISTED_HOUSES } from "@/lib/listed-houses.generated";
 import { MANAGEMENT_CITIES } from "@/lib/management-cities";
 import { REMOTE_WORK } from "@/lib/remote-work";
 
@@ -298,27 +299,13 @@ export const ROUTES: RouteMeta[] = [
   // The guest guide. Carried over from the Wix site at the same URL, so published links
   // and anything already indexed keep working without a redirect.
   { path: "/lotushouse/local-guide", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/cosmoshouse", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/cosmoshouse/local-guide", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/maerimhouse", changeFrequency: "weekly", priority: 0.8 },
-  // K. Mike's pool villas. No local guide on any of them: the guide is built outwards
-  // from Chang Khlan and reaches none of these three neighbourhoods.
-  { path: "/courtyardvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/jasminevilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/silveroakvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/midcenturyvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/atriumvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/gardenvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/changkhlanpoolvilla", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/gardenpavilion", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/thaigardenhouse", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/arisecharoenmueang", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/changkhlantownhouse", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/hangdonggardenhouse", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/condonearcentralairport", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/saraphitinyhouse", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/saraphitinyhouse2", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/bantawaigardenestate", changeFrequency: "weekly", priority: 0.8 },
+  // Every other house, as the CRM lists them. A local guide is only where one is written.
+  ...LISTED_HOUSES.flatMap(({ slug }): RouteMeta[] => [
+    { path: `/${slug}`, changeFrequency: "weekly", priority: 0.8 },
+    ...(slug === "cosmoshouse"
+      ? [{ path: `/${slug}/local-guide`, changeFrequency: "monthly", priority: 0.6 } satisfies RouteMeta]
+      : []),
+  ]),
   { path: "/destinations", changeFrequency: "monthly", priority: 0.7 },
   // One entry per neighbourhood. These are the pages organic search is meant to land on
   // -- "where to stay in Nimman" is a question people actually type -- so they are listed

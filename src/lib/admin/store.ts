@@ -1605,9 +1605,9 @@ export async function readPropertyEvidence(propertyId: string): Promise<Property
 }
 
 async function readPageFile(propertyId: string): Promise<PageList | { problem: string } | null> {
-  const path = `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`;
-  const stored = await readStored(path);
-  return stored ? readPageList(parseJson(path, stored.text)) : null;
+  const value = await readPageJson(propertyId);
+  if (typeof value === "string") return { problem: value };
+  return value === null ? null : readPageList(value);
 }
 
 export type PagePhotos = {
@@ -1644,6 +1644,7 @@ export async function changePagePhotos(propertyId: string, change: PageChange, w
   if (!PROPERTY_ID.test(propertyId)) throw new RefusedError(`Not a property ID: ${propertyId}`);
   const evidence = await readPropertyEvidence(propertyId);
   const words = { add: "put on its page", remove: "taken off its page", first: "made first on its page" }[change.action];
+  // The file holds the page's words too, so only its photos are replaced.
   return updateJson<PageList>(
     `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`,
     () => ({ photos: [] }),
@@ -1652,10 +1653,78 @@ export async function changePagePhotos(propertyId: string, change: PageChange, w
       if ("problem" in list) throw new StoreError(`${list.problem}. Fix it in the document store, then try again.`);
       const next = changePageList(list, change, evidence.photos, evidence.tags);
       if ("problem" in next) throw new RefusedError(next.problem);
-      return next;
+      return { ...current, ...next };
     },
     `Property ${propertyId}: photo ${inMessage(change.file)} ${words} by ${inMessage(who)}`,
   );
+}
+
+/**
+ * Every page.json there is, by property ID, as its own value: house-page.ts reads it. One that is
+ * not JSON is given as the reason in words, so a single slip in a file never hides the others.
+ *
+ * GitHub is asked once for the whole photo tree rather than once a house: most houses have no
+ * page.json, and the ten-minute check would otherwise spend its requests on finding that out.
+ */
+export async function readPageFiles(): Promise<Record<string, unknown>> {
+  const ids = (requireStore() === "local" ? await localPageFiles() : await githubPageFiles()).filter((id) => PROPERTY_ID.test(id));
+  const read = await Promise.all(ids.map(async (id) => [id, await readPageJson(id)] as const));
+  return Object.fromEntries(read.filter(([, value]) => value !== null));
+}
+
+/** One house's page.json, null when it has none, or the reason it cannot be read. */
+export async function readPageJson(propertyId: string): Promise<unknown> {
+  if (!PROPERTY_ID.test(propertyId)) return null;
+  const path = `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`;
+  const stored = await readStored(path);
+  if (!stored) return null;
+  try {
+    return JSON.parse(stored.text) as unknown;
+  } catch (error) {
+    return `${PAGE_FILE} is not valid JSON (${error instanceof Error ? error.message : "it does not parse"})`;
+  }
+}
+
+/** One change to everything in a house's page.json but its photos. Refused with the reason. */
+export async function changeHousePage(
+  propertyId: string,
+  change: (current: Record<string, unknown>) => Record<string, unknown> | { problem: string },
+  words: string,
+  who: string,
+): Promise<void> {
+  if (!PROPERTY_ID.test(propertyId)) throw new RefusedError(`Not a property ID: ${propertyId}`);
+  await updateJson<Record<string, unknown>>(
+    `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`,
+    () => ({ photos: [] }),
+    (current) => {
+      const next = change(current);
+      if (typeof next.problem === "string") throw new RefusedError(next.problem);
+      return next;
+    },
+    `Property ${propertyId}: ${words} by ${inMessage(who)}`,
+  );
+}
+
+async function localPageFiles(): Promise<string[]> {
+  const folders = await readdir(localPath(POOL_PHOTOS), { withFileTypes: true });
+  return folders.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+}
+
+async function githubPageFiles(): Promise<string[]> {
+  const ask = async (path: string) => {
+    const response = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+      headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new StoreError(`GitHub answered ${response.status} listing the houses' pages. ${await shortBody(response)}`);
+    return (await response.json()) as unknown;
+  };
+  const above = (await ask(`contents/${encodeURI(CRM)}?ref=${encodeURIComponent(BRANCH)}`)) as { path?: string; sha?: string }[];
+  const folder = Array.isArray(above) ? above.find((one) => one.path === POOL_PHOTOS) : undefined;
+  if (!folder?.sha) throw new StoreError(`${POOL_PHOTOS} is not in the document store.`);
+  const { tree, truncated } = (await ask(`git/trees/${folder.sha}?recursive=1`)) as { tree?: { path?: string }[]; truncated?: boolean };
+  if (!Array.isArray(tree) || truncated) throw new StoreError("GitHub did not list every house's photo folder.");
+  return tree.flatMap((one) => one.path?.match(/^([^/]+)\/page\.json$/)?.[1] ?? []);
 }
 
 /** The wording of a property's PDF, or an empty one: a property with no file still gets a PDF. */

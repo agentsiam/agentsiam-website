@@ -1,40 +1,27 @@
 /**
- * Which houses belong to which owner lead, across the two places a house can be recorded.
+ * Which houses belong to which owner lead. A house names its owner lead in its own pool row, in
+ * `owner_lead_id`, whether or not it is on agentsiam.com.
  *
- * A pool house names its owner lead in its own `owner_lead_id` column. A house listed on
- * agentsiam.com for enquiry is named here, by its site slug, because src/lib/property.ts ships
- * to the browser and a CRM ID has no business in the public JavaScript. The pairs below are
- * the ones each house's operations folder in agentsiam-consulting names
- * (`as-operations/properties/pending_<name>/`, the `owner_id` note in its property profile).
- * Add a line when a listed house gains an owner lead.
+ * The villas below are the exception: their rows name the partner who offers them, and the lead
+ * they came with is only here. Not a list to add to.
  */
 
 import { PROPERTIES, type Property } from "@/lib/property";
 import { SITE_HOUSE_POOL_ROWS } from "./site-house-rows";
 import type { PoolProperty } from "./types";
 
-export const SITE_HOUSE_OWNER_LEADS: Record<string, string> = {
-  cosmoshouse: "L-0002",
+const VILLA_OWNER_LEAD: Record<string, string> = {
   atriumvilla: "L-0004",
   courtyardvilla: "L-0004",
   gardenvilla: "L-0004",
   jasminevilla: "L-0004",
   midcenturyvilla: "L-0004",
   silveroakvilla: "L-0004",
-  changkhlanpoolvilla: "L-0007",
-  gardenpavilion: "L-0006",
-  thaigardenhouse: "L-0006",
-  arisecharoenmueang: "L-0012",
-  saraphitinyhouse: "L-0012",
-  saraphitinyhouse2: "L-0012",
-  changkhlantownhouse: "L-0008",
-  hangdonggardenhouse: "L-0015",
-  bantawaigardenestate: "L-0026",
 };
 
 export type OwnerHouses = { pool: PoolProperty[]; site: Property[] };
 
-/** Every house an owner lead is linked to: pool rows by their column, listed houses by the
+/** Every house an owner lead is linked to: pool rows by their column, listed villas by the
  * list above. A listed house that is also one of those pool rows is shown once, as the pool
  * row, whose own page links to its listing. */
 export function housesOfOwner(leadId: string, pool: PoolProperty[]): OwnerHouses {
@@ -44,7 +31,7 @@ export function housesOfOwner(leadId: string, pool: PoolProperty[]): OwnerHouses
     pool: poolRows,
     site: PROPERTIES.filter(
       (house) =>
-        SITE_HOUSE_OWNER_LEADS[house.slug] === leadId &&
+        VILLA_OWNER_LEAD[house.slug] === leadId &&
         !poolIds.has(SITE_HOUSE_POOL_ROWS[house.slug] ?? ""),
     ),
   };

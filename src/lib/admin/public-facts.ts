@@ -11,8 +11,7 @@ import type { PoolProperty } from "./types";
  * a new column is private until someone adds it to PublicFacts on purpose. A cell that cannot be
  * read is named in `problems` and never guessed.
  *
- * Pure, and used three times: scripts/build-property-facts.mjs writes the site's facts with it,
- * the listing-facts cron compares the CRM with what is live, and the property page shows both.
+ * Pure. house-page.ts joins these facts to the words of the page.
  */
 
 const BED_KINDS: [RegExp, BedKind][] = [
@@ -253,29 +252,9 @@ export function factsChanged(from: PublicFacts, to: PublicFacts): string[] {
 
 /** Facts a page's own text may repeat, so a change to one means reading the text again. Prices
  * and times are never written into it. */
-const NOT_IN_TEXT: (keyof PublicFacts)[] = ["fromPrice", "monthlyPrice", "checkIn", "checkOut", "lat", "lng"];
+export const NOT_IN_TEXT: (keyof PublicFacts)[] = ["fromPrice", "monthlyPrice", "checkIn", "checkOut", "lat", "lng"];
 
 export function textToCheck(from: PublicFacts, to: PublicFacts): string[] {
   const same = Object.fromEntries(NOT_IN_TEXT.map((key) => [key, from[key]]));
   return factsChanged(from, { ...to, ...same } as PublicFacts);
-}
-
-export type Merged = {
-  facts: PublicFacts;
-  /** Why the CRM's answer is not what the page shows, when it is not. */
-  held: string[];
-};
-
-/**
- * What a page that is already live shows: the CRM's facts, except the map point. A point moves
- * only when a person regenerates the committed file, because one typed from the owner's own pin
- * would publish where the house is. A row that cannot be read whole leaves the page as it was.
- */
-export function mergeLive(current: PublicFacts, read: ReadFacts): Merged {
-  if (!read.facts) return { facts: current, held: read.problems };
-  const moved = read.facts.lat !== current.lat || read.facts.lng !== current.lng;
-  return {
-    facts: { ...read.facts, lat: current.lat, lng: current.lng },
-    held: [...read.problems, ...(moved ? ["the map point changed, and a person checks it before it is shown"] : [])],
-  };
 }

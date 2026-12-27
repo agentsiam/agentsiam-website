@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import type { PageChange } from "@/lib/admin/page-photos";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
-import { changePagePhotos, RefusedError, StoreError } from "@/lib/admin/store";
+import { changePagePhotos, readPageJson, RefusedError, StoreError } from "@/lib/admin/store";
 
 export const runtime = "nodejs";
 
@@ -26,12 +25,13 @@ export async function POST(request: Request) {
   if (action !== "add" && action !== "remove" && action !== "first") {
     return NextResponse.json({ error: "action must be add, remove or first." }, { status: 400 });
   }
-  if (!siteHouseOfPoolRow(id)) {
-    return NextResponse.json({ error: `${id} has no page on agentsiam.com yet.` }, { status: 400 });
-  }
   const change: PageChange = action === "add" ? { action, file, alt: typeof alt === "string" ? alt : "" } : { action, file };
 
   try {
+    // Photos are chosen before the page is shown, once someone has started it.
+    if ((await readPageJson(id)) === null) {
+      return NextResponse.json({ error: `${id} has no page yet. Save its words first, under Page on agentsiam.com.` }, { status: 400 });
+    }
     await changePagePhotos(id, change, session.who);
     return NextResponse.json({ ok: true });
   } catch (error) {

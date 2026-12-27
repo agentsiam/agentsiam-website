@@ -5,7 +5,7 @@ import { pdfGaps } from "@/lib/admin/property-status";
 import { isHeic, readPoolPhoto, readPriceBook, readPropertyEvidence, readSheetWords } from "@/lib/admin/store";
 import type { PoolProperty } from "@/lib/admin/types";
 import { todayInBangkok } from "@/lib/cleaning/document";
-import { en } from "@/i18n/dictionaries/en";
+import { HOUSE_PAGES } from "@/lib/house-pages.generated";
 import type { Property } from "@/lib/property";
 import { printPdf, sheetFonts } from "./print";
 import { priceGaps, sheetOf, type SheetWords } from "./sheet";
@@ -30,11 +30,10 @@ async function toSheetPhoto(bytes: Buffer, caption: string): Promise<SheetPhoto>
  * house: a PDF never does. */
 function pageWords(house: Property | undefined): SheetWords {
   if (!house) return {};
-  const usable = (key: keyof typeof en | undefined, most: number) => {
-    const text = key ? en[key] : "";
-    return text.length <= most && !text.includes(house.title) ? text : undefined;
-  };
-  return { tagline: usable(house.taglineKey, 160), description: usable(house.descriptionKeys[0], 300) };
+  const words = HOUSE_PAGES[house.slug]?.words.en;
+  const usable = (text: string | undefined, most: number) =>
+    text && text.length <= most && !text.includes(house.title) ? text : undefined;
+  return { tagline: usable(words?.tagline, 160), description: usable(words?.description[0], 300) };
 }
 
 export type BuiltPdf = { pdf: Uint8Array } | { missing: string[] };
