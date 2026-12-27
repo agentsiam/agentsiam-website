@@ -82,11 +82,10 @@ check("at 115% of budget is allowed", all(run({ monthly_short_let_thb: "74750" }
 check("over 115% is out", /over budget/.test(why(run({ monthly_short_let_thb: "75000" }))));
 check("our share counts where the guest pays it", /over budget/.test(why(run({ monthly_short_let_thb: "70000", fee_paid_by: "renter" }))));
 check("and not where the owner pays it", all(run({ monthly_short_let_thb: "70000", fee_paid_by: "owner" })).length === 1);
-const nightly = only(run({ monthly_short_let_thb: "", nightly_from_thb: "9000" }));
-check("a nightly rate alone never rules a month out", nightly.to_ask.includes("monthly price") && /probably too expensive/.test(nightly.doubts[0]));
-const added = (rate) => only(run({ monthly_short_let_thb: "", nightly_from_thb: rate })).doubts.length;
-check("up to one and a half times the budget it is still asked", added("3250") === 0);
-check("above that it is a problem, not an ask", added("3300") === 1 && run({ monthly_short_let_thb: "", nightly_from_thb: "3900" }).ask_now.length === 0);
+const added = (rate, over = {}) => run({ monthly_short_let_thb: "", nightly_from_thb: rate, ...over });
+check("a nightly rate that adds up within the limit is asked for its monthly price", added("2400").ask_now[0]?.to_ask.includes("monthly price"));
+check("one that adds up over it is out", /over budget: no monthly price on record/.test(why(added("2600"))));
+check("until a monthly price that fits is recorded", added("2600", { monthly_short_let_thb: "60000" }).ask_now.length === 1);
 const quote = [{ ...types.emptyCandidate(), property_id: "P-0001", total_price_thb: 90000 }];
 check("the owner's total for this stay beats the row", /over budget/.test(why(run({}, { shortlist: quote }))));
 check("a budget in another currency is not converted", need({ budget_currency: "USD" }).notes.some((note) => /USD/.test(note)));

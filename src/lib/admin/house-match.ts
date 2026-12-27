@@ -47,8 +47,6 @@ const NEIGHBOUR_KM = 5;
 const DAYS_PER_MONTH = 30;
 /** From this many nights a monthly rate applies, the same line long-stay-rate-policy.md draws. */
 const MONTHLY_FROM_NIGHTS = 28;
-/** A nightly rate added up to more than this share of a month's budget is probably out of reach. */
-const NIGHTLY_DOUBT = 1.5;
 
 function firstNumber(value: string): number | null {
   const match = value.match(/\d+/);
@@ -251,7 +249,7 @@ export function needOf(requirement: Requirement, budget: BudgetAsked, inquiry: I
  * ------------------------------------------------------------------------------------- */
 
 /** What one part of the match gives: its points, why the house is out, and what is not known. */
-type Part = { points: number; out?: string; ask?: string[]; doubt?: string };
+type Part = { points: number; out?: string; ask?: string[] };
 
 const share = (points: number, of: number) => points * of;
 
@@ -318,14 +316,10 @@ function pricePart(price: ReturnType<typeof guestPrice>, budget: Budget): Part {
   const part = price.total / budget.total;
   const words = `${baht(price.total)} for the stay against ${baht(budget.total)}`;
   if (part <= 1) return { points: POINTS.price, ask };
-  if (price.nightlyForMonth) {
-    // A monthly rent is usually well under the nights added up, so this alone rules nothing out.
-    return part > NIGHTLY_DOUBT
-      ? { points: 5, ask, doubt: `probably too expensive: the nightly rate adds up to ${words}` }
-      : { points: 12, ask };
-  }
   if (part <= PRICE_LIMIT) return { points: 12, ask };
-  return { points: 0, out: `over budget: ${words}` };
+  // The only price on record counts, also when a month might cost less than its nights.
+  const from = price.nightlyForMonth ? "no monthly price on record, and the nightly rate adds up to " : "";
+  return { points: 0, out: `over budget: ${from}${words}` };
 }
 
 function mustHavesPart(house: PoolProperty, need: Need): Part & { missing: string[] } {
@@ -488,10 +482,7 @@ export function matchHouses(input: {
       guest_price_for_stay: price.total === null ? null : Math.round(price.total),
       price_from_nightly_rate: price.nightlyForMonth,
       to_ask: parts.flatMap((part) => part.ask ?? []),
-      doubts: [
-        ...parts.map((part) => part.doubt ?? ""),
-        house.owner_lead_id || house.partner_id ? "" : "no owner or agent on record to ask",
-      ].filter(Boolean),
+      doubts: house.owner_lead_id || house.partner_id ? [] : ["no owner or agent on record to ask"],
       status_note: house.status,
       on_shortlist: onShortlist,
       asked_on: candidate && isUnanswered(candidate) ? candidate.asked_on : "",
