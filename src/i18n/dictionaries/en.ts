@@ -1629,8 +1629,8 @@ export const en = {
   subConsent: "The address is used to send these issues and nothing else. Unsubscribe by replying to any of them. {privacy}",
   // The link text inside subConsent. Lower case on purpose: it sits mid-sentence in English.
   subConsentPrivacy: "Read the privacy policy",
-  subSentTitle: "That address is on the list",
-  subSentBody: "The next issue will go to it. Nothing else will arrive from us.",
+  subSentTitle: "We have your email address",
+  subSentBody: "We add it to our list by hand and use it only to send you new issues.",
   subErrorEmail: "Please enter an email address we can reach.",
   // Carries {email}, the contact mailbox, for a reader whose signup did not land.
   subErrorGeneric: "That did not send. Please email us at {email}.",
