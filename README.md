@@ -1357,7 +1357,7 @@ screen rather than the team's; it says so on itself and nothing links to it.
 | `/cleaning/enrol/<token>` | the link, plus her PIN | The one URL that answers without a cookie. A GET greets her and asks for her code; the POST behind the button enrols that browser. One link enrols as many browsers as she opens it in |
 | `/cleaning/check` | the device cookie, deliberately not the PIN | The service worker diagnostic: what this browser thinks of its own worker, and no schedule, address or door code. Paul's screen, in English, and linked from nowhere |
 | `/cleaning/no-access` | nothing | The one thing a phone with no working access is ever told: ask Paul for a new link in LINE. Where a wrong code is the trouble she is sent back to the link instead, which says so in her own language |
-| `/admin/cleaning` | the admin session | Paul's board: the next fourteen days, one card per job with the cleaner and the laundry run on it and how each answered, a folded control on each to give it to someone else or move its day and hour; above it every clean somebody turned down, and below it what is still unanswered later and every clean he has moved, with a way to give it back. `?view=calendar` and `?view=list` are everybody's cleans a month at a time, coloured by whether each job is accepted, not answered or declined, and filtered by answer, person and house; `src/lib/cleaning/month.ts` reads it |
+| `/admin/cleaning` | the admin session | Paul's board: the next fourteen days, one card per job with the cleaner and the laundry run on it and how each answered, a button to record a yes given out loud, a folded control on each to give it to someone else or move its day and hour; above it every clean somebody turned down, and below it what is still unanswered later and every clean he has moved, with a way to give it back. `?view=calendar` and `?view=list` are everybody's cleans a month at a time, coloured by whether each job is accepted, not answered or declined, and filtered by answer, person and house; `src/lib/cleaning/month.ts` reads it |
 | `/admin/cleaning/transfers` | the admin session | Airport pickups and drop-offs ahead, read live off the lines of each booking's invoice, with the flight, the car and the driver typed in beside each and what is still missing. A transfer line in any other wording than the skill's is listed as unreadable. Nothing here reaches the team's phones or the booking. `cleaning:transfer:<invoice line id>` holds what was typed and deletes itself 30 days after checkout |
 | `/admin/bookings` and `/admin/bookings/<booking id>` | the admin session | Stays ahead and 60 days back; one stay on one page, with its invoice extras, its cleans and answers, its transfers, what the team wrote and its issues. Read live, stored nowhere |
 | `/admin/issues` | the admin session | The issue log, open ones first. `guests:issue:<id>` has no expiry and nothing deletes one; its photographs are under `issues/` in the private store, outside the monthly sweep, and answer only to the admin session |
@@ -1447,6 +1447,16 @@ had read it, and a cleaner who has not read a move is a house nobody turns up to
 `cleaning:accept:<person>` holds the cleans she has agreed to and the cleans she has turned down,
 each with the line it read when she answered, and `/admin/cleaning/<person>` says accepted and
 when, declined and when, or not answered yet, against every clean still ahead of her.
+
+**Paul can record a yes she gave him out loud.** Paul, 27/12/2026: the admin has to be able to pass
+over the confirmation when they are already in touch with the cleaner and have confirmed it verbally.
+A clean not answered carries a "said yes" button on the board, the job page and her own page. It
+writes the same yes into the same record, with the admin's name as a fourth part, so she is not
+asked again, LINE does not chase her, and a later change or cancellation reaches her as if she had
+tapped it. The admin reads "confirmed by" and the name, so it is never taken for her own answer. It
+never overrides one: a clean she turned down has to be asked again first, and a clean that moved
+since the page was opened is refused. "Ask her again" undoes it. `confirmFor` in
+`src/lib/cleaning/accept.ts` holds the rules.
 
 **The new work is a screen of its own, and it is the one screen she cannot walk past.** Paul,
 18/11/2026: the accept screen has to be a different screen from the calendar and the list, so

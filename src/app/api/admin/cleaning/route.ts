@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
-import { agreedShape, clearAnswer } from "@/lib/cleaning/accept";
+import { agreedShape, clearAnswer, confirmFor } from "@/lib/cleaning/accept";
 import { clearMove, moveKey, moveVisit, readAssignments, scheduleFor } from "@/lib/cleaning/assign";
 import { syncCancelled } from "@/lib/cleaning/cancelled";
 import { addComment, cleanBody, VISIT_SLUG } from "@/lib/cleaning/comments";
@@ -31,10 +31,11 @@ import { CleaningStoreError, storeProblem } from "@/lib/cleaning/store";
 export const runtime = "nodejs";
 
 /**
- * The nine things Paul does to the cleaning app: issue a link, revoke a phone, name a
+ * The ten things Paul does to the cleaning app: issue a link, revoke a phone, name a
  * phone, set a PIN, answer somebody about a clean, give a clean somebody turned down to
  * another cleaner, give it back, which includes giving it back to the person who turned it
- * down, move a clean to another date or hour, and say which LINE account is hers.
+ * down, move a clean to another date or hour, record a yes somebody gave him out loud, and
+ * say which LINE account is hers.
  *
  * Behind the admin session, because Paul is already signed in to one and a second sign-in
  * for the same person is a second thing to lose. **No door code passes through here.** The
@@ -48,7 +49,8 @@ export const runtime = "nodejs";
  * in front of a route that mints an enrolment link.
  */
 export async function POST(request: Request) {
-  if (!(await currentSession())) {
+  const session = await currentSession();
+  if (!session) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   }
   const problem = storeProblem();
@@ -268,6 +270,37 @@ export async function POST(request: Request) {
         },
         today,
       );
+      return NextResponse.json({ ok: true });
+    }
+
+    // **Recording a yes she gave out loud.** Paul, 27/12/2026. `confirmFor` holds the rules; the
+    // date and hour the admin was looking at come with it, so a clean that moved meanwhile is
+    // refused rather than confirmed at an hour nobody spoke about.
+    if (body.action === "confirm") {
+      const slug = typeof body.slug === "string" ? body.slug : "";
+      const date = typeof body.date === "string" ? body.date : "";
+      const time = typeof body.time === "string" ? body.time : "";
+      if (!VISIT_SLUG.test(slug)) {
+        return NextResponse.json({ error: "That is not a job." }, { status: 400 });
+      }
+      if (date < todayInBangkok()) {
+        return NextResponse.json({ error: "That clean has already passed." }, { status: 409 });
+      }
+      const result = await confirmFor(person, visitsOf(person), slug, session.who, { date, time });
+      if (result === "none") {
+        return NextResponse.json({ error: "That person has no such job." }, { status: 404 });
+      }
+      if (result !== "ok") {
+        return NextResponse.json(
+          {
+            error:
+              result === "changed"
+                ? "This clean has moved since you opened the page. Reload it and check the time."
+                : "This clean was turned down in the app a moment ago. Reload the page.",
+          },
+          { status: 409 },
+        );
+      }
       return NextResponse.json({ ok: true });
     }
 

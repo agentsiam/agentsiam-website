@@ -93,7 +93,7 @@ try {
 }
 
 const require = createRequire(join(out, "test.cjs"));
-const { acceptState, answerVisit, clearAnswer, hidingDeclined, sameClean } = require(
+const { acceptState, acceptedBy, answerVisit, clearAnswer, confirmFor, hidingDeclined, sameClean } = require(
   join(out, "accept.js"),
 );
 
@@ -230,6 +230,39 @@ check(
   false,
 );
 check("and the one still on it is kept", state.takenAt.has(LATER), true);
+
+console.log("\na yes she gave out loud, recorded by the admin");
+const at = (one) => ({ date: one.date, time: one.time });
+check("it is recorded", await confirmFor("ting", all, MORNING, "Paul", at(morning)), "ok");
+state = await acceptState("ting", all);
+check("she is no longer asked", state.waiting.has(MORNING), false);
+check("it counts as accepted", state.takenAt.has(MORNING), true);
+check("and says who recorded it", state.confirmedBy.get(MORNING), "Paul");
+check("nothing else was answered for her", state.waiting.size, 2);
+await answerVisit("ting", all, AFTERNOON, "yes");
+state = await acceptState("ting", all);
+check("it survives her next answer", state.confirmedBy.get(MORNING), "Paul");
+check("her own yes carries no name", state.confirmedBy.has(AFTERNOON), false);
+check("confirming over her own yes is fine", await confirmFor("ting", all, AFTERNOON, "Paul", at(afternoon)), "ok");
+state = await acceptState("ting", all);
+check("and leaves it hers", state.confirmedBy.has(AFTERNOON), false);
+await answerVisit("ting", all, LATER, "no");
+check("a clean she turned down is refused", await confirmFor("ting", all, LATER, "Paul", at(later)), "declined");
+state = await acceptState("ting", all);
+check("and stays turned down", state.declinedAt.has(LATER), true);
+await clearAnswer("ting", all, LATER);
+check("asked again first, it can be", await confirmFor("ting", all, LATER, "Paul", at(later)), "ok");
+check("a clean that is not hers is refused", await confirmFor("ting", [later], MORNING, "Paul", at(morning)), "none");
+const atOne = { ...morning, slug: MORNING, time: "13.00", movedTo: "2026-11-19 13.00" };
+const hourMoved = [atOne, afternoon, later];
+state = await acceptState("ting", hourMoved);
+check("a new hour asks her again", state.waiting.has(MORNING), true);
+check("a page showing the old hour is refused", await confirmFor("ting", hourMoved, MORNING, "Paul", at(morning)), "changed");
+check("one showing the new hour is not", await confirmFor("ting", hourMoved, MORNING, "Paul", at(atOne)), "ok");
+check("cancelling still sees the yes", (await acceptedBy("ting")).some((one) => one.slug === MORNING && one.time === "13.00"), true);
+await clearAnswer("ting", hourMoved, MORNING);
+state = await acceptState("ting", hourMoved);
+check("asking her again undoes it", state.waiting.has(MORNING), true);
 
 rmSync(out, { recursive: true, force: true });
 

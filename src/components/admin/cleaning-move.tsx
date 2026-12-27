@@ -321,3 +321,53 @@ export function CleaningWhen({
     </div>
   );
 }
+
+/**
+ * Record that somebody said yes out loud, on a clean still waiting for an answer in the app.
+ *
+ * Paul, 27/12/2026: the admin needs to pass over the confirmation when they have already spoken
+ * to the cleaner. It stands beside "not answered" rather than inside the fold, because that is
+ * the word it answers. One tap and no second question: "Ask her again" under Change undoes it.
+ */
+export function CleaningConfirm({
+  slug,
+  person,
+  date,
+  time,
+}: {
+  slug: string;
+  person: string;
+  /** Where the clean stood when this page was drawn, so one that has moved since is refused. */
+  date: string;
+  time: string;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const name = person.charAt(0).toUpperCase() + person.slice(1);
+
+  async function confirm() {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    const error = await send({ action: "confirm", person, slug, date, time });
+    setMessage(error);
+    setBusy(false);
+    if (!error) router.refresh();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={confirm}
+        disabled={busy}
+        title={`Use this when ${name} has already told you yes. The app stops asking.`}
+        className="rounded-full border border-ink px-3 py-1 text-xs font-semibold text-text disabled:opacity-40"
+      >
+        {name} said yes
+      </button>
+      {message ? <span className="text-xs text-deep-red">{message}</span> : null}
+    </>
+  );
+}

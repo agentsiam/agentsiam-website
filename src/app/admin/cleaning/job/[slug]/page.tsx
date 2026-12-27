@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobComment } from "@/components/admin/job-comment";
-import { CleaningMove, CleaningWhen, type Candidate } from "@/components/admin/cleaning-move";
+import { CleaningConfirm, CleaningMove, CleaningWhen, type Candidate } from "@/components/admin/cleaning-move";
 import { PhotoTiles } from "@/components/cleaning/photo-tiles";
 import { requireSession } from "@/lib/admin/guard";
 import { acceptState } from "@/lib/cleaning/accept";
@@ -58,6 +58,8 @@ type Seat = {
   schedule: TeamDocument | null;
   status: "accepted" | "waiting" | "declined" | null;
   at: string | null;
+  /** Who in the admin recorded the yes, where she did not tap it herself. */
+  confirmedBy: string | null;
   /** The house as her ledger recorded it. A clean that has left her document has only its
    * property id, rebuilt from the slug, and `propertyOf` has nothing to resolve that against
    * once the house is off her schedule: the name would simply be missing on the one kind of
@@ -147,6 +149,7 @@ export default async function AdminCleaningJobPage({
 
     let status: Seat["status"] = null;
     let at: string | null = null;
+    let confirmedBy: string | null = null;
     // Only for a clean still ahead of her. An unanswered prompt on a past date is a fact
     // about last week, and this screen is about paying for work that is already done.
     if (schedule && live && visit.date >= today) {
@@ -155,8 +158,10 @@ export default async function AdminCleaningJobPage({
           waiting: new Set<string>(),
           takenAt: new Map<string, string>(),
           declinedAt: new Map<string, string>(),
+          confirmedBy: new Map<string, string>(),
         }),
       );
+      confirmedBy = state.confirmedBy.get(slug) ?? null;
       status = state.declinedAt.has(slug)
         ? "declined"
         : state.waiting.has(slug)
@@ -177,6 +182,7 @@ export default async function AdminCleaningJobPage({
       schedule: live ? schedule : null,
       status,
       at,
+      confirmedBy,
       ledgerHouse: past?.house || null,
       comments: await listComments(slug, person).catch(
         nothing(`${person}'s messages`, [] as Comment[]),
@@ -290,6 +296,17 @@ export default async function AdminCleaningJobPage({
                   >
                     {STATUS_WORD[seat.status]}
                   </span>
+                ) : null}
+                {seat.confirmedBy ? (
+                  <span className="text-xs text-muted">confirmed by {seat.confirmedBy}</span>
+                ) : null}
+                {seat.status === "waiting" ? (
+                  <CleaningConfirm
+                    slug={slug}
+                    person={seat.person}
+                    date={seat.visit.date}
+                    time={seat.visit.time}
+                  />
                 ) : null}
                 {seat.visit.givenBy ? (
                   <span className="text-xs text-muted">

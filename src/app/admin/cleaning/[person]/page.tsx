@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobComment } from "@/components/admin/job-comment";
-import { CleaningMove, CleaningWhen, type Candidate } from "@/components/admin/cleaning-move";
+import { CleaningConfirm, CleaningMove, CleaningWhen, type Candidate } from "@/components/admin/cleaning-move";
 import { englishLine } from "@/lib/cleaning/english";
 import { syncCancelled, type Cancelled } from "@/lib/cleaning/cancelled";
 import { acceptState } from "@/lib/cleaning/accept";
@@ -131,18 +131,20 @@ export default async function AdminCleaningPersonPage({
       .sort((a, b) => Number(b.self) - Number(a.self));
   // Her side of the agreement, which is the half of this screen that was missing: it has
   // always said what was scheduled and never whether she had answered.
-  const { waiting, takenAt, declinedAt } = document
+  const { waiting, takenAt, declinedAt, confirmedBy } = document
     ? await acceptState(person, document.visits).catch(
         nothing("her answers", {
           waiting: new Set<string>(),
           takenAt: new Map<string, string>(),
           declinedAt: new Map<string, string>(),
+          confirmedBy: new Map<string, string>(),
         }),
       )
     : {
         waiting: new Set<string>(),
         takenAt: new Map<string, string>(),
         declinedAt: new Map<string, string>(),
+        confirmedBy: new Map<string, string>(),
       };
   const threads = await Promise.all(
     visits.map(async (visit) => ({
@@ -257,7 +259,12 @@ export default async function AdminCleaningPersonPage({
                     ? `Declined ${(declinedAt.get(slug) ?? "").slice(0, 16).replace("T", " ")}`
                     : waiting.has(slug)
                       ? "Not answered yet"
-                      : `Accepted ${(takenAt.get(slug) ?? "").slice(0, 16).replace("T", " ")}`}
+                      : `Accepted ${(takenAt.get(slug) ?? "").slice(0, 16).replace("T", " ")}${confirmedBy.has(slug) ? `, confirmed by ${confirmedBy.get(slug)}` : ""}`}
+                </p>
+              ) : null}
+              {visit.date >= today && waiting.has(slug) ? (
+                <p className="mt-2 flex flex-wrap items-center gap-2">
+                  <CleaningConfirm slug={slug} person={person} date={visit.date} time={visit.time} />
                 </p>
               ) : null}
 

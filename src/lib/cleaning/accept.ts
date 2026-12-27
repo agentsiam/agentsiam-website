@@ -53,9 +53,10 @@ import { acceptKey, getJson, set, withLock } from "./store";
  * accept a clean she took on months before. */
 const ACCEPT_TTL = 60 * 60 * 24 * 400;
 
-/** One entry per clean: its slug, the shape of the clean she answered about, and when she
- * answered. */
-type AcceptEntry = [string, string, string];
+/** One entry per clean: its slug, the shape of the clean she answered about, when she
+ * answered, and, only where the admin recorded a yes she gave out loud, who recorded it. An
+ * entry of three parts is her own answer, which is every entry written before 27/12/2026. */
+type AcceptEntry = [string, string, string] | [string, string, string, string];
 
 /**
  * The clean as she agreed to it, in the one string that decides whether she is asked again.
@@ -114,13 +115,15 @@ export type AcceptState = {
   /** When she declined each clean she declined, ISO. Her screen prints a pill from this and
    * Paul's prints the time, because a decline nobody reads is a house nobody turns up to. */
   declinedAt: Map<string, string>;
+  /** Who in the admin recorded the yes, for the accepted cleans she did not answer herself. */
+  confirmedBy: Map<string, string>;
 };
 
 function entries(value: unknown): AcceptEntry[] {
   if (!Array.isArray(value)) return [];
   return value.filter(
     (one): one is AcceptEntry =>
-      Array.isArray(one) && one.length === 3 && one.every((part) => typeof part === "string"),
+      Array.isArray(one) && (one.length === 3 || one.length === 4) && one.every((part) => typeof part === "string"),
   );
 }
 
@@ -208,12 +211,13 @@ export async function acceptState(person: string, visits: Visit[]): Promise<Acce
   // Accepted last, so a record that somehow held one slug in both lists reads as accepted
   // rather than as whichever list was walked second. A write cannot produce that, because it
   // drops the slug from both lists before it adds one.
-  const answered = new Map<string, { shape: string; at: string; yes: boolean }>();
+  const answered = new Map<string, { shape: string; at: string; yes: boolean; by?: string }>();
   for (const [slug, shape, at] of record.declined) answered.set(slug, { shape, at, yes: false });
-  for (const [slug, shape, at] of record.taken) answered.set(slug, { shape, at, yes: true });
+  for (const [slug, shape, at, by] of record.taken) answered.set(slug, { shape, at, yes: true, by });
   const waiting = new Set<string>();
   const takenAt = new Map<string, string>();
   const declinedAt = new Map<string, string>();
+  const confirmedBy = new Map<string, string>();
   for (const visit of visits) {
     const slug = visitSlug(visit);
     const already = answered.get(slug);
@@ -221,10 +225,13 @@ export async function acceptState(person: string, visits: Visit[]): Promise<Acce
     // is a clean she has not answered: asking again is the point of comparing. A clean that
     // moved in time has a different slug and arrives here as a new clean.
     if (!already || !sameClean(already.shape, visit)) waiting.add(slug);
-    else if (already.yes) takenAt.set(slug, already.at);
+    else if (already.yes) {
+      takenAt.set(slug, already.at);
+      if (already.by) confirmedBy.set(slug, already.by);
+    }
     else declinedAt.set(slug, already.at);
   }
-  return { waiting, takenAt, declinedAt };
+  return { waiting, takenAt, declinedAt, confirmedBy };
 }
 
 /**
@@ -316,5 +323,55 @@ export async function answerVisit(
       ACCEPT_TTL,
     );
     return true;
+  });
+}
+
+/** What came of recording a yes for her: done, no such clean of hers, a clean that no longer
+ * stands where the admin saw it, or one she has turned down herself. */
+export type Confirmed = "ok" | "none" | "changed" | "declined";
+
+/**
+ * Record a yes she gave out loud, on a clean she has not answered in the app.
+ *
+ * Paul, 27/12/2026: the admin needs to be able to pass over the confirmation when they are
+ * already in touch with the cleaner and have confirmed it verbally. It is the same yes in the
+ * same record, so she is not asked again, LINE does not chase her, and a clean that then
+ * changes or is cancelled reaches her exactly as if she had tapped it. What differs is the
+ * fourth part of the entry, the admin's name, so a yes she never tapped is never shown as hers.
+ *
+ * **It answers for her silence and never over her answer.** A yes of her own is left as hers. A
+ * clean she turned down is refused: Paul asks her again first, which puts it back to waiting.
+ *
+ * **Only the clean the admin was looking at.** A clean moved to another hour keeps its slug, so
+ * a page left open would otherwise confirm an hour nobody spoke about.
+ */
+export async function confirmFor(
+  person: string,
+  visits: VisitsNow,
+  slug: string,
+  by: string,
+  seen: { date: string; time: string },
+): Promise<Confirmed> {
+  return withLock(lockOf(person), async () => {
+    const list = await now(visits);
+    const visit = list.find((one) => visitSlug(one) === slug);
+    if (!visit) return "none";
+    if (visit.date !== seen.date || visit.time !== seen.time) return "changed";
+
+    const record = await read(person);
+    const stands = ([one, shape]: AcceptEntry) => one === slug && sameClean(shape, visit);
+    if (record.taken.some(stands)) return "ok";
+    if (record.declined.some(stands)) return "declined";
+
+    const live = new Set(list.map((one) => visitSlug(one)));
+    const taken = record.taken.filter((one) => keepYes(one, live) && one[0] !== slug);
+    const declined = record.declined.filter(([one]) => live.has(one) && one !== slug);
+    taken.push([slug, agreedShape(visit), new Date().toISOString(), by]);
+    await set(
+      acceptKey(person),
+      JSON.stringify({ taken, declined } satisfies AcceptRecord),
+      ACCEPT_TTL,
+    );
+    return "ok";
   });
 }

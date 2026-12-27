@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  CleaningConfirm,
   CleaningMove,
   CleaningUndoMove,
   CleaningWhen,
@@ -86,6 +87,8 @@ type Seat = {
   role: string;
   status: Status;
   at: string | null;
+  /** Who in the admin recorded the yes, where she did not tap it herself. */
+  confirmedBy: string | null;
   /** Who the skill published this clean to, when Paul has given it to this person instead. */
   givenBy: string | null;
   movedWhen: boolean;
@@ -271,6 +274,7 @@ export default async function AdminCleaningBoardPage({
         waiting: new Set<string>(),
         takenAt: new Map<string, string>(),
         declinedAt: new Map<string, string>(),
+        confirmedBy: new Map<string, string>(),
       }),
     );
     for (const visit of schedule.visits) {
@@ -299,6 +303,7 @@ export default async function AdminCleaningBoardPage({
             : status === "accepted"
               ? (state.takenAt.get(slug) ?? null)
               : null,
+        confirmedBy: state.confirmedBy.get(slug) ?? null,
         givenBy: visit.givenBy ?? null,
         movedWhen: Boolean(visit.movedTo),
         visit,
@@ -628,6 +633,17 @@ function JobCard({
                 >
                   {STATUS_WORD[seat.status]}
                 </span>
+                {seat.confirmedBy ? (
+                  <span className="text-xs text-muted">confirmed by {seat.confirmedBy}</span>
+                ) : null}
+                {seat.status === "waiting" ? (
+                  <CleaningConfirm
+                    slug={card.slug}
+                    person={seat.person}
+                    date={seat.visit.date}
+                    time={seat.visit.time}
+                  />
+                ) : null}
                 {seat.givenBy ? (
                   <span className="text-xs text-muted">given by you, was {shown(seat.givenBy)}</span>
                 ) : null}
