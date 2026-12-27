@@ -33,9 +33,9 @@ import { Hl } from "@/components/hl";
  * Every word comes from the dictionary and every fact from the Property, which mirrors the
  * unit's property profile in the consulting repo. Nothing is composed here.
  *
- * The page has two states, decided by whether src/photos/<slug>/ has anything in it. With
- * photos it leads with the gallery; without, the title block stands alone. Dropping the
- * files in and rerunning `npm run photos` switches it over with no change here.
+ * The page has two states, decided by whether the house has any photos on its page list. With
+ * photos it leads with the gallery; without, the title block stands alone. Adding
+ * photos (README.md, "Photography") switches it over with no change here.
  */
 export function EnquiryPropertyPage({
   locale,

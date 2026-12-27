@@ -355,6 +355,20 @@ first, not re-adding the media query.
 
 ## Photography
 
+**A pool house's photos are not in this repository (Paul, 27/12/2026: one folder per house).** They
+are in the document store, `01-crm/property-pool-photos/<P-id>/`, and `page.json` in that folder says
+which ones the page shows, in what order and with what description; the CRM README owns that rule.
+`scripts/fetch-house-photos.mjs` brings the listed ones into `src/house-photos/` (gitignored) before
+every `dev` and `build`, taking the place, the camera and every other note out of each file, because
+an imported file is served as it is and a drone photo holds the house's exact position. It keeps
+what it fetched in `.next/cache`. The admin and `/api/cron/listing-facts` compare
+`src/lib/admin/house-photos.generated.ts`, what is live, with the CRM, and a difference asks for a
+build as a changed fact does. If the CRM cannot be read a production build fails and the live site
+stays as it is; elsewhere the houses are built without photos, with a warning. `src/lib/admin/page-photos.ts`
+holds the rules and `npm run test:page-photos` checks them. A new house gets its `page.json` with its
+row in `src/lib/admin/site-house-rows.ts`.
+
+What follows is Lotus House, which has no pool row, and the sets that are not a house.
 Drop files in `src/photos/<property-slug>/` and the gallery, lightbox and homepage card
 appear on their own. Until then those slots render brand-colour panels with content on top,
 which is the design's own treatment for a fill — not a stand-in for a missing photo.
@@ -1064,7 +1078,7 @@ prints with the Google Chrome installed on the Mac. `npm run test:property-pdf` 
 **Listing facts come from the CRM (Paul, 24/12/2026: automatic).** For a house AgentSiam does not
 manage, type, area, guests, bedrooms, beds, bathrooms, size, features, landmarks, times, minimum stay
 and price are read from its property pool row, never written in `src/lib/property.ts`, which keeps
-its wording, photos and rating. `src/lib/admin/public-facts.ts` reads a row and is the only way out:
+its wording and rating. `src/lib/admin/public-facts.ts` reads a row and is the only way out:
 nothing it does not name can reach a page. `scripts/build-property-facts.mjs` writes
 `src/lib/property-facts.generated.ts`, live from the CRM in a production build and from the committed
 copy everywhere else. `/api/cron/listing-facts` compares the CRM with the live pages every ten

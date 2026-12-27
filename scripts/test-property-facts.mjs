@@ -22,6 +22,8 @@ globalThis.fetch = async (input, init = {}) => {
   }
   const path = decodeURIComponent(new URL(url).pathname.replace("/repos/test/store/contents/", ""));
   if (new URL(url).pathname === "/repos/test/store") return Response.json({});
+  const inside = Object.keys(files).filter((key) => key.startsWith(`${path}/`));
+  if (inside.length > 0) return Response.json(inside.map((key) => ({ name: key.slice(path.length + 1), type: "file", sha: "x" })));
   if (!url.startsWith("https://api.github.com") || files[path] === undefined) return new Response("{}", { status: 404 });
   return Response.json({ content: Buffer.from(files[path]).toString("base64"), encoding: "base64", sha: "x" });
 };
@@ -110,7 +112,7 @@ console.log("\nthe rebuild");
   check("without the secret it answers nothing", (await run("Bearer no")).status === 401);
   const quiet = await run();
   check("no change, no build", quiet.ok && quiet.changes.length === 0 && builds === 0, JSON.stringify(quiet));
-  check("and the status has nothing to say", Object.values(listingState(same, 15)).every((one) => one.length === 0));
+  check("and the status has nothing to say", Object.values(listingState(same, 15, null)).every((one) => one.length === 0));
   write({ ...same, max_guests: "8" });
   const first = await run();
   check("a changed fact asks for one build", first.rebuilding && builds === 1, JSON.stringify(first));
@@ -119,10 +121,17 @@ console.log("\nthe rebuild");
   write({ ...same, max_guests: "9" });
   await run();
   check("a different change does", builds === 2);
+  const PHOTOS = "as-salesmarketing/01-crm/property-pool-photos/P-0015";
+  files[`${PHOTOS}/new.jpg`] = "x";
+  const unlisted = await run();
+  check("a photo that is only saved asks for no build", builds === 2 && !JSON.stringify(unlisted.changes).includes("photos"));
+  files[`${PHOTOS}/page.json`] = JSON.stringify({ photos: [{ file: "new.jpg", alt: "The front" }] });
+  const shown = await run();
+  check("a photo put on the page does", builds === 3 && shown.changes.some((one) => one.includes("photos (")), JSON.stringify(shown));
   const asked = JSON.parse(kv.get("admin:listing-facts:asked"));
   kv.set("admin:listing-facts:asked", JSON.stringify({ ...asked, at: 0, times: 3 }));
   await run();
-  check("after three tries it stops", builds === 2);
+  check("after three tries it stops", builds === 3);
   delete process.env.LISTING_DEPLOY_HOOK_URL;
   check("without the rebuild link it says so", (await run()).status === 503);
 }

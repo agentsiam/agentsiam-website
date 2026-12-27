@@ -8,10 +8,11 @@ import { SPACE_LABELS } from "./sheet-parts";
  * them (Paul, 24/12/2026). Only a repeat and a photo tagged never to be used are left out. Pure:
  * `load` does the reading.
  *
- * In order: the ones chosen in its wording file, the tagged ones in its CRM folder, the ones on
- * its agentsiam.com page, and last its untagged CRM photos. Missing rooms never hold the PDF.
+ * All of them are in the house's one CRM folder. In order: the ones chosen in its wording file, the
+ * tagged ones, and the ones on its agentsiam.com page that have no tag. Photos nobody has tagged or
+ * put on the page are used only when those are too few. Missing rooms never hold the PDF.
  */
-export type PhotoSource = { from: "crm" | "site"; name: string; caption: string };
+export type PhotoSource = { name: string; caption: string };
 export type LoadPhoto = (source: PhotoSource) => Promise<SheetPhoto | null>;
 
 /** The most telling space first, as select_photos.py in the property-presentation skill ranks them. */
@@ -86,35 +87,31 @@ const shotOf = (tags: Record<string, PhotoTag> | null, name: string) => {
 
 export async function choosePhotos(
   words: SheetWords,
-  crm: { photos: string[]; tags: Record<string, PhotoTag> | null },
-  site: { name: string; caption: string }[],
+  crm: { photos: string[]; page: string[]; tags: Record<string, PhotoTag> | null },
   load: LoadPhoto,
 ): Promise<SheetPhotos | null> {
-  const ofCrm = (name: string): PhotoSource => ({ from: "crm", name, caption: captionOf(tagOf(crm.tags, name)) });
+  const ofCrm = (name: string): PhotoSource => ({ name, caption: captionOf(tagOf(crm.tags, name)) });
   const all = async (sources: PhotoSource[]) => (await Promise.all(sources.map(load))).filter((one) => one !== null);
 
   const listed = (paths: string[] | undefined) => (paths ?? []).map((one) => one.split("/").pop() ?? "");
   const [hero, gallery, full] = [listed(words.hero), listed(words.gallery), listed(words.gallery_full)];
   const chosen = [...hero, ...gallery, ...full];
+  const looked = tagged(crm.photos, crm.tags);
+  const seen = new Set(looked.map((name) => shotOf(crm.tags, name)));
+  looked.push(...crm.page.filter((name) => !crm.tags?.[name] && !seen.has(shotOf(crm.tags, name))));
   const shown = new Set(chosen.map((name) => shotOf(crm.tags, name)));
   // The chosen photos lead, and every other usable one follows them. A choice that names a photo no
   // longer in the folder is out of date, so the photos are put in order again.
   if (hero.length === 3 && chosen.every((name) => crm.photos.includes(name))) {
-    const others = tagged(crm.photos, crm.tags).filter((name) => !shown.has(shotOf(crm.tags, name)));
+    const others = looked.filter((name) => !shown.has(shotOf(crm.tags, name)));
     const [first, rest] = await Promise.all([all(hero.map(ofCrm)), all([...gallery, ...full, ...others].map(ofCrm))]);
     const arranged = first.length === 3 ? arrange([...first, ...rest], first) : null;
     if (arranged) return arranged;
   }
 
-  const groups: PhotoSource[][] = [
-    tagged(crm.photos, crm.tags).map(ofCrm),
-    site.map((photo) => ({ from: "site", ...photo })),
-    crm.photos.filter((name) => !crm.tags?.[name]).map(ofCrm),
-  ];
-  for (const group of groups) {
-    const arranged = arrange(await all(group));
-    if (arranged) return arranged;
-  }
-  // No one source is enough by itself, so they are put together.
-  return arrange(await all(groups.flat()));
+  const first = await all(looked.map(ofCrm));
+  const arranged = arrange(first);
+  if (arranged) return arranged;
+  const rest = crm.photos.filter((name) => !crm.tags?.[name] && !crm.page.includes(name));
+  return arrange([...first, ...(await all(rest.map(ofCrm)))]);
 }

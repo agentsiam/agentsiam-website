@@ -1,7 +1,10 @@
 # Photos
 
-Drop photos in the folder named after the property. Lotus House is `lotushouse/`, matching
-its URL. A new property gets a new folder with the same name as its slug.
+A house with a property pool row, `P-####`, has no folder here: its photos are in the CRM, and
+`README.md` in this repository says how, under "Photography". This is for Lotus House, the areas,
+the team and the other sets.
+
+Drop photos in the folder named after the property. Lotus House is `lotushouse/`, matching its URL.
 
 ```
 src/photos/

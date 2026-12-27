@@ -1,20 +1,22 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { pendingFacts } from "@/lib/admin/listing-state";
+import { pendingFacts, pendingPhotos } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
-import { readPriceBook, readProperties, storeProblem } from "@/lib/admin/store";
+import { SITE_HOUSE_POOL_ROWS } from "@/lib/admin/site-house-rows";
+import { readPagePhotos, readPriceBook, readProperties, storeProblem } from "@/lib/admin/store";
 import { notificationBody, sendMail } from "@/lib/mailer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Every ten minutes, rebuilds the site when a listed house's public facts changed in the CRM, so
- * the CRM stays the only place they are kept (Paul, 24/12/2026: automatic).
+ * Every ten minutes, rebuilds the site when a listed house's public facts, or the photos on its
+ * page, changed in the CRM, so the CRM stays the only place they are kept (Paul, 24/12/2026:
+ * automatic; photos since 27/12/2026).
  *
  * It compares rather than listens, so a change is caught however it was made: in the admin, by an
- * agent or by a commit. The build reads the CRM itself (scripts/build-property-facts.mjs); this
- * only asks for one. A build costs money, so the same change is asked for at most three times, an
+ * agent or by a commit. The build reads the CRM itself (scripts/build-property-facts.mjs and
+ * fetch-house-photos.mjs); this only asks for one. A build costs money, so the same change is asked for at most three times, an
  * hour apart, and the second time the team is emailed. Without the store that counts, it does
  * not ask at all.
  *
@@ -60,7 +62,14 @@ export async function GET(request: Request) {
   // Without the fee every renter-paid price would read as blank and leave its page.
   const fee = priceBook ? introductionFee(priceBook) : null;
   if (!fee) return refused(503, "the renter introduction fee could not be read from the price book");
-  const { next, changes } = pendingFacts(rows, fee.ratePct);
+  const facts = pendingFacts(rows, fee.ratePct);
+  const read = await Promise.all(
+    Object.entries(SITE_HOUSE_POOL_ROWS).map(async ([slug, id]) => [slug, await readPagePhotos(id)] as const),
+  );
+  const photos = pendingPhotos(Object.fromEntries(read));
+  if (photos.problems.length > 0) console.error(`[cron/listing-facts] photos not taken: ${photos.problems.join("; ")}`);
+  const next = { facts: facts.next, photos: photos.next };
+  const changes = [...facts.changes, ...photos.changes];
   if (changes.length === 0) return NextResponse.json({ ok: true, changes });
 
   const hook = process.env.LISTING_DEPLOY_HOOK_URL;

@@ -15,8 +15,10 @@ export async function heroDataUri(slug: string, preference: string[] = []): Prom
   try {
     // The ignore comment keeps Vercel's file tracer from copying the whole src/photos folder into
     // every function (197 MB each, stored again per deployment, most of the December 2026 bill).
-    // Share images are drawn at build time, when the folder is on disk.
-    const bytes = await readFile(path.join(/* turbopackIgnore: true */ process.cwd(), "src/photos", slug, hero.file));
+    // Share images are drawn at build time, when the folders are on disk. A pool house's photos
+    // are fetched into src/house-photos by the build; every other set is in src/photos.
+    const from = (folder: string) => path.join(/* turbopackIgnore: true */ process.cwd(), folder, slug, hero.file);
+    const bytes = await readFile(from("src/house-photos")).catch(() => readFile(from("src/photos")));
     return `data:image/jpeg;base64,${bytes.toString("base64")}`;
   } catch {
     // A missing file must not fail the build. Falls back to the flat brand panel, the same

@@ -16,7 +16,7 @@ const HEADERS = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex
 const say = (message: string, status: number) =>
   new Response(message, { status, headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8" } });
 
-export async function GET(request: Request, { params }: { params: Promise<{ token: string; file: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ token: string; file: string }> }) {
   const { token } = await params;
   if (!PDF_TOKEN.test(token)) return say("There is no such page.", 404);
   try {
@@ -29,14 +29,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
         : say("This home is no longer offered. Write to hi@agentsiam.com and we will help you find another.", 410);
     }
 
-    const site = async (path: string) => {
-      const answer = await fetch(new URL(path, request.url), {
-        headers: { cookie: request.headers.get("cookie") ?? "" },
-        cache: "no-store",
-      });
-      return answer.ok ? Buffer.from(await answer.arrayBuffer()) : null;
-    };
-    const built = await buildPropertyPdf(row, priced, site);
+    const built = await buildPropertyPdf(row, priced);
     if ("missing" in built) {
       // What is missing is ours to know, so only a signed-in colleague is told.
       return (await currentSession())

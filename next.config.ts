@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
-  // Keeps the photo originals (src/photos, about 166 MB in git) out of every Vercel Function.
+  // Keeps the photo originals (src/photos, and src/house-photos, which the build fetches) out of every Vercel Function.
   // The photo manifest imports every photo, and the tracer was copying the originals into all
   // 363 functions: 197 MB each, stored again for every retained deployment, which was most of
   // the Vercel bill in December 2026. Pages serve the photos as static assets, untouched by
@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
   // files) into every function. Measured with VERCEL_ANALYZE_BUILD_OUTPUT on 19/12/2026: each
   // function was 199 MB, of which .git/objects/pack was 175.65 MB.
   outputFileTracingExcludes: {
-    "/**": ["./src/photos/**/*", "./.git/**/*"],
+    "/**": ["./src/photos/**/*", "./src/house-photos/**/*", "./.git/**/*"],
   },
   // The property PDF is printed by a Chrome that ships as files the tracer cannot see, and set in
   // the site's own fonts. Only that one route carries them.
