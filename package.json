@@ -29,6 +29,7 @@
     "test:crm-enquiries": "node scripts/test-crm-enquiries.mjs",
     "test:crm-agent-shortlist": "node scripts/test-crm-agent-shortlist.mjs",
     "test:crm-close-erase": "node scripts/test-crm-close-erase.mjs",
+    "test:crm-house-match": "node scripts/test-crm-house-match.mjs",
     "test:crm-availability": "node scripts/test-crm-availability.mjs",
     "test:airbnb-calendar": "node scripts/test-airbnb-calendar.mjs",
     "test:search-min-stay": "node scripts/test-search-min-stay.mjs",

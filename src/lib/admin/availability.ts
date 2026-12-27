@@ -361,6 +361,8 @@ export type AvailabilityVerdict = {
   state: "booked" | "free" | "recheck" | "unknown";
   /** One line saying why, with the answers it rests on. */
   says: string;
+  /** Set when free: whether the owner said so for every night, or only the listing's calendar. */
+  byOwner?: boolean;
 };
 
 const UNKNOWN: AvailabilityVerdict = { state: "unknown", says: "no answer on record for these dates" };
@@ -406,6 +408,6 @@ export function verdictFor(
     return { state: "recheck", says: `was free for these dates, recheck (${sources})` };
   }
   return answered.some((period) => period.kind === "listing")
-    ? { state: "free", says: `free on the listing's calendar, not confirmed by the owner (${sources})` }
-    : { state: "free", says: `free for these dates (${sources})` };
+    ? { state: "free", says: `free on the listing's calendar, not confirmed by the owner (${sources})`, byOwner: false }
+    : { state: "free", says: `free for these dates (${sources})`, byOwner: true };
 }

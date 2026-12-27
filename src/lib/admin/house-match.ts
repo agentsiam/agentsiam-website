@@ -1,0 +1,477 @@
+/**
+ * Which pool houses fit one guest lead, best first, for the lead's page and for agents.
+ *
+ * The rule is written in one place, the CRM README in agentsiam-consulting, "Choosing houses for a
+ * guest lead" (Paul, 27/12/2026). This file is that rule as code: change it there first.
+ *
+ * A house first has to pass every limit: no booked night, not closed, the minimum stay, the beds,
+ * the bedrooms, the price and no must-have known to be missing. One that fails is listed with the
+ * reasons and never suggested. What passes is in two lists, free as its owner confirmed, and to be
+ * asked, each ordered by points out of 100. What nobody has recorded gets half its points and is
+ * named, so a blank never reads as a yes or a no.
+ *
+ * It suggests; a person decides. Nothing here writes to a shortlist or asks an owner. Pure.
+ */
+
+import { AREAS, distanceKm, type Area } from "@/lib/areas";
+import { BUDGET_UNITS, CURRENCIES } from "@/lib/stay-request";
+import { budgetAsWritten } from "@/lib/stay-request-record";
+import { FREE_CURRENT_DAYS, verdictFor, type AvailabilityEntry } from "./availability";
+import { daysBetween } from "./dates";
+import type { Requirement } from "./owner-delivery";
+import { isClosedHouse } from "./pool-state";
+import { splitList } from "./property-features";
+import { allInPrice } from "./public-facts";
+import type { Candidate, Inquiry, Lead, PoolProperty } from "./types";
+
+/** The most a house may cost the guest, as a share of their budget. */
+export const PRICE_LIMIT = 1.15;
+/** The most bedrooms over what the guest needs. */
+export const EXTRA_BEDROOMS = 1;
+/** Points out of 100. */
+export const POINTS = { bedrooms: 30, price: 30, mustHaves: 25, area: 15 } as const;
+
+/** Area centres at most this far apart, crow-flies, count as neighbours. */
+const NEIGHBOUR_KM = 5;
+/** A month, for turning a stay into months and a monthly rate into a stay. */
+const DAYS_PER_MONTH = 30;
+/** From this many nights a monthly rate applies, the same line long-stay-rate-policy.md draws. */
+const MONTHLY_FROM_NIGHTS = 28;
+/** A nightly rate added up to more than this share of a month's budget is probably out of reach. */
+const NIGHTLY_DOUBT = 2;
+
+function firstNumber(value: string): number | null {
+  const match = value.match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
+/**
+ * An amount of baht as people type it into a cell: "16000", "16,000", "16 000", "16,000.50",
+ * "฿16,000", "THB 16,000", "16,000 THB", "16000 baht", "16000 บาท", "16k" or "16.5k". Null
+ * for anything else, a range, a rate per night or month, or a sentence, because a price
+ * guessed from those ranks a house as firmly as a real one would. Before this, "16,000" read
+ * as no rate at all, and a house that fitted dropped out of the five.
+ */
+export function bahtAmount(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value !== "string") return null;
+  const match = value
+    .trim()
+    .match(
+      /^(?:฿|thb)?\s*(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(\.\d{1,2})?\s*(k)?\s*(?:฿|thb|baht|บาท)?$/i,
+    );
+  if (!match) return null;
+  const amount = Number(`${match[1].replace(/[,\s]/g, "")}${match[2] ?? ""}`) * (match[3] ? 1000 : 1);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function nightsOf(requirement: Requirement): number | null {
+  const nights = firstNumber(requirement.nights);
+  return nights !== null && nights > 0 ? nights : null;
+}
+
+/** What the renter said they would pay, before it is turned into a total for the stay. */
+export type BudgetAsked = { amount: number | null; unit: string; currency: string };
+
+/** "25,000 THB per month", the way the form writes the row's budget, or that without the
+ * currency or the unit, with the form's own currencies and units; null for anything else. */
+const BUDGET_IN_ROW = new RegExp(
+  `^(.+?)(?:\\s+(${CURRENCIES.join("|")}))?(?:\\s+(${BUDGET_UNITS.join("|")}))?$`,
+  "i",
+);
+
+/**
+ * The renter's budget for the ranking. A lead entered by hand has only its row, read as it
+ * always was: the first number, with no unit, so it is compared by hand. A form lead's budget
+ * comes from the enquiry record unless the row now states a different one: the row is where
+ * a person corrects it, and the enquiry record cannot be edited in the admin. A row giving the
+ * same amount in more words, "up to 30,000 THB per month, slightly flexible", is the same
+ * budget, and one giving a different amount in words of its own is compared by hand.
+ */
+export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
+  const rowText = (typeof lead.budget_thb === "string" ? lead.budget_thb : "").trim();
+  const firstAmount = Number(rowText.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null;
+  const byHand: BudgetAsked = { amount: firstAmount, unit: "", currency: "THB" };
+  if (!inquiry) return byHand;
+
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const fromForm: BudgetAsked = {
+    amount: bahtAmount(inquiry.budget_amount),
+    unit: text(inquiry.budget_unit),
+    currency: text(inquiry.budget_currency),
+  };
+  // budgetAsWritten calls a number method on the amount, which a hand-edited record may
+  // not hold.
+  const written =
+    typeof inquiry.budget_amount === "number" || inquiry.budget_amount === null
+      ? budgetAsWritten(inquiry)
+      : null;
+  if (!rowText || rowText === written) return fromForm;
+
+  const match = rowText.match(BUDGET_IN_ROW);
+  const amount = match ? bahtAmount(match[1]) : null;
+  if (match && amount !== null) {
+    const stated: BudgetAsked = {
+      amount,
+      // The column is budget_thb: a row that names no currency is in baht.
+      currency: match[2]?.toUpperCase() ?? "THB",
+      unit: match[3]?.toLowerCase() ?? "",
+    };
+    const same =
+      stated.amount === fromForm.amount &&
+      stated.currency === (fromForm.currency || "THB") &&
+      (stated.unit === "" || stated.unit === fromForm.unit);
+    return same ? fromForm : stated;
+  }
+  return firstAmount !== null && firstAmount === fromForm.amount ? fromForm : byHand;
+}
+
+/** The renter's budget as a total for the stay in baht, or null with the reason. */
+export type Budget = { total: number | null; reason: string };
+
+export function budgetOf(
+  amount: number | null,
+  unit: string,
+  currency: string,
+  nights: number | null,
+): Budget {
+  if (amount === null || !(amount > 0)) return { total: null, reason: "no budget recorded" };
+  // No exchange rate is held anywhere the admin can read, and a remembered one is a guess.
+  if (currency && currency !== "THB") {
+    return { total: null, reason: `budget is in ${currency}; compare by hand` };
+  }
+  if (!unit) {
+    return { total: null, reason: "budget has no unit (night, month or whole stay); compare by hand" };
+  }
+  if (unit === "whole stay") return { total: amount, reason: "" };
+  if (nights === null) return { total: null, reason: "no number of nights to price" };
+  if (unit === "per night") return { total: amount * nights, reason: "" };
+  if (unit === "per month") return { total: (amount * nights) / DAYS_PER_MONTH, reason: "" };
+  return { total: null, reason: "budget unit not recognised" };
+}
+
+/* ---------------------------------------------------------------------------------------
+ * What the guest needs.
+ * ------------------------------------------------------------------------------------- */
+
+export type Need = {
+  checkIn: string;
+  checkOut: string;
+  nights: number | null;
+  guests: number | null;
+  /** Fewest and most bedrooms; `most` is null when they asked for "5+". Null when neither bedrooms
+   * nor guests are known, and then no house is matched: every size would fit. */
+  bedrooms: { fewest: number; most: number | null } | null;
+  /** Where the bedroom count came from, in words. */
+  bedroomsFrom: string;
+  budget: Budget;
+  areas: Area[] | "any" | "not recognised";
+  mustHaves: string[];
+  /** What a reader has to know before trusting the list. */
+  notes: string[];
+};
+
+export function needOf(requirement: Requirement, budget: BudgetAsked, inquiry: Inquiry | null): Need {
+  const notes: string[] = [];
+  let { checkIn, checkOut } = requirement;
+  if (!checkIn || !checkOut) {
+    // A lead entered by hand has its dates in words on the row.
+    const typed: string[] = requirement.datesAsTyped.match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+    const length = typed.length === 2 ? daysBetween(typed[0], typed[1]) : null;
+    if (length !== null && length > 0) {
+      checkIn = typed[0];
+      checkOut = typed[1];
+      notes.push(`Dates read from the lead's row, "${requirement.datesAsTyped}".`);
+    } else {
+      checkIn = "";
+      checkOut = "";
+      notes.push("No exact dates, so no house could be checked for booked nights.");
+    }
+  }
+  const nights =
+    checkIn && checkOut ? daysBetween(checkIn, checkOut) : nightsOf(requirement);
+
+  const { adults, children } = requirement;
+  const guests: number | null = adults !== null ? adults + children : firstNumber(requirement.guestsAsTyped);
+  const forParty =
+    adults !== null
+      ? Math.ceil(adults / 2) + Math.ceil(children / 2)
+      : guests !== null
+        ? Math.ceil(guests / 2)
+        : null;
+  const asked = firstNumber(requirement.bedroomsMinimum);
+  // The form on a house's page starts at that house's own number, so it says nothing about the guest.
+  const fromHousePage = Boolean(inquiry?.property_ref);
+  const useParty = forParty !== null && forParty > 0 && (asked === null || fromHousePage);
+  const fewest = useParty ? forParty : asked;
+  const open = !useParty && requirement.bedroomsMinimum.includes("+");
+  if (fewest === null) notes.push("No houses are matched until the number of guests or bedrooms is known. Ask the guest.");
+
+  const total = budgetOf(budget.amount, budget.unit, budget.currency, nights);
+  if (total.total === null) notes.push(`Price not checked: ${total.reason}.`);
+
+  const wanted = requirement.area.trim().toLowerCase();
+  const named = AREAS.filter((area) => wanted.includes(area.name.toLowerCase()) || wanted === area.slug);
+  const areas =
+    !wanted || /^(any|not stated)\b/.test(wanted) || (wanted.startsWith("open") && named.length === 0)
+      ? "any"
+      : named.length > 0
+        ? named
+        : "not recognised";
+  if (areas === "not recognised") notes.push(`"${requirement.area}" is not on our area list, so area was not checked.`);
+
+  const pets = requirement.pets.trim().toLowerCase();
+  if (!requirement.fromForm) notes.push("Entered by hand: must-haves are in words on the lead, read them yourself.");
+  return {
+    checkIn,
+    checkOut,
+    nights,
+    guests,
+    bedrooms: fewest === null ? null : { fewest, most: open ? null : fewest + EXTRA_BEDROOMS },
+    bedroomsFrom: fewest === null ? "" : useParty ? "from the number of guests" : "as asked",
+    budget: total,
+    areas,
+    mustHaves: [...requirement.mustHaves, ...(pets && pets !== "none" ? ["pets allowed"] : [])],
+    notes,
+  };
+}
+
+/* ---------------------------------------------------------------------------------------
+ * One house against it.
+ * ------------------------------------------------------------------------------------- */
+
+/** What one part of the match gives: its points, why the house is out, and what is not known. */
+type Part = { points: number; out?: string; ask?: string[]; doubt?: string };
+
+const share = (points: number, of: number) => points * of;
+
+/** The words in `features` that meet a must-have, and what they still leave to be asked. */
+const MEETS: Record<string, { words: string[]; confirm?: Record<string, string> }> = {
+  "fast wifi": { words: ["fast-wifi", "wifi"], confirm: { wifi: "wifi speed" } },
+  "a desk": { words: ["workspace"] },
+  parking: { words: ["parking"] },
+  "a kitchen": { words: ["full-kitchen", "kitchen"] },
+  "air conditioning in every room": { words: ["aircon"], confirm: { aircon: "whether every room has air conditioning" } },
+  "a washing machine": { words: ["washer"] },
+  "pets allowed": { words: ["pet-friendly"] },
+};
+
+function bedroomsPart(house: PoolProperty, need: Need): Part {
+  const text = house.bedrooms.trim().toLowerCase();
+  const theirs = text.startsWith("studio") ? 1 : firstNumber(text);
+  if (need.bedrooms === null || theirs === null) return { points: share(POINTS.bedrooms, 0.5), ask: ["bedrooms"] };
+  const { fewest, most } = need.bedrooms;
+  const label = `${theirs} ${theirs === 1 ? "bedroom" : "bedrooms"}`;
+  if (theirs < fewest) return { points: 0, out: `too small: ${label}, needs ${fewest}` };
+  if (most !== null && theirs > most) return { points: 0, out: `too big: ${label}, needs ${fewest}, at most ${most}` };
+  return { points: most === null || theirs === fewest ? POINTS.bedrooms : share(POINTS.bedrooms, 0.75) };
+}
+
+const baht = (value: number) => `THB ${Math.round(value).toLocaleString("en-GB")}`;
+
+/** What the guest pays for the stay, our share included where the guest pays it. */
+function guestPrice(
+  house: PoolProperty,
+  candidate: Candidate | null,
+  nights: number | null,
+  ratePct: number | null,
+): { total: number | null; nightlyForMonth: boolean; ask: string } {
+  const quoted = candidate?.total_price_thb;
+  const none = { total: null, nightlyForMonth: false };
+  if (typeof quoted === "number" && quoted > 0) {
+    // The owner's own total for this stay beats any rate on the row.
+    const priced = allInPrice({ ...house, monthly_short_let_thb: String(quoted), nightly_from_thb: "" }, ratePct);
+    return { total: priced.monthlyPrice ?? null, nightlyForMonth: false, ask: priced.monthlyPrice ? "" : "price" };
+  }
+  if (nights === null) return { ...none, ask: "" };
+  const cells = { monthly: bahtAmount(house.monthly_short_let_thb), nightly: bahtAmount(house.nightly_from_thb) };
+  const priceOf = (monthly: number | null, nightly: number | null) =>
+    allInPrice(
+      { ...house, monthly_short_let_thb: monthly ? String(monthly) : "", nightly_from_thb: nightly ? String(nightly) : "" },
+      ratePct,
+    );
+  if (nights >= MONTHLY_FROM_NIGHTS && cells.monthly) {
+    const price = priceOf(cells.monthly, null).monthlyPrice;
+    return price ? { total: (price * nights) / DAYS_PER_MONTH, nightlyForMonth: false, ask: "" } : { ...none, ask: "price" };
+  }
+  if (cells.nightly) {
+    const price = priceOf(null, cells.nightly).fromPrice;
+    const month = nights >= MONTHLY_FROM_NIGHTS;
+    return price ? { total: price * nights, nightlyForMonth: month, ask: month ? "monthly price" : "" } : { ...none, ask: "price" };
+  }
+  return { ...none, ask: cells.monthly ? "price for a stay under a month" : "price" };
+}
+
+function pricePart(price: ReturnType<typeof guestPrice>, budget: Budget): Part {
+  const ask = price.ask ? [price.ask] : [];
+  if (budget.total === null || price.total === null) return { points: share(POINTS.price, 0.5), ask };
+  const part = price.total / budget.total;
+  const words = `${baht(price.total)} for the stay against ${baht(budget.total)}`;
+  if (part <= 1) return { points: POINTS.price, ask };
+  if (price.nightlyForMonth) {
+    // A monthly rent is usually well under the nights added up, so this alone rules nothing out.
+    return part > NIGHTLY_DOUBT
+      ? { points: 5, ask, doubt: `probably too expensive: the nightly rate adds up to ${words}` }
+      : { points: 12, ask };
+  }
+  if (part <= PRICE_LIMIT) return { points: 12, ask };
+  return { points: 0, out: `over budget: ${words}` };
+}
+
+function mustHavesPart(house: PoolProperty, need: Need): Part & { missing: string[] } {
+  const has = splitList(house.features ?? "", ",");
+  const missing: string[] = [];
+  const ask: string[] = [];
+  let reached = 0;
+  const unknown = (what: string) => {
+    ask.push(what);
+    reached += 0.5;
+  };
+  for (const wanted of need.mustHaves) {
+    if (wanted === "a pool") {
+      const pool = house.pool.trim().toLowerCase();
+      if (pool === "none") missing.push("no pool");
+      else if (pool === "private" || pool === "shared") reached += 1;
+      else unknown("pool");
+    } else if (wanted === "walkable to shops") {
+      const walkable = house.walkable.trim().toLowerCase();
+      if (walkable === "no") missing.push("not walkable to shops");
+      else if (walkable === "yes") reached += 1;
+      else unknown(wanted);
+    } else {
+      const rule = MEETS[wanted];
+      const word = rule?.words.find((one) => has.includes(one));
+      if (!word) {
+        unknown(wanted);
+        continue;
+      }
+      reached += 1;
+      const confirm = rule.confirm?.[word];
+      if (confirm) ask.push(confirm);
+    }
+  }
+  const all = need.mustHaves.length;
+  return { points: all === 0 ? POINTS.mustHaves : share(POINTS.mustHaves, reached / all), ask, missing };
+}
+
+function areaPart(house: PoolProperty, need: Need): Part {
+  if (need.areas === "any") return { points: POINTS.area };
+  if (need.areas === "not recognised") return { points: share(POINTS.area, 0.5) };
+  const theirs = AREAS.find((area) => area.slug === (house.area_key ?? "").trim());
+  if (!theirs) return { points: share(POINTS.area, 0.5), ask: ["area"] };
+  if (need.areas.some((area) => area.slug === theirs.slug)) return { points: POINTS.area };
+  if (need.areas.some((area) => distanceKm(area, theirs) <= NEIGHBOUR_KM)) return { points: share(POINTS.area, 0.6) };
+  return { points: 0 };
+}
+
+export type MatchedHouse = {
+  property_id: string;
+  name: string;
+  points: number;
+  bedrooms: string;
+  pool: string;
+  area: string;
+  availability: string;
+  /** What the guest pays for the stay in baht, for our own use; null when not known. */
+  guest_price_for_stay: number | null;
+  /** The price is a nightly rate added up, which a month usually undercuts. */
+  price_from_nightly_rate: boolean;
+  /** What nobody has recorded, to ask the owner. */
+  to_ask: string[];
+  /** Why it is listed last although it passes. */
+  doubts: string[];
+  /** The note on the pool row, as written. */
+  status_note: string;
+  on_shortlist: boolean;
+};
+
+export type LeftOutHouse = { property_id: string; name: string; reasons: string[]; on_shortlist: boolean };
+
+export type HouseMatches = {
+  /** Every night free, as the owner said in the last seven days. */
+  confirmed: MatchedHouse[];
+  /** Fits as far as is known; the owner has to say the nights are free. */
+  ask: MatchedHouse[];
+  left_out: LeftOutHouse[];
+};
+
+export function matchHouses(input: {
+  need: Need;
+  houses: PoolProperty[];
+  shortlist: Candidate[];
+  availability: AvailabilityEntry[];
+  /** The price book's introduction fee, for houses whose guest pays it. */
+  ratePct: number | null;
+  /** Houses the blocked check refuses, by ID, with why. */
+  refused: ReadonlyMap<string, string>;
+  today: string;
+}): HouseMatches {
+  const { need, today } = input;
+  const result: HouseMatches = { confirmed: [], ask: [], left_out: [] };
+  if (need.bedrooms === null) return result;
+  const rank = new Map<string, number>();
+
+  for (const house of input.houses) {
+    const id = house.property_id;
+    const candidate = input.shortlist.find((entry) => entry.property_id === id) ?? null;
+    const verdict =
+      need.checkIn && need.checkOut
+        ? verdictFor(input.availability, id, need.checkIn, need.checkOut, today)
+        : { state: "unknown" as const, says: "no exact dates to check" };
+    const price = guestPrice(house, candidate, need.nights, input.ratePct);
+    const mustHaves = mustHavesPart(house, need);
+    const parts: Part[] = [bedroomsPart(house, need), pricePart(price, need.budget), mustHaves, areaPart(house, need)];
+
+    const minNights = firstNumber(house.min_nights ?? "");
+    const sleeps = firstNumber(house.max_guests ?? "");
+    const reasons = [
+      input.refused.get(id) ?? "",
+      isClosedHouse(house) ? "closed" : "",
+      verdict.state === "booked" ? verdict.says : "",
+      candidate?.available === "no" ? "owner said not free for these dates" : "",
+      candidate?.status === "rejected" ? `rejected for this guest: ${candidate.rejected_reason || "no reason given"}` : "",
+      minNights !== null && need.nights !== null && minNights > need.nights ? `minimum stay ${minNights} nights` : "",
+      sleeps !== null && need.guests !== null && sleeps < need.guests ? `sleeps ${sleeps}, party of ${need.guests}` : "",
+      ...parts.map((part) => part.out ?? ""),
+      ...mustHaves.missing,
+    ].filter(Boolean);
+    const onShortlist = candidate !== null;
+    if (reasons.length > 0) {
+      result.left_out.push({ property_id: id, name: house.name, reasons, on_shortlist: onShortlist });
+      continue;
+    }
+
+    const said = candidate?.available === "yes" ? daysBetween(candidate.availability_confirmed_on, today) : null;
+    const saidHere = said !== null && said >= 0 && said <= FREE_CURRENT_DAYS;
+    const confirmed = saidHere || (verdict.state === "free" && verdict.byOwner === true);
+    rank.set(id, ["free", "recheck", "unknown"].indexOf(verdict.state));
+    (confirmed ? result.confirmed : result.ask).push({
+      property_id: id,
+      name: house.name,
+      points: Math.round(parts.reduce((sum, part) => sum + part.points, 0)),
+      bedrooms: house.bedrooms,
+      pool: house.pool,
+      area: house.area,
+      availability: saidHere && verdict.state === "unknown" ? "owner confirmed these dates for this guest" : verdict.says,
+      guest_price_for_stay: price.total === null ? null : Math.round(price.total),
+      price_from_nightly_rate: price.nightlyForMonth,
+      to_ask: parts.flatMap((part) => part.ask ?? []),
+      doubts: [
+        ...parts.map((part) => part.doubt ?? ""),
+        house.owner_lead_id || house.partner_id ? "" : "no owner or agent on record to ask",
+      ].filter(Boolean),
+      status_note: house.status,
+      on_shortlist: onShortlist,
+    });
+  }
+
+  const order = (a: MatchedHouse, b: MatchedHouse) =>
+    Number(a.doubts.length > 0) - Number(b.doubts.length > 0) ||
+    b.points - a.points ||
+    (rank.get(a.property_id) ?? 0) - (rank.get(b.property_id) ?? 0) ||
+    (a.guest_price_for_stay ?? Infinity) - (b.guest_price_for_stay ?? Infinity) ||
+    a.property_id.localeCompare(b.property_id);
+  result.confirmed.sort(order);
+  result.ask.sort(order);
+  return result;
+}

@@ -7,7 +7,7 @@ import { eraserRefusal } from "@/lib/drafts";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
 import { GapsPanel } from "@/components/admin/readiness";
-import { renterGaps } from "@/lib/admin/readiness";
+import { isWorked, renterGaps } from "@/lib/admin/readiness";
 import { ADMIN_TODAY, adminCandidatePath, adminLeadPath, adminPropertyPath, NEW_CANDIDATE } from "@/lib/admin/routes";
 import { FactRows, Fold } from "@/components/admin/fold";
 import { attributionRows } from "@/lib/attribution";
@@ -53,6 +53,8 @@ import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { OwnerDeliveryRow, type DeliveryRow } from "@/components/admin/owner-delivery";
 import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
+import { HouseMatchList } from "@/components/admin/house-matches";
+import { budgetAsked, matchHouses, needOf } from "@/lib/admin/house-match";
 import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
 import { linkedHandles, messageChannel, personLine, personTitle, personOfProperty, type People } from "@/lib/admin/property-person";
 import { isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
@@ -155,14 +157,15 @@ export default async function LeadPage({
   });
   // What each pool house's owner has said about these dates, read from the house rather than
   // from this renter's shortlist, so an answer given for another renter counts here too.
-  const availability: AvailabilityEntry[] = await readAvailability().catch((error) => {
+  const availabilityRead: AvailabilityEntry[] | null = await readAvailability().catch((error) => {
     poolProblem.push(
-      `The availability answers could not be read, so no house is marked booked or free for these dates: ${
+      `The availability answers could not be read, so no house is marked booked or free for these dates and none is matched: ${
         error instanceof Error ? error.message : "unknown error"
       }`,
     );
-    return [];
+    return null;
   });
+  const availability = availabilityRead ?? [];
   const day = today();
   const verdictOf = (propertyId: string): AvailabilityVerdict | null =>
     requirement.checkIn && requirement.checkOut
@@ -181,9 +184,8 @@ export default async function LeadPage({
   const priceBook = await readPriceBook().catch(() => null);
   const fee = priceBook ? introductionFee(priceBook) : null;
   // A pool house the blocked check refuses is never suggested, with the check a save of it
-  // makes, so a blocked operator's house cannot sit in the five with its owner message ready
-  // to copy while adding it is refused. When the list cannot be read nothing in the pool can
-  // be checked, so no pool house is suggested at all, the way no candidate can be saved.
+  // makes, so a blocked operator's house cannot sit in the list of those that fit, ready to
+  // add, while adding it is refused. When the list cannot be read nothing in the pool can be checked, so no pool house is suggested at all, the way no candidate can be saved.
   const refused = new Map<string, string>();
   if (blocked && people) {
     const named: string[] = [];
@@ -308,6 +310,22 @@ export default async function LeadPage({
     );
   }
 
+  // Not worked out without the bookings: a house taken for these nights would read as one to ask.
+  const need = needOf(requirement, budgetAsked(lead, inquiry), inquiry);
+  const matches =
+    availabilityRead && properties.length > 0 && isWorked(lead)
+      ? matchHouses({
+          need,
+          houses: properties,
+          shortlist: shortlist.candidates,
+          availability,
+          ratePct: fee?.ratePct ?? null,
+          refused,
+          today: day,
+        })
+      : null;
+  const outside = new Map((matches?.left_out ?? []).map((house) => [house.property_id, house.reasons]));
+
   const stageGuide = await readStageGuide();
   const queue = readQueue(await searchParams);
 
@@ -364,6 +382,7 @@ export default async function LeadPage({
           Add a house not in the pool
         </Link>
       </div>
+      {matches ? <HouseMatchList leadId={leadId} need={need} matches={matches} open={offers.length === 0} /> : null}
       <AddPoolHouse leadId={leadId} houses={addable} />
 
       {poolProblem.map((line) => (
@@ -419,6 +438,11 @@ export default async function LeadPage({
                   <p className={`mt-2 rounded-box px-3 py-1.5 text-xs ${VERDICT_TONE[verdict.state]}`}>
                     {verdict.state === "booked" ? "Not free for these dates: " : "On the house's record: "}
                     {verdict.says}
+                  </p>
+                ) : null}
+                {!over && outside.has(candidate.property_id) ? (
+                  <p className="mt-2 text-xs text-deep-gold">
+                    Outside the limits for this guest: {outside.get(candidate.property_id)?.join("; ")}
                   </p>
                 ) : null}
                 {candidate.rejected_reason ? (

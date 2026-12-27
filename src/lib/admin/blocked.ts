@@ -298,7 +298,7 @@ export function poolFacts(row: PoolRowFacts): CandidateFacts {
  * The first outlet a pool row matches, worded as the pool row's, or null.
  *
  * One check for every way a pool house reaches a lead: Add from pool, a candidate typed by
- * name that the save links to the row, and the top five on the lead's page. `personHandles`
+ * name that the save links to the row, and the houses that fit on the lead's page. `personHandles`
  * is every handle of everyone linked to the row, from `linkedHandles` in property-person.ts. A candidate
  * typed with no contact used to pass while Add from pool refused the same house, because
  * only the candidate's own fields were checked.
