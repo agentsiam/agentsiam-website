@@ -1,10 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Caption, INPUT, Label } from "@/components/admin/fields";
 import { DuplicateCheck } from "@/components/admin/duplicate-check";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { DateChips } from "@/components/admin/reschedule";
+import { clearSavedNotice } from "@/components/admin/saved-notice";
 import { SectionView } from "@/components/admin/section-view";
 import { StagePath } from "@/components/admin/stage-path";
 import {
@@ -34,6 +36,10 @@ import type { StageGuideRow } from "@/lib/admin/stage-guide";
  * Given `layout`, a saved record is drawn to be read first: its next step as boxes, every other
  * section as text with an Edit button, in a wide column for the work and a narrow one for the
  * facts beside it. A new record, and a page that passes no `layout`, is the form all the way down.
+ *
+ * Saving a record that exists stays on its page, where the person was reading: what was saved
+ * becomes the baseline and the page is drawn again around the form. Only a new record, a queue
+ * and a lost lead with a question to answer go somewhere on a save.
  *
  * Cmd+S or Ctrl+S saves. Leaving with changes not saved asks first, whether by a link in the
  * admin, the browser's Back button, signing out or closing the tab.
@@ -267,7 +273,7 @@ export function RowForm({
   spec: RecordSpec;
   values: Values;
   isNew: boolean;
-  /** Where Cancel goes, and where a saved existing row returns to. */
+  /** Where Cancel goes. A save does not go there: it stays on the page. */
   backTo: string;
   /** The prose below a client's frontmatter. Undefined for the records that have none. */
   body?: string;
@@ -283,10 +289,10 @@ export function RowForm({
   /** A saved property only: whether it has a page on agentsiam.com. Given, each empty field its
    * PDF needs says so. */
   listed?: boolean;
-  /** Where a saved existing row goes instead of `backTo`: the next record when this one was
+  /** Where a saved existing row goes instead of staying: the next record when this one was
    * opened from Today's "Work through". The button then says so. */
   afterSave?: string;
-  /** Where a save that sets the stage to lost goes instead of both: the lead's own page, when
+  /** Where a save that sets the stage to lost goes instead of either: the lead's own page, when
    * it still has a question to answer there. */
   lostLanding?: string;
   /** The CRM README's words for each stage, for the stage path. Empty shows the stages alone. */
@@ -294,6 +300,7 @@ export function RowForm({
   /** Draws a saved record to be read first, in two columns, with these around the sections. */
   layout?: RecordLayout;
 }) {
+  const router = useRouter();
   const formId = useId();
   const reading = layout !== undefined && !isNew;
   // The sections opened with Edit, by title and place.
@@ -432,12 +439,31 @@ export function RowForm({
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
-  /** Where to go once the save has landed, carrying the ID so the next page can say so. */
-  function landing(id: string, lost: boolean): string {
-    const next = lost && lostLanding ? lostLanding : (afterSave ?? backTo);
-    const url = new URL(isNew ? `${newRowBase}/${id}` : next, window.location.origin);
+  /** Where to go once the save has landed, carrying the ID so the next page can say so. Null
+   * for a save that stays where it is. */
+  function landing(id: string, lost: boolean): string | null {
+    const next = isNew ? `${newRowBase}/${id}` : lost && lostLanding ? lostLanding : afterSave;
+    if (next === undefined) return null;
+    const url = new URL(next, window.location.origin);
     url.searchParams.set(isNew ? ADDED_PARAM : SAVED_PARAM, id);
     return `${url.pathname}${url.search}${url.hash}`;
+  }
+
+  /**
+   * A save that stays. What was sent becomes the baseline, so the form reads as saved, and
+   * anything typed while the save was on its way stays on screen as a change of its own. The
+   * page is then drawn again in place, which brings in what the store made of the values and
+   * the panels around the form, and leaves the scroll and the open sections alone.
+   */
+  function stay(id: string, sent: Values) {
+    setBase((current) => ({ ...current, ...sent }));
+    setHistoryEntry((current) => (current === historyEntry ? "" : current));
+    setBaseProse(prose);
+    setBusy(false);
+    const url = new URL(window.location.href);
+    url.searchParams.set(SAVED_PARAM, id);
+    router.replace(`${url.pathname}${url.search}`, { scroll: false });
+    router.refresh();
   }
 
   async function save(event: React.FormEvent, notADuplicate = false) {
@@ -454,6 +480,9 @@ export function RowForm({
     setError("");
     setDuplicate(false);
     setNote("");
+    // Also what lets a lost lead land on its own page: with the last notice still in the
+    // address, the landing would differ from it by the hash alone and load nothing.
+    clearSavedNotice();
     const changes = changed();
     try {
       const response = await fetch("/api/admin/rows", {
@@ -477,9 +506,14 @@ export function RowForm({
       if (response.ok) {
         const body = (await response.json().catch(() => ({}))) as { id?: string };
         const id = body.id ?? form[spec.idColumn];
+        const next = landing(id, changes.stage === "lost");
+        if (next === null) {
+          stay(id, changes);
+          return;
+        }
         leaving.current = true;
         saved.current = true;
-        window.location.assign(landing(id, changes.stage === "lost"));
+        window.location.assign(next);
         return;
       }
       const body = (await response.json().catch(() => ({}))) as { error?: string; duplicate?: boolean };

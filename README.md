@@ -767,13 +767,16 @@ file's latest thousand commits on GitHub, including those from before `renter-le
 renamed from `guest-leads.csv`. The page says when older ones were not searched. A line written
 by hand is shown whole.
 
-**The forms**: Cmd+S or Ctrl+S saves. Leaving a record with changes not saved asks first,
-whether by a link in the admin, Back or Forward, signing out, or closing the tab. The candidate
-form does the same. Quick dates sit under every next action date. A save says "Saved L-0003."
-on the page it lands on, for five seconds. A save is checked against the values the form was
-opened with, so a save over a colleague's change is refused with the edits kept, and a save that
-would change nothing says so. Back after a save shows the record as it now is. A record that is
-not there shows the admin's own not-found page.
+**The forms**: Cmd+S or Ctrl+S saves. Leaving a record with changes not saved asks first, whether by
+a link in the admin, Back or Forward, signing out, or closing the tab. The candidate form does the
+same. **A save stays on the page**, at the same place, and the page is drawn again around the form
+(Paul, 27/12/2026). Three saves go somewhere: a new record opens its own page, or for a new
+candidate the lead's; "Save and next" opens the next record; and an owner lead saved as lost lands
+on its houses question while a house is still open. Quick dates sit under every next action date. A
+save says "Saved L-0003." for five seconds. A save is checked against the values the form was opened
+with, so a save over a colleague's change is refused with the edits kept, and a save that would
+change nothing says so. Back after a save shows the record as it now is. A record that is not there
+shows the admin's own not-found page.
 
 **Closing a pool house, and erasing a person** (Paul, 26/12/2026). When each is used is the CRM
 README's "Closing a pool house" and "When a person asks us to delete their data". Both are rare, so

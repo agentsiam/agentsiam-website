@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLeaveGuard, useSaveShortcut } from "@/components/admin/leave-guard";
 import { adminLeadPath, adminPropertyPath } from "@/lib/admin/routes";
@@ -27,7 +28,8 @@ import {
  * slower to use, and these arrive as a block pasted out of a chat.
  *
  * It behaves as the record forms do: Cmd+S or Ctrl+S saves, leaving with changes not saved
- * asks first, and a refusal is announced and brought into view.
+ * asks first, a refusal is announced and brought into view, and saving a candidate that is
+ * already on the shortlist stays on its page. A new one goes back to the lead, for the next.
  */
 
 type Field = { label: string; hint?: string };
@@ -58,7 +60,11 @@ export function CandidateForm({
   person: PropertyPerson | null;
   personProblem: string;
 }) {
+  const router = useRouter();
   const [form, setForm] = useState<Candidate>(candidate);
+  // The candidate as last saved: what "changes not saved" is measured against.
+  const [base, setBase] = useState<Candidate>(candidate);
+  const [saved, setSaved] = useState(false);
   const [photos, setPhotos] = useState(candidate.photo_links.join("\n"));
   const [error, setError] = useState("");
   const [blocked, setBlocked] = useState(false);
@@ -80,7 +86,7 @@ export function CandidateForm({
 
   const missing = missingForReady({ ...form, photo_links: photoLinks });
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(candidate) || photos !== candidate.photo_links.join("\n");
+  const dirty = JSON.stringify(form) !== JSON.stringify(base) || photos !== base.photo_links.join("\n");
   useSaveShortcut(formRef);
   useLeaveGuard(dirty, leaving);
 
@@ -95,6 +101,7 @@ export function CandidateForm({
     setBusy(true);
     setError("");
     setBlocked(false);
+    setSaved(false);
 
     try {
       const response = await fetch("/api/admin/candidates", {
@@ -106,8 +113,20 @@ export function CandidateForm({
         }),
       });
       if (response.ok) {
-        leaving.current = true;
-        window.location.assign(adminLeadPath(leadId));
+        const { candidate: stored } = (await response.json().catch(() => ({}))) as { candidate?: Candidate };
+        if (isNew || !stored) {
+          leaving.current = true;
+          window.location.assign(adminLeadPath(leadId));
+          return;
+        }
+        // Stays, showing what the store kept. Anything typed while the save was on its way is
+        // left on screen as a change of its own.
+        setBase(stored);
+        setForm((current) => (current === form ? stored : current));
+        setPhotos((current) => (current === photos ? stored.photo_links.join("\n") : current));
+        setSaved(true);
+        setBusy(false);
+        router.refresh();
         return;
       }
       const body = (await response.json().catch(() => ({}))) as {
@@ -521,6 +540,9 @@ export function CandidateForm({
         <a href={adminLeadPath(leadId)} className="text-sm text-primary hover:underline">
           Back to the shortlist
         </a>
+        <span role="status" className="text-xs font-semibold text-text">
+          {saved && !dirty ? "Saved." : ""}
+        </span>
         <span className="hidden text-xs text-muted sm:inline">
           {dirty ? "Changes not saved yet." : "No changes yet."} Cmd+S or Ctrl+S saves.
         </span>
