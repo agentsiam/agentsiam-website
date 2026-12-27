@@ -104,14 +104,14 @@ const TYPES: Record<string, PublicFacts["type"]> = {
 };
 
 /** Metres between two points, near enough at this scale. */
-function metres(a: [number, number], b: [number, number]): number {
+export function metres(a: [number, number], b: [number, number]): number {
   const north = (a[0] - b[0]) * 111_320;
   const east = (a[1] - b[1]) * 111_320 * Math.cos((a[0] * Math.PI) / 180);
   return Math.hypot(north, east);
 }
 
 /** Closer than this, the public point gives the house away. */
-const TOO_CLOSE_M = 100;
+export const TOO_CLOSE_M = 100;
 
 export type ReadFacts = {
   /** Null when a fact the page cannot do without is missing or unreadable. */

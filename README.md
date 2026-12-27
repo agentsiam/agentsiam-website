@@ -1070,6 +1070,17 @@ commit the result when a house gets a page (its row goes in `src/lib/admin/site-
 a map point moves, and after a page's text was read against changed facts, which clears the notice on
 the status. `npm run test:property-facts` holds the rules.
 
+**A pool house's landmarks fill themselves (Paul, 27/12/2026: automatic).** `/api/cron/landmarks` runs
+every ten minutes and fills `landmarks` on each open pool house that has a public point and none: one
+place for daily shopping, one sight, and the airport or the Old City, whichever is nearer by road. A
+walk is given when it is 20 minutes or less. The places are `src/lib/admin/landmark-places.ts`, the
+choice and the measuring `src/lib/admin/landmarks.ts`. It never replaces what someone typed, even if
+they typed it while it measured; emptying the field has it measured again. A point with fewer than
+three decimals is a neighbourhood rather than a place, and one under 100 m from the map pin is the
+house, so neither is measured from, and the run skips them without an error. Times come from
+OpenStreetMap's routers, a free shared service (one request a second), so it does two houses a run;
+Google's terms do not let route results be kept. `npm run test:landmarks` holds the rules.
+
 `POST /api/agent/photos?property=P-0046&room=bedroom&kind=photo&dryRun=true`, behind the same
 key, saves one picture, sent as the body, to `01-crm/property-pool-photos/<P-id>/`, or with
 `kind=owner-reply` to its `owner-replies/`. The store names it, refuses anything that is not a

@@ -588,7 +588,7 @@ export const PROPERTY: RecordSpec = {
       key: "public_point",
       label: "Public point",
       kind: "text",
-      hint: "Latitude, longitude of a public place near it, such as a 7-Eleven. Never the house",
+      hint: "Latitude, longitude of a public place near it, such as a 7-Eleven. At least 100 m from the house, never the house",
       pattern: {
         source: "(?:1[6-9]|20)\\.\\d{2,6}, ?(?:9[7-9]|10[01])\\.\\d{2,6}",
         says: "It is latitude then longitude in northern Thailand, such as 18.7690, 98.9924.",
@@ -599,7 +599,7 @@ export const PROPERTY: RecordSpec = {
       label: "Landmarks",
       kind: "textarea",
       wide: true,
-      hint: "Measured from the public point: name | drive | 7 min | 2.4 km | 26/11/2026, then a semicolon before the next",
+      hint: "Leave it empty: the site measures three within ten minutes of a public point being saved. Empty it to have it measured again",
       pattern: {
         source: LANDMARKS_PATTERN,
         says: "Each is name | walk or drive | minutes | distance | date, such as Wua Lai Walking Street | drive | 7 min | 2.4 km | 26/11/2026, with a semicolon between two.",

@@ -24,6 +24,7 @@
     "test:crm-pool-names": "node scripts/test-crm-pool-names.mjs",
     "test:crm-s7-steps": "node scripts/test-crm-s7-steps.mjs",
     "test:property-facts": "node scripts/test-property-facts.mjs",
+    "test:landmarks": "node scripts/test-landmarks.mjs",
     "test:property-pdf": "node scripts/test-property-pdf.mjs",
     "test:crm-property-status": "node scripts/test-crm-property-status.mjs",
     "test:crm-enquiries": "node scripts/test-crm-enquiries.mjs",
