@@ -10,10 +10,10 @@ import {
   updateOwnerLead,
   writeOwnerInquiry,
 } from "@/lib/admin/store";
-import type { Attribution, Contact, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
+import type { Contact, OwnerInquiry, OwnerLead } from "@/lib/admin/types";
 import { isClosed, isoDay, isWorked, REPEAT_ENQUIRY_STEP } from "@/lib/admin/readiness";
 import { today } from "@/lib/admin/types";
-import { ATTRIBUTION_MAX } from "@/lib/attribution";
+import { campaignLine, cleanAttribution } from "@/lib/attribution";
 import { cleanOwnerDetails, detailRows, entryAskOf, unitsCell } from "@/lib/owner-enquiry";
 import { acknowledge } from "@/lib/email/acknowledge";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
@@ -75,31 +75,6 @@ const PROPERTY_TYPES: Record<string, string> = {
   "Pool villa": "villa",
   "Condo / apartment": "condo",
 };
-
-const ATTRIBUTION_KEYS = [
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_term",
-  "utm_content",
-  "gclid",
-  "fbclid",
-  "referrer",
-  "landing_path",
-  "captured",
-] as const;
-
-/** Whatever the browser sent, cut to strings of a sane length. Never trusted for anything
- * but the record: it is the visitor's own URL, and anyone can type a URL. */
-function cleanAttribution(value: unknown): Attribution {
-  const input = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  const out = {} as Attribution;
-  for (const key of ATTRIBUTION_KEYS) {
-    const raw = input[key];
-    out[key] = typeof raw === "string" ? raw.trim().slice(0, ATTRIBUTION_MAX) : "";
-  }
-  return out;
-}
 
 /** Two working days after an ISO day, the reply the site promises, as the date the CRM
  * writes. Thai public holidays are not known here, so a reply due across Songkran reads a day
@@ -370,14 +345,6 @@ export async function POST(request: Request) {
     console.error("[contact] lead not recorded", error);
   }
 
-  const source = [
-    attribution.utm_source,
-    attribution.utm_medium,
-    attribution.utm_campaign,
-  ]
-    .filter(Boolean)
-    .join(" / ");
-
   // NOT RECORDED is kept for an enquiry with no row at all, the one somebody has to log by
   // hand. A lead whose row exists but whose enquiry record or history line did not save is
   // named by its id instead, so following the email can never add the same owner twice.
@@ -402,7 +369,7 @@ export async function POST(request: Request) {
     ...detailRows(details),
     ["Wrote in", wroteIn],
     ["Form page", page],
-    ["Campaign", source || "none"],
+    ["Campaign", campaignLine(attribution)],
     ["Referrer", attribution.referrer || "none or this site"],
   ];
 

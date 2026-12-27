@@ -1,5 +1,6 @@
 /**
- * What brought a visitor to the site, read in the browser and sent with the owner form.
+ * What brought a visitor to the site, read in the browser and sent with the owner form and the
+ * renter request form.
  *
  * Two places to read it from. Both are on, and the first page of the visit wins when it
  * carried anything.
@@ -32,6 +33,41 @@ const PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_con
 
 /** The longest any one value may be, here and again on the server. */
 export const ATTRIBUTION_MAX = 200;
+
+/** Whatever the browser sent, cut to strings of a sane length. Never trusted for anything
+ * but the record: it is the visitor's own URL, and anyone can type a URL. */
+export function cleanAttribution(value: unknown): Attribution {
+  const input = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const out = {} as Attribution;
+  for (const key of [...PARAMS, "referrer", "landing_path", "captured"] as const) {
+    const raw = input[key];
+    out[key] = typeof raw === "string" ? raw.trim().slice(0, ATTRIBUTION_MAX) : "";
+  }
+  return out;
+}
+
+/** The campaign in one line, for the notification email. */
+export function campaignLine(attribution: Attribution): string {
+  return (
+    [attribution.utm_source, attribution.utm_medium, attribution.utm_campaign].filter(Boolean).join(" / ") || "none"
+  );
+}
+
+/** The whole of it as the admin lists it, on an owner lead and on a guest lead. */
+export function attributionRows(attribution: Attribution): [string, string][] {
+  return [
+    ["Captured from", attribution.captured],
+    ["Landing page", attribution.landing_path],
+    ["Referrer", attribution.referrer],
+    ["UTM source", attribution.utm_source],
+    ["UTM medium", attribution.utm_medium],
+    ["UTM campaign", attribution.utm_campaign],
+    ["UTM term", attribution.utm_term],
+    ["UTM content", attribution.utm_content],
+    ["Google click ID", attribution.gclid],
+    ["Facebook click ID", attribution.fbclid],
+  ];
+}
 
 function clip(value: string | null): string {
   return (value ?? "").trim().slice(0, ATTRIBUTION_MAX);

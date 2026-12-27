@@ -130,8 +130,8 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
             area, the number of bedrooms and the budget you are looking for, the number of
             adults and children and, if you give them, the children&rsquo;s ages, what the
             home must have, who is travelling, whether you will have a vehicle, any pets,
-            how you found us, your message, and the page you sent it
-            from. We use it for one purpose: to find you a home that fits and to answer you.
+            how you found us, your message, the page you sent it
+            from, and how you reached the site, as described under Cookies below. We use it for one purpose: to find you a home that fits and to answer you.
             We also keep a coded fingerprint of your email address, phone or WhatsApp number
             and LINE ID, made with a secret key so that it cannot be turned back into the
             details themselves, and compare it with the requests we received in the previous
@@ -313,8 +313,8 @@ export default async function PrivacyPolicyPage({ params }: PageProps<"/[locale]
             you opened in your browser&rsquo;s session storage. It is not a cookie, it holds
             nothing that identifies you, and your browser deletes it when you close the tab.
             It is never sent to us or anyone else on its own: it reaches us only if you send
-            the property owner enquiry form, so that we know which page or campaign brought
-            the enquiry.
+            the property owner enquiry form or the form that asks for a place to stay, so
+            that we know which page or campaign brought the enquiry.
           </p>
           {/* Only when the chat is actually configured. A privacy policy describing a
               provider the site is not running is as wrong as one that stays silent about a

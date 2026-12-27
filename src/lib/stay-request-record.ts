@@ -18,6 +18,7 @@
 
 import { lineIdAsWritten } from "@/lib/admin/contact-keys";
 import type { Inquiry, Lead } from "@/lib/admin/types";
+import { campaignLine } from "@/lib/attribution";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { languageName } from "@/lib/stay-request";
 
@@ -208,6 +209,10 @@ export function notificationRows(
   rows.push(["Pets", pets(inquiry) || "not given"]);
   rows.push(["How they found us", inquiry.found_via]);
   rows.push(["Sent from page", inquiry.from_page]);
+  if (inquiry.attribution) {
+    rows.push(["Campaign", campaignLine(inquiry.attribution)]);
+    rows.push(["Referrer", inquiry.attribution.referrer || "none or this site"]);
+  }
   rows.push(["Wrote in", inquiry.wrote_in]);
   rows.push([
     "Consent to pass to an owner",

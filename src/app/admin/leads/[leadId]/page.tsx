@@ -10,6 +10,7 @@ import { GapsPanel } from "@/components/admin/readiness";
 import { renterGaps } from "@/lib/admin/readiness";
 import { ADMIN_TODAY, adminCandidatePath, adminLeadPath, adminPropertyPath, NEW_CANDIDATE } from "@/lib/admin/routes";
 import { FactRows, Fold } from "@/components/admin/fold";
+import { attributionRows } from "@/lib/attribution";
 import { Highlights } from "@/components/admin/highlights";
 import { HistoryPanel } from "@/components/admin/history-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
@@ -338,6 +339,7 @@ export default async function LeadPage({
         ["Wrote in", inquiry.wrote_in ?? ""],
         ["May pass to an owner", inquiry.consent_to_pass_to_owner ?? ""],
         ["Earlier enquiries", inquiry.repeat_of ?? ""],
+        ...(inquiry.attribution ? attributionRows(inquiry.attribution) : []),
       ]
     : [];
 

@@ -6,6 +6,7 @@ import { LineFollowPanel } from "./line-cta";
 import type { Locale } from "@/i18n/config";
 import { trackEvent } from "@/lib/analytics";
 import { AREAS } from "@/lib/areas";
+import { attributionForForm } from "@/lib/attribution";
 import { CONTACT_EMAIL, EMAIL_PATTERN } from "@/lib/site";
 import {
   BEDROOM_MINIMUMS,
@@ -564,6 +565,8 @@ export function StayRequestForm({
       page,
       locale,
       property,
+      // Read at submit, never before: see src/lib/attribution.ts.
+      attribution: attributionForForm(),
     };
 
     try {

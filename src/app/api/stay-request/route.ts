@@ -7,6 +7,7 @@ import { addLeadFromRequestForm, readLeads, readRecentInquiries, writeInquiry } 
 import type { Inquiry, Lead } from "@/lib/admin/types";
 import { today } from "@/lib/admin/types";
 import { AREAS } from "@/lib/areas";
+import { cleanAttribution } from "@/lib/attribution";
 import { acknowledge } from "@/lib/email/acknowledge";
 import { MAIL_CONFIGURED, notificationBody, sendMail } from "@/lib/mailer";
 import { PROPERTIES, propertyByKey, unitKey } from "@/lib/property";
@@ -332,6 +333,7 @@ export async function POST(request: Request) {
     // rather than from the request, so the consent record cannot be rewritten by whoever
     // posts the form.
     consent_text: getDictionary(wroteIn).srConsentOwner,
+    attribution: cleanAttribution(body.attribution),
   };
 
   /* The repeat check, before the row is written so the row can carry it. It never blocks a

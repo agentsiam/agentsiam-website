@@ -228,6 +228,8 @@ export type Inquiry = {
   /** Earlier leads sharing a handle with this one, as "G-0007 (same email)". Empty when
    * none matched; absent when the check did not run. */
   repeat_of?: string;
+  /** What brought them to the site. Absent on records written before 27/12/2026. */
+  attribution?: Attribution;
 };
 
 /**

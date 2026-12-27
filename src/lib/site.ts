@@ -222,14 +222,11 @@ export const POLICY_UPDATED = "2026-08-14";
 // LINE_RECORDING: a deployment without it shows the text of 22/11/2026, unchanged, and
 // should say so.
 //
-// Google Analytics moves it once more: its retention sentence renders only with
-// GA_MEASUREMENT_ID, and it changed on 13/12/2026 when the property's event data retention
-// went from two months to fourteen. A deployment with Analytics on carries that date.
-export const PRIVACY_UPDATED = GA_MEASUREMENT_ID
-  ? "2026-12-13"
-  : LINE_RECORDING
-    ? "2026-12-03"
-    : "2026-11-22";
+// Google Analytics moved it once more, to 13/12/2026, for its retention sentence.
+//
+// None of those conditions count since 27/12/2026: the paragraph on a request for a place to
+// stay and the cookie paragraph changed on that day, whatever the deployment has switched on.
+export const PRIVACY_UPDATED = "2026-12-27";
 
 /**
  * An ISO date written the way the reader's own locale writes dates.

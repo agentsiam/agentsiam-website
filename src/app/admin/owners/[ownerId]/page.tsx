@@ -15,6 +15,7 @@ import { isClosedHouse } from "@/lib/admin/pool-state";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { ContactPanel } from "@/components/admin/contact-panel";
 import { S7Panel } from "@/components/admin/s7-panel";
+import { attributionRows } from "@/lib/attribution";
 import { FactRows, Fold } from "@/components/admin/fold";
 import { HistoryPanel } from "@/components/admin/history-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
@@ -142,20 +143,8 @@ export default async function OwnerPage({
   const wonExit = stageGuide.find((row) => row.stage === "won")?.exit;
   const activity = isNew ? null : await readActivity(OWNERS_FILE, ownerId);
 
-  const attribution = inquiry
-    ? ([
-        ["Captured from", inquiry.attribution.captured],
-        ["Landing page", inquiry.attribution.landing_path],
-        ["Form page", inquiry.form_page],
-        ["Referrer", inquiry.attribution.referrer],
-        ["UTM source", inquiry.attribution.utm_source],
-        ["UTM medium", inquiry.attribution.utm_medium],
-        ["UTM campaign", inquiry.attribution.utm_campaign],
-        ["UTM term", inquiry.attribution.utm_term],
-        ["UTM content", inquiry.attribution.utm_content],
-        ["Google click ID", inquiry.attribution.gclid],
-        ["Facebook click ID", inquiry.attribution.fbclid],
-      ] as [string, string][])
+  const attribution: [string, string][] = inquiry
+    ? [["Form page", inquiry.form_page], ...attributionRows(inquiry.attribution)]
     : [];
 
   const today = todayInBangkok();
