@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     // documentation and recreated in src/; linting someone else's prototype runtime only
     // produces noise that hides real findings.
     "design_handoff_agentsiam_portal/**",
+    // Other sessions' working copies of this repo. Each is linted from its own checkout.
+    ".claude/worktrees/**",
   ]),
 ]);
 
