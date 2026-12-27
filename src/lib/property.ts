@@ -17,7 +17,7 @@
 import { AREAS, type Area } from "@/lib/areas";
 import { PHOTOS, type Photo } from "@/lib/photos.generated";
 import type { Dictionary } from "@/i18n";
-import type { BedKind } from "@/lib/property-facts";
+import type { BedKind, PublicFacts } from "@/lib/property-facts";
 import { PROPERTY_FACTS } from "@/lib/property-facts.generated";
 
 export type Property = {
@@ -523,7 +523,9 @@ export const THAI_GARDEN_HOUSE: Property = {
   // Cleared first: a fact this house lacks would otherwise be Garden Pavilion's.
   monthlyPrice: undefined,
   nearby: undefined,
-  ...PROPERTY_FACTS.thaigardenhouse,
+  // Read as PublicFacts, where these two are optional: the build must pass whether or not the
+  // CRM row has them today.
+  ...(PROPERTY_FACTS.thaigardenhouse as PublicFacts),
   slug: "thaigardenhouse",
   photoSet: "thaigardenhouse",
   title: "Thai Garden House",
