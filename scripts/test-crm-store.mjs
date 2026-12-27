@@ -133,6 +133,7 @@ function reset() {
 const built = compile("crm-store", [
   "src/lib/admin/store.ts",
   "src/lib/admin/readiness.ts",
+  "src/lib/admin/lead-order.ts",
   "src/lib/admin/work-order.ts",
   "src/lib/admin/property-person.ts",
   "src/lib/admin/blocked.ts",
@@ -141,6 +142,7 @@ const store = built.load("lib/admin/store.js");
 const person = built.load("lib/admin/property-person.js");
 const blockedCheck = built.load("lib/admin/blocked.js");
 const readiness = built.load("lib/admin/readiness.js");
+const leadOrder = built.load("lib/admin/lead-order.js");
 const queue = built.load("lib/admin/work-order.js");
 const types = built.load("lib/admin/types.js");
 const { check, failures } = checker();
@@ -320,6 +322,26 @@ check("a contact with nothing on it leaves the lead unreachable", /reach/i.test(
 
 console.log("\npriority: new leads first, the recently missed before the stale");
 const lead = (lead_id, stage, next_action_date, received_date = "") => ({ lead_id, name: lead_id, stage, next_action: "x", next_action_date, received_date });
+const guest = (lead_id, stage, received_date, dates_requested) => ({ lead_id, stage, received_date, dates_requested, next_action: "x", next_action_date: "" });
+const guests = [
+  guest("G-0001", "contacted", "2026-12-20", "2027-01-10 to 2027-02-10"),
+  guest("G-0002", "lost", "2026-12-22", "2026-12-23 to 2026-12-30"),
+  guest("G-0003", "new", "2026-12-22", "from 2026-02-31, or 2026-12-28 (a few days either way)"),
+  guest("G-0004", "engaged", "", "some time in spring"),
+];
+const inOrder = (order) => leadOrder.orderLeads(guests, order, "2026-12-27").map((row) => row.lead_id.slice(-1)).join("");
+check("newest first, one day's leads by ID, an undated lead last", inOrder("newest") === "3214", inOrder("newest"));
+check("oldest first, an undated lead still last", inOrder("oldest") === "1234", inOrder("oldest"));
+check("arriving soonest: open leads by their first real day, no day after them, closed last", inOrder("arrival") === "3142", inOrder("arrival"));
+const quiet = [
+  { ...guest("L-0001", "engaged", "2026-10-28", ""), last_contact_date: "2026-12-20" },
+  { ...guest("L-0002", "lost", "2026-10-01", ""), last_contact_date: "2026-10-02" },
+  { ...guest("L-0003", "new", "2026-12-11", ""), last_contact_date: "" },
+];
+const byQuiet = leadOrder.orderLeads(quiet, "quiet", "2026-12-27").map((row) => row.lead_id.slice(-1)).join("");
+check("longest without contact: never contacted counts from received, closed last", byQuiet === "312", byQuiet);
+check("days to arrival: an open lead's, and none for a closed one", leadOrder.daysToArrival(guests[2], "2026-12-27") === 1 && leadOrder.daysToArrival(guests[1], "2026-12-27") === null);
+check("an order the address does not know is the work order", leadOrder.readOrder("x", leadOrder.GUEST_ORDERS) === "work" && leadOrder.readOrder("arrival", leadOrder.OWNER_ORDERS) === "work");
 const sorted = readiness.byDue([lead("L-1", "engaged", "2026-11-01"), lead("L-2", "new", "2026-12-20"), lead("L-3", "lost", "2026-11-01"), lead("L-4", "contacted", "2026-12-07")], "2026-12-07");
 check("a list puts an open new lead first, whatever its date", sorted.map((row) => row.lead_id).join() === "L-2,L-1,L-4,L-3", sorted.map((row) => row.lead_id).join());
 const work = (id, stage, nextDate, received, kind = "owner") => ({

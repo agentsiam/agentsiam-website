@@ -10,15 +10,18 @@ export function ViewTabs({
   current,
   counts,
   params,
+  opensOn = "all",
 }: {
   current: LeadView;
   counts: Record<LeadView, number>;
   /** The page's other query parameters, kept on every tab. */
   params: Record<string, string>;
+  /** The view the list opens on, which needs no place in the address. */
+  opensOn?: LeadView;
 }) {
   const hrefFor = (view: LeadView) => {
     const query = new URLSearchParams(params);
-    if (view === "all") query.delete(VIEW_PARAM);
+    if (view === opensOn) query.delete(VIEW_PARAM);
     else query.set(VIEW_PARAM, view);
     const text = query.toString();
     return text ? `?${text}` : "?";

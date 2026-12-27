@@ -20,8 +20,9 @@ export type LeadView = (typeof LEAD_VIEWS)[number]["key"];
 
 export const VIEW_PARAM = "view";
 
-export function readView(value: string | string[] | undefined): LeadView {
-  return LEAD_VIEWS.find((view) => view.key === value)?.key ?? "all";
+/** The view in the address, or the one the list opens on. */
+export function readView(value: string | string[] | undefined, opensOn: LeadView = "all"): LeadView {
+  return LEAD_VIEWS.find((view) => view.key === value)?.key ?? opensOn;
 }
 
 type ViewRow = { stage: string; next_action?: string; next_action_date: string };

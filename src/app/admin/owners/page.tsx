@@ -8,8 +8,11 @@ import { NextAction } from "@/components/admin/next-action";
 import { StagePill } from "@/components/admin/stage-pill";
 import { ViewTabs } from "@/components/admin/view-tabs";
 import { todayInBangkok } from "@/lib/cleaning/document";
+import { agoWords, proseDates } from "@/lib/admin/dates";
+import { ORDER_PARAM, orderLeads, OWNER_ORDERS, readOrder } from "@/lib/admin/lead-order";
+import { OrderSwitch } from "@/components/admin/order-switch";
 import { housesOfOwner } from "@/lib/admin/house-links";
-import { byDue, ownerGaps } from "@/lib/admin/readiness";
+import { isoDay, isWorked, ownerGaps } from "@/lib/admin/readiness";
 import { ADMIN_OWNER_BOARD, adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { contactOfLead, readContactsIfAny, readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
@@ -26,6 +29,9 @@ import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 
 export const dynamic = "force-dynamic";
 
+/** The same view the guest leads open on: closed leads wait behind their own tab. */
+const OPENS_ON = "open";
+
 export default async function OwnersPage({
   searchParams,
 }: {
@@ -40,7 +46,8 @@ export default async function OwnersPage({
     const value = params[key];
     if (typeof value === "string" && value) active[key] = value;
   }
-  const view = readView(params[VIEW_PARAM]);
+  const view = readView(params[VIEW_PARAM], OPENS_ON);
+  const order = readOrder(params[ORDER_PARAM], OWNER_ORDERS);
 
   const problem = storeProblem();
   if (problem) return <Problem>{problem}</Problem>;
@@ -61,18 +68,20 @@ export default async function OwnersPage({
   const contacts = await readContactsIfAny().catch(() => []);
   const byId = new Map(leads.map((lead) => [lead.lead_id, lead]));
   const today = todayInBangkok();
-  const ordered = byDue(leads).filter(
+  const ordered = orderLeads(leads, order, today).filter(
     (lead) => inView(lead, view, today) && (!mine || lead.assigned_to === session.who),
   );
   // What every link on the page carries, so switching one thing keeps the others.
   const kept: Record<string, string> = {
-    ...(view === "all" ? {} : { [VIEW_PARAM]: view }),
+    ...(view === OPENS_ON ? {} : { [VIEW_PARAM]: view }),
     ...(mine ? { [MINE_PARAM]: "1" } : {}),
+    ...(order === "work" ? {} : { [ORDER_PARAM]: order }),
   };
   const hrefWith = (extra: Record<string, string>) => {
     const text = new URLSearchParams({ ...active, ...kept, ...extra }).toString();
     return text ? `?${text}` : "?";
   };
+  const carried = { ...active, ...kept, ...(table ? { layout: "table" } : {}) };
   const missingOf = (lead: OwnerLead) => {
     const houses = housesOfOwner(lead.lead_id, pool);
     return ownerGaps(lead, houses.pool.length + houses.site.length, contactOfLead(lead, contacts));
@@ -97,37 +106,47 @@ export default async function OwnersPage({
       total={leads.length}
       // Counted over the leads the filters let through, so a tab's number is what it opens.
       tabs={
-        <ViewTabs
-          current={view}
-          counts={viewCounts(
-            leads.filter(
-              (lead) =>
-                matchesFilters(OWNER, lead as unknown as Record<string, string>, active) &&
-                (!mine || lead.assigned_to === session.who),
-            ),
-            today,
-          )}
-          params={{ ...active, ...(mine ? { [MINE_PARAM]: "1" } : {}), ...(table ? { layout: "table" } : {}) }}
-        />
+        <>
+          <ViewTabs
+            opensOn={OPENS_ON}
+            current={view}
+            counts={viewCounts(
+              leads.filter(
+                (lead) =>
+                  matchesFilters(OWNER, lead as unknown as Record<string, string>, active) &&
+                  (!mine || lead.assigned_to === session.who),
+              ),
+              today,
+            )}
+            params={carried}
+          />
+          <OrderSwitch current={order} orders={OWNER_ORDERS} params={carried} />
+        </>
       }
       switcher={
         <MineSwitch
           mine={mine}
           who={session.who}
-          params={{ ...active, ...(view === "all" ? {} : { [VIEW_PARAM]: view }), ...(table ? { layout: "table" } : {}) }}
+          params={carried}
         />
       }
       keep={{ ...kept, ...(table ? { layout: "table" } : {}) }}
       layout={{ table, rowsHref: hrefWith({}), tableHref: hrefWith({ layout: "table" }) }}
       rowView={(row) => {
         const lead = byId.get(row.lead_id)!;
+        const received = isoDay(lead.received_date);
+        const contacted = isoDay(lead.last_contact_date);
+        const gaps = missingOf(lead);
         return (
           <div className="grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
             <div className="min-w-0">
               <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
+                {lead.name || "No name"}
+              </Link>
+              <p className="text-xs text-muted" title={proseDates(lead.received_date)}>
                 {lead.lead_id}
-              </Link>{" "}
-              <span className="text-text">{lead.name || <span className="text-muted">no name</span>}</span>
+                {received ? `, received ${agoWords(received, today)}` : ""}
+              </p>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                 <StagePill stage={lead.stage} />
                 <OwnerTag owner={lead.assigned_to ?? ""} />
@@ -137,16 +156,19 @@ export default async function OwnersPage({
             <div className="min-w-0 text-sm">
               {lead.next_action ? (
                 <NextAction text={lead.next_action} />
-              ) : (
+              ) : isWorked(lead) ? (
                 <p className="text-deep-gold">No next action written.</p>
-              )}
+              ) : null}
               <p className="mt-0.5 text-xs text-muted">
                 {[lead.property_type, lead.area].filter(Boolean).join(", ") || "property and area not recorded"}
+              </p>
+              <p className="text-xs text-muted">
+                {contacted ? `Last contact ${agoWords(contacted, today)}` : "No contact recorded"}
               </p>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm sm:flex-col">
               <DueFlag row={lead} />
-              <GapsCell gaps={missingOf(lead)} />
+              {gaps.step ? <GapsCell gaps={gaps} /> : null}
             </div>
           </div>
         );
@@ -156,7 +178,7 @@ export default async function OwnersPage({
           See as a board
         </Link>
       }
-      blurb="In the order to work them: overdue first, then due today, then by date. Missing is what a lead lacks before it can be worked, then before a proposal."
+      blurb="Missing is what a lead lacks before it can be worked, then before a proposal."
     />
   );
 }

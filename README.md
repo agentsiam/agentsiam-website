@@ -730,8 +730,14 @@ An ID typed without its hyphen, `L0003`, finds `L-0003`. While Find is open, Tab
 box and Escape closes it. The shortcuts go by key position, so a Thai layout works.
 
 **Both lead lists have views**: All, Open, Due now, No next step, Nurture and Closed, each with
-its count, each a link, kept while filtering. "All" is the default, so a list opened without a
-view is the list it always was. On the owner list the counts follow the filters in force.
+its count, each a link, kept while filtering. A list opens on Open, so closed leads wait behind
+their own tab. On the owner list the counts follow the filters in force.
+
+**Both lead lists can be reordered**: To do first, Newest and Oldest on both, Arriving soonest on
+guest leads and Longest without contact on owner leads. To do first is the default. Newest and
+oldest go by `received_date`, then by ID. A guest's arrival is the first real day written in
+`dates_requested`, and an open lead arriving within two weeks says so in red. An owner nobody has
+contacted counts from the day the lead came in. The orders are in `src/lib/admin/lead-order.ts`.
 
 **The owner board, at `/admin/owners/board`.** A column per stage in the CRM README's order,
 each with its overdue count and the stage's meaning, and each card with its grade, ICP, due
