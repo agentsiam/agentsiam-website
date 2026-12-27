@@ -2,7 +2,7 @@ import { isClosedHouse } from "./pool-state";
 import { ownerGaps } from "./readiness";
 import type { ListingState } from "./listing-state";
 import type { People } from "./property-person";
-import { pdfFactGaps } from "./key-facts";
+import { pdfFactGaps, pdfPriceGaps, TERMS_LABEL } from "./key-facts";
 import type { Contact, OwnerLead, PoolProperty } from "./types";
 
 /**
@@ -52,6 +52,8 @@ export type StatusLine = {
   missing: string[];
   /** What a person has to look at, because no field holds it. */
   toCheck: string[];
+  /** The PDF line only: it opens without a price, and these are what the one with a price needs. */
+  priceNeeds?: string[];
   /** The line as it is posted, after its number and label. */
   says: string;
 };
@@ -126,7 +128,7 @@ function offerGaps(row: PoolProperty, hasPhoto: boolean): string[] {
     ...(cell(row, "bedrooms") ? [] : ["bedrooms"]),
     ...(filled(row, ["nightly_from_thb", "monthly_short_let_thb"]) ? [] : ["a price, by the night or for the shortest let"]),
     ...(cell(row, "short_stay_licence") ? [] : ["a licence answer, unknown is allowed"]),
-    ...(cell(row, "g2_terms_agreed").toLowerCase() === "yes" ? [] : ["the owner's yes to the introduction terms"]),
+    ...(cell(row, "g2_terms_agreed").toLowerCase() === "yes" ? [] : [`${TERMS_LABEL} set to Yes`]),
     ...(cell(row, "fee_paid_by") ? [] : ["who pays the fee"]),
     ...(hasPhoto ? [] : ["a photo"]),
   ];
@@ -193,6 +195,15 @@ function line(
   return { output, label, state: gaps.missing.length > 0 ? "missing" : "ready", missing: gaps.missing, toCheck, says };
 }
 
+/** The PDF's line. Built without a price it needs less, so what holds only the price is said too. */
+function pdfLine(row: PoolProperty, evidence: PropertyEvidence, listed: boolean): StatusLine {
+  const base = line("pdf", "PDF", pdfGaps(row, evidence), { ready: "ready to open", missing: "missing" });
+  const priceNeeds = pdfPriceGaps(row, listed).map((gap) => gap.says);
+  if (base.missing.length > 0 || priceNeeds.length === 0) return base;
+  const checks = base.toCheck.length > 0 ? ` once checked: ${base.toCheck.join("; ")}` : "";
+  return { ...base, priceNeeds, says: `ready without price${checks}. With price, needs: ${priceNeeds.join("; ")}` };
+}
+
 /** The four lines for one property. `listed` is whether it has a page on agentsiam.com, and `page`
  * how that page compares with the row, from listingState. */
 export function propertyStatus(
@@ -228,14 +239,13 @@ export function propertyStatus(
           missing: "recorded. To offer it, missing",
         });
 
-  const pdf = pdfGaps(row, evidence);
   const agreed = cell(row, "g2_terms_agreed").toLowerCase() === "yes";
   const listing = {
     done: listed,
     missing: [
       ...links,
       ...(evidence.photos.length > 0 ? [] : ["photos"]),
-      ...(agreed ? [] : ["the owner's yes to the fee"]),
+      ...(agreed ? [] : [`${TERMS_LABEL} set to Yes`]),
       ...(evidence.ownerReplies.length > 0 ? [] : ["a screenshot of the owner's yes to the fee and to using the photos"]),
     ],
     toCheck:
@@ -247,7 +257,7 @@ export function propertyStatus(
   const lines = [
     line("owner", lead || !partnerId ? "Owner lead" : "Partner", { missing: person, done: person.length === 0 }),
     property,
-    line("pdf", "PDF", pdf, { ready: "ready to open", missing: "missing" }),
+    pdfLine(row, evidence, listed),
     page ? livePage(page) : line("listing", "Listing", listing),
   ];
   const id = cell(row, "property_id");

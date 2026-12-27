@@ -1039,7 +1039,9 @@ photo on as many pages as they fill, leaving out only repeats and those tagged `
 change in the CRM is in the next opening. Its price is the page's, from `allInPrice` in
 `public-facts.ts`, shown when the owner agreed the terms or the house has a page. Each property has two
 links, one with the price and one without, and neither gives the other away. The property page in the
-admin has a button and a link to send for both; the agent API answers them as `pdfUrl` and
+admin has a button and a link to send for both. A button that cannot be used yet is grey and says
+under it what to do, with a link that opens the field; `#field-<key>` does that anywhere around the
+form. The status line says when only the PDF with a price is held. The agent API answers them as `pdfUrl` and
 `pdfUrlWithoutPrice`. The
 token is an HMAC of the ID under `ADMIN_COOKIE_SECRET`: changing that secret changes every link
 already sent. A property with no wording file gets a plain title made from its facts. Locally it

@@ -25,7 +25,7 @@ import {
 import { personOfProperty } from "@/lib/admin/property-person";
 import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
-import { NO_EVIDENCE, propertyStatus } from "@/lib/admin/property-status";
+import { NO_EVIDENCE, photoGaps, propertyStatus } from "@/lib/admin/property-status";
 import { PropertyStatusPanel } from "@/components/admin/property-status-panel";
 import { PoolPhotos } from "@/components/admin/pool-photos";
 import { AvailabilityPanel } from "@/components/admin/availability-panel";
@@ -35,9 +35,10 @@ import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { emptyPoolProperty, offeredTo } from "@/lib/admin/types";
 import { ClosedNotice, CloseProperty } from "@/components/admin/close-property";
 import { isClosedHouse, specForPoolRow } from "@/lib/admin/pool-state";
-import { PdfLink } from "@/components/admin/pdf-link";
+import { PdfLink, type PdfNeed } from "@/components/admin/pdf-link";
 import { pdfPath } from "@/lib/pdf/link";
-import { priceGap } from "@/lib/pdf/sheet";
+import { priceGaps } from "@/lib/pdf/sheet";
+import { pdfFactGaps } from "@/lib/admin/key-facts";
 import { areaBySlug } from "@/lib/areas";
 import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
@@ -158,7 +159,20 @@ export default async function PropertyPage({
     .filter((entry) => entry.property_id === values.property_id && !isReadable(entry))
     .map((entry) => entry.availability_id);
 
-  const pdf = status?.lines.find((line) => line.output === "pdf");
+  // What holds each PDF, named as the form names it and pointing at the field that settles it.
+  const labelOf = (key: string) => PROPERTY.fields.find((field) => field.key === key)?.label ?? key;
+  const factNeeds: PdfNeed[] = [
+    ...pdfFactGaps(values).map(({ key }) => ({ field: key, label: labelOf(key) })),
+    ...photoGaps({ ...(evidence ?? NO_EVIDENCE), sitePhotos: siteHouse ? photoSet(siteHouse.photoSet).length : 0 }).missing.map(
+      (label) => ({ label }),
+    ),
+  ];
+  const priceNeeds: PdfNeed[] = priceGaps(values, ratePct, Boolean(siteHouse)).map(({ key, problem }) => ({
+    field: key,
+    label: labelOf(key),
+    ...(key === "g2_terms_agreed" ? { setTo: "Yes" } : {}),
+    ...(problem ? { problem } : {}),
+  }));
   const monthly = (values.monthly_short_let_thb ?? "").trim();
   const nightly = (values.nightly_from_thb ?? "").trim();
   const activity = isNew ? null : await readActivity(POOL_FILE, values.property_id);
@@ -269,11 +283,12 @@ export default async function PropertyPage({
           side: (
             <>
               <PropertyStatusPanel status={status} />
-              {(pdf && pdf.missing.length > 0) || isClosedHouse(values) ? null : (
+              {isClosedHouse(values) ? null : (
             <PdfLink
               priced={pdfPath(values, { priced: true })}
               unpriced={pdfPath(values, { priced: false })}
-              priceGap={priceGap(values, ratePct, Boolean(siteHouse))}
+              factNeeds={status ? factNeeds : []}
+              priceNeeds={priceNeeds}
               site={SITE_URL}
             />
           )}

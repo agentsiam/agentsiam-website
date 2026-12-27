@@ -8,9 +8,11 @@ const WASH: Record<StatusLine["state"], string> = {
 
 const WORD: Record<StatusLine["state"], string> = { done: "Done", ready: "Ready", missing: "Missing" };
 
-/** Nothing missing but something still to look at is neither ready nor done. */
+/** Nothing missing but something still to look at is neither ready nor done, and nor is a PDF that
+ * opens only without its price. */
 function badge(line: StatusLine): { word: string; wash: string } {
   if (line.state !== "missing" && line.toCheck.length > 0) return { word: "To check", wash: WASH.missing };
+  if (line.priceNeeds) return { word: "Partly", wash: WASH.missing };
   return { word: WORD[line.state], wash: WASH[line.state] };
 }
 

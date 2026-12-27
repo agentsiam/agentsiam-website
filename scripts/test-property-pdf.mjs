@@ -9,7 +9,7 @@ const built = compile("property-pdf", [
   "src/lib/pdf/sheet.ts", "src/lib/pdf/sheet-html.ts", "src/lib/pdf/sheet-photos.ts", "src/lib/pdf/link.ts",
   "src/lib/admin/property-features.ts", "src/lib/admin/types.ts",
 ]);
-const { sheetOf, bedWords, priceGap, sheetFileName } = built.load("lib/pdf/sheet.js");
+const { sheetOf, bedWords, priceGaps, sheetFileName } = built.load("lib/pdf/sheet.js");
 const { sheetHtml, justify, planPages } = built.load("lib/pdf/sheet-html.js");
 const { choosePhotos, captionOf } = built.load("lib/pdf/sheet-photos.js");
 const { FEATURE_TILES, LAYOUTS } = built.load("lib/pdf/sheet-parts.js");
@@ -33,8 +33,11 @@ console.log("\nthe facts and the price");
   check("the price is the page's, all in", sheet.price.amount === "THB 97,750" && sheet.price.per === "for a full month");
   check("a changed price changes the PDF", say({ monthly_short_let_thb: "90000" }).sheet.price.amount === "THB 103,500");
   check("the PDF without a price has none", say({}, {}, { ...options, priced: false }).sheet.price === null);
-  check("a price needs the owner's yes, or a page", priceGap(row(), 15, false) === "the owner's yes to the terms" && priceGap(row({ g2_terms_agreed: "yes" }), 15, false) === null && priceGap(row(), 15, true) === null);
-  check("a missing price is named", priceGap(row({ monthly_short_let_thb: "" }), 15, true) === "a price");
+  const gaps = (over, listed = false, rate = 15) => priceGaps(row(over), rate, listed).map((gap) => gap.key).join();
+  check("a price needs the owner's yes, or a page", gaps({}) === "g2_terms_agreed" && gaps({ g2_terms_agreed: "yes" }) === "" && gaps({}, true) === "");
+  check("a missing price is named", gaps({ monthly_short_let_thb: "" }, true) === "monthly_short_let_thb");
+  const unread = priceGaps(row({ monthly_short_let_thb: "about 9000", g2_terms_agreed: "yes" }), 15, false);
+  check("a price that cannot be read says why", unread.length === 1 && /bare number/.test(unread[0].problem));
   check("a nightly price says from", say({ monthly_short_let_thb: "", nightly_from_thb: "1000" }).sheet.price.amount === "From THB 1,150");
   check("an unknown pool is left off", sheet.facts.length === 4 && say({ pool: "private" }).sheet.facts[4][1] === "Private");
   check("a home with no wording gets a plain title", problems.length === 0 && sheet.title === "7-bedroom house, Hang Dong");

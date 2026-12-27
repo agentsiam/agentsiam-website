@@ -58,7 +58,7 @@ import { siteHouseOfPoolRow } from "@/lib/admin/house-links";
 import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
 import { pdfPath } from "@/lib/pdf/link";
-import { priceGap } from "@/lib/pdf/sheet";
+import { priceGaps } from "@/lib/pdf/sheet";
 import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
 import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
@@ -234,7 +234,7 @@ async function statusOf(
     const status = propertyStatus(property, everyone, { ...evidence, sitePhotos }, listed, page);
     // A closed house gives no PDF link, because the links do not open.
     const ready = id && !isClosedHouse(property) && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0);
-    const priced = ready && priceGap(property, ratePct, listed) === null ? pdfPath(property, { priced: true }) : null;
+    const priced = ready && priceGaps(property, ratePct, listed).length === 0 ? pdfPath(property, { priced: true }) : null;
     const unpriced = ready ? pdfPath(property, { priced: false }) : null;
     return {
       propertyStatus: status,

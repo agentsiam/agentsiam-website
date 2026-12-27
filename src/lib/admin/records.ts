@@ -12,6 +12,7 @@
  * drift apart.
  */
 
+import { TERMS_LABEL } from "./key-facts";
 import {
   CLIENT_STATUSES,
   CONTACT_CHANNELS,
@@ -711,7 +712,7 @@ export const PROPERTY: RecordSpec = {
         says: "It is the shortest stay in nights, digits only, such as 30, or blank if the owner has not said.",
       },
     },
-    { key: "g2_terms_agreed", label: "Owner agreed the terms", kind: "select", options: YES_NO_UNKNOWN },
+    { key: "g2_terms_agreed", label: TERMS_LABEL, kind: "select", options: YES_NO_UNKNOWN },
     {
       key: "fee_paid_by",
       label: "Fee paid by",

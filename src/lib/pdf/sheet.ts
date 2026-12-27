@@ -1,5 +1,6 @@
 import { AREAS } from "@/lib/areas";
 import { readLandmarks, splitList, type Landmark } from "@/lib/admin/property-features";
+import { pdfPriceGaps } from "@/lib/admin/key-facts";
 import { allInPrice } from "@/lib/admin/public-facts";
 import type { PoolProperty } from "@/lib/admin/types";
 import { FEATURE_TILES } from "./sheet-parts";
@@ -95,13 +96,18 @@ function sheetPrice(row: PoolProperty, ratePct: number | null): Sheet["price"] {
   return read.fromPrice !== null ? { amount: `From THB ${money.format(read.fromPrice)}`, per: "per night" } : null;
 }
 
-/** What the PDF with a price still needs, or null when the price can show. */
-export function priceGap(row: PoolProperty, ratePct: number | null, listed: boolean): string | null {
-  const gaps = [
-    ...(sheetPrice(row, ratePct) ? [] : ["a price"]),
-    ...(listed || (row.g2_terms_agreed ?? "").trim().toLowerCase() === "yes" ? [] : ["the owner's yes to the terms"]),
-  ];
-  return gaps.length > 0 ? gaps.join(" and ") : null;
+/** What the PDF with a price still needs, field by field; empty when the price can show. A price
+ * that is filled in and cannot be worked out is a gap too, with why. */
+export function priceGaps(
+  row: PoolProperty,
+  ratePct: number | null,
+  listed: boolean,
+): { key: keyof PoolProperty; says: string; problem?: string }[] {
+  const gaps = pdfPriceGaps(row, listed);
+  if (gaps.some((gap) => gap.key === "monthly_short_let_thb") || sheetPrice(row, ratePct)) return gaps;
+  const problems: string[] = [];
+  allInPrice(row, ratePct, problems);
+  return [{ key: "monthly_short_let_thb", says: "a price", problem: problems.join("; ") || "the price cannot be worked out" }, ...gaps];
 }
 
 /** The PDF's content, or what is wrong with the wording. The row's own gaps are pdfGaps' to name. */

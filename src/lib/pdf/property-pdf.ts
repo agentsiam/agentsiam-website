@@ -9,7 +9,7 @@ import { en } from "@/i18n/dictionaries/en";
 import { photoSet } from "@/lib/photos";
 import type { Property } from "@/lib/property";
 import { printPdf, sheetFonts } from "./print";
-import { priceGap, sheetOf, type SheetWords } from "./sheet";
+import { priceGaps, sheetOf, type SheetWords } from "./sheet";
 import { sheetHtml, type SheetPhoto } from "./sheet-html";
 import { choosePhotos, type LoadPhoto } from "./sheet-photos";
 
@@ -65,7 +65,7 @@ export async function buildPropertyPdf(
   const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
   const { sheet, problems } = sheetOf(row, { ...pageWords(house), ...words }, {
     ratePct,
-    priced: priced && priceGap(row, ratePct, Boolean(house)) === null,
+    priced: priced && priceGaps(row, ratePct, Boolean(house)).length === 0,
   });
   if (missing.length > 0 || problems.length > 0) return { missing: [...missing, ...problems] };
 

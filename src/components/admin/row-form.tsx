@@ -298,6 +298,8 @@ export function RowForm({
   const reading = layout !== undefined && !isNew;
   // The sections opened with Edit, by title and place.
   const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
+  // The field a link asked for. An object, so asking for the same one twice goes there twice.
+  const [goTo, setGoTo] = useState<{ field: string } | null>(null);
   const [form, setForm] = useState<Values>(values);
   // What each field held when the form was opened, or when the page last gave it a value
   // nobody had touched: what a save is measured against and what it sends as `expect`.
@@ -505,6 +507,27 @@ export function RowForm({
     setBusy(false);
   }
 
+  // A link to `#field-<key>` anywhere around the form, such as the PDF panel's, opens the section
+  // that holds the field and puts the cursor in it.
+  function onFieldLink(event: React.MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const href = (event.target as Element).closest?.("a")?.getAttribute("href") ?? "";
+    const wanted = href.startsWith("#field-") ? href.slice("#field-".length) : "";
+    const index = wanted ? groups.findIndex((group) => group.fields.some((field) => field.key === wanted)) : -1;
+    if (index < 0) return;
+    event.preventDefault();
+    setEditing((current) => new Set(current).add(`${index}-${groups[index].title}`));
+    setGoTo({ field: wanted });
+  }
+  useEffect(() => {
+    if (!goTo) return;
+    const named = document.getElementById(`field-${goTo.field}`);
+    // A set of checkboxes carries the id on its name, so the cursor goes to its first box.
+    const box = named?.matches("input, select, textarea") ? named : named?.parentElement?.querySelector<HTMLElement>("input, button");
+    (box ?? named)?.scrollIntoView({ block: "center" });
+    box?.focus({ preventScroll: true });
+  }, [goTo]);
+
   /** One section of the form: its boxes, or while a record is being read, what they hold. */
   function sectionOf(group: (typeof groups)[number], index: number) {
     const key = `${index}-${group.title}`;
@@ -606,7 +629,7 @@ export function RowForm({
   return (
     // The boxes name their form by id instead of sitting inside it, so a page can place a panel
     // with a form of its own, such as an availability answer, between two sections.
-    <div className="mt-6 space-y-6">
+    <div className="mt-6 space-y-6" onClick={onFieldLink}>
       <form ref={formRef} id={formId} onSubmit={save} autoComplete="off" className="hidden" />
       {error ? (
         <p ref={errorRef} role="alert" className="scroll-mt-32 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
