@@ -30,8 +30,8 @@ export type PropertyEvidence = {
   tags: Record<string, PhotoTag> | null;
   /** Screenshots in its owner-replies/ folder. */
   ownerReplies: string[];
-  /** How many photos its agentsiam.com page has. The PDF can use them, so they count for it. */
-  sitePhotos?: number;
+  /** The ones of `photos` on its agentsiam.com page. A person chose them, so they need no tag. */
+  page: string[];
 };
 
 export type PhotoTag = {
@@ -43,7 +43,7 @@ export type PhotoTag = {
   same_as?: string;
 };
 
-export const NO_EVIDENCE: PropertyEvidence = { photos: [], tags: null, ownerReplies: [] };
+export const NO_EVIDENCE: PropertyEvidence = { photos: [], page: [], tags: null, ownerReplies: [] };
 
 export type StatusLine = {
   output: "owner" | "property" | "pdf" | "listing";
@@ -135,15 +135,14 @@ function offerGaps(row: PoolProperty, hasPhoto: boolean): string[] {
 }
 
 export function photoGaps(evidence: PropertyEvidence): { missing: string[]; toCheck: string[] } {
-  const { photos, tags } = evidence;
+  const { photos, page, tags } = evidence;
   const short = (count: number) => `${PDF_PHOTOS} usable photos, ${count} so far`;
-  const untagged = photos.filter((name) => !tags?.[name]);
-  const usable = photos.filter((name) => tags?.[name] && !tags[name].exclude && !tags[name].same_as);
-  const possible = Math.max(usable.length + untagged.length, evidence.sitePhotos ?? 0);
+  const untagged = photos.filter((name) => !tags?.[name] && !page.includes(name));
+  const usable = photos.filter((name) => (tags?.[name] ? !tags[name].exclude && !tags[name].same_as : page.includes(name)));
+  const possible = usable.length + untagged.length;
   const missing = possible < PDF_PHOTOS ? [short(possible)] : [];
   // Photos nobody has tagged are used only when the tagged ones and the page's are too few.
-  const enough = usable.length >= PDF_PHOTOS || (evidence.sitePhotos ?? 0) >= PDF_PHOTOS;
-  if (untagged.length === 0 || enough) return { missing, toCheck: [] };
+  if (untagged.length === 0 || usable.length >= PDF_PHOTOS) return { missing, toCheck: [] };
   return {
     missing,
     toCheck: [`${untagged.length} ${untagged.length === 1 ? "photo" : "photos"} still to tag`],
@@ -230,7 +229,7 @@ export function propertyStatus(
   }
 
   const record = recordGaps(row, people);
-  const offer = offerGaps(row, evidence.photos.length > 0 || listed);
+  const offer = offerGaps(row, evidence.photos.length > 0);
   const property: StatusLine =
     record.length > 0
       ? line("property", "Offer to guests", { missing: [...new Set([...record, ...offer])] })

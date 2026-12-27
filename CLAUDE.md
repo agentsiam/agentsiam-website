@@ -56,8 +56,8 @@ duplicate one into the other.
 | What runs on a schedule in production | `vercel.json` |
 | What is unbuilt or unreviewed right now | `README.md`, "Known gaps" |
 
-Four files are **GENERATED** and are never hand-edited (R5): `src/lib/photos.generated.ts` from
-`src/photos/` via `npm run photos`; `src/lib/guide.generated.ts` from whatever sheet or
+Five files are **GENERATED** and are never hand-edited (R5): `src/lib/photos.generated.ts` from
+`src/photos/` and the CRM, with `src/lib/admin/house-photos.generated.ts`, via `npm run photos`; `src/lib/guide.generated.ts` from whatever sheet or
 resource is current plus `scripts/guide-extra.csv` (R11), via `npm run guide`; and
 `src/fonts/faces.json` with `src/fonts/noto-sans-sc.generated.css` from Google Fonts via
 `npm run fonts`, by hand and never at build time (R12). Edit the source and rerun the script.
@@ -73,7 +73,7 @@ Every value below is written in exactly one place. This is what C20 points at.
 | Every translatable string, three languages | `src/i18n/dictionaries/en.ts`, `th.ts`, `zh.ts` | `en.ts` is the source and exports the type |
 | Locales, paths and hreflang | `src/i18n/config.ts` | en is the bare path, th is `/th`, zh is `/zh` Simplified |
 | The site's own URL | `src/lib/site.ts` | See the trap in section 7 |
-| The photo manifest | `src/lib/photos.generated.ts` | GENERATED from `src/photos/` |
+| The photo manifest | `src/lib/photos.generated.ts` | GENERATED from `src/photos/`, and for a pool house from its photo folder in the CRM (`README.md`, "Photography") |
 | The six font faces, and which slice of each ships | `src/fonts/faces.json` | GENERATED. Google Fonts is disposable input, not a second source of truth (R12) |
 | The guide library | `src/lib/guide.generated.ts` | GENERATED. The sheet that fed it is disposable input, not a second source of truth (R11) |
 | Scheduled jobs in production | `vercel.json` | |

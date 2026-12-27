@@ -6,7 +6,6 @@ import { isHeic, readPoolPhoto, readPriceBook, readPropertyEvidence, readSheetWo
 import type { PoolProperty } from "@/lib/admin/types";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { en } from "@/i18n/dictionaries/en";
-import { photoSet } from "@/lib/photos";
 import type { Property } from "@/lib/property";
 import { printPdf, sheetFonts } from "./print";
 import { priceGaps, sheetOf, type SheetWords } from "./sheet";
@@ -45,13 +44,10 @@ export type BuiltPdf = { pdf: Uint8Array } | { missing: string[] };
  *
  * `priced` is which of its two links was opened. The one with a price still opens without it while
  * the price may not show.
- *
- * `site` fetches one of this deployment's own files by path, for the photos on the property's page.
  */
 export async function buildPropertyPdf(
   row: PoolProperty,
   priced: boolean,
-  site: (path: string) => Promise<Buffer | null>,
 ): Promise<BuiltPdf> {
   const id = row.property_id;
   const house = siteHouseOfPoolRow(id);
@@ -60,8 +56,7 @@ export async function buildPropertyPdf(
     readSheetWords(id),
     readPriceBook().catch(() => null),
   ]);
-  const onPage = house ? photoSet(house.photoSet) : [];
-  const { missing } = pdfGaps(row, { ...evidence, sitePhotos: onPage.length });
+  const { missing } = pdfGaps(row, evidence);
   const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
   const { sheet, problems } = sheetOf(row, { ...pageWords(house), ...words }, {
     ratePct,
@@ -69,10 +64,10 @@ export async function buildPropertyPdf(
   });
   if (missing.length > 0 || problems.length > 0) return { missing: [...missing, ...problems] };
 
-  const read: LoadPhoto = async ({ from, name, caption }) => {
-    if (from === "crm" && isHeic(name)) return null;
+  const read: LoadPhoto = async ({ name, caption }) => {
+    if (isHeic(name)) return null;
     try {
-      const bytes = from === "crm" ? await readPoolPhoto(id, name) : await site(name);
+      const bytes = await readPoolPhoto(id, name);
       return bytes ? await toSheetPhoto(bytes, caption) : null;
     } catch (error) {
       console.error(`property-pdf: ${id}/${name} could not be used.`, error);
@@ -93,7 +88,7 @@ export async function buildPropertyPdf(
     }
   };
   const [photos, fonts] = await Promise.all([
-    choosePhotos(words, evidence, onPage.map((photo) => ({ name: photo.src.src, caption: "" })), load),
+    choosePhotos(words, evidence, load),
     sheetFonts(),
   ]);
   const [year, month, day] = todayInBangkok().split("-");

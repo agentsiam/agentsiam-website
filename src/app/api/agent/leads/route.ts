@@ -40,6 +40,7 @@ import {
   readPeople,
   readProperties,
   readPriceBook,
+  readPagePhotos,
   readPropertyEvidence,
   RefusedError,
   StaleError,
@@ -59,7 +60,6 @@ import { listingState } from "@/lib/admin/listing-state";
 import { introductionFee } from "@/lib/admin/owner-delivery";
 import { pdfPath } from "@/lib/pdf/link";
 import { priceGaps } from "@/lib/pdf/sheet";
-import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
 import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
 
@@ -221,17 +221,15 @@ async function statusOf(
   try {
     const property = row as unknown as PoolProperty;
     const id = property.property_id ?? "";
-    const house = id ? siteHouseOfPoolRow(id) : undefined;
-    const listed = Boolean(house);
+    const listed = Boolean(id && siteHouseOfPoolRow(id));
     const [everyone, evidence, priceBook] = await Promise.all([
       people ?? readPeople(),
       id ? readPropertyEvidence(id) : NO_EVIDENCE,
       listed ? readPriceBook() : readPriceBook().catch(() => null),
     ]);
     const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
-    const page = listed ? listingState(property, ratePct) : null;
-    const sitePhotos = house ? photoSet(house.photoSet).length : 0;
-    const status = propertyStatus(property, everyone, { ...evidence, sitePhotos }, listed, page);
+    const page = listed ? listingState(property, ratePct, await readPagePhotos(id).catch(() => null)) : null;
+    const status = propertyStatus(property, everyone, evidence, listed, page);
     // A closed house gives no PDF link, because the links do not open.
     const ready = id && !isClosedHouse(property) && status.lines.every((line) => line.output !== "pdf" || line.missing.length === 0);
     const priced = ready && priceGaps(property, ratePct, listed).length === 0 ? pdfPath(property, { priced: true }) : null;

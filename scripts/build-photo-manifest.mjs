@@ -1,6 +1,10 @@
 // Reads the photos in src/photos/<set>/ and writes src/lib/photos.generated.ts.
 //
-// A "set" is just a folder: `lotushouse` is the property, `team` is the founder portraits,
+// The houses with a pool row are not in src/photos. Their photos, order and captions come from the
+// document store, and scripts/fetch-house-photos.mjs, which runs first, leaves them in
+// src/house-photos/ with an index.json this reads as it stands. What follows is the other sets.
+//
+// A "set" is just a folder: `lotushouse` is a managed property, `team` is the founder portraits,
 // `reports` is a redacted study page. Nothing here is property-specific.
 //
 // The point of this script is that a photo carries its own caption. You write the
@@ -32,6 +36,7 @@ import exifr from "exifr";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PHOTO_DIR = path.join(ROOT, "src", "photos");
+const HOUSE_DIR = path.join(ROOT, "src", "house-photos");
 const OUT_FILE = path.join(ROOT, "src", "lib", "photos.generated.ts");
 
 // Formats next/image can generate a blurDataURL from. HEIC is excluded deliberately: it
@@ -161,9 +166,14 @@ async function readSet(slug) {
 async function main() {
   if (!existsSync(PHOTO_DIR)) await mkdir(PHOTO_DIR, { recursive: true });
 
+  const houseIndex = path.join(HOUSE_DIR, "index.json");
+  const houses = existsSync(houseIndex) ? JSON.parse(await readFile(houseIndex, "utf8")) : {};
   const slugs = (await readdir(PHOTO_DIR, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory() && !isSkippedDir(entry.name))
     .map((entry) => entry.name)
+    // A pool house's own folder here is what is left of before its photos moved.
+    .filter((name) => !(name in houses))
+    .concat(Object.keys(houses))
     .sort();
 
   const imports = [];
@@ -172,14 +182,14 @@ async function main() {
   let total = 0;
 
   for (const slug of slugs) {
-    const { photos, warnings: setWarnings } = await readSet(slug);
+    const { photos, warnings: setWarnings } = slug in houses ? { photos: houses[slug], warnings: [] } : await readSet(slug);
     warnings.push(...setWarnings);
     if (photos.length === 0) continue;
 
     const identifier = slug.replace(/[^a-zA-Z0-9]/g, "_");
     const entries = photos.map((photo, index) => {
       const binding = `${identifier}_${index}`;
-      const importPath = `@/photos/${slug}/${photo.file.split(path.sep).join("/")}`;
+      const importPath = `@/${slug in houses ? "house-photos" : "photos"}/${slug}/${photo.file.split(path.sep).join("/")}`;
       imports.push(`import ${binding} from ${quote(importPath)};`);
       total += 1;
       return (
@@ -200,6 +210,7 @@ async function main() {
     "//",
     "// Add or change photos in src/photos/<set>/. Captions come from the file's",
     "// own metadata, so edit the Description in Photos.app rather than editing this file.",
+    "// The @/house-photos sets are pool houses: theirs change on the house's page in the admin.",
     "",
     'import type { StaticImageData } from "next/image";',
     "",
@@ -215,7 +226,7 @@ async function main() {
     "  title?: string;",
     "};",
     "",
-    "/** Keyed by set name -- the folder under src/photos. An empty set is simply absent. */",
+    "/** Keyed by set name -- the folder under src/photos, or a pool house's slug. An empty set is absent. */",
     "export const PHOTOS: Record<string, Photo[]> = {",
     ...groups,
     "};",

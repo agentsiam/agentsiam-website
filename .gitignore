@@ -52,6 +52,10 @@ src/photos/**/raw/
 
 _to_delete/
 
+# The photos on the pool houses' pages, fetched from the document store by
+# scripts/fetch-house-photos.mjs. The one copy of each is there.
+/src/house-photos/
+
 # Claude Code per-machine state: worktrees under .claude/worktrees and the local launch.json.
 .claude/worktrees/
 .claude/launch.json

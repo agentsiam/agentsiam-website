@@ -18,6 +18,7 @@ import {
   readOwnerLeads,
   readPartners,
   readProperty,
+  readPagePhotos,
   readPriceBook,
   readPropertyEvidence,
   storeProblem,
@@ -40,7 +41,6 @@ import { pdfPath } from "@/lib/pdf/link";
 import { priceGaps } from "@/lib/pdf/sheet";
 import { pdfFactGaps } from "@/lib/admin/key-facts";
 import { areaBySlug } from "@/lib/areas";
-import { photoSet } from "@/lib/photos";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -87,6 +87,10 @@ export default async function PropertyPage({
   const priceBook = isNew ? null : await readPriceBook().catch(() => null);
   const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
   const photos = (evidence ?? NO_EVIDENCE).photos;
+  const never = Object.fromEntries(
+    Object.entries(evidence?.tags ?? {}).flatMap(([name, tag]) => (tag.exclude ? [[name, tag.exclude]] : [])),
+  );
+  const pagePhotos = siteHouse ? await readPagePhotos(values.property_id).catch(() => null) : null;
   // Soft as well: a file that cannot be read is said in the block, and the record still opens.
   let availability: AvailabilityEntry[] = [];
   let availabilityProblem: string | null = null;
@@ -124,9 +128,9 @@ export default async function PropertyPage({
       : propertyStatus(
           values,
           { leads: ownerLeads ?? [], partners: partners ?? [], contacts: contacts ?? [] },
-          { ...evidence, sitePhotos: siteHouse ? photoSet(siteHouse.photoSet).length : 0 },
+          evidence,
           Boolean(siteHouse),
-          siteHouse ? listingState(values, ratePct) : null,
+          siteHouse ? listingState(values, ratePct, pagePhotos) : null,
         );
   const choices: Record<string, { options: string[]; optionLabels: Record<string, string> }> = {};
   if (ownerLeads) {
@@ -163,7 +167,7 @@ export default async function PropertyPage({
   const labelOf = (key: string) => PROPERTY.fields.find((field) => field.key === key)?.label ?? key;
   const factNeeds: PdfNeed[] = [
     ...pdfFactGaps(values).map(({ key }) => ({ field: key, label: labelOf(key) })),
-    ...photoGaps({ ...(evidence ?? NO_EVIDENCE), sitePhotos: siteHouse ? photoSet(siteHouse.photoSet).length : 0 }).missing.map(
+    ...photoGaps(evidence ?? NO_EVIDENCE).missing.map(
       (label) => ({ label }),
     ),
   ];
@@ -277,7 +281,7 @@ export default async function PropertyPage({
             <h2 className="text-base font-semibold text-text">
               {photos.length === 0 ? "Photos" : `Photos (${photos.length})`}
             </h2>
-            <PoolPhotos propertyId={values.property_id} names={photos} />
+            <PoolPhotos propertyId={values.property_id} names={photos} onPage={siteHouse ? (evidence ?? NO_EVIDENCE).page : null} never={never} />
           </section>
           ),
           side: (

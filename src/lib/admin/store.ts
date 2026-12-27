@@ -76,6 +76,7 @@ import { availabilityInputProblem, type AvailabilityEntry, type AvailabilityInpu
 import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import type { People } from "./property-person";
+import { changePageList, PAGE_FILE, readPageList, type LivePhoto, type PageChange, type PageList } from "./page-photos";
 import { NO_EVIDENCE, type PhotoTag, type PropertyEvidence } from "./property-status";
 import type { SheetWords } from "@/lib/pdf/sheet";
 import {
@@ -1592,11 +1593,69 @@ export async function readPropertyEvidence(propertyId: string): Promise<Property
     listStored(`${folder}/${OWNER_REPLIES}`),
     readStored(`${folder}/photos.json`),
   ]);
+  const photos = names.filter((name) => PHOTO_NAME.test(name)).sort();
+  // A list that cannot be read is said on the house's status, from readPagePhotos.
+  const list = names.includes(PAGE_FILE) ? await readPageFile(propertyId).catch(() => null) : null;
   return {
-    photos: names.filter((name) => PHOTO_NAME.test(name)).sort(),
+    photos,
+    page: list && "photos" in list ? list.photos.map((one) => one.file).filter((file) => photos.includes(file)) : [],
     ownerReplies: ownerReplies.filter((name) => PHOTO_NAME.test(name)).sort(),
     tags: tagFile ? (parseJsonObject(`${folder}/photos.json`, tagFile.text) as Record<string, PhotoTag>) : null,
   };
+}
+
+async function readPageFile(propertyId: string): Promise<PageList | { problem: string } | null> {
+  const path = `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`;
+  const stored = await readStored(path);
+  return stored ? readPageList(parseJson(path, stored.text)) : null;
+}
+
+export type PagePhotos = {
+  photos: LivePhoto[];
+  /** Files on the list that are no longer in the folder. They leave the page with the next build. */
+  gone: string[];
+  /** Why the list cannot be used at all, in which case the page keeps the photos it has. */
+  problem: string | null;
+};
+
+/** The photos a listed house's page shows, first to last, as the document store has them now. */
+export async function readPagePhotos(propertyId: string): Promise<PagePhotos> {
+  if (!PROPERTY_ID.test(propertyId)) throw new StoreError(`Not a property ID: ${propertyId}`);
+  const folder = `${POOL_PHOTOS}/${propertyId}`;
+  const [list, files] = await Promise.all([readPageFile(propertyId), listStoredFiles(folder)]);
+  if (!list) return { photos: [], gone: [], problem: `there is no ${PAGE_FILE} in its photo folder` };
+  if ("problem" in list) return { photos: [], gone: [], problem: list.problem };
+  const held = new Map(files.map((file) => [file.name, file.sha]));
+  const photos: LivePhoto[] = [];
+  for (const photo of list.photos) {
+    if (!held.has(photo.file)) continue;
+    const sha = held.get(photo.file) ?? blobSha(await readFile(localPath(`${folder}/${photo.file}`)));
+    photos.push({ ...photo, sha });
+  }
+  return {
+    photos,
+    gone: list.photos.filter((one) => !held.has(one.file)).map((one) => one.file),
+    problem: photos.length === 0 ? `${PAGE_FILE} names no photo that is in the folder` : null,
+  };
+}
+
+/** One photo put on a house's page, taken off it, or made its first. Refused with the reason. */
+export async function changePagePhotos(propertyId: string, change: PageChange, who: string): Promise<PageList> {
+  if (!PROPERTY_ID.test(propertyId)) throw new RefusedError(`Not a property ID: ${propertyId}`);
+  const evidence = await readPropertyEvidence(propertyId);
+  const words = { add: "put on its page", remove: "taken off its page", first: "made first on its page" }[change.action];
+  return updateJson<PageList>(
+    `${POOL_PHOTOS}/${propertyId}/${PAGE_FILE}`,
+    () => ({ photos: [] }),
+    (current) => {
+      const list = readPageList(current);
+      if ("problem" in list) throw new StoreError(`${list.problem}. Fix it in the document store, then try again.`);
+      const next = changePageList(list, change, evidence.photos, evidence.tags);
+      if ("problem" in next) throw new RefusedError(next.problem);
+      return next;
+    },
+    `Property ${propertyId}: photo ${inMessage(change.file)} ${words} by ${inMessage(who)}`,
+  );
 }
 
 /** The wording of a property's PDF, or an empty one: a property with no file still gets a PDF. */

@@ -2,7 +2,7 @@
  * The houses on the site, as one source.
  *
  * A house AgentSiam does not manage keeps its facts in the CRM, spread in below as
- * PROPERTY_FACTS; only its wording, photos and rating are written here. (Paul, 24/12/2026)
+ * PROPERTY_FACTS; only its wording and rating are written here. (Paul, 24/12/2026)
  *
  * The design handoff insists the host and review data behind the homepage rail and the
  * property page come from a single source so the two cannot drift apart. This is that
@@ -33,7 +33,7 @@ export type Property = {
    */
   slug: string;
   /**
-   * The folder under src/photos/ this house's photographs sit in. A storage location named
+   * The set in the photo manifest this house's photographs are in. A storage location named
    * once, deliberately not derived from `slug` or from the key, so a URL change or a house
    * going live in Beds24 moves no photographs.
    */
