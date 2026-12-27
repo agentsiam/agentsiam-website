@@ -209,7 +209,8 @@ what Resend refused. It is in the admin's Find box, not in its menu. `npm run te
 the template, the words and the sending, and sends nothing. The pictures and fonts are in
 `public/email/`: an email already sent keeps loading them, so none is ever renamed or removed.
 
-**One email goes to a customer by itself: the acknowledgement.** `/api/contact` and
+**One email goes to a lead by itself: the acknowledgement.** (A guest who books or asks to book
+gets one from the booking routes, below.) `/api/contact` and
 `/api/stay-request` send it once the lead is in the CRM and only when the person gave an email
 address, the owner form in the language of the page and the renter form in the language they asked
 to be answered in. One address gets at most one in 24 hours, and all together at most 50 go in a
@@ -230,7 +231,7 @@ The property page offers a guest two things, because they are two different prom
 | Path | What happens |
 |---|---|
 | **Book now, pay online** | Nights held in Beds24 → Stripe takes the money on our own domain → webhook confirms the booking. Instant. |
-| **Request to book** | `POST /api/booking/request` → re-quoted server side → written to Beds24 as a `request` for manual confirmation. No money moves. |
+| **Request to book** | `POST /api/booking/request` → re-quoted server side → written to Beds24 as a `request` for manual confirmation. No money moves. The guest gets an email in the language of the page saying the request arrived and is not confirmed yet. |
 
 The naming rule is R4 in `CLAUDE.md`. No Beds24 payment gateway is involved either. Payment
 runs through our own Stripe account with the Payment Element embedded in the panel, so the guest
@@ -295,7 +296,7 @@ take money for nights that are on sale again.
   currency in Stripe, so ฿7,000 is 700000 satang; getting that factor wrong is a hundredfold
   error in someone's money, so the zero-decimal set is written out rather than assumed.
 - `src/components/payment-form.tsx` — the Payment Element, themed from our own tokens.
-- `src/app/api/booking/request` — re-quotes, writes to Beds24, then emails us. In that order:
+- `src/app/api/booking/request` — re-quotes, writes to Beds24, then emails us and the guest. In that order:
   a booking without a notification is recoverable from the Beds24 calendar, a notification
   without a booking sends someone chasing a reservation that does not exist.
 - `src/components/booking-panel.tsx` — the calendar, the quote and the request form.

@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { getDictionary } from "@/i18n";
+import { isLocale } from "@/i18n/config";
 import {
   BEDS24_READY,
   createBookingRequest,
@@ -10,7 +12,7 @@ import {
   REQUEST_STATUS,
   today,
 } from "@/lib/beds24";
-import { notificationBody, sendMail } from "@/lib/mailer";
+import { MAIL_TO, notificationBody, sendMail } from "@/lib/mailer";
 import { LOTUS_HOUSE } from "@/lib/property";
 import { callerIp, rateLimit } from "@/lib/rate-limit";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -30,6 +32,9 @@ export const runtime = "nodejs";
  * Email delivery failing does not fail the request: the booking is already in Beds24 and
  * Beds24 notifies the host itself (`notifyHost`). Our email is the nicer copy, not the
  * system of record.
+ *
+ * The guest gets one too, saying the request arrived and is not confirmed yet. The
+ * confirmation itself is still a person's to send.
  */
 
 /**
@@ -221,7 +226,7 @@ export async function POST(request: Request) {
     );
   }
 
-  await notify({
+  const received: Notification = {
     bookingId,
     arrival,
     departure,
@@ -234,7 +239,10 @@ export async function POST(request: Request) {
     message,
     locale,
     total,
-  });
+  };
+  await notify(received);
+  // After the answer has gone: the page neither waits for it nor hears that it failed.
+  after(() => notifyGuest(received));
 
   return NextResponse.json({ ok: true, bookingId, arrival, departure, total });
 }
@@ -303,5 +311,32 @@ async function notify(request: Notification): Promise<void> {
     // The booking is already in Beds24 and Beds24 notifies the host itself, so this is
     // recoverable -- but it needs to be visible, not silent.
     console.error("[booking/request] booking", request.bookingId, "created but not emailed");
+  }
+}
+
+/**
+ * The guest's own record of what they asked for, in the language of the page. Best effort, as
+ * above. Nothing they typed goes in, their name included: anybody can put somebody else's
+ * address in a form, and this must not carry a stranger's words.
+ */
+async function notifyGuest(request: Notification): Promise<void> {
+  const t = getDictionary(isLocale(request.locale) ? request.locale : "en");
+  const rows: [string, string][] = [
+    [t.geArrival, request.arrival],
+    [t.geDeparture, request.departure],
+    [t.geNights, String(nightsBetween(request.arrival, request.departure))],
+    [t.geGuests, String(request.adults + request.children)],
+  ];
+  if (request.total !== null) {
+    rows.push([t.grTotal, `${LOTUS_HOUSE.currency} ${request.total.toLocaleString("en-US")}`]);
+  }
+  if (request.bookingId) rows.push([t.grReference, String(request.bookingId)]);
+
+  const heading = t.grSubject.replace("{property}", LOTUS_HOUSE.title);
+  const { html, text } = notificationBody(heading, rows, t.geReply, t.grIntro);
+  const sent = await sendMail({ to: request.email, replyTo: MAIL_TO, subject: heading, html, text });
+
+  if (!sent) {
+    console.error("[booking/request] booking", request.bookingId, "created but guest not emailed");
   }
 }

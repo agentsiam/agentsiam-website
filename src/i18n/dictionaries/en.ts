@@ -523,6 +523,11 @@ export const en = {
   cxGoodwill: "If exceptional circumstances affect your stay, write to hi@agentsiam.com before check-in and tell us what has happened. We review each request personally and may offer a refund or a change of dates beyond the terms above. This is considered case by case and is not guaranteed. We will confirm our decision in writing.",
   cxAccept: "I have read and accept the cancellation terms above.",
   cxAccepted: "You accepted these cancellation terms.",
+  // The email a guest gets when a booking request arrives. It must never read as a confirmation.
+  grSubject: "We have your booking request for {property}",
+  grIntro: "Thank you. We have received your request. It is not confirmed yet, and nothing has been charged. We will confirm by email, usually the same day.",
+  grTotal: "Price for your stay",
+  grReference: "Request reference",
   geSubject: "Your stay at {property} is confirmed",
   geIntro: "Thank you. Your payment has been received and your stay is confirmed. We will be in touch before you arrive.",
   geArrival: "Check-in",
