@@ -48,7 +48,7 @@ const DAYS_PER_MONTH = 30;
 /** From this many nights a monthly rate applies, the same line long-stay-rate-policy.md draws. */
 const MONTHLY_FROM_NIGHTS = 28;
 /** A nightly rate added up to more than this share of a month's budget is probably out of reach. */
-const NIGHTLY_DOUBT = 2;
+const NIGHTLY_DOUBT = 1.5;
 
 function firstNumber(value: string): number | null {
   const match = value.match(/\d+/);
