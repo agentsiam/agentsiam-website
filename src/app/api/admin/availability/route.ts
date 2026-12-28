@@ -10,8 +10,8 @@ export const runtime = "nodejs";
 /**
  * Adding one answer about when a pool house is booked or free, from the house's page.
  *
- * Only ever an addition. A wrong answer is put right by adding the right one, which is read
- * over it for the same nights, so the file keeps what was said and when. The rules are in
+ * Only ever an addition. A wrong answer is put right by a new row that names it in `replaces`,
+ * so the file keeps what was said and when. The rules are in
  * src/lib/admin/availability.ts and the store checks them again inside the write.
  */
 export async function POST(request: Request) {

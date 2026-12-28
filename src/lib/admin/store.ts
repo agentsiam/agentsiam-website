@@ -72,7 +72,14 @@ import type {
   Shortlist,
 } from "./types";
 import { parseStageTable, type StageGuideRow } from "./stage-guide";
-import { availabilityInputProblem, type AvailabilityEntry, type AvailabilityInput } from "./availability";
+import {
+  availabilityInputProblem,
+  correctionProblem,
+  standingAnswers,
+  WITHDRAWN,
+  type AvailabilityEntry,
+  type AvailabilityInput,
+} from "./availability";
 import { contactsSharingHandle, handleKeys, leadHandleKeys, lineIdKey } from "./contact-keys";
 import { describeRowChange } from "./change-words";
 import type { People } from "./property-person";
@@ -1247,18 +1254,24 @@ export async function addProperty(values: Partial<PoolProperty>, who: string): P
 export const AVAILABILITY_FILE = `${CRM}/property-availability.csv`;
 export const AVAILABILITY_ID = /^AV-\d{4,}$/;
 
-/** Every answer in the file, as written. A missing file is the store's problem, said by name. */
+const availabilityRows = (rows: Record<string, string>[]) =>
+  rows.filter((row) => AVAILABILITY_ID.test(row.availability_id ?? "")) as AvailabilityEntry[];
+
+/** Every answer that still counts, as written: one that was corrected or taken back stays in the
+ * file and is left out here. A missing file is the store's problem, said by name. */
 export async function readAvailability(): Promise<AvailabilityEntry[]> {
-  const rows = await readRows(AVAILABILITY_FILE, "availability answers");
-  return rows.filter((row) => AVAILABILITY_ID.test(row.availability_id ?? "")) as AvailabilityEntry[];
+  return standingAnswers(availabilityRows(await readRows(AVAILABILITY_FILE, "availability answers")));
 }
 
 /**
  * Add one answer about a pool house's dates, and give it the next AV id. Refused when the
  * answer does not read or the house is not in the pool: Beds24 houses are not pool rows, so
  * their calendar can never be copied in here.
+ *
+ * With `replaces` it corrects an earlier answer, or takes it back when the state is `withdrawn`.
  */
 export async function addAvailability(input: AvailabilityInput, who: string): Promise<string> {
+  const { replaces, ...answer } = input;
   const problem = availabilityInputProblem(input, today());
   if (problem) throw new RefusedError(problem);
   const house = await readProperty(input.property_id);
@@ -1269,9 +1282,13 @@ export async function addAvailability(input: AvailabilityInput, who: string): Pr
     AVAILABILITY_FILE,
     "availability_id",
     "AV",
-    { ...input, recorded_by: who },
+    // Named only on a correction, so any other answer still saves in a file without the column.
+    { ...answer, recorded_by: who, ...(replaces ? { replaces } : {}) },
     (id) =>
-      `Availability ${id} for ${input.property_id} ${inMessage(house.name)}: ${input.state} ${input.from_date} ${input.to_date ? `to ${input.to_date}` : "onwards"}, added by ${inMessage(who)}`,
+      input.state === WITHDRAWN
+        ? `Availability ${replaces} for ${input.property_id} ${inMessage(house.name)} taken back by ${id}, recorded by mistake, by ${inMessage(who)}`
+        : `Availability ${id} for ${input.property_id} ${inMessage(house.name)}: ${input.state} ${input.from_date} ${input.to_date ? `to ${input.to_date}` : "onwards"}, ${replaces ? `corrects ${replaces}, ` : ""}added by ${inMessage(who)}`,
+    (rows) => correctionProblem(input, availabilityRows(rows)),
   );
 }
 

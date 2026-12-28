@@ -8,6 +8,11 @@
  * added. For each night the newest answer that covers it is the one read, so a later "free"
  * overrides an earlier "booked" for the same nights and the earlier row stays as history.
  *
+ * An answer that was written down wrong is corrected (Paul, 28/12/2026): a new row names it in
+ * `replaces`, and from then on the old one counts for nothing, whatever nights or day it gives.
+ * A new row in the state `withdrawn` says only that: the old answer was a mistake, and nothing
+ * takes its place. `standingAnswers` drops both, and the store reads the file through it.
+ *
  * The rules, approved by Paul on 07/12/2026 with the plan:
  * - a `booked` answer holds until its dates pass;
  * - a `free` answer is current for FREE_CURRENT_DAYS from the day it was given, and reads as
@@ -35,6 +40,8 @@ import { addDaysIso, daysBetween, isRealDay, proseDate } from "./dates";
 import { CONTACT_CHANNELS } from "./types";
 
 export const AVAILABILITY_STATES = ["booked", "free"] as const;
+/** The state of a row that only takes an earlier answer back. Never an answer itself. */
+export const WITHDRAWN = "withdrawn";
 export const AVAILABILITY_SOURCES = ["owner", "listing calendar"] as const;
 export const AVAILABILITY_CHANNELS = CONTACT_CHANNELS;
 
@@ -53,9 +60,13 @@ export const AVAILABILITY_COLUMNS = [
   "told_on",
   "recorded_by",
   "note",
+  "replaces",
 ] as const;
 
-export type AvailabilityEntry = Record<(typeof AVAILABILITY_COLUMNS)[number], string>;
+/** `replaces` is the id of the answer this one corrects, blank or missing on every other row. */
+export type AvailabilityEntry = Record<Exclude<(typeof AVAILABILITY_COLUMNS)[number], "replaces">, string> & {
+  replaces?: string;
+};
 
 /** What a person or an agent sends to add one answer. The id and recorded_by are the store's. */
 export type AvailabilityInput = Omit<AvailabilityEntry, "availability_id" | "recorded_by">;
@@ -77,7 +88,31 @@ export function availabilityInput(body: Record<string, unknown>): AvailabilityIn
     channel: text(body.channel),
     told_on: text(body.told_on),
     note: text(body.note),
+    replaces: text(body.replaces),
   };
+}
+
+/** The answers that still count: not corrected by a later row, and not a row that only takes
+ * another back. */
+export function standingAnswers(rows: AvailabilityEntry[]): AvailabilityEntry[] {
+  const replaced = new Set(rows.map((row) => row.replaces).filter(Boolean));
+  return rows.filter((row) => row.state !== WITHDRAWN && !replaced.has(row.availability_id));
+}
+
+/**
+ * Why a correction cannot be made, or null, against every row of the file as it stands. The
+ * answer it corrects must be the same house's and still count: two people correcting one answer
+ * would otherwise leave two corrections standing.
+ */
+export function correctionProblem(input: AvailabilityInput, rows: AvailabilityEntry[]): string | null {
+  if (!input.replaces) return null;
+  const old = rows.find((row) => row.availability_id === input.replaces);
+  if (!old || old.property_id !== input.property_id) return `${input.replaces} is not an answer about ${input.property_id}.`;
+  if (!standingAnswers(rows).includes(old)) return `${input.replaces} was already corrected or taken back. Reload the page.`;
+  const same = (["from_date", "to_date", "state", "source", "channel", "told_on", "note"] as const).every(
+    (column) => (old[column] ?? "").trim() === input[column],
+  );
+  return same ? `Nothing is different from ${input.replaces}, so nothing was saved.` : null;
 }
 
 /** Why an answer cannot be added, in words a person can act on, or null. */
@@ -90,7 +125,9 @@ export function availabilityInputProblem(input: AvailabilityInput, today: string
     if (nights < 1) return "to_date is the check-out day, so it must be after from_date.";
     if (nights > MAX_NIGHTS) return `One answer covers at most ${MAX_NIGHTS} nights; add a row per range the owner gave.`;
   }
-  if (!(AVAILABILITY_STATES as readonly string[]).includes(input.state)) {
+  if (input.state === WITHDRAWN) {
+    if (!input.replaces) return "replaces must name the answer being taken back, such as AV-0101.";
+  } else if (!(AVAILABILITY_STATES as readonly string[]).includes(input.state)) {
     return `state must be ${AVAILABILITY_STATES.join(" or ")}.`;
   }
   if (!(AVAILABILITY_SOURCES as readonly string[]).includes(input.source)) {

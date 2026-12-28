@@ -123,6 +123,27 @@ check("free nights of different kinds are one opening", opening([free({ from_dat
 check("an opening with no end beats any other", opening([free({ from_date: "2026-12-08", to_date: "2027-03-10" }), onwards({ from_date: "2027-04-01" })]).to === "");
 check("a booked house has no opening", opening([row({})]) === null);
 
+// Correcting an answer, and taking one back.
+const wrong = row({ availability_id: "AV-9001", to_date: "2028-01-30" });
+const right = row({ availability_id: "AV-9002", to_date: "2027-01-30", replaces: "AV-9001" });
+const standing = (rows) => av.standingAnswers(rows);
+const ids = (rows) => standing(rows).map((r) => r.availability_id).join(",");
+check("a shorter correction ends the booking earlier", lines(standing([wrong, right])) === "booked 2026-12-07 2027-01-30");
+check("a correction told earlier than the wrong answer still counts", lines(standing([wrong, { ...right, told_on: "2026-11-01" }])) === "booked 2026-12-07 2027-01-30");
+const gone = { ...wrong, availability_id: "AV-9003", state: "withdrawn", replaces: "AV-9001" };
+check("an answer taken back counts for nothing", ids([wrong, gone]) === "");
+check("what it covered shows again once it is taken back", lines(standing([free({ availability_id: "AV-9000", told_on: "2026-12-01" }), { ...wrong, from_date: "2026-12-20", to_date: "2027-01-10" }, gone])) === "unknown 2026-12-07 2026-12-20, free 2026-12-20 2027-01-10");
+check("a correction can be corrected", ids([wrong, right, { ...right, availability_id: "AV-9004", replaces: "AV-9002" }]) === "AV-9004");
+check("taking a correction back does not bring the first answer back", ids([wrong, right, { ...gone, replaces: "AV-9002" }]) === "");
+check("rows without the column all count", standing([row({}), row({})]).length === 2);
+const fix = (over) => av.correctionProblem({ ...input, to_date: "2027-01-30", replaces: "AV-9001", ...over }, [wrong, row({ availability_id: "AV-9005", property_id: "P-0016" })]);
+check("a correction of a standing answer passes", fix({}) === null);
+check("a correction that changes nothing is refused", fix({ to_date: "2028-01-30" }) !== null);
+check("another house's answer cannot be corrected here", fix({ replaces: "AV-9005" }) !== null);
+check("an unknown answer cannot be corrected", fix({ replaces: "AV-9999" }) !== null);
+check("an answer already corrected cannot be corrected again", av.correctionProblem({ ...input, replaces: "AV-9001" }, [wrong, right]) !== null);
+check("withdrawn needs an answer to take back", problem({ state: "withdrawn" }) !== null && problem({ state: "withdrawn", replaces: "AV-9001" }) === null);
+
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
 process.exit(failures() === 0 ? 0 : 1);

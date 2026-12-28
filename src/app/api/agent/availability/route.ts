@@ -8,6 +8,7 @@ import {
   periodsOf,
   sourcesWords,
   verdictFor,
+  WITHDRAWN,
 } from "@/lib/admin/availability";
 import { CsvError } from "@/lib/admin/csv";
 import { isRealDay } from "@/lib/admin/dates";
@@ -41,6 +42,8 @@ export const dynamic = "force-dynamic";
  *                                       and a period with no end comes back with `to` blank.
  *                                       Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
+ *                                       Correcting an answer or taking it back (`replaces`,
+ *                                       `withdrawn`) is a person's, on the house's page.
  *
  * Rules in src/lib/admin/availability.ts: a booked night anywhere in a stay makes the house
  * unavailable for it, and a free answer is current for 7 days.
@@ -119,6 +122,9 @@ export async function POST(request: Request) {
   if (body.dryRun !== undefined && typeof body.dryRun !== "boolean") return refuse("dryRun must be true or false.", 400);
 
   const input = availabilityInput(body);
+  if (input.replaces || input.state === WITHDRAWN) {
+    return refuse("Correcting an answer or taking it back is done by a person, on the house's page in the admin.", 403);
+  }
   try {
     if (body.dryRun === true) {
       const problem = availabilityInputProblem(input, today());

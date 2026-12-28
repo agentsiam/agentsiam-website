@@ -13,6 +13,7 @@ import {
   sourcesWords,
   spanWords,
   toldWords,
+  WITHDRAWN,
   type AvailabilityEntry,
   type AvailabilityPeriod,
   type NightKind,
@@ -25,7 +26,8 @@ import { otaCheckLinks, type OtaLink } from "@/lib/admin/ota-links";
  * A pool house's availability on its own page: one calendar from today on, worked out from every
  * answer the owner or the listing gave, and a short form to add an answer that shows the
  * calendar it will make before it is saved. Nights already past are not shown; the file keeps
- * them. The answers a period rests on are folded under it, for whoever needs the exact words.
+ * them. The answers a period rests on are folded under it, for whoever needs the exact words,
+ * each with a Correct link: the same form, filled in with what that answer says.
  */
 
 const INPUT = "mt-1 w-full rounded-box border border-border bg-bg px-3 py-2 text-sm text-text";
@@ -65,9 +67,11 @@ export function AvailabilityPanel({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  /** The answer being corrected, or null while a new one is added. */
+  const [correcting, setCorrecting] = useState<AvailabilityEntry | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [state, setState] = useState<"booked" | "free">("booked");
+  const [state, setState] = useState<"booked" | "free" | typeof WITHDRAWN>("booked");
   const [toldOn, setToldOn] = useState(today);
   const [source, setSource] = useState<string>("owner");
   const [channel, setChannel] = useState("");
@@ -75,13 +79,16 @@ export function AvailabilityPanel({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const periods = periodsOf(entries, propertyId, today);
+  const withdrawing = state === WITHDRAWN;
+  const kept = correcting ? entries.filter((entry) => entry !== correcting) : entries;
   // The calendar as it will read once the answer in the form is saved. Its id sorts after every
   // real one, as the id the store gives it will.
-  const draft =
-    from && (!to || from < to) && toldOn
+  const draft = withdrawing
+    ? periodsOf(kept, propertyId, today)
+    : from && (!to || from < to) && toldOn
       ? periodsOf(
           [
-            ...entries,
+            ...kept,
             {
               availability_id: "AV-~",
               property_id: propertyId,
@@ -103,6 +110,19 @@ export function AvailabilityPanel({
   // Opened with the dates being recorded, once both are in and in order.
   const links = listings ? otaCheckLinks(listings, from && to && from < to ? { checkIn: from, checkOut: to } : null) : [];
 
+  function show(entry: AvailabilityEntry | null) {
+    setCorrecting(entry);
+    setFrom(entry?.from_date ?? "");
+    setTo(entry?.to_date ?? "");
+    setState(entry?.state === "free" ? "free" : "booked");
+    setToldOn(entry?.told_on ?? today);
+    setSource(entry?.source || "owner");
+    setChannel(entry?.channel ?? "");
+    setNote(entry?.note ?? "");
+    setError("");
+    setOpen(true);
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -113,13 +133,15 @@ export function AvailabilityPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           property_id: propertyId,
-          from_date: from,
-          to_date: to,
+          // Taking an answer back copies its dates, so the row says by itself what it undid.
+          from_date: withdrawing && correcting ? correcting.from_date : from,
+          to_date: withdrawing && correcting ? correcting.to_date : to,
           state,
-          source,
-          channel,
-          told_on: toldOn,
+          source: withdrawing && correcting ? correcting.source : source,
+          channel: withdrawing && correcting ? correcting.channel : channel,
+          told_on: withdrawing ? today : toldOn,
           note,
+          replaces: correcting?.availability_id ?? "",
         }),
       });
       const body = (await response.json().catch(() => ({}))) as { id?: string; error?: string };
@@ -130,9 +152,7 @@ export function AvailabilityPanel({
         router.replace(`${url.pathname}${url.search}`, { scroll: false });
         router.refresh();
         setOpen(false);
-        setFrom("");
-        setTo("");
-        setNote("");
+        setCorrecting(null);
         setBusy(false);
         return;
       }
@@ -161,7 +181,7 @@ export function AvailabilityPanel({
       {periods.length > 0 ? (
         <>
           <p className="mt-3 font-semibold text-text">{headline(periods)}</p>
-          <PeriodList periods={periods} answers />
+          <PeriodList periods={periods} onCorrect={problem ? undefined : show} />
           {periods[periods.length - 1].to ? (
             <p className="mt-2 text-xs text-muted">
               Nothing on record from {proseDate(periods[periods.length - 1].to)}.
@@ -182,7 +202,7 @@ export function AvailabilityPanel({
       {!problem && !open ? (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => show(null)}
           className="mt-4 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90"
         >
           Add an answer
@@ -190,14 +210,29 @@ export function AvailabilityPanel({
       ) : null}
 
       {!problem && open ? (
-        <form onSubmit={submit} className="mt-4 rounded-panel border border-hairline bg-surface-2 p-4">
+        <form
+          key={correcting?.availability_id ?? "new"}
+          onSubmit={submit}
+          className="mt-4 rounded-panel border border-hairline bg-surface-2 p-4"
+        >
+          {correcting ? (
+            <div className="mb-4">
+              <h3 className="font-semibold text-text">Correct {correcting.availability_id}</h3>
+              <p className="text-xs text-muted">
+                {rangeWords(correcting)}, {toldWords(correcting)}. It stops counting once this is saved, and stays in
+                the file.
+              </p>
+            </div>
+          ) : null}
           {error ? <p className="mb-3 text-sm text-deep-red">{error}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2">
+            {withdrawing ? null : (
+            <>
             <div>
               <label htmlFor="av-from" className={LABEL}>
                 From, the first night
               </label>
-              <input id="av-from" type="date" className={INPUT} value={from} onChange={(e) => setFrom(e.target.value)} required />
+              <input id="av-from" type="date" autoFocus={correcting !== null} className={INPUT} value={from} onChange={(e) => setFrom(e.target.value)} required />
             </div>
             <div>
               <label htmlFor="av-to" className={LABEL}>
@@ -210,23 +245,36 @@ export function AvailabilityPanel({
                 <ListingLinks links={links} label={from && to && from < to ? "Check these dates on" : "Put in the dates, then check on"} />
               </div>
             ) : null}
+            </>
+            )}
             <fieldset className="sm:col-span-2">
               <legend className={LABEL}>What the owner said</legend>
-              <div className="mt-1 flex gap-4">
-                {(["booked", "free"] as const).map((option) => (
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
+                {(correcting ? (["booked", "free", WITHDRAWN] as const) : (["booked", "free"] as const)).map((option) => (
                   <label key={option} className="inline-flex items-center gap-2 text-text">
                     <input
                           type="radio"
                       name="av-state"
                       value={option}
                       checked={state === option}
-                      onChange={() => setState(option)}
+                      onChange={() => {
+                        setState(option);
+                        // The old answer's words are not the reason it is taken back.
+                        if (option === WITHDRAWN) setNote("");
+                        else if (withdrawing) setNote(correcting?.note ?? "");
+                      }}
                     />
-                    {option === "booked" ? "Booked, not free" : "Free"}
+                    {option === "booked"
+                      ? "Booked, not free"
+                      : option === "free"
+                        ? "Free"
+                        : "Nothing, it was recorded by mistake"}
                   </label>
                 ))}
               </div>
             </fieldset>
+            {withdrawing ? null : (
+            <>
             <div>
               <label htmlFor="av-told" className={LABEL}>
                 Told on
@@ -258,14 +306,16 @@ export function AvailabilityPanel({
                 ))}
               </select>
             </div>
-            <div>
+            </>
+            )}
+            <div className={withdrawing ? "sm:col-span-2" : undefined}>
               <label htmlFor="av-note" className={LABEL}>
                 Note
               </label>
               <input
                 id="av-note"
                 className={INPUT}
-                placeholder="Their words, or where the screenshot is"
+                placeholder={withdrawing ? "What went wrong, if it helps" : "Their words, or where the screenshot is"}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -276,22 +326,30 @@ export function AvailabilityPanel({
               <p className="text-xs font-semibold text-muted">
                 {changes
                   ? "Once saved, the house will read"
-                  : "This will not change the calendar: it already reads this way, a newer answer covers these nights, or the owner's booking stands over the listing."}
+                  : correcting
+                    ? "This will not change the calendar from today on."
+                    : "This will not change the calendar: it already reads this way, a newer answer covers these nights, or the owner's booking stands over the listing."}
               </p>
-              {changes ? <PeriodList periods={draft} /> : null}
+              {changes && draft.length > 0 ? <PeriodList periods={draft} /> : null}
+              {changes && draft.length === 0 ? (
+                <p className="mt-2 text-muted">No answer on record for today or later.</p>
+              ) : null}
             </div>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="submit"
-              disabled={busy || !from || !toldOn}
+              disabled={busy || (!withdrawing && (!from || !toldOn))}
               className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
             >
-              {busy ? "Saving" : "Save answer"}
+              {busy ? "Saving" : withdrawing ? "Take it back" : correcting ? "Save correction" : "Save answer"}
             </button>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                setCorrecting(null);
+              }}
               className="rounded-full border border-hairline px-4 py-2 text-sm text-text"
             >
               Cancel
@@ -303,8 +361,15 @@ export function AvailabilityPanel({
   );
 }
 
-/** The calendar, one line per period. With `answers`, each period's answers fold out under it. */
-function PeriodList({ periods, answers = false }: { periods: AvailabilityPeriod[]; answers?: boolean }) {
+/** The calendar, one line per period. With `onCorrect`, each period's answers fold out under it,
+ * each with its Correct link. */
+function PeriodList({
+  periods,
+  onCorrect,
+}: {
+  periods: AvailabilityPeriod[];
+  onCorrect?: (entry: AvailabilityEntry) => void;
+}) {
   return (
     <ul className="mt-2 divide-y divide-hairline">
       {periods.map((period) => {
@@ -330,7 +395,7 @@ function PeriodList({ periods, answers = false }: { periods: AvailabilityPeriod[
                 The owner&apos;s booking stands until they say otherwise.
               </p>
             ) : null}
-            {answers && period.entries.length > 0 ? (
+            {onCorrect && period.entries.length > 0 ? (
               <details className="mt-1 text-xs text-muted">
                 <summary className="cursor-pointer">{sourcesWords(period)}</summary>
                 <ul className="mt-1 space-y-2 border-l border-hairline pl-3">
@@ -340,6 +405,15 @@ function PeriodList({ periods, answers = false }: { periods: AvailabilityPeriod[
                       {entry.note ? <span className="block text-text">{entry.note}</span> : null}
                       <span className="block">
                         {entry.availability_id}, recorded by {entry.recorded_by || "nobody named"}
+                        {entry.replaces ? `, corrects ${entry.replaces}` : ""}{" "}
+                        <button
+                          type="button"
+                          onClick={() => onCorrect(entry)}
+                          className="ml-1 font-semibold text-primary underline"
+                          aria-label={`Correct ${entry.availability_id}`}
+                        >
+                          Correct
+                        </button>
                       </span>
                     </li>
                   ))}
