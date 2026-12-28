@@ -33,6 +33,8 @@ export type SheetWords = {
 };
 
 export type Sheet = {
+  /** The row's run_by is agentsiam: AgentSiam looks after the house, not its owner. */
+  runByUs: boolean;
   type: string;
   area: string;
   heroLabel: string;
@@ -151,6 +153,7 @@ export function sheetOf(
   return {
     problems,
     sheet: {
+      runByUs: row.run_by === "agentsiam",
       type,
       area: fill(words.area) || place,
       heroLabel: fill(words.hero_label) || place.replace(", ", " · "),

@@ -307,7 +307,7 @@ ${price}
 </div>
 <a href="mailto:${CONTACT_EMAIL}" style="margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;background:#fff;color:${INK};text-decoration:none;font-family:Poppins;font-weight:600;font-size:14px">Enquire about availability ${icon("arrow", INK, 16)}</a>
 <p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.6;color:rgba(255,255,255,.78)">${contact}</p>
-<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)"><p style="${MONO};color:${GOLD}">Introduced by AgentSiam</p><p style="margin-top:6px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.82)">The owner runs the stay, and we introduce you.</p></div>
+<div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16)"><p style="${MONO};color:${GOLD}">${sheet.runByUs ? "Run by AgentSiam" : "Looked after by its owner"}</p><p style="margin-top:6px;font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.82)">${sheet.runByUs ? "We run this house, so the people who answer you are the people who run it." : "You pay AgentSiam one price, and the owner looks after the home during your stay."}</p></div>
 </div>
 </div>
 </div>
@@ -324,8 +324,10 @@ ${price}
     .join("");
   const steps = [
     "Send us your dates and who is coming.",
-    "We check the dates with the owner and reply with a price.",
-    "You confirm, and we introduce you to the owner to book.",
+    sheet.runByUs ? "We check the dates and reply with a price." : "We check the dates with the owner and reply with a price.",
+    sheet.runByUs
+      ? "You confirm and pay AgentSiam, and we look after you during your stay."
+      : "You confirm and pay AgentSiam, and the owner looks after the home during your stay.",
   ]
     .map(
       (step, index) =>

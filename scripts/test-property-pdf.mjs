@@ -93,6 +93,8 @@ console.log("\nthe page");
   for (let l = 0; l <= 30; l += 1) for (let p = 0; p <= 30; p += 1) if (l + p >= 4 && placed(l, p) < l + p) short.push(`${l},${p}`);
   check(`every mix of four photos or more is shown whole ${short.join(" ")}`, short.length === 0);
   check("two photos are too few", planPages(1, 1) === null);
+  const said = (runBy) => sheetHtml(say({ run_by: runBy }).sheet, { hero: shapes(3, 0), gallery: shapes(4, 2), full: [] }, [], "");
+  check("it says who looks after the house, and that AgentSiam is paid", said("agentsiam").includes("Run by AgentSiam") && !said("agentsiam").includes("owner") && ["owner", "agent", ""].every((one) => said(one).includes("Looked after by its owner") && said(one).includes("pay AgentSiam")) && !said("owner").includes("ntroduce"));
   check("the day is printed, and wording is escaped", html(4, 2).includes("As of 24/12/2026") && !sheetHtml(say({}, { title: "<b>" }).sheet, { hero: shapes(3, 0), gallery: shapes(4, 2), full: [] }, [], "").includes("<h1 style=\"\"><b>"));
 }
 
