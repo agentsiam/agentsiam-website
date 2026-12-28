@@ -133,7 +133,6 @@ export function HousePageForm({
   const rated = record(from.rating);
   const [rating, setRating] = useState({ value: rated.value ? String(rated.value) : "", count: rated.count ? String(rated.count) : "", source: words(rated.source), read_on: words(rated.read_on) });
   const [checked, setChecked] = useState(false);
-  const [ownerYes, setOwnerYes] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
@@ -161,7 +160,6 @@ export function HousePageForm({
       if (response.ok) {
         setSaved(done);
         setChecked(false);
-        setOwnerYes(false);
         // Only this record is read again, so an edit not yet saved elsewhere on the page stays.
         router.refresh();
       } else {
@@ -248,17 +246,12 @@ export function HousePageForm({
                 ))}
               </ul>
             </>
-          ) : (
-            <label className="flex items-start gap-2">
-              <input type="checkbox" className="mt-0.5" checked={ownerYes} disabled={busy} onChange={(event) => setOwnerYes(event.target.checked)} />
-              <span>I looked at the saved screenshot, and it shows the owner&apos;s yes to the fee and to using the photos.</span>
-            </label>
-          )}
+          ) : null}
           <button
             type="button"
-            disabled={busy || needs.length > 0 || !ownerYes}
+            disabled={busy || needs.length > 0}
             className={`${BUTTON} bg-ink text-bg`}
-            onClick={() => send({ action: "on", owner_yes: ownerYes }, "Switched on. The page is up within the hour.")}
+            onClick={() => send({ action: "on" }, "Switched on. The page is up within the hour.")}
           >
             Show on agentsiam.com
           </button>

@@ -5,7 +5,6 @@ import {
 } from "@/lib/listed-house";
 import type { PublicFacts } from "@/lib/property-facts";
 import { factsChanged, metres, NOT_IN_TEXT, publicFacts, textToCheck } from "./public-facts";
-import { TERMS_LABEL } from "./key-facts";
 import type { PoolProperty } from "./types";
 
 /**
@@ -209,8 +208,6 @@ export function nextHouse(
   if (object(file).show === false || (!details.show && !live)) return { site: null, held: [], text: [] };
   if (!details.show) return stay("the switch in page.json is neither on nor off");
   if (!row) return stay("its CRM record is gone");
-  // Guards the first showing, however the file was written. A live page is flagged in the admin instead.
-  if (!live && (row.g2_terms_agreed ?? "").trim().toLowerCase() !== "yes") return stay("the owner has not agreed the terms");
   if (details.missing.length > 0) return stay(...details.missing.map((one) => `its page needs ${one}`));
 
   const read = publicFacts(row, ratePct);
@@ -354,20 +351,17 @@ export type SwitchFacts = {
   closed: boolean;
   /** Photos on the page's list that are in the folder. */
   photos: number;
-  /** Screenshots of the owner's own words on file. */
-  ownerReplies: number;
   /** Addresses other houses have. */
   taken: string[];
 };
 
-/** What a house still needs before its page can be shown. */
-export function switchNeeds(file: unknown, { row, ratePct, closed, photos, ownerReplies, taken }: SwitchFacts): string[] {
+/** What a house still needs before its page can be shown. The owner's permission is not one of
+ * them: a house is listed only when we have it, so listing it is the answer (Paul, 28/12/2026). */
+export function switchNeeds(file: unknown, { row, ratePct, closed, photos, taken }: SwitchFacts): string[] {
   const details = readPageDetails(file);
   const read = publicFacts(row, ratePct);
   return [
     ...(closed ? ["the property to be open, because it is closed"] : []),
-    ...((row.g2_terms_agreed ?? "").trim().toLowerCase() === "yes" ? [] : [`${TERMS_LABEL} set to Yes`]),
-    ...(ownerReplies > 0 ? [] : ["a screenshot of the owner's yes to the fee and to using the photos"]),
     ...(photos > 0 ? [] : ["a photo on the page"]),
     ...(read.facts ? [] : read.problems),
     ...details.missing,
@@ -375,17 +369,11 @@ export function switchNeeds(file: unknown, { row, ratePct, closed, photos, owner
   ];
 }
 
-/** The file with the page switched on, or why it is refused. `ownerYes` is the person's own tick
- * that the saved screenshot shows the owner's agreement: no field can say that. */
-export function switchOn(
-  current: PageFile,
-  facts: SwitchFacts,
-  { ownerYes, who, today }: { ownerYes: boolean; who: string; today: string },
-): PageFile | { problem: string } {
+/** The file with the page switched on, or why it is refused. */
+export function switchOn(current: PageFile, facts: SwitchFacts, today: string): PageFile | { problem: string } {
   const needs = switchNeeds(current, facts);
   if (needs.length > 0) return { problem: `Not shown yet. The page needs ${needs.join("; ")}.` };
-  if (!ownerYes) return { problem: "Look at the owner's screenshot first, and tick that it shows their yes." };
-  return { ...current, show: true, since: text(current.since) || today, agreement_checked: { by: who, on: today } };
+  return { ...current, show: true, since: text(current.since) || today };
 }
 
 /** Always allowed: a page can come down at any time, whatever else is wrong with it. */

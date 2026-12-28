@@ -64,7 +64,7 @@ console.log("\nwhat may be public");
 check("a moved map point waits for a person", (() => { const next = shown(row({ public_point: "18.75, 98.95" }), file()); return next.site.house.facts.lat === 18.7 && next.held.length === 1; })());
 check("a changed name waits too", (() => { const next = shown(row({ name: "Somchai's house, 12 Moo 4" }), file()); return next.site.house.title === "Test House" && next.held.length === 1; })());
 check("a point on the house itself is never published", shown(row({ map_link: "https://www.google.com/maps/place/18.7001,98.9201", public_point: "18.75, 98.95" }), file()).site === null);
-check("no page goes up without the owner's yes, however the file was written", shown(row({ g2_terms_agreed: "" }), file()).site === null);
+check("a page that is switched on never asks for the owner's permission", shown(row({ g2_terms_agreed: "" }), file()).site !== null);
 check("a public address never changes by itself", shown(row(), file({ address: "newname" }), live).site.house.slug === "testhouse");
 check("off is off, whatever else the file says", shown(row(), { show: false }, live).site === null);
 const twice = nextHouses([row(), row({ property_id: "P-0901" })], { "P-0900": file(), "P-0901": file() }, 15, []);
@@ -84,17 +84,16 @@ check("an address of another page is refused", save(draft, { address: "contact" 
 check("the address is fixed once it has been public", "problem" in save({ ...saved, since: "2026-12-27" }, { address: "other" }));
 check("two people do not overwrite each other", "problem" in save(draft, {}, { seen: pageStamp(saved) }));
 check("saving words on a live page from before the switch does not take it down", save(draft).show === undefined);
-const facts = { row: row(), ratePct: 15, closed: false, photos: 1, ownerReplies: 1, taken: [] };
-const who = { ownerYes: true, who: "Paul", today: "2026-12-28" };
-const on = switchOn(saved, facts, who);
-check("a complete house can be shown", on.show === true && on.since === "2026-12-28" && on.agreement_checked.by === "Paul" && nextHouse(row(), on, 15, null).site !== null);
+const facts = { row: row(), ratePct: 15, closed: false, photos: 1, taken: [] };
+const day = "2026-12-28";
+const on = switchOn(saved, facts, day);
+check("a complete house can be shown", on.show === true && on.since === "2026-12-28" && nextHouse(row(), on, 15, null).site !== null);
 for (const [says, over] of Object.entries({
-  "the owner's terms": { row: row({ g2_terms_agreed: "no" }) }, "the owner's screenshot": { ownerReplies: 0 }, "a photo": { photos: 0 },
+  "a photo": { photos: 0 },
   "being open": { closed: true }, "an address of its own": { taken: ["testhouse"] }, "readable facts": { row: row({ bedrooms: "" }) },
-})) check(`it cannot without ${says}`, "problem" in switchOn(saved, { ...facts, ...over }, who) && switchNeeds(saved, { ...facts, ...over }).length > 0);
-check("nor without a person's look at the screenshot", "problem" in switchOn(saved, facts, { ...who, ownerYes: false }));
+})) check(`it cannot without ${says}`, "problem" in switchOn(saved, { ...facts, ...over }, day) && switchNeeds(saved, { ...facts, ...over }).length > 0);
 check("nor with nothing written", switchNeeds(null, facts).length > 5);
-check("switched off and on again it keeps its place", switchOn(switchOff(on), facts, { ...who, today: "2027-01-05" }).since === "2026-12-28");
+check("switched off and on again it keeps its place", switchOn(switchOff(on), facts, "2027-01-05").since === "2026-12-28");
 
 console.log("\nthe site");
 const folders = (path) => readdirSync(join(repo, path), { withFileTypes: true }).filter((one) => one.isDirectory() && /^[a-z]/.test(one.name)).map((one) => one.name);

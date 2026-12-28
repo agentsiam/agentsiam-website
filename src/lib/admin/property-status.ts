@@ -16,7 +16,7 @@ import type { Contact, OwnerLead, PoolProperty } from "./types";
  * The PDF is built from the row each time it is opened (src/lib/pdf), so it is done as soon as
  * nothing is missing. A page takes its facts from the row too, and says when it does not match.
  *
- * Some of a bar is not in any field, such as whether a screenshot really says yes. Those are
+ * Some of a bar is not in any field, such as whether a photo has been looked at. Those are
  * answered as `toCheck`, so nothing here calls a property ready on a fact nobody has looked at.
  *
  * Pure: the caller reads the files and passes them in, so the tests can load this alone.
@@ -121,14 +121,15 @@ export function recordGaps(row: PoolProperty, people: People): string[] {
   ];
 }
 
-function offerGaps(row: PoolProperty, hasPhoto: boolean): string[] {
+/** A listed house is one its owner lets us list, so its yes is never asked for (Paul, 28/12/2026). */
+function offerGaps(row: PoolProperty, hasPhoto: boolean, listed: boolean): string[] {
   return [
     ...(cell(row, "area_key") ? [] : ["the area for matching"]),
     ...(cell(row, "property_type") ? [] : ["the property type"]),
     ...(cell(row, "bedrooms") ? [] : ["bedrooms"]),
     ...(filled(row, ["nightly_from_thb", "monthly_short_let_thb"]) ? [] : ["a price, by the night or for the shortest let"]),
     ...(cell(row, "short_stay_licence") ? [] : ["a licence answer, unknown is allowed"]),
-    ...(cell(row, "g2_terms_agreed").toLowerCase() === "yes" ? [] : [`${TERMS_LABEL} set to Yes`]),
+    ...(listed || cell(row, "g2_terms_agreed").toLowerCase() === "yes" ? [] : [`${TERMS_LABEL} set to Yes`]),
     ...(cell(row, "fee_paid_by") ? [] : ["who pays the fee"]),
     ...(hasPhoto ? [] : ["a photo"]),
   ];
@@ -159,9 +160,8 @@ export function pdfGaps(row: PoolProperty, evidence: PropertyEvidence): { missin
 }
 
 /** The page once there is one: its facts follow the row by themselves, its text does not. */
-function livePage(state: ListingState, agreed: boolean): StatusLine {
+function livePage(state: ListingState): StatusLine {
   const toCheck = [
-    ...(agreed ? [] : [`${TERMS_LABEL} is not Yes`]),
     ...(state.updating.length > 0 ? [`the page is taking a change within the hour: ${state.updating.join(", ")}`] : []),
     ...state.held.map((one) => `not on the page: ${one}`),
     ...(state.text.length > 0
@@ -230,7 +230,7 @@ export function propertyStatus(
   }
 
   const record = recordGaps(row, people);
-  const offer = offerGaps(row, evidence.photos.length > 0);
+  const offer = offerGaps(row, evidence.photos.length > 0, listed);
   const property: StatusLine =
     record.length > 0
       ? line("property", "Offer to guests", { missing: [...new Set([...record, ...offer])] })
@@ -239,26 +239,16 @@ export function propertyStatus(
           missing: "recorded. To offer it, missing",
         });
 
-  const agreed = cell(row, "g2_terms_agreed").toLowerCase() === "yes";
   const listing = {
     done: listed,
-    missing: [
-      ...links,
-      ...(evidence.photos.length > 0 ? [] : ["photos"]),
-      ...(agreed ? [] : [`${TERMS_LABEL} set to Yes`]),
-      ...(evidence.ownerReplies.length > 0 ? [] : ["a screenshot of the owner's yes to the fee and to using the photos"]),
-    ],
-    toCheck:
-      evidence.ownerReplies.length > 0
-        ? ["the saved screenshot shows the owner's yes to the fee and to using the photos"]
-        : [],
+    missing: [...links, ...(evidence.photos.length > 0 ? [] : ["photos"])],
   };
 
   const lines = [
     line("owner", lead || !partnerId ? "Owner lead" : "Partner", { missing: person, done: person.length === 0 }),
     property,
     pdfLine(row, evidence, listed),
-    page ? livePage(page, agreed) : line("listing", "Page on agentsiam.com", listing),
+    page ? livePage(page) : line("listing", "Page on agentsiam.com", listing),
   ];
   const id = cell(row, "property_id");
   const ids = [id, lead ? `owner lead ${leadId}` : partnerId ? `partner ${partnerId}` : ""].filter(Boolean);

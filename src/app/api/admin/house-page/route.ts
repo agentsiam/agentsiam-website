@@ -16,7 +16,7 @@ export const runtime = "nodejs";
  * A house's page on agentsiam.com: its words and details, and the switch that shows it.
  *
  * Only here, for a signed-in person. The agent API has no way to change a page or show one, because
- * the owner's yes, the public name and the map point are a person's to judge. The site follows by
+ * listing a house, its public name and its map point are a person's to judge. The site follows by
  * itself within the hour (src/app/api/cron/listing-facts).
  */
 export async function POST(request: Request) {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
   const read = await readJsonObject(request, SAVE_BODY_LIMIT);
   if ("error" in read) return NextResponse.json({ error: read.error }, { status: read.status });
-  const { property_id: id, action, page, checked, seen, owner_yes: ownerYes } = read.value as Record<string, unknown>;
+  const { property_id: id, action, page, checked, seen } = read.value as Record<string, unknown>;
   if (typeof id !== "string" || !PROPERTY_ID.test(id)) return NextResponse.json({ error: "property_id is needed." }, { status: 400 });
 
   try {
@@ -46,7 +46,6 @@ export async function POST(request: Request) {
         ratePct: priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null,
         closed: isClosedHouse(row),
         photos: evidence.page.length,
-        ownerReplies: evidence.ownerReplies.length,
         taken: [
           ...LIVE_HOUSES.filter((one) => one.row !== id).map((one) => one.house.slug),
           ...Object.entries(files).flatMap(([other, file]) => {
@@ -57,7 +56,7 @@ export async function POST(request: Request) {
       };
       await changeHousePage(
         id,
-        (current) => switchOn(current, facts, { ownerYes: ownerYes === true, who: session.who, today: today() }),
+        (current) => switchOn(current, facts, today()),
         "page on agentsiam.com switched on",
         session.who,
       );

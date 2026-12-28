@@ -207,7 +207,6 @@ export default async function PropertyPage({
     ratePct,
     closed: isClosedHouse(values),
     photos: (evidence ?? NO_EVIDENCE).page.length,
-    ownerReplies: (evidence ?? NO_EVIDENCE).ownerReplies.length,
     taken: LIVE_HOUSES.filter((one) => one.row !== values.property_id).map((one) => one.house.slug),
   };
   const facts = publicFacts(values, ratePct);

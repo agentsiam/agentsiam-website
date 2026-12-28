@@ -1085,9 +1085,9 @@ route, `src/app/[locale]/[house]`, serves them all, and search, the map, the sit
 read the same list. `cosmoshouse/local-guide` is the one page of a house that is still its own.
 
 - **Changing a page** is the admin's "Page on agentsiam.com" on the property, for a signed-in person
-  only; the agent API cannot. **Show on agentsiam.com** needs the owner's terms set to Yes, their
-  screenshot on file and looked at, words in all three languages, a photo and a checked name and map
-  point. Taking a page off is always allowed.
+  only; the agent API cannot. **Show on agentsiam.com** needs words in all three languages, a photo
+  and a checked name and map point. It never asks about the owner's permission: a house is listed only
+  when we have it. Taking a page off is always allowed.
 - `scripts/build-listed-houses.mjs` writes `listed-houses.generated.ts`, `house-pages.generated.ts`
   and `admin/site-house-rows.generated.ts`, live from the CRM in a production build and from the
   committed copy everywhere else. `/api/cron/listing-facts` compares the CRM with the live pages every
