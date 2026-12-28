@@ -379,8 +379,8 @@ function signOff(channel: string): string[] {
  * said the house is free has no reason to read about 15%, and leading with it reads as a
  * sales pitch to a stranger.
  *
- * The Thai is Paul's reviewed copy of 01/12/2026, written in as given. It uses ครับ and ผม,
- * which suits Paul as the sender and not everyone. The English is a draft with no review.
+ * The Thai is Paul's reviewed copy of 01/12/2026, written in as given. The English is a draft
+ * with no review.
  */
 
 /**
