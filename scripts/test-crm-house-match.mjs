@@ -30,7 +30,7 @@ const built = compile(
   { images: true },
 );
 const types = built.load("lib/admin/types.js");
-const { matchHouses, needOf } = built.load("lib/admin/house-match.js");
+const { budgetAsked, matchHouses, needOf } = built.load("lib/admin/house-match.js");
 const { requirementOf } = built.load("lib/admin/owner-delivery.js");
 const route = built.load("app/api/agent/house-match/route.js");
 const { check, failures } = checker();
@@ -135,6 +135,14 @@ check("an old yes is asked again", ids(plan(stale).ask_now).startsWith("P-0001")
 check("and once asked again it waits", ids(plan([{ ...stale[0], asked_on: today }]).asked) === "P-0001");
 const undated = plan([], [], pool, { check_in: "", check_out: "", nights: null });
 check("no exact dates, no owner is asked", undated.ask_now.length === 0 && /exact dates/.test(undated.next_step));
+
+const noBudget = plan([], [], pool, { budget_amount: null });
+check("no budget, no owner is asked", noBudget.ask_now.length === 0 && /Ask the guest for their budget/.test(noBudget.next_step), noBudget.next_step);
+const noUnit = plan([], [], pool, { budget_unit: "" });
+check("a budget with no unit is written out first", noUnit.ask_now.length === 0 && /with its unit/.test(noUnit.next_step), noUnit.next_step);
+const typed = budgetAsked(lead({ budget_thb: "30,000 THB per month" }), null);
+check("a budget typed with its unit counts on a lead entered by hand", typed.amount === 30000 && typed.unit === "per month");
+check("a range is not guessed", budgetAsked(lead({ budget_thb: "25,000 to 30,000 per month" }), null).unit === "");
 
 console.log("\nwhat the guest needs");
 const page = need({ bedrooms_minimum: "5", property_ref: "somehouse", adults: 2, children: 0 });

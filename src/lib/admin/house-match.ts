@@ -89,8 +89,9 @@ const BUDGET_IN_ROW = new RegExp(
 );
 
 /**
- * The renter's budget for the ranking. A lead entered by hand has only its row, read as it
- * always was: the first number, with no unit, so it is compared by hand. A form lead's budget
+ * The renter's budget for the ranking. A lead entered by hand has only its row: an amount written
+ * with its unit, "30,000 THB per month", is used, and anything else is the first number with no
+ * unit, so it is compared by hand. A form lead's budget
  * comes from the enquiry record unless the row now states a different one: the row is where
  * a person corrects it, and the enquiry record cannot be edited in the admin. A row giving the
  * same amount in more words, "up to 30,000 THB per month, slightly flexible", is the same
@@ -100,7 +101,18 @@ export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
   const rowText = (typeof lead.budget_thb === "string" ? lead.budget_thb : "").trim();
   const firstAmount = Number(rowText.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null;
   const byHand: BudgetAsked = { amount: firstAmount, unit: "", currency: "THB" };
-  if (!inquiry) return byHand;
+  const match = rowText.match(BUDGET_IN_ROW);
+  const amount = match ? bahtAmount(match[1]) : null;
+  const stated: BudgetAsked | null =
+    match && amount !== null
+      ? {
+          amount,
+          // The column is budget_thb: a row that names no currency is in baht.
+          currency: match[2]?.toUpperCase() ?? "THB",
+          unit: match[3]?.toLowerCase() ?? "",
+        }
+      : null;
+  if (!inquiry) return stated ?? byHand;
 
   const text = (value: unknown) => (typeof value === "string" ? value : "");
   const fromForm: BudgetAsked = {
@@ -116,15 +128,7 @@ export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
       : null;
   if (!rowText || rowText === written) return fromForm;
 
-  const match = rowText.match(BUDGET_IN_ROW);
-  const amount = match ? bahtAmount(match[1]) : null;
-  if (match && amount !== null) {
-    const stated: BudgetAsked = {
-      amount,
-      // The column is budget_thb: a row that names no currency is in baht.
-      currency: match[2]?.toUpperCase() ?? "THB",
-      unit: match[3]?.toLowerCase() ?? "",
-    };
+  if (stated) {
     const same =
       stated.amount === fromForm.amount &&
       stated.currency === (fromForm.currency || "THB") &&
@@ -137,13 +141,15 @@ export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
 /** The renter's budget as a total for the stay in baht, or null with the reason. */
 export type Budget = { total: number | null; reason: string };
 
+const NO_BUDGET = "no budget recorded";
+
 export function budgetOf(
   amount: number | null,
   unit: string,
   currency: string,
   nights: number | null,
 ): Budget {
-  if (amount === null || !(amount > 0)) return { total: null, reason: "no budget recorded" };
+  if (amount === null || !(amount > 0)) return { total: null, reason: NO_BUDGET };
   // No exchange rate is held anywhere the admin can read, and a remembered one is a guess.
   if (currency && currency !== "THB") {
     return { total: null, reason: `budget is in ${currency}; compare by hand` };
@@ -520,8 +526,10 @@ function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today:
   // An owner who said yes without a price is still being talked to, so they hold a place too.
   const talking = result.confirmed.length - settled;
   const hasDates = Boolean(need.checkIn && need.checkOut);
+  // Without a budget to compare with, an owner could be asked about a price that cannot fit.
+  const hasBudget = need.budget.total !== null;
   const places =
-    settled >= ENOUGH_CONFIRMED || !hasDates
+    settled >= ENOUGH_CONFIRMED || !hasDates || !hasBudget
       ? 0
       : Math.max(0, Math.min(ASK_AT_ONCE - waiting - talking, ASK_AT_MOST - result.owners_asked));
   result.ask_now = line.slice(0, places);
@@ -534,6 +542,10 @@ function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today:
       ? `${settled} houses are confirmed free with a price. Send the guest the options and ask nobody else.`
       : !hasDates
         ? "Ask the guest for exact dates before any owner is asked."
+        : !hasBudget
+          ? need.budget.reason === NO_BUDGET
+            ? "Ask the guest for their budget before any owner is asked."
+            : `Write the budget on the lead in baht with its unit, such as "30,000 THB per month", before any owner is asked: ${need.budget.reason}.`
         : result.ask_now.length > 0
           ? `Ask ${count(result.ask_now.length, "owner", "owners")} now: the nights and the total price first.`
           : result.owners_asked >= ASK_AT_MOST
