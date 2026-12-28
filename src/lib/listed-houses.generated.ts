@@ -38,6 +38,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       ],
       "privatePool": false,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearNightBazaar",
+          "mode": "drive",
+          "minutes": 7,
+          "km": 3.4
+        },
+        {
+          "labelKey": "nearCentralAirport",
+          "mode": "drive",
+          "minutes": 6,
+          "km": 4.2
+        },
+        {
+          "labelKey": "nearCnxAirport",
+          "mode": "drive",
+          "minutes": 9,
+          "km": 5.8
+        }
+      ],
       "checkIn": "15:00",
       "checkOut": "12:00"
     }
@@ -66,28 +86,22 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "sizeSqm": 120,
       "nearby": [
         {
-          "labelKey": "nearRajabhatMaeRim",
-          "mode": "drive",
-          "minutes": 7,
-          "km": 4.1
-        },
-        {
           "labelKey": "nearTaweerotMarket",
           "mode": "drive",
-          "minutes": 7,
-          "km": 3.1
+          "minutes": 6,
+          "km": 5.4
         },
         {
-          "labelKey": "nearPremSchool",
+          "labelKey": "nearMaeSaWaterfall",
           "mode": "drive",
-          "minutes": 21,
-          "km": 16.9
+          "minutes": 23,
+          "km": 20.7
         },
         {
-          "labelKey": "nearKadFarangMaeRim",
+          "labelKey": "nearThaPhaeGate",
           "mode": "drive",
-          "minutes": 26,
-          "km": 20.9
+          "minutes": 33,
+          "km": 31.3
         }
       ],
       "checkIn": "",
@@ -519,6 +533,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       ],
       "privatePool": true,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearNightBazaar",
+          "mode": "walk",
+          "minutes": 9,
+          "km": 0.67
+        },
+        {
+          "labelKey": "nearWarorotMarket",
+          "mode": "walk",
+          "minutes": 16,
+          "km": 1.22
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 3,
+          "km": 1.9
+        }
+      ],
       "checkIn": "15:00",
       "checkOut": "11:00"
     }
@@ -530,8 +564,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "house",
       "areaSlug": "mae-rim",
-      "lat": 18.88,
-      "lng": 98.97,
+      "lat": 18.8796,
+      "lng": 98.97216,
       "bedrooms": 1,
       "bathrooms": 1,
       "maxGuests": 2,
@@ -550,6 +584,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       ],
       "privatePool": false,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearKadFarangMaeRim",
+          "mode": "drive",
+          "minutes": 8,
+          "km": 4.9
+        },
+        {
+          "labelKey": "nearHuayTuengThao",
+          "mode": "drive",
+          "minutes": 12,
+          "km": 5.8
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 15,
+          "km": 12.2
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -561,8 +615,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "house",
       "areaSlug": "mae-rim",
-      "lat": 18.88,
-      "lng": 98.97,
+      "lat": 18.8796,
+      "lng": 98.97216,
       "bedrooms": 1,
       "bathrooms": 1,
       "maxGuests": 2,
@@ -587,6 +641,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       ],
       "privatePool": false,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearKadFarangMaeRim",
+          "mode": "drive",
+          "minutes": 8,
+          "km": 4.9
+        },
+        {
+          "labelKey": "nearHuayTuengThao",
+          "mode": "drive",
+          "minutes": 12,
+          "km": 5.8
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 15,
+          "km": 12.2
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -597,8 +671,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "apartment",
       "areaSlug": "charoen-mueang",
-      "lat": 18.78,
-      "lng": 99.03,
+      "lat": 18.78271,
+      "lng": 99.03115,
       "bedrooms": 1,
       "bathrooms": null,
       "maxGuests": null,
@@ -614,6 +688,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "beds": [],
       "privatePool": false,
       "sizeSqm": 32,
+      "nearby": [
+        {
+          "labelKey": "nearChamchaMarket",
+          "mode": "drive",
+          "minutes": 5,
+          "km": 3.4
+        },
+        {
+          "labelKey": "nearWarorotMarket",
+          "mode": "drive",
+          "minutes": 5,
+          "km": 4
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 6,
+          "km": 4.3
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -684,8 +778,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "house",
       "areaSlug": "hang-dong",
-      "lat": 18.68,
-      "lng": 98.92,
+      "lat": 18.68289,
+      "lng": 98.91856,
       "bedrooms": 2,
       "bathrooms": 2,
       "maxGuests": 3,
@@ -709,6 +803,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       ],
       "privatePool": false,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearHangDongMarket",
+          "mode": "walk",
+          "minutes": 14,
+          "km": 1.09
+        },
+        {
+          "labelKey": "nearBanTawai",
+          "mode": "drive",
+          "minutes": 8,
+          "km": 4.4
+        },
+        {
+          "labelKey": "nearCnxAirport",
+          "mode": "drive",
+          "minutes": 15,
+          "km": 13.5
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -769,8 +883,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "house",
       "areaSlug": "saraphi",
-      "lat": 18.71,
-      "lng": 99.06,
+      "lat": 18.71156,
+      "lng": 99.06008,
       "bedrooms": 1,
       "bathrooms": 1.5,
       "maxGuests": null,
@@ -788,6 +902,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "beds": [],
       "privatePool": false,
       "sizeSqm": 45,
+      "nearby": [
+        {
+          "labelKey": "nearOasisSaraphi",
+          "mode": "drive",
+          "minutes": 7,
+          "km": 4
+        },
+        {
+          "labelKey": "nearBoSang",
+          "mode": "drive",
+          "minutes": 14,
+          "km": 9.3
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 17,
+          "km": 14.3
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -798,8 +932,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "house",
       "areaSlug": "saraphi",
-      "lat": 18.71,
-      "lng": 99.06,
+      "lat": 18.71156,
+      "lng": 99.06008,
       "bedrooms": 1,
       "bathrooms": 1.5,
       "maxGuests": null,
@@ -817,6 +951,26 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "beds": [],
       "privatePool": false,
       "sizeSqm": null,
+      "nearby": [
+        {
+          "labelKey": "nearOasisSaraphi",
+          "mode": "drive",
+          "minutes": 7,
+          "km": 4
+        },
+        {
+          "labelKey": "nearBoSang",
+          "mode": "drive",
+          "minutes": 14,
+          "km": 9.3
+        },
+        {
+          "labelKey": "nearThaPhaeGate",
+          "mode": "drive",
+          "minutes": 17,
+          "km": 14.3
+        }
+      ],
       "checkIn": "",
       "checkOut": ""
     }
@@ -836,6 +990,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "fromPrice": 3260,
       "monthlyPrice": 97750,
       "features": [
+        "pool",
         "kitchen",
         "garden",
         "parking",
@@ -847,7 +1002,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
           "kind": "any"
         }
       ],
-      "privatePool": false,
+      "privatePool": true,
       "sizeSqm": null,
       "nearby": [
         {
