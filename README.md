@@ -1128,6 +1128,7 @@ is the check-out day. `GET ?property=P-0015` answers one house's calendar from t
 (`periods`), then the answers behind it, newest first. `POST
 {property_id, from_date, to_date?, state, source?, channel?, told_on, note?, dryRun?}` adds one,
 without `to_date` when the owner gave no end; rows are never changed, and a later answer for the same nights is read over an earlier one.
+A `note` with a date in it is refused, from here and from the house's page (`noteHoldsDate`).
 Correcting an answer or taking it back is a person's, from the Correct link beside the answer on the house's page, and
 is refused here; an answer that was corrected or taken back is left out of everything this route answers. The
 rules, a booked night anywhere in a stay, a free answer current for 7 days, and the owner's booking

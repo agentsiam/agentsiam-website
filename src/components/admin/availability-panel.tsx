@@ -118,7 +118,8 @@ export function AvailabilityPanel({
     setToldOn(entry?.told_on ?? today);
     setSource(entry?.source || "owner");
     setChannel(entry?.channel ?? "");
-    setNote(entry?.note ?? "");
+    // Never the old answer's note: it would come along with the new dates and speak of the old ones.
+    setNote("");
     setError("");
     setOpen(true);
   }
@@ -257,12 +258,7 @@ export function AvailabilityPanel({
                       name="av-state"
                       value={option}
                       checked={state === option}
-                      onChange={() => {
-                        setState(option);
-                        // The old answer's words are not the reason it is taken back.
-                        if (option === WITHDRAWN) setNote("");
-                        else if (withdrawing) setNote(correcting?.note ?? "");
-                      }}
+                      onChange={() => setState(option)}
                     />
                     {option === "booked"
                       ? "Booked, not free"
@@ -315,7 +311,7 @@ export function AvailabilityPanel({
               <input
                 id="av-note"
                 className={INPUT}
-                placeholder={withdrawing ? "What went wrong, if it helps" : "Their words, or where the screenshot is"}
+                placeholder={withdrawing ? "What went wrong, if it helps" : "Only what has no field here, such as where the screenshot is"}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />

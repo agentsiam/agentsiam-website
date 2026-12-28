@@ -42,6 +42,7 @@ export const dynamic = "force-dynamic";
  *                                       and a period with no end comes back with `to` blank.
  *                                       Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
+ *                                       A note with a date in it is refused.
  *                                       Correcting an answer or taking it back (`replaces`,
  *                                       `withdrawn`) is a person's, on the house's page.
  *

@@ -109,10 +109,35 @@ export function correctionProblem(input: AvailabilityInput, rows: AvailabilityEn
   const old = rows.find((row) => row.availability_id === input.replaces);
   if (!old || old.property_id !== input.property_id) return `${input.replaces} is not an answer about ${input.property_id}.`;
   if (!standingAnswers(rows).includes(old)) return `${input.replaces} was already corrected or taken back. Reload the page.`;
+  // The form does not carry the old note over, so an empty one is not a difference.
   const same = (["from_date", "to_date", "state", "source", "channel", "told_on", "note"] as const).every(
-    (column) => (old[column] ?? "").trim() === input[column],
+    (column) => (old[column] ?? "").trim() === input[column] || (column === "note" && !input.note),
   );
   return same ? `Nothing is different from ${input.replaces}, so nothing was saved.` : null;
+}
+
+const MONTH =
+  "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+/** A date in words or figures: 31/12, 31/12/2026, 2026-12-31, 9 Jan, 1st of February, January 11th.
+ * The month in figures has two digits, so "24/7" is not one. "may" in lower case is the verb. */
+const DATE_IN_TEXT = [
+  /(?<![\d/])\d{1,2}[/.](?:0[1-9]|1[0-2])(?:[/.]\d{2,4})?(?![\d/%])/,
+  /(?<!\d)20\d{2}-\d{2}-\d{2}(?!\d)/,
+  new RegExp(`\\b\\d{1,2}(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b`),
+  new RegExp(`\\b${MONTH} \\d{1,2}(?:st|nd|rd|th)?\\b`),
+];
+const MONTHS_LOWER = /\b(january|february|march|april|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b/g;
+
+/**
+ * Whether a note repeats a date. The dates of an answer have their own columns, and a copy in the
+ * note is the one nobody corrects (Paul, 28/12/2026). A file's path or a web address may hold one.
+ */
+export function noteHoldsDate(note: string): boolean {
+  const words = note
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\S+\.(?:png|jpe?g|webp|heic|pdf)\b/gi, " ")
+    .replace(MONTHS_LOWER, (month) => month[0].toUpperCase() + month.slice(1));
+  return DATE_IN_TEXT.some((pattern) => pattern.test(words));
 }
 
 /** Why an answer cannot be added, in words a person can act on, or null. */
@@ -140,6 +165,10 @@ export function availabilityInputProblem(input: AvailabilityInput, today: string
   if (!isRealDay(input.told_on)) return "told_on must be the day the answer was given, as YYYY-MM-DD.";
   if ((daysBetween(today, input.told_on) ?? 0) > 0) return "told_on cannot be after today.";
   if (input.note.length > LIMITS.note) return `note is longer than ${LIMITS.note} characters.`;
+  // The calendar check's own note names the stay it read, which `claimsOf` needs and no column holds.
+  if (!READ_FOR_STAY.test(input.note) && noteHoldsDate(input.note)) {
+    return "The note has a date in it. Dates go in the date fields only, so take it out of the note. The note is for what has no field here, such as where the screenshot is.";
+  }
   return null;
 }
 

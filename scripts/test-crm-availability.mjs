@@ -144,6 +144,14 @@ check("an unknown answer cannot be corrected", fix({ replaces: "AV-9999" }) !== 
 check("an answer already corrected cannot be corrected again", av.correctionProblem({ ...input, replaces: "AV-9001" }, [wrong, right]) !== null);
 check("withdrawn needs an answer to take back", problem({ state: "withdrawn" }) !== null && problem({ state: "withdrawn", replaces: "AV-9001" }) === null);
 
+// A note never repeats a date.
+for (const note of ["Free from 31/12", "booked to 30/01/2028, not 2027", "told 2026-12-26", "booked out till 9 Jan", "Available from 1st of Feb", "january 9 to 14th", "from January 11th onwards", "until 1 May"])
+  check(`refused in a note: ${note}`, problem({ note }) !== null);
+for (const note of ["", "property-pool-photos/P-0016/owner-replies/p-0016-2026-12-07-owner-reply-1.png", "https://www.airbnb.com/rooms/31216047?check_in=2027-01-02", "Reception open 24/7, 10% deposit holds it", "You may 2 guests extra", "7.5 baths, 1/2 board", "Only with a co-agent"])
+  check(`allowed in a note: ${note || "nothing"}`, problem({ note }) === null);
+check("the calendar check's own note is allowed", problem({ source: "listing calendar", note: `Blocked. ${av.readForStay("2026-12-07", "2026-12-20")}.` }) === null);
+check("a correction with nothing changed and no note is refused", av.correctionProblem({ ...input, to_date: "2028-01-30", replaces: "AV-9001" }, [{ ...wrong, note: "old words" }]) !== null);
+
 built.done();
 console.log(failures() === 0 ? "\nAll checks passed." : `\n${failures()} failed.`);
 process.exit(failures() === 0 ? 0 : 1);
