@@ -412,7 +412,7 @@ export default async function RemoteWorkPage({ params }: PageProps<"/[locale]">)
           </a>
         </section>
 
-        {/* shape: verdict-pair -- teal ticks for who it suits, the functional red cross for
+        {/* shape: judgement-list -- teal ticks for who it suits, the functional red cross for
             who should think twice. Verdict tokens, used for verdicts only. */}
         <section className="mx-auto max-w-(--container-prose) px-5 pt-16">
           <h2 className={H2}>{copy.fit.heading}</h2>

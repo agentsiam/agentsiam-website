@@ -21,7 +21,8 @@ import {
   propertyArea,
   propertyFacts,
   propertyHouseRules,
-  ratingLabel,
+  lookedAfterBy,
+  ratingText,
   unitKey,
 } from "@/lib/property";
 import { CONTACT_EMAIL, pageMeta, routeOgImage, SITE_NAME } from "@/lib/site";
@@ -135,13 +136,6 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
   // it was read. No link to the channel: the site never sends a guest to an OTA, see
   // narrative-system.md section 7 in agentsiam-consulting.
   const rating = property.rating;
-  const ratingText = (key: "ratingReviewsOn" | "ratingReviewsAria") =>
-    rating
-      ? t[key]
-          .replace("{r}", ratingLabel(rating))
-          .replace("{n}", String(rating.count))
-          .replace("{source}", rating.source)
-      : "";
 
   const facts = propertyFacts(t, property);
   const houseRules = propertyHouseRules(t, property);
@@ -211,7 +205,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
           {/* Neighbourhood and the exact property noun, above the name. The noun is the
               fastest thing on the page for telling a townhouse from a condo, and it was
               only reachable from the results tile until now. */}
-          <p className="eyebrow mt-2.5">{propertyKind}</p>
+          <p className="eyebrow mt-2.5">{propertyKind} · {lookedAfterBy(t, property)}</p>
           <h1 className="mt-1.5 font-headline text-[clamp(28px,5vw,40px)] font-extrabold leading-[1.1] tracking-[-0.03em]">
             {property.title}
           </h1>
@@ -229,11 +223,11 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                 <a
                   href="#reviews"
                   className="hit inline-flex items-center gap-1.5 hover:text-primary"
-                  aria-label={ratingText("ratingReviewsAria")}
+                  aria-label={ratingText(t, property, "ratingReviewsAria") ?? undefined}
                 >
                   <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
                   <span aria-hidden="true" className="font-semibold underline-offset-4 hover:underline">
-                    {ratingText("ratingReviewsOn")}
+                    {ratingText(t, property, "ratingReviewsOn")}
                   </span>
                 </a>
               ) : null}
@@ -272,7 +266,7 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             className={`mx-auto mt-4 max-w-(--container-chrome) rounded-panel ${property.fill} px-6 py-11 sm:px-12`}
           >
             {breadcrumb("onFill")}
-            <p className="eyebrow mt-2.5 text-white/75">{propertyKind}</p>
+            <p className="eyebrow mt-2.5 text-white/75">{propertyKind} · {lookedAfterBy(t, property)}</p>
             <h1 className="mt-1.5 font-headline text-[clamp(28px,5vw,40px)] font-extrabold leading-[1.1] tracking-[-0.03em] text-white">
               {property.title}
             </h1>
@@ -441,8 +435,8 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
               {rating ? (
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
                   <span aria-hidden="true" className="text-[16px] text-deep-gold">★</span>
-                  <span className="font-semibold" aria-label={ratingText("ratingReviewsAria")}>
-                    <span aria-hidden="true">{ratingText("ratingReviewsOn")}</span>
+                  <span className="font-semibold" aria-label={ratingText(t, property, "ratingReviewsAria") ?? undefined}>
+                    <span aria-hidden="true">{ratingText(t, property, "ratingReviewsOn")}</span>
                   </span>
                 </p>
               ) : null}

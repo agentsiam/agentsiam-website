@@ -107,7 +107,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
         metaTitle: "Journal of Chiang Mai: honest guides to visiting and staying",
         metaDesc:
           "Guides to visiting Chiang Mai from the people who manage houses here. Air quality by month, neighbourhoods, and the things most travel posts leave out.",
-        ctaLabel: "See the houses we manage",
+        ctaLabel: "See the houses",
       },
       th: {
         name: "วารสารเชียงใหม่",
@@ -116,7 +116,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
         metaTitle: "วารสารเชียงใหม่ คู่มือที่ตรงไปตรงมาสำหรับการมาเยือนและเข้าพัก",
         metaDesc:
           "คู่มือเที่ยวเชียงใหม่จากคนที่ดูแลบ้านพักที่นี่ คุณภาพอากาศรายเดือน ย่านต่าง ๆ และเรื่องที่บทความท่องเที่ยวส่วนใหญ่ไม่ได้บอก",
-        ctaLabel: "ดูบ้านที่เราดูแล",
+        ctaLabel: "ดูบ้านทั้งหมด",
       },
       zh: {
         name: "清迈纪事",
@@ -125,7 +125,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
         metaTitle: "清迈纪事：关于到访与住宿的诚实指南",
         metaDesc:
           "来自在清迈管理房屋的团队的旅行指南。逐月空气质量、各个街区，以及大多数旅游文章略过的内容。",
-        ctaLabel: "查看我们管理的房屋",
+        ctaLabel: "查看房屋",
       },
     },
   },

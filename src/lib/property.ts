@@ -109,6 +109,8 @@ export type Property = {
    * panel, and its tile says it is not open for booking rather than showing a rate.
    */
   beds24: { propertyId: number; roomId: number } | null;
+  /** AgentSiam looks after the house. Not the same as beds24: a house we run can still be enquiry only. */
+  runByUs: boolean;
   /** ISO 4217, as configured on the Beds24 property. Prices are quoted in it. */
   currency: string;
   /**
@@ -190,6 +192,7 @@ export const LOTUS_HOUSE = {
   features: ["rooftop", "kitchen", "wifi", "smart-tv", "parking", "safe", "soaking-tub"],
   // Room "2 Bed Room / 3-floor Entire Townhouse". One room type, one unit.
   beds24: { propertyId: 275645, roomId: 576144 },
+  runByUs: true,
   currency: "THB",
   // Both read off the Beds24 room. They are duplicated here so the panel can reject an
   // impossible stay before spending an API call, not so the site can decide the rules:
@@ -228,7 +231,7 @@ export const LOTUS_HOUSE = {
 };
 
 /**
- * A house AgentSiam does not manage: listed for enquiry only, so no Beds24 IDs, no booking panel
+ * A listed house, enquiry only, so no Beds24 IDs, no booking panel
  * and a price only where its row has one. Everything about it comes from the document store
  * (src/lib/listed-house.ts), so a house is added, changed or taken down there and never here.
  */
@@ -242,6 +245,7 @@ function listed(house: ListedHouse): Property {
     rating: house.rating,
     citySlug: "chiang-mai",
     beds24: null,
+    runByUs: house.runByUs === true,
     currency: "THB",
     maxStay: 90,
     fill: "bg-ink",
@@ -461,4 +465,27 @@ export function propertyHouseRules(t: Dictionary, property: { houseRuleKeys: (ke
  */
 export function ratingLabel(rating: { value: number }): string {
   return Number.isInteger(rating.value) ? rating.value.toFixed(1) : String(rating.value);
+}
+
+/**
+ * A channel's rating in words, or null. It is shown only with its review count, the channel and
+ * the day it was read (narrative-system.md section 7), so a rating with no count is not shown.
+ */
+export function ratingText(
+  t: Dictionary,
+  property: Property,
+  key: "ratingReviewsOn" | "ratingReviewsAria" = "ratingReviewsOn",
+): string | null {
+  const { rating } = property;
+  if (!rating?.count) return null;
+  return t[key]
+    .replace("{r}", ratingLabel(rating))
+    .replace("{n}", String(rating.count))
+    .replace("{source}", rating.source)
+    .replace("{d}", rating.givenOn.split("-").reverse().join("/"));
+}
+
+/** Who looks after the home, said on every card and page. */
+export function lookedAfterBy(t: Dictionary, property: Property): string {
+  return property.runByUs ? t.runByUs : t.runByOwner;
 }

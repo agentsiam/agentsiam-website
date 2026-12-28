@@ -105,7 +105,7 @@ console.log("\nthe rebuild");
     property_id: "P-0015", name: "Chang Khlan Townhouse", g2_terms_agreed: "yes", property_type: "townhouse", area_key: live.areaSlug, bedrooms: String(live.bedrooms), bathrooms: String(live.bathrooms),
     bed_setup: "1 king, 2 queen, 1 sofa bed", pool: "shared", public_point: `${live.lat}, ${live.lng}`, max_guests: String(live.maxGuests),
     features: "full-kitchen, washer, tv, parking", check_in: live.checkIn, check_out: live.checkOut,
-    landmarks: "Wua Lai Walking Street | drive | 7 min | 2.4 km | 26/11/2026; Chiang Mai Night Bazaar | drive | 10 min | 3.5 km | 26/11/2026; Chiang Mai International Airport | drive | 11 min | 6.1 km | 26/11/2026",
+    landmarks: "Wua Lai Walking Street | drive | 3 min | 1.6 km | 28/12/2026; Central Chiangmai Airport | drive | 4 min | 2.7 km | 28/12/2026; Tha Phae Gate and the Old City | drive | 6 min | 3.6 km | 28/12/2026",
   };
   const write = (one) => { files[POOL] = `${Object.keys(one).join(",")}\n${Object.values(one).map((cell) => `"${cell}"`).join(",")}\n`; };
   const run = async (auth = "Bearer s") => { const answer = await GET(new Request("http://localhost/", { headers: { authorization: auth } })); return { status: answer.status, ...(await answer.json()) }; };

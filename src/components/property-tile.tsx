@@ -8,7 +8,8 @@ import {
   stayNote,
   propertyArea,
   propertyCoverPhoto,
-  ratingLabel,
+  lookedAfterBy,
+  ratingText,
   unitKey,
   type Property,
 } from "@/lib/property";
@@ -83,6 +84,8 @@ export function PropertyTile({
   const photo = propertyCoverPhoto(property);
   const km = distanceToCentre(property);
 
+  const rated = ratingText(t, property);
+
   const wide = layout === "wide";
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
   const price = nightlyPriceLabel(
@@ -148,20 +151,12 @@ export function PropertyTile({
             A count the profile does not give is left out rather than guessed. */}
         <p className="mt-3 text-[13.5px] text-muted">{propertyDetails(t, property).join(" · ")}</p>
 
-        {property.rating ? (
-          <p
-            className="mt-2 text-[13.5px]"
-            aria-label={t.ratingAria
-              .replace("{r}", ratingLabel(property.rating))
-              .replace("{source}", property.rating.source)}
-          >
+        <p className="mt-1 text-[13.5px] text-muted">{lookedAfterBy(t, property)}</p>
+
+        {rated ? (
+          <p className="mt-2 text-[13.5px]" aria-label={ratingText(t, property, "ratingReviewsAria") ?? undefined}>
             <span aria-hidden="true" className="text-deep-gold">★</span>{" "}
-            <span aria-hidden="true">
-              <span className="font-semibold">{ratingLabel(property.rating)}</span>{" "}
-              <span className="text-muted">
-                {t.ratingOn.replace("{r}", "").replace("{source}", property.rating.source).trim()}
-              </span>
-            </span>
+            <span aria-hidden="true" className="text-muted">{rated}</span>
           </p>
         ) : null}
 

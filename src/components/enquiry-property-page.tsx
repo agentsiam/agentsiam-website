@@ -16,7 +16,7 @@ import { guideStart, guideStartLabel } from "@/lib/guide-start";
 import type { HousePage, HouseQuestion, HouseRule } from "@/lib/listed-house";
 import { FEATURE_ICONS, ORIENTATION_ANCHORS } from "@/lib/orientation";
 import { PHOTOS } from "@/lib/photos.generated";
-import { propertyFacts, unitKey, type Property } from "@/lib/property";
+import { lookedAfterBy, propertyFacts, unitKey, type Property } from "@/lib/property";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
 import type { Dictionary } from "@/i18n";
@@ -33,7 +33,7 @@ import { Hl } from "@/components/hl";
 
 /** The dictionary's words for the answers and rules a house picks from. */
 const STANDARD: Record<HouseQuestion, Record<string, keyof Dictionary>> = {
-  pets: { ask: "donKaeoFaqPetsA", yes: "sthFaqPetsA", "not-set": "villaFaqPetsA" },
+  pets: { ask: "donKaeoFaqPetsA", yes: "sthFaqPetsA", "not-set": "donKaeoFaqPetsA" },
   parking: { gated: "villaFaqParkingA" },
   min_stay: { month: "donKaeoFaqMinStayA", "owner-sets": "ckpvFaqMinStayA" },
   address: { agreed: "donKaeoFaqAddressA", confirmed: "ga6" },
@@ -153,7 +153,9 @@ export function EnquiryPropertyPage({
           {" · "}
           {property.title}
         </nav>
-        <p className="eyebrow mt-2.5">{typeLabel}</p>
+        <p className="eyebrow mt-2.5">
+          {typeLabel} · {lookedAfterBy(t, property)}
+        </p>
         <h1 className="mt-1.5 font-headline text-[clamp(28px,5vw,40px)] font-extrabold leading-[1.1] tracking-[-0.03em]">
           {property.title}
         </h1>

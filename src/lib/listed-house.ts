@@ -13,6 +13,8 @@ import type { PublicFacts } from "@/lib/property-facts";
 export type ListedHouse = {
   slug: string;
   title: string;
+  /** The row's run_by is agentsiam. Left out for a house its owner looks after. */
+  runByUs?: true;
   /** Metres, when the default circle would leave the house outside it. */
   mapRadius?: number;
   rating?: { value: number; count?: number; source: string; givenOn: string };

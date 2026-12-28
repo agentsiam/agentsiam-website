@@ -41,7 +41,7 @@ export const POOL_KINDS = ["private", "shared", "none"] as const;
 /** Who runs a pool house: its owner, a manager the owner pays, an agent or broker, or not yet
  * known. The person's name is not written here: it lives on their owner lead and Contact,
  * and the pool row reaches them through `owner_lead_id`. */
-export const RUN_BY = ["owner", "manager", "agent", "unknown"] as const;
+export const RUN_BY = ["agentsiam", "owner", "manager", "agent", "unknown"] as const;
 
 /** The compliance routes a short stay can sit on, plus the honest fourth value. The wording
  * is the document store's, from str-legal-overview.md in agentsiam-consulting. */

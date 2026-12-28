@@ -556,7 +556,7 @@ export const PROPERTY: RecordSpec = {
       label: "Run by",
       kind: "select",
       options: RUN_BY,
-      hint: "Their name and details go on their owner lead or partner, not here",
+      hint: "agentsiam puts \"Run by AgentSiam\" on its page, anything else \"Looked after by its owner\". Names go on the owner lead or partner, not here",
     },
     {
       key: "owner_lead_id",

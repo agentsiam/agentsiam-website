@@ -13,8 +13,8 @@ import type { Locale } from "@/i18n/config";
  * - Air quality: the `when-to-visit-chiang-mai` article and its IQAir sources. This page
  *   quotes one reading and links there for the rest.
  * - Areas: the `where-to-stay-in-chiang-mai` article. One line per area, then a link.
- * - What a guest gets before booking a home we find: the live `hfr` copy (photos, exact
- *   location, a speed test from the owner, the total price, what is included, the deposit)
+ * - What a guest gets before booking a home we find: the live `hfr` copy (photos, the
+ *   neighbourhood, the total price, what is included, the deposit)
  *   and the G2 record in agentsiam-consulting `as-context/00-narrative-system/
  *   narrative-system.md` (you pay AgentSiam, the owner looks after the home).
  * - The DTV visa: the Royal Thai Embassy, Washington D.C. DTV page, checked 07/12/2026. The
@@ -31,7 +31,7 @@ import type { Locale } from "@/i18n/config";
  * makes around them. Each home speaks on its own card; the prose says only what holds for
  * every home (tone of voice rule 10). Remote workers look in Nimman and Santitham first,
  * and where no listed home is there the page says so and offers the finding service (G2).
- * Internet is a speed test per home, never a plan figure from one house's profile.
+ * Internet is asked per home, never a plan figure from one house's profile.
  */
 
 export type RemoteWorkTable = {
@@ -128,7 +128,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "Is the internet fast enough?",
-          a: "It varies from home to home, so ask before you book rather than trust a listing. For a home we find for you, the owner sends a speed test from the home, and we pass it on with the photos and the exact location.",
+          a: "It varies from home to home, so ask before you book rather than trust a listing. For a home we find for you, we check with the owner and can ask for a recent speed test before you decide.",
         },
       ],
       air: {
@@ -197,13 +197,13 @@ export const REMOTE_WORK: {
         heading: "Not in the list? We find one",
         body: "If none of these fits, or you want Nimman or Santitham, send your dates, area and budget. We look for privately owned homes, from their owners and never from other agents, and before you decide we send the same things for each one, so you can judge the home and the line yourself.",
         rows: [
-          { k: "Internet", v: "A speed test from the owner, taken at the home" },
-          { k: "Where it is", v: "Photos and the exact location" },
+          { k: "Internet", v: "Checked with the owner, with a recent speed test where you ask for one" },
+          { k: "Where it is", v: "Photos and the neighbourhood. The exact address comes once your stay is confirmed" },
           { k: "Price", v: "One total for your dates, paid to AgentSiam" },
           { k: "Included", v: "Utilities, cleaning and internet, stated for that home" },
           { k: "Deposit", v: "Agreed for that home and stated before you pay" },
         ],
-        limit: "During a stay in a home found this way, the owner looks after it, and we tell you that before you book, so you know who answers if something in the house goes wrong.",
+        limit: "During a stay in a home found this way, the owner looks after it, so you know who answers if something in the house goes wrong.",
       },
       visa: {
         heading: "The visa and the 180-day tax rule",
@@ -220,7 +220,7 @@ export const REMOTE_WORK: {
           "Working from home or cafés, with a stay of a month or more",
           "Dates between May and January",
           "Wanting a whole house to yourself rather than a room in a building",
-          "Wanting a speed test from the home before you commit",
+          "Wanting to know about the internet before you commit",
         ],
         twiceTitle: "Think twice if",
         twice: [
@@ -251,7 +251,7 @@ export const REMOTE_WORK: {
         },
         {
           q: "How fast is the internet in Chiang Mai houses?",
-          a: "It varies from home to home, so ask for a test rather than a promise. For a home we find for you, the owner sends a speed test from the home before you book, and we pass it on with the photos and the exact location.",
+          a: "It varies from home to home, so ask for a test rather than a promise. For a home we find for you, we check with the owner and can ask for a recent speed test before you decide.",
         },
         {
           q: "Can I work remotely in Thailand on a DTV visa?",

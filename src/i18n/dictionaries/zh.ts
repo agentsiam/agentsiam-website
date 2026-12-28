@@ -33,7 +33,7 @@ export const zh: Dictionary = {
   heroEyebrow: "清迈 · 按晚或按月入住",
   heroTitleA: "在清迈有个家，",
   heroTitleB: "住一周或一年都可以。",
-  heroSub: "我们亲自运营的整栋房屋，可按晚或按月入住，入住期间都由清迈本地团队回复您。想找其他房子？无论住多久，我们都能帮您寻找私人房屋，并介绍您直接认识房东。",
+  heroSub: "我们亲自运营的整栋房屋，可按晚或按月入住，入住期间都由清迈本地团队回复您。想找其他房子？无论住多久，我们都能帮您寻找私人房屋。您只需向 AgentSiam 支付一个总价，房屋由房东照看。",
   viewProperty: "查看所有房源",
 
   forGuests: "给住客",
@@ -51,12 +51,10 @@ export const zh: Dictionary = {
   whyABody: "付款前看到的总价就是实际扣款金额：没有平台服务费，结账时也不会另加费用。",
   whyB: "真正打理房子的人",
   whyBBody: "不是其他时区的客服中心。我们就住在清迈，亲自回复您的消息，也能到房子现场。",
-  whyC: "TM30由我们申报",
-  whyCBody: "每位外籍住客的TM30移民局申报都由我们亲自办理，不必您操心。",
+  whyC: "随房附赠本地向导手册",
+  whyCBody: "房屋周边的去处由我们亲自挑选，附步行和驾车时间：咖啡、市场、寺庙和餐馆。",
 
   guestReviews: "住客怎么说",
-  ratingOn: "{source}评分{r}",
-  ratingAria: "{source}评分{r}分（满分5分）",
 
   ownerBandTitle: "在考虑把房子租出去？",
   ownerBandSub: "这是一份服务菜单，不是固定流程。房产需要哪几项就选哪几项，不需要的可以不选；哪些真正需要，我们会直说。",
@@ -261,6 +259,9 @@ export const zh: Dictionary = {
   forFullMonth: "整月",
   priceOnRequest: "价格请咨询",
   nightMinimum: "最少入住{n}晚",
+  // Who looks after the home, on every card and page: narrative-system.md section 8.
+  runByUs: "由 AgentSiam 运营",
+  runByOwner: "由房东照看",
   enquiryTag: "咨询",
   cardGuests: "{n}位住客",
   cardBedroom: "1间卧室",
@@ -303,11 +304,11 @@ export const zh: Dictionary = {
   filter_dates: "日期",
 
   destinationsTitle: "清迈各区域，如实描述。",
-  destinationsIntro: "清迈不大，约二十分钟即可穿城，但各个区域差异明显，住在哪里会直接影响旅行体验。下面如实介绍每个区域，以及我们在那里管理的房源。",
+  destinationsIntro: "清迈不大，约二十分钟即可穿城，但各个区域差异明显，住在哪里会直接影响旅行体验。下面如实介绍每个区域，以及那里的房源。",
   areaNoneYet: "咨询了解",
   areaEmptyTitle: "想住在{area}？先来问我们。",
   areaEmptyBody: "告诉我们您的日期和需求，我们会告诉您能否帮上忙。",
-  seeEverything: "查看我们管理的全部房源",
+  seeEverything: "查看全部房源",
   otherAreas: "其他区域",
   searchThisArea: "搜索{area}",
 
@@ -318,7 +319,7 @@ export const zh: Dictionary = {
   mapLabel: "房源地图",
 
   allProperties: "全部房源",
-  footAreas: "我们管理的区域",
+  footAreas: "清迈各区域",
   footCities: "我们服务的城市",
   homeCity: "清迈",
 
@@ -390,7 +391,7 @@ export const zh: Dictionary = {
   metaDestinationsTitle: "清迈区域指南",
   metaDestinationsDesc: "清迈各个区域：Nimman、Old City、Santitham、Chang Khlan、Wat Ket、Hang Dong、Mae Rim、Pa Daet 等，并如实介绍每个区域。",
   metaAreaTitle: "住在清迈{area}",
-  metaAreaDesc: "{area}：{vibe}。了解这个区域，以及我们在当地管理的房源。",
+  metaAreaDesc: "{area}：{vibe}。了解这个区域，以及当地的房源。",
   metaContactTitle: "联系我们",
   metaContactDesc:
     "您是在清迈找住处，还是在清迈有房产？告诉我们您属于哪种情况，我们的工作人员会亲自回复您。",
@@ -552,14 +553,14 @@ export const zh: Dictionary = {
   mgmt2Svc3Body: "在主要 OTA 渠道上架房源，并配一个直订网站，让每一晚不必都付平台佣金；渠道与价格管理、住客沟通、评价维护，以及包括 TM30 申报在内的合规工作。",
   mgmt2AlsoIntro: "这三项与日常管理并行，而不是它的前置步骤。您可以与管理一起使用，也可以单独选用。",
   mgmt2Svc4Body: "每次退房后的清洁、布草洗涤、用品补充和维修，均由我们提供。每次清洁按为您房产设定的固定价格计费，每次维修单独计费，全部列在每月一张账单上。",
-  mgmt2Svc5Body: "室内外拍摄与后期，达到平台真正认可的水准。照片是影响房源表现最大的单一因素。",
+  mgmt2Svc5Body: "室内外拍摄与后期，达到各平台要求的水准。住客第一次看到您的房产，就是通过照片。",
   mgmt2Svc6Body: "如果限制收益的是房子本身而不是房源页面，我们会给出该改什么、要花多少钱、回报是否值得的建议。",
   mgmt2Fees: "费用按每处房产单独报价。",
   mgmt2Scope1: "我们的主场是清迈。团队、与区级官署的往来关系，以及我们实际运营的房产都在那里。{city}的业务通过咨询承接，由清迈团队执行。",
   mgmt2Scope2: "我们的团队在清迈。{city}的业务我们逐一评估，并在承接前商定范围和安排。如果您需要在{city}常驻团队的管理方，请一开始就告诉我们，我们会坦白说明是否合适。",
   mgmt2Scope3: "能够随我们移动的是工作本身：可行性模型、许可路径、渠道与价格管理、合规维护。这已经是其中的大部分，而可行性研究会在您做出任何承诺之前，如实告诉您数字是否成立。",
   mgmt2CtaBody: "告诉我们这处房产是什么样子、目前经营情况如何。如果一份可行性研究确实能说出您自己的数字说不出的东西，我们会直说；它最终会给出一个我们敢于交到您手上的可做或不可做结论。",
-  mgmt2GuestLink: "看看我们在清迈管理的房源",
+  mgmt2GuestLink: "查看清迈的房源",
 
   // -- neighbourhood pages -------------------------------------------------
   areaWhatTitle: "这里是什么样子",
@@ -579,7 +580,7 @@ export const zh: Dictionary = {
   areaOwnerCross: "您在其中某个区也有房产吗？",
   areaNimmanP1: "尼曼路和从它两侧岔出的数字巷。咖啡在这里近乎一门本地行业，多数咖啡馆里坐着一半带电脑工作的人，靠前的几条巷子集中了烘豆店、设计小店和营业到很晚的餐厅。",
   areaNimmanP2: "它在古城以西，紧邻清迈大学，背后是素贴山，Maya 和 One Nimman 分别守着一头一尾。进古城开车约十分钟，步行则是一段不短的平路，这是这个区要你接受的取舍。",
-  areaNimmanP3: "我们的本地向导手册在尼曼只有三处记录。这是手册的局限，不是这个区的局限：手册从昌卡兰的一处房子向外写起，只覆盖我们自家客人走得到的地方。下面这份清单是我们的笔记，不是对这一带的普查。",
+  areaNimmanP3: "我们的本地向导手册在尼曼的记录不多。这是手册的局限，不是这个区的局限：手册从昌卡兰的一处房子向外写起，只覆盖我们自家客人走得到的地方。下面这份清单是我们的笔记，不是对这一带的普查。",
   areaNimmanSuitA: "需要边工作边旅行的行程：稳定的网络、能坐三小时的咖啡馆，以及步行可达的共享办公空间。",
   areaNimmanSuitB: "一周以上的停留，去同一家咖啡馆第二次比住在寺庙旁边更要紧。",
   areaNimmanSuitC: "吃饭喝酒不必先叫车。",
@@ -632,7 +633,7 @@ export const zh: Dictionary = {
 
   // -- neighbourhood pages, second pass ------------------------------------
   areaUnsourcedFrom: "以上为概括介绍；我们的客人向导手册尚未详细覆盖这一带。如有任何问题，欢迎联系我们，我们会尽力帮忙。",
-  areaNimmanGuide: "我们的本地向导手册在尼曼只有三处记录。这是手册的局限，不是这个区的局限：手册从{area}的一处房子向外写起，只覆盖我们自家客人走得到的地方。下面这份清单是我们的笔记，不是对这一带的普查。",
+  areaNimmanGuide: "我们的本地向导手册在尼曼的记录不多。这是手册的局限，不是这个区的局限：手册从{area}的一处房子向外写起，只覆盖我们自家客人走得到的地方。下面这份清单是我们的笔记，不是对这一带的普查。",
   areaOldCityGuide: "入夜后有的巷子很吵，有的巷子很静，有时是同一条巷子。我们的向导手册在这里的条目数量仅次于{area}，偏向寺庙、博物馆和小酒吧。",
   areaSantithamWhere: "在护城河以北、尼曼以东。{area}是清迈本地人真正住的地方：吃得便宜也吃得好，市场开给居民而不是开给游客，租金还没被推上去，咖啡馆也就还没占满整条街。",
   areaSanSaiLiving: "{area}是人住的地方，不是人来玩的地方。这是如实的描述，对长住来说也正是它的好处。进城开车十五到二十五分钟，机场在城市的另一侧。",
@@ -640,7 +641,7 @@ export const zh: Dictionary = {
 
   // -- property search -----------------------------------------------------
   psEyebrow: "可入住的房源",
-  psSubhead: "我们自营的房子，以及我们为您介绍房东的私人房屋。每一处都注明属于哪一种。",
+  psSubhead: "我们自营的房子，以及我们为您寻找的私人房屋。每一处都注明由谁照看。",
   psClearAll: "全部清除",
   psGuestsN: "{n} 位客人",
   psCtaTitle: "没有找到合适的房源吗？",
@@ -1015,7 +1016,7 @@ export const zh: Dictionary = {
   licCondoTitle: "如果您拥有公寓",
   licCondoBody: "豁免证书不适用于公寓单元，因此公寓在入住少于 30 晚的情况下没有豁免途径。入住 30 晚及以上无需酒店登记。除国家法律外，您所在楼宇自身的规定也可能限制短租，请向楼宇的法人管理机构确认。",
   licHelpTitle: "我们可以代您申请",
-  licHelpBody: "我们会根据这些规则评估您的房产，准备文件，并凭授权书代您提交申请，您无需亲自前往办事处。",
+  licHelpBody: "我们会根据这些规则评估您的房产，准备文件，并凭授权书代您提交申请，您无需亲自前往办事处。我们无法保证政府的审批结果。",
   licHelpLink: "了解流程",
   licContactLink: "咨询您的房产",
   licFaqTitle: "业主常见问题",
@@ -1042,8 +1043,8 @@ export const zh: Dictionary = {
   areaFaqDistA: "距古城 {n} 公里。",
   areaFaqSuitsQ: "{area}适合什么样的人？",
   areaFaqMonthQ: "可以在{area}按月租房吗？",
-  areaFaqMonthA: "可以。通过我们的月租需求表单发送您的日期、户型和预算，我们会在{area}寻找合适的私人房屋。如果找不到，我们会直接告诉您。",
-  areaFaqMonthLink: "申请月租房屋",
+  areaFaqMonthA: "可以。通过我们的需求表单发送您的日期、户型和预算，我们会在{area}寻找合适的私人房屋。如果找不到，我们会直接告诉您。",
+  areaFaqMonthLink: "请我们帮您找房",
 
   // -- homepage, renter hero choices ---------------------------------------
   homeChoiceNightsTitle: "住几晚",
@@ -1053,13 +1054,13 @@ export const zh: Dictionary = {
   homeChoiceMonthBody: "入住满28晚，房费包含合理用量内的水电费和每周一次的清洁服务。",
   homeChoiceMonthCta: "查看所有房源",
   homeChoiceFindTitle: "帮我找房",
-  homeChoiceFindBody: "想找我们自营以外的房子？告诉我们入住日期、区域和预算。我们会寻找合适的私人房屋，介绍您认识房东，并附上您所选日期的价格。",
+  homeChoiceFindBody: "想找我们自营以外的房子？告诉我们入住日期、区域和预算。我们帮您找房，您向 AgentSiam 支付一个总价，入住期间由房东照看房屋。",
   homeFindTitle: "想找其他房子？我们帮您找。",
   homeFindSub: "无论住多久，覆盖我们自营房屋没有的区域或预算。",
   homeFind1Title: "告诉我们您的需求",
   homeFind1Body: "入住日期、区域和预算，一张简短表单即可。",
   homeFind2Title: "我们找到合适的房子",
-  homeFind2Body: "整栋私人房屋，附您所选日期的价格，并介绍您认识房东。",
+  homeFind2Body: "整栋私人房屋，附您所选日期的价格。",
   homeFind3Title: "选择合适的房源",
   homeFind3Body: "我们会列明每套房源的住宿总价、费用包含的项目和押金金额。您向 AgentSiam 付款，入住期间由房东负责照看房屋。",
   homeFaqTitle: "预订前须知",
@@ -1118,8 +1119,8 @@ export const zh: Dictionary = {
   c2Route3Take: "真的会更好吗？换过来麻烦吗？",
   c2Route3Why: "在提出任何建议之前，我们先看您目前的对账单，并告诉您我们会有哪些不同做法。然后与您商定开始日期，从那天起接手房源和日历。您的第一步：把过去一年的对账单发给我们。",
   c2ScopeTitle: "日常管理负责什么",
-  c2ScopeIntro: "日常管理是核心，保洁服务可按需加选。没有最短合约期，任何一方提前60天通知即可终止。",
-  c2IncTitle: "日常管理包括",
+  c2ScopeIntro: "两种套餐任选其一：Plus 为日常管理，Hands-off 为 Plus 加保洁服务。另有 Essential，管理内容相同，但仅覆盖 Airbnb 和您自己的直订网站。没有最短合约期，任何一方提前60天通知即可终止。",
+  c2IncTitle: "Plus 套餐包括",
   c2Inc1: "房源上架与推广",
   c2Inc2: "您自己的直接预订网站",
   c2Inc3: "价格与日历",
@@ -1134,7 +1135,7 @@ export const zh: Dictionary = {
   c2Exc3: "施工本身。我们提供建议和估价，施工由您选定的承包商完成",
   c2Exc4: "长期租客",
   c2Exc5: "您本人的报税",
-  c2HkTitle: "保洁服务另含",
+  c2HkTitle: "Hands-off 套餐另含",
   c2Hk1: "每批住客之间的退房清洁",
   c2Hk2: "酒店级布草与洗涤",
   c2Hk3: "补充消耗品",
@@ -1225,8 +1226,7 @@ export const zh: Dictionary = {
   villaPoolSupervision: "别墅设有私人泳池。儿童在泳池周边需有成人陪同，且并非每个房间都能看到泳池。",
 
   // -- Pool villas: bed configuration and the Before you book answers ------
-  villaFaqParkingA: "院内设有门禁车位。各栋别墅的车位数量不同，您咨询时我们会为您确认。",
-  villaFaqPetsA: "业主尚未为这栋别墅设定宠物政策。如果您带宠物同行，请告诉我们，我们会在确定行程前为您确认。",
+  villaFaqParkingA: "院内设有门禁车位。",
   villaFaqExactQ: "本页上的数字有多准确？",
   villaFaqExactA: "入住人数、卧室、床位和卫浴均为业主就这栋别墅自行公布的数字。驾车时间由我们按实际路线测量，而非估算。您咨询时我们会以书面形式确认全部信息，然后再敲定任何安排。",
 
@@ -1389,7 +1389,7 @@ export const zh: Dictionary = {
   photoSingle: "逐张查看",
 
   // -- Property page, rating line and area map -----------------------------
-  ratingReviewsOn: "{source}评分{r} · {n}条评价",
+  ratingReviewsOn: "{source}评分{r} · {n}条评价，{d}",
   ratingReviewsAria: "{source}上{n}条评价，评分{r}分（满分5分）",
   areaMapLabel: "{name}周边街区地图",
   areaMapNote: "圆圈标示所在街区，并非房屋的准确位置。",
@@ -1439,7 +1439,7 @@ export const zh: Dictionary = {
   psStayCta: "按这些日期查看",
   psWhyTitle: "为什么通过AgentSiam预订",
   psWhy1Title: "两种入住方式",
-  psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，我们会介绍您认识房东。",
+  psWhy1Body: "我们自营的房子可直接预订；私人房屋可以咨询，入住期间由房东照看。",
   psWhy2Title: "由真人回复",
   psWhy2Body: "任何一处房子的问题都可以写信问我们。由真人回复，通常当天就有答复。",
   psWhy3Title: "中间没有平台",

@@ -41,7 +41,7 @@ export const en = {
   heroEyebrow: "Chiang Mai · by the night or the month",
   heroTitleA: "A home in Chiang Mai,",
   heroTitleB: "for a week or a year.",
-  heroSub: "Whole houses we run ourselves, by the night or the month, with people here who answer through your stay. Want somewhere else? We find privately owned homes for any length of stay and introduce you to the owner.",
+  heroSub: "Whole houses we run ourselves, by the night or the month, with people here who answer through your stay. Want somewhere else? We find you a privately owned home for any length of stay. You pay AgentSiam one price, and the owner looks after the home.",
   viewProperty: "See the houses",
 
   forGuests: "For guests",
@@ -62,12 +62,10 @@ export const en = {
     "The total you see before you pay is what is charged: no platform service fee, nothing added at checkout.",
   whyB: "The people who run the house",
   whyBBody: "Not a call centre in another timezone. We live in Chiang Mai, answer your messages ourselves, and can be at the house.",
-  whyC: "TM30 filed for you",
-  whyCBody: "We file the TM30 report to Immigration for every foreign guest ourselves, so it is never left to you.",
+  whyC: "A local guide with the house",
+  whyCBody: "Places around the house, chosen by the hosts, with walking and driving times: coffee, markets, temples and where to eat.",
 
   guestReviews: "What guests said",
-  ratingOn: "{r} on {source}",
-  ratingAria: "Rated {r} out of 5 on {source}",
 
   ownerBandTitle: "Thinking of renting yours out?",
   ownerBandSub: "A menu, not a fixed path. Take the services your property needs and leave the ones it does not. We will tell you which is which.",
@@ -289,6 +287,9 @@ export const en = {
   forFullMonth: "for a full month",
   priceOnRequest: "Price on request",
   nightMinimum: "{n}-night minimum",
+  // Who looks after the home, on every card and page: narrative-system.md section 8.
+  runByUs: "Run by AgentSiam",
+  runByOwner: "Looked after by its owner",
   enquiryTag: "Enquiry",
   cardGuests: "{n} guests",
   cardBedroom: "1 bedroom",
@@ -333,12 +334,12 @@ export const en = {
 
   destinationsTitle: "Chiang Mai neighbourhoods, honestly described.",
   destinationsIntro:
-    "Chiang Mai is small enough to cross in twenty minutes and varied enough that the neighbourhood decides the holiday. Here is what each one is actually like, and what we manage there.",
+    "Chiang Mai is small enough to cross in twenty minutes and varied enough that the neighbourhood decides the holiday. Here is what each one is actually like, and the homes listed there.",
   areaNoneYet: "By enquiry",
   areaEmptyTitle: "Staying in {area}? Ask us first.",
   areaEmptyBody:
     "Tell us your dates and what you need, and we'll let you know whether we can help.",
-  seeEverything: "See everything we manage",
+  seeEverything: "See all homes",
   otherAreas: "Other neighbourhoods",
   searchThisArea: "Search {area}",
 
@@ -349,7 +350,7 @@ export const en = {
   mapLabel: "Map of the places to stay",
 
   allProperties: "All properties",
-  footAreas: "Areas we manage",
+  footAreas: "Neighbourhoods",
   footCities: "Cities we cover",
   homeCity: "Chiang Mai",
 
@@ -440,7 +441,7 @@ export const en = {
   metaDestinationsDesc: "Chiang Mai neighbourhood by neighbourhood: Nimman, Old City, Santitham, Chang Khlan, Wat Ket, Hang Dong, Mae Rim, Pa Daet and more, and what each is like.",
   metaAreaTitle: "Staying in {area}, Chiang Mai",
   metaAreaDesc:
-    "{area}: {vibe}. What the neighbourhood is like, and the places we manage there.",
+    "{area}: {vibe}. What the neighbourhood is like, and the homes listed there.",
   metaContactTitle: "Contact",
   metaContactDesc:
     "Looking for a place to stay in Chiang Mai, or own a property there? Tell us which, and a person replies.",
@@ -626,7 +627,7 @@ export const en = {
   mgmt2Svc3Body: "Listings across the main OTA channels, a direct booking site so not every night pays commission, channel and rate management, guest communication, review management, and compliance upkeep including TM30 reporting.",
   mgmt2AlsoIntro: "These three run alongside management rather than in front of it. Take them with it, or on their own.",
   mgmt2Svc4Body: "Cleaning after each checkout, laundry, supplies and repairs, supplied by us. Each clean is a fixed price set for your property and each repair is charged as a separate job, all on one monthly invoice.",
-  mgmt2Svc5Body: "Interior and exterior photography, shot and edited to the standard the channels reward. Photography is the single biggest lever on how a listing performs.",
+  mgmt2Svc5Body: "Interior and exterior photography, shot and edited to the standard the channels ask for. A guest first sees your property in its photos.",
   mgmt2Svc6Body: "Where the numbers are held back by the property itself rather than by the listing, we advise on what to change, what it would cost, and whether the return justifies it.",
   mgmt2Fees: "Fees are quoted per property.",
   mgmt2Scope1: "Our home market is Chiang Mai. That is where the team, the District Office relationship and the properties we run are. We take on work in {city} by enquiry, and it is delivered by the Chiang Mai team.",
@@ -634,7 +635,7 @@ export const en = {
   mgmt2Scope3: "What travels is the work itself: the feasibility model, the licensing route, the channel and rate management, the compliance upkeep. That is most of it, and the study will tell you honestly whether the numbers work before you commit to anything.",
   mgmt2CtaBody: "Tell us what the property is and what it is doing now. If a study would genuinely tell you something your own numbers do not, we will say so, and it ends in a Go or a No-Go we are willing to hand you.",
   // Subordinate cross-audience route out. Plain text, never a second primary CTA.
-  mgmt2GuestLink: "See the places we manage in Chiang Mai",
+  mgmt2GuestLink: "See places to stay in Chiang Mai",
 
   // -- neighbourhood pages -------------------------------------------------
   // Section heading above the 2-3 paragraph description of the neighbourhood.
@@ -662,7 +663,7 @@ export const en = {
   areaOwnerCross: "Own a property in one of these neighbourhoods?",
   areaNimmanP1: "Nimmanhaemin Road and the numbered sois that run off it. Coffee is close to a local industry here, most cafés are half full of people working, and the lower sois hold the roasters, design shops and restaurants that open late.",
   areaNimmanP2: "It sits west of the Old City, next to the university, with Doi Suthep behind it. Maya and One Nimman anchor either end. Reaching the moat is a ten minute drive or a long flat walk, which is the trade this neighbourhood asks you to make.",
-  areaNimmanP3: "Our local guide holds only three places in Nimman. That is a limit of the guide rather than of the neighbourhood: it was written outwards from a house in Chang Khlan and covers what our own guests walk to. Read the list below as our notes, not as a survey.",
+  areaNimmanP3: "Our local guide is short on Nimman. That is a limit of the guide rather than of the neighbourhood: it was written outwards from a house in Chang Khlan and covers what our own guests walk to. Read the list below as our notes, not as a survey.",
   areaNimmanSuitA: "Working trips: reliable Wi-Fi, cafés that tolerate a laptop for three hours, co-working within walking distance.",
   areaNimmanSuitB: "Stays of a week or more, where going back to the same coffee place matters more than being beside the temples.",
   areaNimmanSuitC: "Eating and drinking without ordering a ride first.",
@@ -717,7 +718,7 @@ export const en = {
   // Supersedes areaUnsourced. Same copy, with the neighbourhood name interpolated from areaChangKhlan rather than spelled out inside the sentence: the Chinese transliteration in the first pass did not match the one the dictionary already uses.
   areaUnsourcedFrom: "This is a general overview; our guest guide does not yet cover this neighbourhood in detail. Contact us with any questions and we'll help where we can.",
   // Supersedes areaNimmanP3.
-  areaNimmanGuide: "Our local guide holds only three places in Nimman. That is a limit of the guide rather than of the neighbourhood: it was written outwards from a house in {area} and covers what our own guests walk to. Read the list below as our notes, not as a survey.",
+  areaNimmanGuide: "Our local guide is short on Nimman. That is a limit of the guide rather than of the neighbourhood: it was written outwards from a house in {area} and covers what our own guests walk to. Read the list below as our notes, not as a survey.",
   // Supersedes areaOldCityP3.
   areaOldCityGuide: "After dark some lanes are loud and some are silent, and sometimes it is the same lane. Our guide has more entries here than anywhere except {area}, and they lean towards temples, museums and small bars.",
   // Supersedes areaSantithamP1.
@@ -731,7 +732,7 @@ export const en = {
   // Eyebrow above the results count on /properties.
   psEyebrow: "Places to stay",
   // Sits under the h1 count. Names the two offers the grid holds; each tile says which it is.
-  psSubhead: "Houses we run, and privately owned homes we introduce you to. Each one says which.",
+  psSubhead: "Houses we run, and privately owned homes we find for you. Each one says who looks after it.",
   // Ends the chip row. Clears the filters only, never the city, dates or sort.
   psClearAll: "Clear all",
   // Guest-count chip, and the guests entry in the Filtering by line.
@@ -1172,7 +1173,7 @@ export const en = {
   licCondoTitle: "If you own a condo",
   licCondoBody: "The Certificate of Exemption is not open to condominium units, so a condo has no exemption route for stays under 30 nights. Stays of 30 nights or more do not need hotel registration. Separately from national law, your building's own rules can restrict short-term letting, so check them with the building's juristic person.",
   licHelpTitle: "We can file it for you",
-  licHelpBody: "We assess your property against these rules, prepare the documents and file the application under power of attorney, so you do not have to deal with the office yourself.",
+  licHelpBody: "We assess your property against these rules, prepare the documents and file the application under power of attorney, so you do not have to deal with the office yourself. We cannot guarantee the government's decision.",
   licHelpLink: "See how it works",
   licContactLink: "Ask about your property",
   licFaqTitle: "Questions owners ask",
@@ -1200,8 +1201,8 @@ export const en = {
   areaFaqDistA: "{n} km from the Old City.",
   areaFaqSuitsQ: "Who is {area} a good fit for?",
   areaFaqMonthQ: "Can I rent a house in {area} by the month?",
-  areaFaqMonthA: "Yes, ask. Send your dates, size and budget through our monthly request form, and we look for privately owned homes in {area} that fit. If we cannot find one, we tell you plainly.",
-  areaFaqMonthLink: "Ask for a monthly house",
+  areaFaqMonthA: "Yes, ask. Send your dates, size and budget through our request form, and we look for privately owned homes in {area} that fit. If we cannot find one, we tell you plainly.",
+  areaFaqMonthLink: "Ask us to find a home",
 
   // -- homepage, renter hero choices ---------------------------------------
   // Hero choice one of three, by length of stay. Links to Lotus House.
@@ -1214,13 +1215,13 @@ export const en = {
   homeChoiceMonthCta: "See the houses",
   // Hero choice three. Links to the monthly request form on /house-for-rent-chiang-mai.
   homeChoiceFindTitle: "Find me a home",
-  homeChoiceFindBody: "Want a house we do not run? Tell us your dates, area and budget. We find privately owned homes that fit and introduce you to the owner, with the price for your dates.",
+  homeChoiceFindBody: "Want a house we do not run? Tell us your dates, area and budget. We find the home, you pay AgentSiam one price, and the owner looks after it during your stay.",
   homeFindTitle: "Want somewhere else? We find the house.",
   homeFindSub: "For any length of stay, in areas or at budgets our own houses do not cover.",
   homeFind1Title: "Tell us what you need",
   homeFind1Body: "Your dates, the area and your budget, in one short form.",
   homeFind2Title: "We find homes that fit",
-  homeFind2Body: "Privately owned whole houses, each with the price for your dates, and we introduce you to the owner.",
+  homeFind2Body: "Privately owned whole houses, each with the price for your dates.",
   homeFind3Title: "Choose your home",
   homeFind3Body: "For each home, we'll show you the total price for your stay, what's included and the deposit amount. You pay AgentSiam. The owner looks after the home during your stay.",
   homeFaqTitle: "Before you book",
@@ -1281,8 +1282,8 @@ export const en = {
   c2Route3Take: "Will you actually do better, and is switching a headache?",
   c2Route3Why: "We read your current statements before we suggest anything, and show you what we would run differently. Then we agree a start date with you and take over the listings and the calendar from that day. Your first step: send us your last year of statements.",
   c2ScopeTitle: "What management runs",
-  c2ScopeIntro: "Management is the core. Housekeeping sits on top if you want it. There is no minimum term, and either side can end it with 60 days notice.",
-  c2IncTitle: "Management includes",
+  c2ScopeIntro: "Choose one of two packages. Plus is management. Hands-off is Plus with housekeeping. Essential is the same management on fewer channels: Airbnb and your own booking site. There is no minimum term, and either side can end it with 60 days notice.",
+  c2IncTitle: "Plus includes",
   c2Inc1: "Listings and marketing",
   c2Inc2: "Your own direct booking site",
   c2Inc3: "Rates and calendar",
@@ -1297,7 +1298,7 @@ export const en = {
   c2Exc3: "The building work itself. We advise on it and cost it, and your chosen contractor carries it out",
   c2Exc4: "Long-term tenants",
   c2Exc5: "Your own tax filing",
-  c2HkTitle: "Housekeeping adds",
+  c2HkTitle: "Hands-off adds",
   c2Hk1: "Turnovers between guests",
   c2Hk2: "Hotel-quality linen and laundry",
   c2Hk3: "Consumables restocked",
@@ -1403,9 +1404,8 @@ export const en = {
   // -- Pool villas: bed configuration and the Before you book answers ------
   // Bed configurations for the villas. Estimates, recorded as ESTIMATE in each unit's property profile: the photographs show king beds and the count follows the bedrooms. villaFaqExactA is what tells a reader which numbers on the page are of that kind.
   // Parking is an estimate off the flyer's gated frontage, so the answer says the number is confirmed rather than stating it flat.
-  villaFaqParkingA: "Gated parking on the property. The number of spaces differs by villa, and we confirm it for yours when you enquire.",
+  villaFaqParkingA: "Gated parking on the property.",
   // Deliberately not guessed. A pet rule is the owner's policy rather than a fact about the building, and inventing one is a claim about what somebody else permits.
-  villaFaqPetsA: "The owner has not set a pet policy for this villa yet. Tell us if you are travelling with one and we will confirm before anything is agreed.",
   villaFaqExactQ: "How exact are the numbers on this page?",
   // The honest compensation for having estimated. It names which figures are checked and which are read off the owner's material, and gives the route to a confirmed answer, in the same breath rather than a paragraph later.
   villaFaqExactA: "Guests, bedrooms, beds and bathrooms are the owner's own published figures for this villa. The driving times we measured ourselves, on a route rather than looked up. We confirm everything in writing when you enquire, before anything is agreed.",
@@ -1613,8 +1613,8 @@ export const en = {
 
   // -- Property page, rating line and area map -----------------------------
   // The rating line under the title. {r} as the platform prints it.
-  ratingReviewsOn: "{r} · {n} reviews on {source}",
-  ratingReviewsAria: "Rated {r} out of 5 from {n} reviews on {source}",
+  ratingReviewsOn: "{r} · {n} reviews on {source}, {d}",
+  ratingReviewsAria: "Rated {r} out of 5 from {n} reviews on {source}, read {d}",
   areaMapLabel: "Map of the neighbourhood around {name}",
   areaMapNote: "The circle marks the neighbourhood, not the house.",
 
@@ -1666,7 +1666,7 @@ export const en = {
   psWhyTitle: "Why book with AgentSiam",
   psWhy1Title: "Two ways to stay",
   // The two guest offers, as homeChoiceFindBody and the house tiles state them.
-  psWhy1Body: "Book the houses we run directly, or ask about a privately owned home and we introduce you to its owner.",
+  psWhy1Body: "Book the houses we run directly, or ask about a privately owned home, which its owner looks after during your stay.",
   psWhy2Title: "A person answers",
   // From askBody on the house pages.
   psWhy2Body: "Write to us about any house. A person answers, usually the same day.",

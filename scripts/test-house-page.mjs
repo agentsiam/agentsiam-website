@@ -31,6 +31,8 @@ const full = shown(row({ max_guests: "4", min_nights: "30" }), file({
 }));
 check("everything filled is taken", full.held.length === 0 && full.site.house.rating.count === 12 && full.site.page.words.th.answers.parking === "cars th", JSON.stringify(full.held));
 
+check("a house we run says so, and only that house", shown(row({ run_by: "agentsiam" }), file()).site.house.runByUs === true && ["owner", "agent", ""].every((one) => !("runByUs" in shown(row({ run_by: one }), file()).site.house)));
+
 console.log("\none bad value");
 const live = full.site;
 for (const [says, over] of Object.entries({

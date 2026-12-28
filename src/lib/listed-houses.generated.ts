@@ -9,6 +9,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
   {
     "slug": "cosmoshouse",
     "title": "Cosmos House",
+    "runByUs": true,
     "facts": {
       "type": "townhouse",
       "areaSlug": "chang-khlan",
@@ -65,6 +66,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
   {
     "slug": "maerimhouse",
     "title": "Mae Rim House",
+    "runByUs": true,
     "facts": {
       "type": "house",
       "areaSlug": "mae-rim",
@@ -718,8 +720,8 @@ export const LISTED_HOUSES: ListedHouse[] = [
     "facts": {
       "type": "townhouse",
       "areaSlug": "chang-khlan",
-      "lat": 18.769,
-      "lng": 98.992,
+      "lat": 18.77263,
+      "lng": 98.99345,
       "bedrooms": 3,
       "bathrooms": 2,
       "maxGuests": 6,
@@ -752,20 +754,20 @@ export const LISTED_HOUSES: ListedHouse[] = [
         {
           "labelKey": "nearWuaLai",
           "mode": "drive",
-          "minutes": 7,
-          "km": 2.4
+          "minutes": 3,
+          "km": 1.6
         },
         {
-          "labelKey": "nearNightBazaar",
+          "labelKey": "nearCentralAirport",
           "mode": "drive",
-          "minutes": 10,
-          "km": 3.5
+          "minutes": 4,
+          "km": 2.7
         },
         {
-          "labelKey": "nearCnxAirport",
+          "labelKey": "nearThaPhaeGate",
           "mode": "drive",
-          "minutes": 11,
-          "km": 6.1
+          "minutes": 6,
+          "km": 3.6
         }
       ],
       "checkIn": "14:00",

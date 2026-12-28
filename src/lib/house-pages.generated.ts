@@ -568,7 +568,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Garden Pavilion, Don Kaeo, Mae Rim, Chiang Mai",
         "summary": "A one-bedroom wooden house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates.",
         "answers": {
-          "exact": "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "The pool is shared with the one other house in the compound."
         },
         "limits": [],
@@ -584,7 +584,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Garden Pavilion ดอนแก้ว แม่ริม เชียงใหม่",
         "summary": "บ้านไม้ 1 ห้องนอน พร้อมสระว่ายน้ำส่วนกลาง ในสวนส่วนตัวที่ดอนแก้ว แม่ริม เชียงใหม่ ให้เช่ารายเดือนเท่านั้น สอบถามวันที่ว่างได้",
         "answers": {
-          "exact": "ห้องนอน เตียง ห้องน้ำ และจำนวนผู้เข้าพัก เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "ห้องนอน เตียง ห้องน้ำ และจำนวนผู้เข้าพัก เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "สระว่ายน้ำใช้ร่วมกับบ้านอีกหนึ่งหลังในบริเวณเดียวกัน"
         },
         "limits": [],
@@ -600,7 +600,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Garden Pavilion，清迈湄林 Don Kaeo",
         "summary": "清迈湄林 Don Kaeo 私家花园内的一卧室木屋，带共用泳池。仅按月出租。欢迎咨询日期。",
         "answers": {
-          "exact": "卧室、床、卫浴和入住人数均为房东为这栋房屋给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "卧室、床、卫浴和入住人数均为房东为这栋房屋给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "泳池与同一院落内的另一栋房屋共用。"
         },
         "limits": [],
@@ -629,7 +629,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Thai Garden House, Don Kaeo, Mae Rim, Chiang Mai",
         "summary": "A one-bedroom Thai-style house with a shared pool in a private garden in Don Kaeo, Mae Rim, Chiang Mai. Monthly lets only. Enquire for dates and a price.",
         "answers": {
-          "exact": "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "Bedrooms, beds, bathrooms and guests are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "The pool is shared with the one other house in the compound."
         },
         "limits": [],
@@ -645,7 +645,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Thai Garden House ดอนแก้ว แม่ริม เชียงใหม่",
         "summary": "บ้านทรงไทย 1 ห้องนอน พร้อมสระว่ายน้ำส่วนกลาง ในสวนส่วนตัวที่ดอนแก้ว แม่ริม เชียงใหม่ ให้เช่ารายเดือนเท่านั้น สอบถามวันที่ว่างและราคาได้",
         "answers": {
-          "exact": "ห้องนอน เตียง ห้องน้ำ และจำนวนผู้เข้าพัก เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "ห้องนอน เตียง ห้องน้ำ และจำนวนผู้เข้าพัก เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "สระว่ายน้ำใช้ร่วมกับบ้านอีกหนึ่งหลังในบริเวณเดียวกัน"
         },
         "limits": [],
@@ -661,7 +661,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Thai Garden House，清迈湄林 Don Kaeo",
         "summary": "清迈湄林 Don Kaeo 私家花园内的一卧室泰式房屋，带共用泳池。仅按月出租。欢迎咨询日期与价格。",
         "answers": {
-          "exact": "卧室、床、卫浴和入住人数均为房东为这栋房屋给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "卧室、床、卫浴和入住人数均为房东为这栋房屋给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "泳池与同一院落内的另一栋房屋共用。"
         },
         "limits": [],
@@ -688,7 +688,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "A brand new one-bedroom condo in Charoen Mueang, Chiang Mai, with a saltwater pool, sauna and gym in the building. Let by the month only. Enquire for dates.",
         "answers": {
           "min_stay": "One month. This condo is let by the month only, and a longer contract lowers the monthly rent.",
-          "exact": "The bedroom count and the size are the owner's own figures for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "The bedroom count and the size are the owner's own figures for this condo. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "The pool is the building's, shared with other residents, and so are the sauna, steam room and gym."
         },
         "limits": [],
@@ -705,7 +705,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "คอนโดใหม่ 1 ห้องนอน ย่านเจริญเมือง เชียงใหม่ ในอาคารมีสระว่ายน้ำระบบเกลือ ซาวน่า และฟิตเนส ให้เช่ารายเดือนเท่านั้น สอบถามวันที่ว่างได้",
         "answers": {
           "min_stay": "1 เดือน คอนโดห้องนี้ให้เช่ารายเดือนเท่านั้น และสัญญาที่ยาวขึ้นจะได้ค่าเช่ารายเดือนที่ถูกลง",
-          "exact": "จำนวนห้องนอนและขนาดห้องเป็นตัวเลขของเจ้าของห้องเอง และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่ห้องจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "จำนวนห้องนอนและขนาดห้องเป็นตัวเลขของเจ้าของห้องเอง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "สระว่ายน้ำเป็นของอาคาร ใช้ร่วมกับผู้พักอาศัยคนอื่น เช่นเดียวกับซาวน่า ห้องอบไอน้ำ และฟิตเนส"
         },
         "limits": [],
@@ -722,7 +722,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "清迈 Charoen Mueang 的全新一卧室公寓，楼内有盐水泳池、桑拿和健身房。仅按月出租。欢迎咨询日期。",
         "answers": {
           "min_stay": "一个月。这套公寓仅按月出租，签约时间越长，月租越低。",
-          "exact": "卧室数量和面积均为房东给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "卧室数量和面积均为房东给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "泳池属于大楼，与其他住户共用，桑拿、蒸汽房和健身房也是如此。"
         },
         "limits": [],
@@ -749,7 +749,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "A three-bedroom townhouse for up to six in Chang Khlan, Chiang Mai, in a village with 24-hour security and a shared pool. Enquire for dates and price.",
         "answers": {
           "parking": "Free parking at the house.",
-          "exact": "Guests, bedrooms, beds and bathrooms are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "Guests, bedrooms, beds and bathrooms are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "The pool is the village's, shared with other residents rather than the house's own; children need an adult with them around it."
         },
         "limits": [],
@@ -766,7 +766,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "ทาวน์เฮาส์ 3 ห้องนอน พักได้ 6 คน ย่านช้างคลาน เชียงใหม่ ในหมู่บ้านที่มี รปภ. 24 ชั่วโมง และสระว่ายน้ำส่วนกลาง สอบถามวันที่และราคาได้",
         "answers": {
           "parking": "จอดรถได้ฟรีที่บ้าน",
-          "exact": "จำนวนผู้เข้าพัก ห้องนอน เตียง และห้องน้ำ เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "จำนวนผู้เข้าพัก ห้องนอน เตียง และห้องน้ำ เป็นตัวเลขของเจ้าของบ้านเองสำหรับบ้านหลังนี้ เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "สระว่ายน้ำเป็นของหมู่บ้าน ใช้ร่วมกับผู้พักอาศัยคนอื่น ไม่ใช่สระของบ้านหลังนี้เอง เด็กควรมีผู้ใหญ่ดูแลเมื่ออยู่ใกล้สระ"
         },
         "limits": [],
@@ -783,7 +783,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "清迈昌康的三卧室联排别墅，可住 6 人，小区 24 小时有保安并设公共泳池。欢迎咨询日期和价格。",
         "answers": {
           "parking": "房屋处可免费停车。",
-          "exact": "入住人数、卧室、床和卫浴数量均为房东为这栋房屋给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "入住人数、卧室、床和卫浴数量均为房东为这栋房屋给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "泳池属于小区，与其他住户共用，并非这栋房屋独有；儿童在泳池附近需有成人陪同。"
         },
         "limits": [],
@@ -812,7 +812,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Hang Dong Garden House, Hang Dong, Chiang Mai",
         "summary": "A two-bedroom house in a tree garden of about 3,000 m² with rice field views in Hang Dong, Chiang Mai. Let by the month only. Enquire for dates.",
         "answers": {
-          "exact": "Bedrooms, beds, bathrooms, guests and the garden size are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "Bedrooms, beds, bathrooms, guests and the garden size are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "There is no pool; the space outside is the tree garden, looking over the rice fields."
         },
         "limits": [
@@ -830,7 +830,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Hang Dong Garden House หางดง เชียงใหม่",
         "summary": "บ้าน 2 ห้องนอน ในสวนต้นไม้ราว 3,000 ตร.ม. วิวทุ่งนา ที่หางดง เชียงใหม่ ให้เช่ารายเดือนเท่านั้น สอบถามวันที่ว่างได้",
         "answers": {
-          "exact": "ห้องนอน เตียง ห้องน้ำ จำนวนผู้เข้าพัก และขนาดสวน เป็นตัวเลขของเจ้าของบ้านเอง และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "ห้องนอน เตียง ห้องน้ำ จำนวนผู้เข้าพัก และขนาดสวน เป็นตัวเลขของเจ้าของบ้านเอง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "บ้านนี้ไม่มีสระว่ายน้ำ พื้นที่นอกบ้านเป็นสวนต้นไม้ที่มองเห็นทุ่งนา"
         },
         "limits": [
@@ -848,7 +848,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "title": "Hang Dong Garden House，清迈杭东",
         "summary": "清迈杭东约 3,000 平方米树木花园内的两卧室房屋，可眺望稻田。仅按月出租。欢迎咨询日期。",
         "answers": {
-          "exact": "卧室、床、卫浴、入住人数和花园面积均为房东给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "卧室、床、卫浴、入住人数和花园面积均为房东给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "没有泳池；屋外是可眺望稻田的树木花园。"
         },
         "limits": [
@@ -877,7 +877,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "pets": "Pets are not allowed in this condo.",
           "min_stay": "One month. This condo is let by the month only.",
-          "exact": "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "Bedrooms, bathrooms and the size are the figures the owner's agent gave for this condo. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "There is no pool or gym; the building has no shared facilities."
         },
         "limits": [],
@@ -895,7 +895,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "pets": "คอนโดนี้ไม่อนุญาตให้นำสัตว์เลี้ยงเข้าพัก",
           "min_stay": "1 เดือน คอนโดนี้ให้เช่ารายเดือนเท่านั้น",
-          "exact": "ห้องนอน ห้องน้ำ และขนาดห้อง เป็นตัวเลขจากตัวแทนของเจ้าของห้อง และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่ห้องจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "ห้องนอน ห้องน้ำ และขนาดห้อง เป็นตัวเลขจากตัวแทนของเจ้าของห้อง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "ไม่มีสระว่ายน้ำหรือฟิตเนส อาคารนี้ไม่มีส่วนกลาง"
         },
         "limits": [],
@@ -913,7 +913,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "pets": "这套公寓不允许携带宠物。",
           "min_stay": "一个月。这套公寓仅按月出租。",
-          "exact": "卧室、卫浴和面积均为房东代理给出的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "卧室、卫浴和面积均为房东代理给出的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "没有泳池或健身房；这栋楼没有公共设施。"
         },
         "limits": [],
@@ -941,7 +941,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "Private parking on a concrete drive inside the fenced plot.",
           "min_stay": "One month. This house is let by the month only, and a contract of six or twelve months lowers the monthly rent.",
-          "exact": "The room count, the size and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "The room count, the size and the drive times are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "There is no pool."
         },
         "limits": [
@@ -961,7 +961,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "มีที่จอดรถส่วนตัวพื้นคอนกรีตภายในรั้วบ้าน",
           "min_stay": "1 เดือน บ้านหลังนี้ให้เช่ารายเดือนเท่านั้น และสัญญา 6 หรือ 12 เดือนจะได้ค่าเช่าต่อเดือนที่ต่ำลง",
-          "exact": "จำนวนห้อง ขนาด และเวลาขับรถ เป็นตัวเลขของเจ้าของบ้านเอง และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "จำนวนห้อง ขนาด และเวลาขับรถ เป็นตัวเลขของเจ้าของบ้านเอง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "ไม่มีสระว่ายน้ำ"
         },
         "limits": [
@@ -981,7 +981,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "围栏内有私人混凝土车道停车位。",
           "min_stay": "一个月。这栋房子仅按月出租，签六个月或十二个月的合同，月租会更低。",
-          "exact": "房间数、面积和车程均为房东本人提供的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "房间数、面积和车程均为房东本人提供的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "没有泳池。"
         },
         "limits": [
@@ -1011,7 +1011,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "Private parking inside the fully fenced yard.",
           "min_stay": "One month. This house is let by the month only, and a contract of six or twelve months lowers the monthly rent.",
-          "exact": "The room count and the drive times are the owner's own figures for this house, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, before anything is agreed.",
+          "exact": "The room count and the drive times are the owner's own figures for this house. We confirm everything in writing when you enquire, before anything is agreed.",
           "pool": "There is no pool."
         },
         "limits": [
@@ -1031,7 +1031,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "มีที่จอดรถส่วนตัวภายในลานบ้านที่มีรั้วรอบ",
           "min_stay": "1 เดือน บ้านหลังนี้ให้เช่ารายเดือนเท่านั้น และสัญญา 6 หรือ 12 เดือนจะได้ค่าเช่าต่อเดือนที่ต่ำลง",
-          "exact": "จำนวนห้องและเวลาขับรถ เป็นตัวเลขของเจ้าของบ้านเอง และยังไม่มีข้อมูลใดในหน้านี้ที่เราตรวจสอบที่บ้านจริง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
+          "exact": "จำนวนห้องและเวลาขับรถ เป็นตัวเลขของเจ้าของบ้านเอง เรายืนยันทุกอย่างเป็นลายลักษณ์อักษรเมื่อคุณสอบถาม ก่อนตกลงใดๆ",
           "pool": "ไม่มีสระว่ายน้ำ"
         },
         "limits": [
@@ -1051,7 +1051,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "answers": {
           "parking": "围栏院子内有私人停车位。",
           "min_stay": "一个月。这栋房子仅按月出租，签六个月或十二个月的合同，月租会更低。",
-          "exact": "房间数和车程均为房东本人提供的数字，本页内容尚未经过实地核查。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
+          "exact": "房间数和车程均为房东本人提供的数字。您咨询时，我们会在达成任何约定之前以书面形式确认所有信息。",
           "pool": "没有泳池。"
         },
         "limits": [
@@ -1080,7 +1080,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "Four villas around one garden in Ban Tawai, Hang Dong, Chiang Mai, let together: seven bedrooms for up to 15 guests, and a private pool. Let by the month. Enquire for dates.",
         "answers": {
           "parking": "There is parking on the property. Tell us how many cars you will bring and we will confirm the spaces when you enquire.",
-          "exact": "The bedrooms, beds, bathrooms, number of guests and size of the compound come from the owner's own description, and nothing on this page has been checked on site yet. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
+          "exact": "The bedrooms, beds, bathrooms, number of guests and size of the compound come from the owner's own description. We confirm everything in writing when you enquire, including the beds and bathrooms, before anything is agreed.",
           "pool": "The compound has its own pool. Children need an adult with them around it."
         },
         "limits": [
@@ -1099,7 +1099,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "วิลล่า 4 หลังล้อมรอบสวนเดียวกันที่บ้านถวาย อำเภอหางดง เชียงใหม่ ให้เช่าเหมารายเดือนทั้ง 4 หลัง รวม 7 ห้องนอน พักได้สูงสุด 15 คน มีสระว่ายน้ำส่วนตัว สอบถามวันว่างได้",
         "answers": {
           "parking": "มีที่จอดรถในบริเวณบ้าน ตอนสอบถาม แจ้งเราได้เลยว่าคุณจะนำรถมากี่คัน เราจะยืนยันให้ว่าจอดได้กี่คัน",
-          "exact": "เจ้าของบ้านเป็นผู้ให้ข้อมูลเรื่องจำนวนห้องนอน จำนวนเตียง จำนวนห้องน้ำ จำนวนผู้เข้าพักที่รองรับได้ และขนาดพื้นที่ทั้งหมดของที่พัก เรายังไม่ได้ไปตรวจสอบข้อมูลใด ๆ ในหน้านี้ในพื้นที่จริง เมื่อคุณสอบถามเข้ามา เราจะยืนยันรายละเอียดทั้งหมดกับคุณเป็นลายลักษณ์อักษร รวมถึงเรื่องเตียงและห้องน้ำ ก่อนที่ทั้งสองฝ่ายจะตกลงกันในเรื่องใด ๆ",
+          "exact": "เจ้าของบ้านเป็นผู้ให้ข้อมูลเรื่องจำนวนห้องนอน จำนวนเตียง จำนวนห้องน้ำ จำนวนผู้เข้าพักที่รองรับได้ และขนาดพื้นที่ทั้งหมดของที่พัก เมื่อคุณสอบถามเข้ามา เราจะยืนยันรายละเอียดทั้งหมดกับคุณเป็นลายลักษณ์อักษร รวมถึงเรื่องเตียงและห้องน้ำ ก่อนที่ทั้งสองฝ่ายจะตกลงกันในเรื่องใด ๆ",
           "pool": "ในบริเวณบ้านมีสระว่ายน้ำส่วนตัว เด็กต้องมีผู้ใหญ่ดูแลเมื่ออยู่ใกล้สระ"
         },
         "limits": [
@@ -1118,7 +1118,7 @@ export const HOUSE_PAGES: Record<string, HousePage> = {
         "summary": "清迈杭东 Ban Tawai 的四栋别墅围着同一座花园，按月整租。共七间卧室，最多可住 15 人，配有私人泳池。您可以联系我们查询可入住的日期。",
         "answers": {
           "parking": "院内可以停车。咨询时请告诉我们有几辆车，我们会为您确认车位。",
-          "exact": "卧室、床和卫生间的数量、可入住人数以及整个院子的占地面积，都是房东提供的。本页所有信息均未经实地核实。您咨询后，我们会在双方达成任何约定前，向您书面确认全部信息，包括床和卫生间的具体情况。",
+          "exact": "卧室、床和卫生间的数量、可入住人数以及整个院子的占地面积，都是房东提供的。您咨询后，我们会在双方达成任何约定前，向您书面确认全部信息，包括床和卫生间的具体情况。",
           "pool": "院内设有私人泳池。儿童在泳池附近需有成人陪同。"
         },
         "limits": [

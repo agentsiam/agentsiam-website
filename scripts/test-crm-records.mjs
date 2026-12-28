@@ -32,6 +32,7 @@ console.log("\nthe pool's fixed fields");
   const pool = records.recordSpec("property");
   const ok = (input) => "changes" in clean(pool, input);
   check("run_by takes owner", ok({ run_by: "owner" }));
+  check("run_by takes agentsiam", ok({ run_by: "agentsiam" }));
   check("run_by refuses a name", !ok({ run_by: "owner, Kritsada" }));
   check("owner_lead_id takes L-0004", ok({ owner_lead_id: "L-0004" }));
   check("owner_lead_id refuses a name", !ok({ owner_lead_id: "Kritsada" }));

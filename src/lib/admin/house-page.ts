@@ -233,6 +233,7 @@ export function nextHouse(
       house: {
         slug,
         title: details.checked.name,
+        ...(row.run_by === "agentsiam" ? { runByUs: true as const } : {}),
         ...(details.mapRadius ? { mapRadius: details.mapRadius } : {}),
         ...(details.rating ? { rating: details.rating } : {}),
         facts,
@@ -280,6 +281,7 @@ export function houseChanged(from: SiteHouse, to: SiteHouse): string[] {
   return [
     ...factsChanged(from.house.facts, to.house.facts),
     ...(from.house.title === to.house.title ? [] : ["the name"]),
+    ...(from.house.runByUs === to.house.runByUs ? [] : ["who runs it"]),
     ...(same(from.house.rating, to.house.rating) ? [] : ["the rating"]),
     ...(same(from.house.mapRadius, to.house.mapRadius) ? [] : ["the map circle"]),
     ...(same(from.page, to.page) ? [] : ["the page's words"]),
