@@ -90,3 +90,11 @@ if (!config.crons?.some((c) => c.path === CANCELLED_CRON_PATH)) {
   console.error(`\n  vercel.json has no cron for ${CANCELLED_CRON_PATH}.\n  Nobody would be told a clean was cancelled, and it would read as one she did.\n`);
   process.exit(1);
 }
+
+/** Start the agents' checks in Buzz, whose own schedules do not fire. */
+for (const path of ["/api/cron/buzz/guest-messages", "/api/cron/buzz/inbox-triage"]) {
+  if (!config.crons?.some((c) => c.path === path)) {
+    console.error(`\n  vercel.json has no cron for ${path}.\n  Guest messages or leads would wait, and nobody would be told.\n`);
+    process.exit(1);
+  }
+}

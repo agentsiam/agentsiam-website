@@ -23,6 +23,14 @@
     {
       "path": "/api/cron/landmarks",
       "schedule": "5-59/10 * * * *"
+    },
+    {
+      "path": "/api/cron/buzz/guest-messages",
+      "schedule": "5 */3 * * *"
+    },
+    {
+      "path": "/api/cron/buzz/inbox-triage",
+      "schedule": "2 5,17 * * *"
     }
   ]
 }
