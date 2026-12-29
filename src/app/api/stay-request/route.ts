@@ -141,8 +141,8 @@ function count(value: unknown, min: number, max: number, fallback: number): numb
  * Earlier renter rows with the same email address or LINE ID in their own fields. The
  * fingerprint check reads the structured records, so it cannot see a row whose record was
  * never written, which is the request a renter sends again when the first one seemed to fail,
- * nor a lead added by hand from an email. Phone and WhatsApp numbers are not kept in the rows
- * and are compared by fingerprint only.
+ * nor a lead added by hand from an email. Phone and WhatsApp numbers are compared by
+ * fingerprint only.
  */
 function rowRepeats(rows: Lead[], email: string, line: string, since: string): RepeatMatch[] {
   const mine = { email: normaliseEmail(email), line: normaliseLine(lineIdAsWritten(line)) };

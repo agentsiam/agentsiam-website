@@ -13,7 +13,9 @@ import { daysToArrival, GUEST_ORDERS, ORDER_PARAM, orderLeads, readOrder } from 
 import { OrderSwitch } from "@/components/admin/order-switch";
 import { inView, readView, VIEW_PARAM, viewCounts } from "@/lib/admin/views";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
-import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { isoDay, isWorked, renterGaps } from "@/lib/admin/readiness";
 
 /**
@@ -82,7 +84,7 @@ function LeadRow({ lead, candidates, today }: { lead: Lead; candidates: Shortlis
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <StagePill stage={lead.stage} />
           <OwnerTag owner={lead.owner} />
-          {lead.main_channel?.trim() ? null : <ChannelTag channel="" />}
+          <ReachThem line reach={reachOf(lead)} />
         </div>
       </div>
       <div className="min-w-0">

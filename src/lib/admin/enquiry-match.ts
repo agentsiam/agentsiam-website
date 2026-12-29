@@ -85,6 +85,7 @@ export function indexPeople(items: WorkItem[], people: People): {
   for (const entry of items) if (entry.lineUserId.trim()) add(`line:${entry.lineUserId.trim()}`, entry);
 
   const phones = (keys: string[]) => keys.filter((key) => key.startsWith("phone:"));
+  for (const entry of items) for (const key of phones(handleKeys(entry.phone ?? ""))) add(key, entry);
   const ofContact = new Map<string, string[]>();
   for (const lead of people.owners) {
     for (const key of phones(leadHandleKeys(lead))) add(key, byId.get(lead.lead_id));
@@ -199,8 +200,7 @@ export function lastRecordedDay(history: string, lastContact = ""): string {
   return days.sort().at(-1) ?? "";
 }
 
-/** What an add form opens with for this conversation. A renter's number is never among it:
- * the CRM README keeps those out of renter-leads.csv, and the join is kept in the store. */
+/** What an add form opens with for this conversation, their number included. */
 export function prefillOf(kind: "renter" | "owner" | "partner", chat: Chat): Record<string, string> {
   const line = chat.channel === "line";
   const number = line ? "" : whatsAppNumber(chat.id);
@@ -208,7 +208,7 @@ export function prefillOf(kind: "renter" | "owner" | "partner", chat: Chat): Rec
   const day = bangkokDay(chat.lastInboundTs);
   const shared = { name: chat.name, line_user_id: line ? chat.id : "" };
   if (kind === "renter") {
-    return { ...shared, contact_channel: CHANNEL_LABEL[chat.channel], main_channel: main, source: `inbound ${CHANNEL_LABEL[chat.channel]}`, received_date: day };
+    return { ...shared, phone: number ? `+${number}` : "", contact_channel: CHANNEL_LABEL[chat.channel], main_channel: main, source: `inbound ${CHANNEL_LABEL[chat.channel]}`, received_date: day };
   }
   const theirs = { ...shared, contact_channel: CHANNEL_LABEL[chat.channel], contact_info: number ? `WhatsApp +${number}` : "" };
   return kind === "partner"

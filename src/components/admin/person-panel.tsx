@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChannelTag } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
 import { proseDate } from "@/lib/admin/dates";
 import { ADMIN_OWNERS, ADMIN_PARTNERS, NEW_RECORD } from "@/lib/admin/routes";
 import { personName, personTitle, type PropertyPerson } from "@/lib/admin/property-person";
@@ -78,14 +78,12 @@ export function PersonPanel({ person, problem }: { person: PropertyPerson | null
             </dd>
           </div>
         ) : null}
-        {person.mainChannel ? (
-          <div>
-            <dt className="text-xs text-muted">Main channel</dt>
-            <dd className="min-w-0 text-text">
-              <ChannelTag channel={person.mainChannel} />
-            </dd>
-          </div>
-        ) : null}
+        <div>
+          <dt className="text-xs text-muted">Reach them</dt>
+          <dd className="min-w-0 text-text">
+            <ReachThem reach={{ ...person.reach, also: [] }} />
+          </dd>
+        </div>
         {person.channels ? (
           <div>
             <dt className="text-xs text-muted">Channels</dt>

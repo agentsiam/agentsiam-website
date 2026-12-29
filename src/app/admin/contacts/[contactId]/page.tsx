@@ -6,10 +6,14 @@ import { requireSession } from "@/lib/admin/guard";
 import { isErased } from "@/lib/admin/erase-rules";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { LineLink } from "@/components/admin/line-link";
+import { Highlights } from "@/components/admin/highlights";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { Problem } from "@/components/admin/problem";
 import { RowForm } from "@/components/admin/row-form";
 import { SharedIdNotice } from "@/components/admin/shared-id-notice";
 import { StagePill } from "@/components/admin/stage-pill";
+import { isClosed } from "@/lib/admin/readiness";
 import { emptyRow } from "@/lib/admin/empty";
 import { ADMIN_CONTACTS, adminOwnerPath, adminPartnerPath, adminPropertyPath, NEW_RECORD } from "@/lib/admin/routes";
 import { CONTACT } from "@/lib/admin/records";
@@ -68,6 +72,9 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
     );
     mergedName = contacts.find((row) => row.contact_id === (contact.merged_into ?? "").trim())?.name ?? "";
   }
+  // The channel is kept on the lead or partner a person is, an open one before a closed one.
+  const roles = [...leads.filter((lead) => !isClosed(lead.stage)), ...partners, ...leads];
+  const mainChannel = roles.find((role) => (role.main_channel ?? "").trim())?.main_channel ?? "";
   const activity = isNew ? null : await readActivity(CONTACTS_FILE, contactId);
 
   return (
@@ -78,6 +85,13 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
         <NameHeading kind="contact" id={contactId} name={values.name ?? ""} nickname={values.nickname} showId={false} />
       )}
       {!isNew ? <SharedIdNotice id={contactId} file={CONTACT.file} lines={sharedLines} /> : null}
+      {!isNew ? (
+        <Highlights
+          items={[
+            { label: "Reach them", value: <ReachThem reach={reachOf({ main_channel: mainChannel }, { contact: values })} />, wide: true },
+          ]}
+        />
+      ) : null}
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
       {!isNew && values.status === "merged" && values.merged_into ? (
         <p className="mt-3 rounded-panel border border-sand bg-wash-gold p-4 text-sm text-deep-gold">

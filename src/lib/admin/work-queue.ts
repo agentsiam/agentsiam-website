@@ -4,7 +4,10 @@ import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { lastRecordedDay } from "./enquiry-match";
 import { dueOf, isoDay, isWorked, lacksNextStep, stageOf } from "./readiness";
 import { recordHref } from "./queue";
+import { reachOf, type Reach } from "./reach";
 import {
+  contactOfLead,
+  readContactsIfAny,
   readGuestReviews,
   readLeads,
   readOwnerLeads,
@@ -29,7 +32,7 @@ import type { WorkItem, WorkKind } from "./work-order";
 function item(
   kind: WorkKind,
   row: { id: string; name: string; nickname?: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string },
-  extra: { owner?: string; channel?: string; lineUserId?: string; closed?: boolean; outbound?: boolean },
+  extra: { reach: Reach; owner?: string; channel?: string; lineUserId?: string; phone?: string; closed?: boolean; outbound?: boolean },
   today: string,
 ): WorkItem {
   const closed = extra.closed ?? !isWorked(row);
@@ -51,6 +54,8 @@ function item(
     owner: extra.owner ?? "",
     channel: extra.channel ?? "",
     lineUserId: extra.lineUserId ?? "",
+    phone: extra.phone,
+    reach: extra.reach,
     received: isoDay(row.received_date) ?? "",
     isNew: kind !== "partner" && !closed && !extra.outbound && stageOf(row.stage) === "new",
     lastRecorded: lastRecordedDay(row.history ?? "", row.last_contact_date),
@@ -68,10 +73,11 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
     }
   };
 
-  const [renters, owners, partners] = await Promise.all([
+  const [renters, owners, partners, contacts] = await Promise.all([
     soft("Guest leads", readLeads),
     soft("Owner leads", readOwnerLeads),
     soft("Partners", readPartners),
+    soft("Contacts", readContactsIfAny),
   ]);
 
   const items: WorkItem[] = [
@@ -79,12 +85,13 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "renter",
         { ...lead, id: lead.lead_id },
-        { owner: lead.owner, channel: lead.main_channel, lineUserId: lead.line_user_id },
+        { reach: reachOf(lead), phone: lead.phone, owner: lead.owner, channel: lead.main_channel, lineUserId: lead.line_user_id },
         today,
       ),
     ),
     ...owners.map((lead) =>
       item("owner", { ...lead, id: lead.lead_id }, {
+        reach: reachOf(lead, { contact: contactOfLead(lead, contacts) }),
         owner: lead.assigned_to,
         channel: lead.main_channel,
         lineUserId: lead.line_user_id,
@@ -95,7 +102,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
+        { reach: reachOf(partner, { contact: contactOfLead(partner, contacts) }), channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),

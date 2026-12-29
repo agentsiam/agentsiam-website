@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
 import { Highlights } from "@/components/admin/highlights";
-import { ChannelTag } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { NameHeading } from "@/components/admin/name-heading";
 import { Problem } from "@/components/admin/problem";
 import { ActivityPanel } from "@/components/admin/activity-panel";
@@ -134,7 +135,7 @@ export default async function PartnerPage({
       {!isNew ? (
         <Highlights
           items={[
-            { label: "Reach them", value: <ChannelTag channel={values.main_channel ?? ""} /> },
+            { label: "Reach them", value: <ReachThem reach={reachOf(values, { contact })} /> },
             {
               label: "Last contact",
               value: values.last_contact_date ? proseDates(values.last_contact_date) : <span className="text-muted">none recorded</span>,

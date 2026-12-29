@@ -11,8 +11,7 @@
  * anything is written.
  *
  * What it refuses is what the inquiry file must never hold: a contact handle, and the
- * renter's name. Handles stay in the mailbox they arrived in until an owner has accepted the
- * introduction terms, and the name stays on the lead row, because this record is what an
+ * renter's name. Both stay on the lead row until an owner has accepted the introduction terms, because this record is what an
  * owner is shown. A field named like either, or a value that reads as an email address or a
  * phone number, refuses the save and says where it was found. So does a column that belongs
  * to the row, such as the stage. Unknown answers are kept as sent: an empty string or null is

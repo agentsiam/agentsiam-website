@@ -2,11 +2,12 @@ import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
-import { ChannelTag } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { RecordList } from "@/components/admin/record-list";
 import { ADMIN_REGISTRATIONS, adminPartnerPath } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
-import { readPartners, readRegistrations, storeProblem } from "@/lib/admin/store";
+import { contactOfLead, readContactsIfAny, readPartners, readRegistrations, storeProblem } from "@/lib/admin/store";
 import type { Partner, Registration } from "@/lib/admin/types";
 
 /**
@@ -41,6 +42,9 @@ export default async function PartnersPage({
     return <Problem>{error instanceof Error ? error.message : `Could not read ${PARTNER.file}.`}</Problem>;
   }
 
+  // Without the contacts a linked partner is read from its own cells.
+  const contacts = await readContactsIfAny().catch(() => []);
+
   return (
     <>
       <RecordList
@@ -49,7 +53,7 @@ export default async function PartnersPage({
         pathFor={adminPartnerPath}
         active={active}
         blurb="No registration is accepted before the partner agreement is signed."
-        cellFor={{ name: (row) => shownName(row), main_channel: (row) => <ChannelTag channel={row.main_channel ?? ""} /> }}
+        cellFor={{ name: (row) => shownName(row), main_channel: (row) => <ReachThem line reach={reachOf(row, { contact: contactOfLead(row as unknown as Partner, contacts) })} /> }}
         extraColumns={[
           {
             label: "Registrations",

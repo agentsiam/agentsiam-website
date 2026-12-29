@@ -1,3 +1,4 @@
+import type { Reach } from "./reach";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween } from "./dates";
 import type { Due } from "./readiness";
@@ -37,6 +38,10 @@ export type WorkItem = {
   /** The lead's or partner's main channel, blank when not set. */
   channel: string;
   lineUserId: string;
+  /** A guest lead's phone or WhatsApp number, which finds their WhatsApp chat. */
+  phone?: string;
+  /** How to reach them on it, and otherwise. */
+  reach: Reach;
   /** The day the lead arrived, ISO, or "" when the file does not say. */
   received: string;
   /** An open renter or owner lead still at `new`: nobody has answered it yet. Not an owner we

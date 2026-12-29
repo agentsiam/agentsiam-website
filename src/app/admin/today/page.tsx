@@ -6,7 +6,8 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { QuickReschedule } from "@/components/admin/reschedule";
 import { NextAction } from "@/components/admin/next-action";
-import { ChannelTag, MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
@@ -81,9 +82,10 @@ function Row({
           {item.stage || "no stage"}
           {item.kind === "partner" ? null : (
             <>
-              , <OwnerTag owner={item.owner} />, <ChannelTag channel={item.channel} />
+              , <OwnerTag owner={item.owner} />
             </>
           )}
+          , <ReachThem line reach={item.reach} />
         </div>
       </div>
       <div className="min-w-0 text-sm">

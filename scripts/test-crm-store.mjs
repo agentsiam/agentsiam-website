@@ -133,6 +133,7 @@ function reset() {
 const built = compile("crm-store", [
   "src/lib/admin/store.ts",
   "src/lib/admin/readiness.ts",
+  "src/lib/admin/reach.ts",
   "src/lib/admin/lead-order.ts",
   "src/lib/admin/work-order.ts",
   "src/lib/admin/property-person.ts",
@@ -319,6 +320,31 @@ const gapsWith = readiness.ownerGaps(ownerLead, 0, people[0]).missing.join("; ")
 check("a lead with no handle and no contact is unreachable", /reach/i.test(gapsWithout), gapsWithout);
 check("the same lead with a contact that holds an email is reachable", !/reach/i.test(gapsWith), gapsWith);
 check("a contact with nothing on it leaves the lead unreachable", /reach/i.test(readiness.ownerGaps(ownerLead, 0, people[1]).missing.join("; ")));
+
+const emailGuest = { lead_id: "G-0001", stage: "contacted", name: "x", contact_channel: "email hi@", main_channel: "Email (hi@agentsiam.com)", owner: "Paul", next_action: "x", next_action_date: "2026-12-10", email: "", line_id: "", line_user_id: "" };
+const guestMissing = (change) => readiness.renterGaps({ ...emailGuest, ...change }).missing.join("; ");
+check("a guest on email with no address is short of it", /email address/.test(guestMissing({})), guestMissing({}));
+check("and is not once it is saved", !/email address/.test(guestMissing({ email: "a@example.com" })));
+check("no main channel: how the guest wrote in decides", /email address/.test(guestMissing({ main_channel: "" })));
+check("a guest on LINE needs a LINE ID or LINE account", /LINE ID/.test(guestMissing({ main_channel: "LINE (AgentSiam Admin)" })) && !/LINE ID/.test(guestMissing({ main_channel: "LINE (AgentSiam Admin)", line_user_id: "U1" })));
+check("a guest on phone needs the number", /phone number/.test(guestMissing({ main_channel: "phone" })) && !/phone number/.test(guestMissing({ main_channel: "phone", phone: "0812345678" })));
+check("a guest on WhatsApp is never short of a number", !/ID|address|number/.test(guestMissing({ main_channel: "WhatsApp Official" })));
+
+console.log("\nreach: one answer for everyone, on every channel");
+const { reachOf, reachLine } = built.load("lib/admin/reach.js");
+const said = (row, options) => reachLine(reachOf(row, options));
+const says = (name, row, options, wanted) => check(name, said(row, options) === wanted, said(row, options));
+says("email: the address", { main_channel: "Email (hi@agentsiam.com)", email: "a@example.com" }, {}, "Email (hi@agentsiam.com): a@example.com.");
+says("email with none saved says so", { main_channel: "Email (hi@agentsiam.com)" }, {}, "Email (hi@agentsiam.com): No email address saved.");
+says("LINE: the ID, then the phone in the free text", { main_channel: "LINE (Paul)", line_id: "somchai", contact_info: "Phone 081-234-5678 (K'Nok)" }, {}, "LINE (Paul): LINE ID somchai. Also: Phone 081-234-5678.");
+says("LINE with a number only", { main_channel: "LINE (AgentSiam Admin)", contact_info: "+66 81 234 5678 (081-234-5678)" }, {}, "LINE (AgentSiam Admin): LINE by phone +66 81 234 5678.");
+says("Messenger: the link", { main_channel: "Facebook Messenger", contact_info: "Facebook: https://www.facebook.com/groups/1234567890/user/100001234567890" }, {}, "Facebook Messenger: Facebook https://www.facebook.com/groups/1234567890/user/100001234567890.");
+says("phone", { main_channel: "phone", contact_info: "089 123 4567" }, {}, "phone: Phone 089 123 4567.");
+says("a guest's WhatsApp number is on the lead", { main_channel: "WhatsApp Official", phone: "+31 6 12345678" }, {}, "WhatsApp Official: Phone +31 6 12345678.");
+says("WhatsApp with no number saved says so", { main_channel: "WhatsApp Official" }, {}, "WhatsApp Official: No phone number saved.");
+says("a Contact's details win over the row's own", { main_channel: "Email (hi@agentsiam.com)", email: "old@example.com" }, { contact: { email: "new@example.com" } }, "Email (hi@agentsiam.com): new@example.com.");
+says("free text nothing is recognised in is shown as written", { contact_info: "https://www.example.com/their-page" }, {}, "Main channel not set. Also: Note https://www.example.com/their-page.");
+says("no main channel says so and still gives what is held", { line_id: "somchai" }, {}, "Main channel not set. Also: LINE ID somchai.");
 
 console.log("\npriority: new leads first, the recently missed before the stale");
 const lead = (lead_id, stage, next_action_date, received_date = "") => ({ lead_id, name: lead_id, stage, next_action: "x", next_action_date, received_date });

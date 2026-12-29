@@ -465,6 +465,11 @@ what it needs before a house is sourced. The same shows at the head of the lead'
 minimum is the CRM README's "Minimum data", and `src/lib/admin/readiness.ts` computes it on every
 read, the way a shortlist candidate's ready to send is computed. Nothing is written.
 
+**How to reach someone is one answer everywhere.** `src/lib/admin/reach.ts` works it out for a guest,
+an owner, a partner, a contact and a house's person: the main channel, what to use on it, then the
+other ways. Every page and list shows it through `reach-them.tsx`, and the agent API answers the same
+words as `reach`.
+
 **The data is files in the document store, not a database.** Paul's decision of 11/11/2026.
 Every save from the admin is a commit to that repository, so git history is the audit trail,
 Claude can still read a record, and a person can still edit one by hand.
@@ -990,7 +995,7 @@ structured enquiry as one JSON object in the shape of the files in `inquiries/`.
 of the inquiry shape the paste leaves out is written blank rather than guessed, and extra fields
 are kept. A key named like a handle (`email`, `phone`, `contact_handle`, `line_user_id` and so
 on) or like the renter's name, an email address, or a phone number written either way (`+66…` or
-the Thai `08…`) anywhere in it refuses the save, because handles stay in the mailbox until an
+the Thai `08…`) anywhere in it refuses the save, because handles stay on the lead row until an
 owner has accepted the introduction terms and the name stays on the row. So does a column of the
 row itself, such as `stage` or `next_action`, which is set on the row. `contact_keys` and
 `repeat_of` are dropped like `lead_id`: the site computes them from the handles a request arrives
@@ -999,10 +1004,9 @@ not, the error names the id that was added, so nobody adds the lead twice. Signi
 `ADMIN_PEOPLE` passphrase as every other screen. An agent does not use this screen; see "Agents
 reach leads through their own key".
 
-**The record carries no contact handle, and the row carries two.** By the CRM's own rule in
-`01-crm/README.md`, phone and WhatsApp numbers stay in the mailbox the enquiry arrived in. The row
-keeps the renter's email address and LINE ID in `email` and `line_id` and names the channels they
-offered, the notification carries every handle and the message as written, and the inquiry record
+**The record carries no contact handle, and the row carries three.** The row
+keeps the renter's email address, LINE ID and one phone or WhatsApp number in `email`, `line_id` and
+`phone`, and names the channels they offered, the notification carries every handle and the message as written, and the inquiry record
 holds no name and no handle at all. An email address or phone number in the renter's own words is
 stored as `[email address removed]` or `[phone number removed]`. That is also what decision 92 needs, since the record is what an owner is shown and
 the renter's details cross only once that owner has accepted the introduction terms for the lead.
@@ -1223,8 +1227,8 @@ own is a pool row pointing at it.
 `line_id`, on owner and guest leads alike. A second address or ID goes in Contact on an owner
 lead. The owner form fills both and puts a phone number in Contact; a returning owner is found by
 any of the three, an empty Email or LINE ID on their row is filled in, and one that differs is
-named in the history line. The renter request form fills both, and its phone and WhatsApp
-numbers stay in the mailbox. Both columns have to be in both CSV headers before a site that
+named in the history line. The renter request form fills both, and puts
+a phone or WhatsApp number in `phone`. The columns have to be in the CSV headers before a site that
 writes them is deployed.
 
 **A lead is linked to its LINE conversation by hand.** `line_user_id` on a renter or owner lead is

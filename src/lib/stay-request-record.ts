@@ -12,11 +12,11 @@
  * them; the same answers go into the inquiry record as fields, because that is what can be
  * matched against property-pool.csv. And no contact handle is written to the inquiry record,
  * which can be shown to a property owner. The row keeps the renter's email address and LINE
- * ID in fields of their own (Paul, 06/12/2026); a phone or WhatsApp number stays in the
- * mailbox the enquiry arrived in, by the rule in the CRM's own README.
+ * ID in fields of their own (Paul, 06/12/2026), and one phone or WhatsApp number (Paul,
+ * 29/12/2026).
  */
 
-import { lineIdAsWritten } from "@/lib/admin/contact-keys";
+import { lineIdAsWritten, phoneAsWritten, phoneKey } from "@/lib/admin/contact-keys";
 import type { Inquiry, Lead } from "@/lib/admin/types";
 import { campaignLine } from "@/lib/attribution";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -121,12 +121,16 @@ export function leadRowFrom(
   channelKinds: string[],
 ): Partial<Lead> {
   // The email the route has already checked, and the LINE box when what was typed is a LINE
-  // ID; anything else typed there is in the notification only, like a phone number.
+  // ID, and the phone number, or the WhatsApp one when that is all they gave; anything else typed
+  // there, and a second number, is in the notification only.
   const email = channelKinds.includes("email") ? reachable.email : "";
   const lineId = lineIdAsWritten(reachable.line);
+  const phone = [reachable.phone, reachable.whatsapp].map(phoneAsWritten).find(Boolean) ?? "";
+  const kept = phoneKey(phone);
+  const elsewhere = (number: string) => number.trim() !== "" && (!kept || phoneKey(number) !== kept);
   const inMailbox = [
-    reachable.phone ? "phone" : "",
-    reachable.whatsapp ? "WhatsApp" : "",
+    elsewhere(reachable.phone) ? "phone" : "",
+    elsewhere(reachable.whatsapp) ? "WhatsApp" : "",
     reachable.line && !lineId ? "LINE" : "",
   ].filter(Boolean);
   return {
@@ -144,6 +148,7 @@ export function leadRowFrom(
     // Only when given, so a row is never written a column the file may not have yet.
     ...(email ? { email } : {}),
     ...(lineId ? { line_id: lineId } : {}),
+    ...(phone ? { phone } : {}),
     source: `inbound (${inquiry.found_via}, ${inquiry.from_page})`,
     received_date: inquiry.received_on,
     dates_requested: datesAsWritten(inquiry),

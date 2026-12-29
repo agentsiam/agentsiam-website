@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
+import { isClosed } from "@/lib/admin/readiness";
 import { Problem } from "@/components/admin/problem";
 import { RecordList } from "@/components/admin/record-list";
 import { adminContactPath, adminOwnerPath, adminPartnerPath } from "@/lib/admin/routes";
@@ -52,6 +55,18 @@ export default async function ContactsPage({
       blurb="One row per person. An email, phone or LINE another active contact holds is refused."
       hideId
       extraColumns={[
+        {
+          label: "Reach them",
+          render: (row) => {
+            const roles = [
+              ...leads.filter((lead) => !isClosed(lead.stage)),
+              ...partners,
+              ...leads,
+            ].filter((role) => (role.contact_id ?? "").trim() === row.contact_id);
+            const mainChannel = roles.find((role) => (role.main_channel ?? "").trim())?.main_channel ?? "";
+            return <ReachThem line reach={reachOf({ main_channel: mainChannel }, { contact: row })} />;
+          },
+        },
         {
           label: "Linked to",
           render: (row) => {

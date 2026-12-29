@@ -156,6 +156,8 @@ export type Lead = {
    * reason as line_user_id, and so that no form posts them unless they were typed. */
   email?: string;
   line_id?: string;
+  /** One phone or WhatsApp number (Paul, 29/12/2026), kept as an owner's and a partner's are. */
+  phone?: string;
 };
 
 /**
@@ -169,8 +171,7 @@ export type Lead = {
  * the CSV row is where a person reads the lead rather than where a filter does.
  *
  * It carries no email address, no phone number and no messaging handle, by the rule
- * renter-leads.csv and shortlists/README.md both state: those stay in the mailbox the
- * enquiry arrived in. `contact_channels` says which channels the renter offered, and the
+ * shortlists/README.md states: those are on the lead's row and never here. `contact_channels` says which channels the renter offered, and the
  * notification email to hi@agentsiam.com carries the handles. It is also the right shape
  * for decision 92, where an owner is shown the requirement and the renter's details cross
  * only after that owner has accepted the introduction terms for the lead.

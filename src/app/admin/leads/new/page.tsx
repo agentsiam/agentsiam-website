@@ -42,7 +42,7 @@ export default async function NewLeadPage({
       </h1>
       <p className="mt-2 text-sm text-muted">
         A new row in {RENTER.file}. Check the list first: the same renter writing twice is one
-        lead. Contact handles stay in the mailbox they arrived in, not here.
+        lead. Their email, phone and LINE ID go under Contact.
       </p>
 
       <RowForm

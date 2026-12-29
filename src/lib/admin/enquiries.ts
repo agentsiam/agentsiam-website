@@ -29,7 +29,7 @@ import type { WorkItem } from "./work-order";
  * no second list to fall behind them. All that is written is what a person decided: which
  * record a conversation belongs to, that it is not a lead, or that it was answered somewhere
  * this site cannot see. The first two are kept under `enquiry:decided`, the last under
- * `enquiry:answered`. No phone number reaches the CRM files from here.
+ * `enquiry:answered`.
  */
 
 export { STORE_READY as ENQUIRIES_READY };

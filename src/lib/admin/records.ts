@@ -182,8 +182,8 @@ const LINE_USER_ID: FieldSpec = {
  * An email address and a LINE ID, each in a field of its own (Paul, 06/12/2026): the two
  * handles a lead is most often worked on, where they can be read at a glance and where the
  * owner form's check for a returning owner finds them. One of each; a second address or ID
- * goes in Contact on an owner lead. Guest leads keep these two too, and still no phone or
- * WhatsApp number: those stay in the mailbox the enquiry arrived in.
+ * goes in Contact on an owner lead. Guest leads keep these two too, and one phone or WhatsApp
+ * number in Phone (Paul, 29/12/2026).
  *
  * Each part of the email pattern has a length limit, so checking a long value cannot take
  * long. A LINE ID is the one word LINE lets a person choose, written without the word LINE.
@@ -205,6 +205,19 @@ const NICKNAME: FieldSpec = {
   label: "Nickname",
   kind: "text",
   hint: "What people call them, such as Mike or ตาล",
+};
+
+/** A phone number as it can be dialled: digits, with spaces, dashes, brackets and a leading +
+ * allowed. Matched against other contacts by its last nine digits, as contact-keys.ts does. */
+const PHONE: FieldSpec = {
+  key: "phone",
+  label: "Phone",
+  kind: "text",
+  hint: "One number, with the country code, such as +66 81 234 5678",
+  pattern: {
+    source: "\\+?[0-9][0-9 ()-]{6,24}",
+    says: "A phone number is digits, with spaces, dashes or brackets, and a + in front for the country code.",
+  },
 };
 
 const LINE_ID: FieldSpec = {
@@ -244,7 +257,7 @@ export const RENTER: RecordSpec = {
       next: true,
       keys: ["stage", "owner", "main_channel", "next_action", "next_action_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "nickname", "contact_channel", "email", "line_id", "line_user_id"] },
+    { title: "Contact", keys: ["lead_id", "name", "nickname", "contact_channel", "email", "phone", "line_id", "line_user_id"] },
     {
       title: "What they need",
       hint: "The stay as they asked for it.",
@@ -274,6 +287,7 @@ export const RENTER: RecordSpec = {
     },
     { key: "contact_channel", label: "Contact channel", kind: "text", hint: "How they reached us" },
     EMAIL,
+    PHONE,
     LINE_ID,
     LINE_USER_ID,
     { key: "source", label: "Source", kind: "text" },
@@ -1092,19 +1106,6 @@ const PARTNER_ID_PATTERN = { source: "PT-\\d{4,}", says: "a partner ID, such as 
 const PROPERTIES_PATTERN = {
   source: "(?:P-\\d{4,}|\\d{3,})(?:; (?:P-\\d{4,}|\\d{3,}))*",
   says: "pool property IDs such as P-0007, or Beds24 property IDs such as 275645, separated by semicolons",
-};
-
-/** A phone number as it can be dialled: digits, with spaces, dashes, brackets and a leading +
- * allowed. Matched against other contacts by its last nine digits, as contact-keys.ts does. */
-const PHONE: FieldSpec = {
-  key: "phone",
-  label: "Phone",
-  kind: "text",
-  hint: "One number, with the country code, such as +66 81 234 5678",
-  pattern: {
-    source: "\\+?[0-9][0-9 ()-]{6,24}",
-    says: "A phone number is digits, with spaces, dashes or brackets, and a + in front for the country code.",
-  },
 };
 
 /** One person, contacts.csv. */

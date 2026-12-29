@@ -171,12 +171,29 @@ export function ownerGaps(lead: OwnerLead, properties: number, contact: Contact 
   ]);
 }
 
+/** What a guest lead lacks to be answered on the channel it is on, or null. Email needs the
+ * address and LINE an ID or a LINE account. Phone needs the number; a WhatsApp chat is answered
+ * from Drafts without one, and WhatsApp can withhold it, so that is never short of one. With no main channel yet, how the guest
+ * wrote in decides (Paul, 29/12/2026: "cant find guest email on this page"). */
+export function guestReachGap(row: Record<string, string | undefined>): string | null {
+  const channel = ((row.main_channel ?? "").trim() || (row.contact_channel ?? "").trim()).toLowerCase();
+  if (/\bemail\b/.test(channel)) return blank(row, "email") ? "their email address" : null;
+  if (/^line\b/.test(channel)) return blank(row, "line_id") && blank(row, "line_user_id") ? "their LINE ID" : null;
+  if (channel === "phone") return blank(row, "phone") ? "their phone number" : null;
+  return null;
+}
+
 /** A guest lead. */
 export function renterGaps(lead: Lead): Gaps {
   const row = lead as unknown as Record<string, string | undefined>;
   const dates = blank(row, "dates_requested") && blank(row, "nights") ? ["dates or nights"] : [];
+  const reach = guestReachGap(row);
   return gaps(RENTER, row, [
-    { step: "to work", keys: ["name", "contact_channel", "owner", "next_action", "next_action_date"] },
+    {
+      step: "to work",
+      keys: ["name", "contact_channel", "owner", "next_action", "next_action_date"],
+      extra: reach ? [reach] : [],
+    },
     { step: "to source", keys: ["guests", "area_wanted", "budget_thb"], extra: dates },
   ]);
 }

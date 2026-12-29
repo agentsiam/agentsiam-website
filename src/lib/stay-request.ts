@@ -8,9 +8,8 @@
  * "month only" into the record, and the CRM stays readable to whoever works it.
  *
  * The renter's contact handles are deliberately not part of the stored record. The CRM's
- * own rule, stated in as-salesmarketing/01-crm/README.md and again in
- * shortlists/README.md in agentsiam-consulting, is that no guest email address and no
- * guest phone number goes in those files: they stay in the mailbox the enquiry arrived in.
+ * own rule, stated in shortlists/README.md in agentsiam-consulting, is that no guest email
+ * address and no guest phone number goes in those files: they are on the lead's row.
  * Decision 92 points the same way, because the record is what an owner is shown and the
  * renter's details cross only once that owner has accepted the introduction terms. So the
  * record names the channels the renter offered and the notification email carries the

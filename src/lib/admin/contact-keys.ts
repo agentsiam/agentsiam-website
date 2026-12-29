@@ -105,6 +105,13 @@ export function lineIdKey(value: string): string | null {
 /** "LINE: ", "LINE ID " and the like, typed in front of the ID itself. */
 const LINE_LABEL = /^line(?:\s*id)?(?:\s*[:：]\s*|\s+)/i;
 
+/** A phone number as it goes into a lead's Phone field: as they gave it, or blank when what was
+ * typed is not one number the field takes. */
+export function phoneAsWritten(value: string): string {
+  const number = value.trim().replace(/\./g, " ");
+  return /^\+?[0-9][0-9 ()-]{6,24}$/.test(number) && phoneKey(number) ? number : "";
+}
+
 /** A LINE ID as it goes into a lead's LINE ID field: as they gave it, without the word LINE in
  * front. Blank when what was typed is not a LINE ID. */
 export function lineIdAsWritten(value: string): string {

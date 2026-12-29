@@ -18,7 +18,8 @@ import { S7Panel } from "@/components/admin/s7-panel";
 import { attributionRows } from "@/lib/attribution";
 import { FactRows, Fold } from "@/components/admin/fold";
 import { HistoryPanel } from "@/components/admin/history-panel";
-import { ChannelTag } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { NameHeading } from "@/components/admin/name-heading";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
@@ -270,7 +271,7 @@ export default async function OwnerPage({
           items={[
             {
               label: "Reach them",
-              value: <ChannelTag channel={values.main_channel ?? ""} />,
+              value: <ReachThem reach={reachOf(values, { contact })} />,
             },
             {
               label: "Last contact",

@@ -64,6 +64,8 @@ import { introductionFee } from "@/lib/admin/owner-delivery";
 import { pdfPath } from "@/lib/pdf/link";
 import { priceGaps } from "@/lib/pdf/sheet";
 import { SITE_URL } from "@/lib/site";
+import { reachLine, reachOf } from "@/lib/admin/reach";
+import { guestReachGap } from "@/lib/admin/readiness";
 import { NO_EVIDENCE, propertyStatus, recordGaps, type PropertyStatus } from "@/lib/admin/property-status";
 
 export const runtime = "nodejs";
@@ -261,6 +263,19 @@ async function rowsOf(kind: Kind): Promise<Record<string, string>[]> {
   return (rows as unknown as Record<string, string>[]).map((row) => withoutNotYetLive(kind, row));
 }
 
+/** How to reach each person, in the words the admin shows (lib/admin/reach.ts), beside the rows
+ * and never a column of them. Contacts that cannot be read cost a linked person's details only. */
+async function reachById(kind: Kind, rows: Record<string, string>[], idColumn: string): Promise<Record<string, string>> {
+  if (kind === "property" || kind === "contact") return {};
+  const contacts = kind === "renter" ? [] : await readContactsIfAny().catch(() => []);
+  return Object.fromEntries(
+    rows.map((row) => {
+      const contact = contacts.find(({ contact_id }) => contact_id && contact_id === (row.contact_id ?? "").trim()) ?? null;
+      return [row[idColumn], reachLine(reachOf(row, { contact }))];
+    }),
+  );
+}
+
 /** Whether a body field carries anything. A tool that always sends the key, as null or an
  * empty string, has not asked for it. */
 function carries(value: unknown): boolean {
@@ -334,13 +349,18 @@ export async function GET(request: Request) {
 
   try {
     const rows = await rowsOf(which.kind);
-    if (!id) return NextResponse.json({ kind: which.kind, leads: rows });
+    if (!id) {
+      const reach = await reachById(which.kind, rows, which.spec.idColumn);
+      return NextResponse.json({ kind: which.kind, leads: rows, ...(Object.keys(reach).length ? { reach } : {}) });
+    }
     if (!idPattern(which.kind).test(id)) return refuse(`${id} is not ${indefinite(which.spec.one)} ID.`, 400);
     const matching = rows.filter((row) => row[which.spec.idColumn] === id);
     if (matching.length === 0) return refuse(`${id} is not in ${which.spec.file}.`, 404);
     const shared = await sharedId(which.spec, id, matching.length);
     if (shared) return shared;
     const lead = matching[0];
+    const reachText = (await reachById(which.kind, [lead], which.spec.idColumn))[id];
+    const reach = reachText ? { reach: reachText } : {};
     // An enquiry file mended by hand can stop parsing. The lead is still worth answering
     // with; refusing it whole answered with a server error that named nothing.
     let inquiry: unknown = null;
@@ -382,8 +402,8 @@ export async function GET(request: Request) {
     }
     return NextResponse.json(
       inquiryProblem
-        ? { kind: which.kind, lead, inquiry, inquiryProblem, ...s7, ...person }
-        : { kind: which.kind, lead, inquiry, ...s7, ...person },
+        ? { kind: which.kind, lead, ...reach, inquiry, inquiryProblem, ...s7, ...person }
+        : { kind: which.kind, lead, ...reach, inquiry, ...s7, ...person },
     );
   } catch (error) {
     return storeFailure(error);
@@ -520,6 +540,13 @@ export async function POST(request: Request) {
       if (missing.length > 0) {
         return refuse(`Property not added. Still missing: ${missing.join("; ")}.`, 400, { missing });
       }
+    }
+
+    // A guest who wrote by email was added without the address, and nobody could answer from
+    // the lead's page (Paul, 29/12/2026). Asked for here, while the message is still open.
+    if (which.kind === "renter" && /\bemail\b/i.test(cleaned.changes.main_channel || cleaned.changes.contact_channel || "")) {
+      const reach = guestReachGap(cleaned.changes);
+      if (reach) return refuse(`Guest lead not added. Still missing: ${reach}, in email.`, 400, { missing: [reach] });
     }
 
     if (body.dryRun === true) {

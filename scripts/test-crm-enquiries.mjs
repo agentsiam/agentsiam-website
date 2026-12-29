@@ -63,7 +63,7 @@ check("an open record is meant over a closed one", same(run([again], { items: [l
 
 check("the newest day a history names, in either form", m.lastRecordedDay("30/10/2026 Met || 2026-12-09: sent rates, stay 2027-02-01", "") === "2026-12-09");
 check("or the last contact when that is later", m.lastRecordedDay("2026-12-09: x", "2026-12-12") === "2026-12-12");
-check("a renter's form never holds the number", !JSON.stringify(m.prefillOf("renter", wa)).includes("812345678"));
+check("a guest's form opens with their number", m.prefillOf("renter", wa).phone === "+66812345678");
 check("a partner's form opens with the main channel, as an owner's does", m.prefillOf("partner", wa).main_channel === "WhatsApp Official");
 check("an owner's does", m.prefillOf("owner", wa).contact_info.includes("+66812345678"));
 

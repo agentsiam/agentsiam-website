@@ -17,6 +17,7 @@
  */
 
 import { shownName } from "@/lib/admin/names";
+import { reachOf, type Reach } from "./reach";
 import { adminContactPath, adminOwnerPath, adminPartnerPath } from "./routes";
 import type { Contact, OwnerLead, Partner, PoolProperty } from "./types";
 
@@ -57,8 +58,10 @@ export type PropertyPerson = {
   record: PersonRecord | null;
   /** Every channel they use, as the owner lead or partner row lists them. */
   channels: string;
-  /** The one channel AgentSiam uses with them. Only an owner lead records it. */
+  /** The one channel AgentSiam uses with them. */
   mainChannel: string;
+  /** The same answer every page gives on how to reach them. */
+  reach: Reach;
   /** Label and value, blanks left out, in the order a person reads them. */
   details: [string, string][];
   /** Every handle as written, for the blocked check and for a one-line summary. */
@@ -106,6 +109,7 @@ function fromContact(
     record,
     channels,
     mainChannel,
+    reach: reachOf({ main_channel: mainChannel }, { contact }),
     details: contactDetails(contact),
     handles: contactHandles(contact),
     lastContactDate,
@@ -153,6 +157,7 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
       record,
       channels: text(lead.contact_channel),
       mainChannel: text(lead.main_channel),
+      reach: reachOf(lead),
       details,
       handles: [lead.email, lead.line_id, lead.contact_info].map(text).filter(Boolean),
       lastContactDate: text(lead.last_contact_date),
@@ -193,6 +198,7 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
       record,
       channels: text(partner.contact_channel),
       mainChannel: text(partner.main_channel),
+      reach: reachOf(partner),
       details,
       handles: [partner.email, partner.line_id, partner.contact_info].map(text).filter(Boolean),
       lastContactDate: text(partner.last_contact_date),

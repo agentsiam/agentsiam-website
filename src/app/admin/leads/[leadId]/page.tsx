@@ -14,7 +14,8 @@ import { attributionRows } from "@/lib/attribution";
 import { NameHeading } from "@/components/admin/name-heading";
 import { Highlights } from "@/components/admin/highlights";
 import { HistoryPanel } from "@/components/admin/history-panel";
-import { ChannelTag } from "@/components/admin/mine-switch";
+import { ReachThem } from "@/components/admin/reach-them";
+import { reachOf } from "@/lib/admin/reach";
 import { QueueBar } from "@/components/admin/queue-bar";
 import { RowForm } from "@/components/admin/row-form";
 import { nextInQueue, readQueue } from "@/lib/admin/queue";
@@ -330,18 +331,6 @@ export default async function LeadPage({
   const stageGuide = await readStageGuide();
   const queue = readQueue(await searchParams);
 
-  // The one channel we use with them, and the handle to use on it where the row holds one.
-  // Phone and WhatsApp numbers are never on the row: they stay in the mailbox the enquiry
-  // came to, so that is where the page points.
-  const channel = (lead.main_channel ?? "").trim();
-  const reachAt = (() => {
-    const email = (lead.email ?? "").trim();
-    const lineId = (lead.line_id ?? "").trim();
-    if (channel === "Email (hi@agentsiam.com)") return email || null;
-    if (channel.startsWith("LINE")) return lineId ? `LINE ID ${lineId}` : lead.line_user_id ? "LINE user ID on the row" : null;
-    if (channel === "WhatsApp Official" || channel === "phone") return "the number in the mailbox the enquiry came to";
-    return email || (lineId ? `LINE ID ${lineId}` : null);
-  })();
   const todayHere = todayInBangkok();
   const receivedDay = isoDay(lead.received_date);
   const receivedAgo = receivedDay ? agoWords(receivedDay, todayHere) : "";
@@ -536,14 +525,7 @@ export default async function LeadPage({
           { label: "Budget, THB", value: lead.budget_thb || none("not recorded") },
           {
             label: "Reach them",
-            value: (
-              <>
-                <ChannelTag channel={channel} />
-                <span className="block text-xs text-muted wrap-anywhere">
-                  {reachAt ?? (channel ? "not on the row" : "set the main channel first")}
-                </span>
-              </>
-            ),
+            value: <ReachThem reach={reachOf(lead)} />,
           },
         ]}
       />
