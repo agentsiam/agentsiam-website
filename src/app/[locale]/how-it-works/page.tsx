@@ -57,7 +57,7 @@ export async function generateMetadata({
   const t = getDictionary(locale);
   return pageMeta({
     title: t.metaHowTitle,
-    description: t.c2HeroSub,
+    description: t.metaHowDesc,
     path: "/how-it-works",
     locale,
   });
