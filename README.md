@@ -1190,7 +1190,8 @@ The agent's side is the `sales-crm` MCP server, kept in the bridge at
 `/Users/paulb/code/whatsapp-bridge/buzz/sales-support/` and started only from Sales Support
 Agent's own settings folder, `/Users/paulb/.buzz-sales-support/claude`, never from the shared Buzz
 files. Its key is in `~/.config/agentsiam-crm/key`, and the key script in the same bridge folder
-creates, checks and rotates it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
+creates, checks and rotates it. Mali runs on the same folder with a key of its own, `key-mali` beside it, so a
+save names the agent that made it. Rotating is that script, then `AGENT_TOKENS` in Vercel, then a deploy; until
 the deploy the old key still works, because a variable reaches the site only in a build made
 after it was set. Revoking is deleting the agent's entry from `AGENT_TOKENS` and redeploying.
 
