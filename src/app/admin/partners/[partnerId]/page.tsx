@@ -4,6 +4,7 @@ import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
 import { Highlights } from "@/components/admin/highlights";
 import { ChannelTag } from "@/components/admin/mine-switch";
+import { NameHeading } from "@/components/admin/name-heading";
 import { Problem } from "@/components/admin/problem";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { QueueBar } from "@/components/admin/queue-bar";
@@ -24,7 +25,7 @@ import {
   NEW_RECORD,
 } from "@/lib/admin/routes";
 import { proseDates } from "@/lib/admin/dates";
-import { PARTNER } from "@/lib/admin/records";
+import { PARTNER, partnerSpecWithContact } from "@/lib/admin/records";
 import { acceptanceShortfall, signBy, unusableDate } from "@/lib/admin/registrations";
 import {
   PARTNER_ID,
@@ -116,12 +117,11 @@ export default async function PartnerPage({
   return (
     <>
       {queue ? <QueueBar queue={queue} /> : null}
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        {isNew ? "New partner" : `${values.partner_id} ${values.name}`}
-      </h1>
+      {isNew ? (
+        <h1>New partner</h1>
+      ) : (
+        <NameHeading kind="partner" id={partnerId} name={values.name ?? ""} nickname={values.nickname} />
+      )}
       {!isNew && values.lead_id ? (
         <p className="mt-2 text-sm">
           Also owner lead{" "}
@@ -224,7 +224,7 @@ export default async function PartnerPage({
       ) : null}
 
       <RowForm
-        spec={PARTNER}
+        spec={contact ? partnerSpecWithContact() : PARTNER}
         values={values}
         enquiry={typeof enquiry === "string" ? enquiry : undefined}
         isNew={isNew}

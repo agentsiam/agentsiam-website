@@ -414,6 +414,9 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
 
   check("a partner's main channel is the one their messages are written for", person.messageChannel(five) === "WhatsApp Official" && four?.mainChannel === "LINE (Nils)");
 
+  const byLine = person.personOfProperty({ partner_id: "PT-0009" }, { ...people, partners: [{ partner_id: "PT-0009", name: "Agent", contact_channel: "LINE", contact_info: "", line_id: "chertam_moonoy" }] });
+  check("a partner's LINE ID shows on their houses and is one of their handles", person.personLine(byLine) === "LINE ID chertam_moonoy" && byLine.handles.join() === "chertam_moonoy");
+
   // The blocked check, once the property's own cells are blank.
   const list = {
     operators: [
@@ -460,6 +463,18 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
   const pool = await store.readProperties();
   const shown = pool.filter((row) => row.partner_id === "PT-0001").map((row) => person.personLine(person.personOfProperty(row, after)));
   check("a partner's phone changed once shows on each of their houses, with no other edit", shown.length === 2 && shown.every((line) => line === "Contact 081 222 2222"), shown.join(" | "));
+
+  // A name corrected on one record is corrected on the same person's others, and on nobody else's.
+  put(`${CRM}/partners.csv`, "partner_id,name,contact_id,nickname\nPT-0001,Kritsada,CT-0001,\nPT-0002,Kritsada,,\n");
+  put(`${CRM}/contacts.csv`, "contact_id,name,roles,status,nickname\nCT-0001,Kritsada,partner,active,\n");
+  put(`${CRM}/leads.csv`, "lead_id,name,contact_id,nickname\nL-0001,Kritsada,CT-0001,\nL-0002,Villa 88,CT-0001,\n");
+  const same = await store.recordsOfSameName("partner", "PT-0001");
+  check("a partner's name is carried to its contact and lead, not to a lead named otherwise", same.map((row) => row.id).sort().join() === "CT-0001,L-0001", JSON.stringify(same));
+  await store.updatePartner("PT-0001", { name: "Kritsada T", nickname: "Mike" }, "Admin");
+  const failed = await store.carryName(same, { name: "Kritsada T", nickname: "Mike", status: "active" }, "Admin");
+  const people2 = await store.readPeople();
+  check("   and both hold the new name and nickname", failed.length === 0 && people2.contacts[0].name === "Kritsada T" && people2.contacts[0].nickname === "Mike" && people2.leads[0].nickname === "Mike" && people2.leads[1].name === "Villa 88", JSON.stringify(people2));
+  check("   and a house shows the nickname with the name", person.personOfProperty({ partner_id: "PT-0001" }, people2)?.holder.name === "Kritsada T (Mike)");
 
   const before30 = (await store.readProperty("P-0030"));
   const candidate = { ...types.emptyCandidate(), id: "villa-c", property_id: "P-0030", property_name: "Villa C", contact_channel: "WhatsApp", contact_handle: "+66 81 000 0000", area: "Hang Dong", source_link: "https://www.airbnb.com/rooms/1" };

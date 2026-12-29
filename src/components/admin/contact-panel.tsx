@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { adminContactPath } from "@/lib/admin/routes";
 import type { Contact } from "@/lib/admin/types";
@@ -30,7 +31,7 @@ export function ContactPanel({ contact, title = "Their details" }: { contact: Co
       </div>
       <p className="mt-3 text-text wrap-anywhere">
         <Link href={adminContactPath(contact.contact_id)} className="font-semibold text-primary hover:underline">
-          {contact.name}
+          {shownName(contact)}
         </Link>
       </p>
       <dl className="mt-3 space-y-2">

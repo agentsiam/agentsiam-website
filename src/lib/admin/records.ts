@@ -199,6 +199,14 @@ const EMAIL: FieldSpec = {
   },
 };
 
+/** On every record of a person. Thai people are mostly spoken to by theirs. */
+const NICKNAME: FieldSpec = {
+  key: "nickname",
+  label: "Nickname",
+  kind: "text",
+  hint: "What people call them, such as Mike or ตาล",
+};
+
 const LINE_ID: FieldSpec = {
   key: "line_id",
   label: "LINE ID",
@@ -236,7 +244,7 @@ export const RENTER: RecordSpec = {
       next: true,
       keys: ["stage", "owner", "main_channel", "next_action", "next_action_date", "lost_reason"],
     },
-    { title: "Contact", keys: ["lead_id", "name", "contact_channel", "email", "line_id", "line_user_id"] },
+    { title: "Contact", keys: ["lead_id", "name", "nickname", "contact_channel", "email", "line_id", "line_user_id"] },
     {
       title: "What they need",
       hint: "The stay as they asked for it.",
@@ -254,6 +262,7 @@ export const RENTER: RecordSpec = {
   fields: [
     { key: "lead_id", label: "Lead ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
+    NICKNAME,
     { key: "stage", label: "Stage", kind: "select", options: RENTER_STAGES },
     { key: "owner", label: "Owned by", kind: "select", options: PEOPLE },
     {
@@ -305,7 +314,7 @@ export const OWNER: RecordSpec = {
     },
     {
       title: "Who they are",
-      keys: ["lead_id", "name", "type", "contact_channel", "email", "line_id", "contact_info", "line_user_id"],
+      keys: ["lead_id", "name", "nickname", "type", "contact_channel", "email", "line_id", "contact_info", "line_user_id"],
     },
     {
       title: "Their property",
@@ -347,6 +356,7 @@ export const OWNER: RecordSpec = {
   fields: [
     { key: "lead_id", label: "Lead ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
+    NICKNAME,
     { key: "stage", label: "Stage", kind: "select", options: OWNER_STAGES },
     {
       key: "icp",
@@ -880,9 +890,9 @@ export const PARTNER: RecordSpec = {
     },
     {
       title: "Partner",
-      keys: ["partner_id", "name", "company", "partner_type", "qualification", "lead_id", "source"],
+      keys: ["partner_id", "name", "nickname", "company", "partner_type", "qualification", "lead_id", "source"],
     },
-    { title: "Contact", keys: ["contact_channel", "contact_info", "line_user_id"] },
+    { title: "Contact", keys: ["contact_channel", "email", "line_id", "contact_info", "line_user_id"] },
     {
       title: "Agreement and payment",
       hint: "No registration is accepted before the agreement is signed. The documents themselves never go in this repository.",
@@ -909,6 +919,7 @@ export const PARTNER: RecordSpec = {
   fields: [
     { key: "partner_id", label: "Partner ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
+    NICKNAME,
     { key: "company", label: "Company", kind: "text", hint: "Blank for an individual" },
     {
       key: "partner_type",
@@ -945,7 +956,9 @@ export const PARTNER: RecordSpec = {
       options: CONTACT_CHANNELS,
       hint: "Every channel they have. The one we use is Main channel",
     },
-    { key: "contact_info", label: "Contact", kind: "text" },
+    EMAIL,
+    LINE_ID,
+    { key: "contact_info", label: "Contact", kind: "text", hint: "Phone numbers, profile links and anything else" },
     LINE_USER_ID,
     {
       key: "lead_id",
@@ -1107,7 +1120,7 @@ export const CONTACT: RecordSpec = {
     // The CT-#### id and a merge's target are not drawn: an id means nothing to the person
     // reading, and the page names a merged contact's target by name above the form.
     { title: "Id", keys: ["contact_id", "merged_into"], hidden: true },
-    { title: "Person", keys: ["name", "roles", "status", "assigned_to", "language"] },
+    { title: "Person", keys: ["name", "nickname", "roles", "status", "assigned_to", "language"] },
     {
       title: "How to reach them",
       hint: "One of each. Anything else about reaching them goes in the notes below.",
@@ -1129,6 +1142,7 @@ export const CONTACT: RecordSpec = {
   fields: [
     { key: "contact_id", label: "Contact ID", kind: "text", readOnly: true },
     { key: "name", label: "Name", kind: "text", required: true },
+    NICKNAME,
     { key: "roles", label: "Roles", kind: "multiselect", options: CONTACT_ROLES, required: true },
     { key: "status", label: "Status", kind: "select", options: CONTACT_STATUSES },
     {
@@ -1341,11 +1355,20 @@ export const OWNER_CONTACT_COLUMNS: Record<string, string> = {
 /** The owner lead's form for a lead that has a Contact: the contact columns left out, because
  * they are edited on the Contact. */
 export function ownerSpecWithContact(): RecordSpec {
+  return withoutContactColumns(OWNER);
+}
+
+/** The same for a partner that has a Contact. */
+export function partnerSpecWithContact(): RecordSpec {
+  return withoutContactColumns(PARTNER);
+}
+
+function withoutContactColumns(spec: RecordSpec): RecordSpec {
   const moved = (key: string) => key in OWNER_CONTACT_COLUMNS;
   return {
-    ...OWNER,
-    fields: OWNER.fields.filter((field) => !moved(field.key)),
-    sections: OWNER.sections?.map((section) => ({ ...section, keys: section.keys.filter((key) => !moved(key)) })),
+    ...spec,
+    fields: spec.fields.filter((field) => !moved(field.key)),
+    sections: spec.sections?.map((section) => ({ ...section, keys: section.keys.filter((key) => !moved(key)) })),
   };
 }
 

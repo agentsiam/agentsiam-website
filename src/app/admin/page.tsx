@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { adminLeadPath, NEW_RECORD } from "@/lib/admin/routes";
@@ -72,7 +73,7 @@ function LeadRow({ lead, candidates, today }: { lead: Lead; candidates: Shortlis
     <div className="grid gap-2 text-sm sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-[minmax(0,13rem)_minmax(0,15rem)_minmax(0,1fr)_minmax(0,10rem)]">
       <div className="min-w-0">
         <Link href={adminLeadPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
-          {lead.name || "No name"}
+          {shownName(lead) || "No name"}
         </Link>
         <p className="text-xs text-muted" title={proseDates(lead.received_date)}>
           {lead.lead_id}

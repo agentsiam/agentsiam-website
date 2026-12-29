@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import {
@@ -62,21 +63,21 @@ export async function GET() {
     ...owners.map((row) => ({
       kind: "owner" as const,
       id: row.lead_id,
-      label: row.name,
+      label: shownName(row),
       sub: line(row.stage, row.area),
       href: adminOwnerPath(row.lead_id),
     })),
     ...contacts.map((row) => ({
       kind: "contact" as const,
       id: row.contact_id,
-      label: row.name,
+      label: shownName(row),
       sub: line(row.roles, row.status === "active" ? "" : row.status),
       href: adminContactPath(row.contact_id),
     })),
     ...renters.map((row) => ({
       kind: "renter" as const,
       id: row.lead_id,
-      label: row.name,
+      label: shownName(row),
       sub: line(row.stage, row.dates_requested, row.area_wanted),
       href: adminLeadPath(row.lead_id),
     })),
@@ -104,7 +105,7 @@ export async function GET() {
     ...partners.map((row) => ({
       kind: "partner" as const,
       id: row.partner_id,
-      label: row.name,
+      label: shownName(row),
       sub: line(row.company, row.status),
       href: adminPartnerPath(row.partner_id),
     })),

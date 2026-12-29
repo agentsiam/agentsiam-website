@@ -93,7 +93,7 @@ function reachable(row: PoolProperty, people: People): boolean {
     (leadContact ? filled(leadContact, CONTACT_REACH) : filled(lead, ["email", "line_id", "contact_info", "line_user_id"]));
   const agent =
     partner !== null &&
-    (partnerContact ? filled(partnerContact, CONTACT_REACH) : filled(partner, ["contact_info", "line_user_id"]));
+    (partnerContact ? filled(partnerContact, CONTACT_REACH) : filled(partner, ["email", "line_id", "contact_info", "line_user_id"]));
   return owner || agent;
 }
 

@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
@@ -119,7 +120,7 @@ export default async function RegistrationPage({
         <p className="mt-2 text-sm">
           Registered by{" "}
           <Link href={adminPartnerPath(partner.partner_id)} className="text-primary hover:underline">
-            {partner.partner_id} {partner.name}
+            {partner.partner_id} {shownName(partner)}
           </Link>
           {shortfall ? <span className="text-deep-gold">. {shortfall}.</span> : null}
         </p>

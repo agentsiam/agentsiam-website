@@ -19,6 +19,7 @@ import { attributionRows } from "@/lib/attribution";
 import { FactRows, Fold } from "@/components/admin/fold";
 import { HistoryPanel } from "@/components/admin/history-panel";
 import { ChannelTag } from "@/components/admin/mine-switch";
+import { NameHeading } from "@/components/admin/name-heading";
 import { Highlights } from "@/components/admin/highlights";
 import { GapsPanel } from "@/components/admin/readiness";
 import { agoWords, proseDate, proseDates } from "@/lib/admin/dates";
@@ -258,9 +259,11 @@ export default async function OwnerPage({
   return (
     <>
       {queue ? <QueueBar queue={queue} /> : null}
-      <h1>
-        {isNew ? "New owner lead" : `${values.lead_id} ${values.name}`}
-      </h1>
+      {isNew ? (
+        <h1>New owner lead</h1>
+      ) : (
+        <NameHeading kind="owner" id={ownerId} name={values.name ?? ""} nickname={values.nickname} />
+      )}
       {!isNew ? <SharedIdNotice id={ownerId} file={OWNER.file} lines={sharedLines} /> : null}
       {!isNew ? (
         <Highlights

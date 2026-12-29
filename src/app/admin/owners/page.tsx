@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
@@ -141,7 +142,7 @@ export default async function OwnersPage({
           <div className="grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
             <div className="min-w-0">
               <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
-                {lead.name || "No name"}
+                {shownName(lead) || "No name"}
               </Link>
               <p className="text-xs text-muted" title={proseDates(lead.received_date)}>
                 {lead.lead_id}

@@ -2224,6 +2224,48 @@ export async function addContact(
   );
 }
 
+/** A record that carries a person's name: the Contact, or a lead or partner pointing at it. */
+export type NamedRecord = { kind: "contact" | "owner" | "partner"; id: string };
+
+/**
+ * The other records of the same person that carry the same name now, so a name corrected on one
+ * is corrected on all. One holding a different name, such as a lead named after its house, is
+ * left alone. Read before the save, while the old name is still there to compare.
+ */
+export async function recordsOfSameName(kind: string, id: string): Promise<NamedRecord[]> {
+  if (kind !== "contact" && kind !== "owner" && kind !== "partner") return [];
+  const [contacts, leads, partners] = await Promise.all([readContactsIfAny(), readOwnerLeads(), readPartners()]);
+  const all = [
+    ...contacts.map((row) => ({ kind: "contact" as const, id: row.contact_id, person: row.contact_id, name: row.name })),
+    ...leads.map((row) => ({ kind: "owner" as const, id: row.lead_id, person: row.contact_id ?? "", name: row.name })),
+    ...partners.map((row) => ({ kind: "partner" as const, id: row.partner_id, person: row.contact_id ?? "", name: row.name })),
+  ];
+  const self = all.find((row) => row.kind === kind && row.id === id);
+  const person = (self?.person ?? "").trim();
+  if (!self || !person) return [];
+  return all
+    .filter((row) => row !== self && row.person.trim() === person && (row.name ?? "").trim() === (self.name ?? "").trim())
+    .map((row) => ({ kind: row.kind, id: row.id }));
+}
+
+/** Writes a changed name or nickname to the records `recordsOfSameName` found, and answers with
+ * the ids it could not write. */
+export async function carryName(records: NamedRecord[], changes: Record<string, string>, who: string): Promise<string[]> {
+  const names = Object.fromEntries(Object.entries(changes).filter(([key]) => key === "name" || key === "nickname"));
+  const failed: string[] = [];
+  for (const { kind, id } of records) {
+    try {
+      if (kind === "contact") await updateContact(id, names, who);
+      else if (kind === "owner") await updateOwnerLead(id, names, who);
+      else await updatePartner(id, names, who);
+    } catch (error) {
+      console.error(`[admin/store] the name was not carried to ${id}`, error);
+      failed.push(id);
+    }
+  }
+  return failed;
+}
+
 export async function updateContact(
   contactId: string,
   changes: Partial<Contact>,

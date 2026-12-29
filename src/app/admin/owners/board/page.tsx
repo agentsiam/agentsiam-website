@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
@@ -49,7 +50,7 @@ function Card({ lead, today, houses }: { lead: OwnerLead; today: string; houses:
           </span>
         ) : null}
       </div>
-      <p className="mt-0.5 font-medium text-text">{lead.name || <span className="text-muted">no name</span>}</p>
+      <p className="mt-0.5 font-medium text-text">{shownName(lead) || <span className="text-muted">no name</span>}</p>
       {icp ? <p className="text-xs text-muted">{icp}</p> : null}
       <div className="mt-2">
         <DueFlag row={lead} today={today} />

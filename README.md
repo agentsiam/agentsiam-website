@@ -528,6 +528,12 @@ npm run test:crm-records
 npm run test:crm-store
 ```
 
+**A person's name and nickname are edited in the page's heading**, on a guest lead, owner lead,
+partner and contact ("Edit name", or "Add name" while the row says the name is not yet known). They
+are two columns, `name` and `nickname`, shown together as `Kritsada (Mike)` by `shownName`. A save
+there, in the form or through the agent API is carried to the same person's Contact, owner leads and
+partner row, only where those held the same name (`recordsOfSameName` in the store).
+
 **A pool property holds no contact details of its own.** They live on the person linked to it,
 and `personOfProperty` in `src/lib/admin/property-person.ts` reads them, in this order: the
 owner lead's Contact, the owner lead's own cells, the row's `owner_contact_id`, the partner's

@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { lastRecordedDay } from "./enquiry-match";
@@ -27,7 +28,7 @@ import type { WorkItem, WorkKind } from "./work-order";
 
 function item(
   kind: WorkKind,
-  row: { id: string; name: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string },
+  row: { id: string; name: string; nickname?: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string },
   extra: { owner?: string; channel?: string; lineUserId?: string; closed?: boolean; outbound?: boolean },
   today: string,
 ): WorkItem {
@@ -38,7 +39,7 @@ function item(
   return {
     kind,
     id: row.id,
-    name: row.name,
+    name: shownName(row),
     href: recordHref(row.id) ?? "",
     stage: row.stage,
     nextAction: row.next_action,

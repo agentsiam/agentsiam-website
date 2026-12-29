@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
@@ -48,7 +49,7 @@ export default async function PartnersPage({
         pathFor={adminPartnerPath}
         active={active}
         blurb="No registration is accepted before the partner agreement is signed."
-        cellFor={{ main_channel: (row) => <ChannelTag channel={row.main_channel ?? ""} /> }}
+        cellFor={{ name: (row) => shownName(row), main_channel: (row) => <ChannelTag channel={row.main_channel ?? ""} /> }}
         extraColumns={[
           {
             label: "Registrations",

@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
@@ -145,7 +146,7 @@ export default async function PropertyPage({
     choices.owner_lead_id = {
       options: ownerLeads.map((lead) => lead.lead_id),
       optionLabels: Object.fromEntries(
-        ownerLeads.map((lead) => [lead.lead_id, `${lead.lead_id} ${lead.name}`.trim()]),
+        ownerLeads.map((lead) => [lead.lead_id, `${lead.lead_id} ${shownName(lead)}`.trim()]),
       ),
     };
   }
@@ -153,7 +154,7 @@ export default async function PropertyPage({
     choices.partner_id = {
       options: partners.map((partner) => partner.partner_id),
       optionLabels: Object.fromEntries(
-        partners.map((partner) => [partner.partner_id, `${partner.partner_id} ${partner.name}`.trim()]),
+        partners.map((partner) => [partner.partner_id, `${partner.partner_id} ${shownName(partner)}`.trim()]),
       ),
     };
   }

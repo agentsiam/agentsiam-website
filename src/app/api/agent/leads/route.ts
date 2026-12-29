@@ -24,8 +24,10 @@ import {
   updateContact,
   addProperty,
   addPartner,
+  carryName,
   PARTNER_ID,
   readPartners,
+  recordsOfSameName,
   updatePartner,
   historyLine,
   LEAD_ID,
@@ -635,9 +637,9 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // An owner lead with a Contact: its contact columns are the Contact's, so a change to them
+    // An owner lead or partner with a Contact: its contact columns are the Contact's, so a change to them
     // is written there, compared with what the Contact holds (CRM migration phase 3a).
-    const contactId = which.kind === "owner" ? (current.contact_id ?? "").trim() : "";
+    const contactId = which.kind === "owner" || which.kind === "partner" ? (current.contact_id ?? "").trim() : "";
     const toContact: Record<string, string> = {};
     if (contactId) {
       for (const [key, value] of Object.entries(cleaned.changes)) {
@@ -717,6 +719,8 @@ export async function PATCH(request: Request) {
     const wroteContact = touchesContact
       ? await updateContact(contactId, contactChanged, gated.who, { notADuplicate: body.notADuplicate === true })
       : false;
+    const renames = "name" in changed || "nickname" in changed;
+    const samePerson = renames ? await recordsOfSameName(which.kind, id) : [];
     let wroteRow = false;
     if (Object.keys(changed).length > 0 || historyEntry) {
       wroteRow =
@@ -736,6 +740,7 @@ export async function PATCH(request: Request) {
                 )
               : await updateProperty(id, changed, gated.who);
     }
+    const nameNotCarriedTo = wroteRow ? await carryName(samePerson, changed, gated.who) : [];
     const wroteInquiry = hasInquiry ? await updateInquiryFields(id, inquiryPatch, gated.who) : false;
     // Answered from what was written, not from what was asked: changes that only repeat what
     // the files already hold write nothing, and saying "ok" to them hid that.
@@ -745,6 +750,7 @@ export async function PATCH(request: Request) {
       changed: wroteRow ? Object.keys(changed) : [],
       history: wroteRow && Boolean(historyEntry),
       inquiry: wroteInquiry,
+      ...(nameNotCarriedTo.length > 0 ? { nameNotCarriedTo } : {}),
       ...(touchesContact ? { contact: contactId, contactChanged: wroteContact ? Object.keys(contactChanged) : [] } : {}),
       ...(people ? await statusOf(after, people) : {}),
     });

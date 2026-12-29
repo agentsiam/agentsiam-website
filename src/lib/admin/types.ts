@@ -129,6 +129,8 @@ export const MAIN_CHANNELS = [
 export type Lead = {
   lead_id: string;
   name: string;
+  /** What people call them, on its own and never inside `name`. */
+  nickname?: string;
   contact_channel: string;
   /** One of MAIN_CHANNELS, or blank until someone knows. */
   main_channel: string;
@@ -453,6 +455,8 @@ export const LEAD_TYPES = ["owner", "investor", "agent", "supplier"] as const;
 export type OwnerLead = {
   lead_id: string;
   name: string;
+  /** What people call them, on its own and never inside `name`. */
+  nickname?: string;
   segment: string;
   property_type: string;
   area: string;
@@ -857,6 +861,8 @@ export const YES_NO = ["yes", "no"] as const;
 export type Partner = {
   partner_id: string;
   name: string;
+  /** What people call them, on its own and never inside `name`. */
+  nickname?: string;
   company: string;
   partner_type: string;
   status: string;
@@ -883,6 +889,9 @@ export type Partner = {
   contact_id?: string;
   /** One of MAIN_CHANNELS, or blank until someone knows, as on an owner lead. */
   main_channel?: string;
+  /** One address and one LINE ID, as on an owner lead; anything more stays in `contact_info`. */
+  email?: string;
+  line_id?: string;
 };
 
 export type Registration = {
@@ -941,6 +950,8 @@ export const ACTIVITY_SOURCES = ["admin", "agent-api", "form", "by-hand", "migra
 export type Contact = {
   contact_id: string;
   name: string;
+  /** What people call them, on its own and never inside `name`. */
+  nickname?: string;
   roles: string;
   status: string;
   merged_into: string;

@@ -92,7 +92,7 @@ export function indexPeople(items: WorkItem[], people: People): {
     if (contact) ofContact.set(contact, [...(ofContact.get(contact) ?? []), lead.lead_id]);
   }
   for (const partner of people.partners) {
-    for (const key of phones(handleKeys(partner.contact_info ?? ""))) add(key, byId.get(partner.partner_id));
+    for (const key of phones(handleKeys(`${partner.contact_info ?? ""} ${partner.email ?? ""}`))) add(key, byId.get(partner.partner_id));
     const contact = (partner.contact_id ?? "").trim();
     if (contact) ofContact.set(contact, [...(ofContact.get(contact) ?? []), partner.partner_id]);
   }

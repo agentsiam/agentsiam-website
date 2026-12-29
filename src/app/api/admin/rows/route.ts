@@ -11,6 +11,7 @@ import { appendHistory, type Registration } from "@/lib/admin/types";
 import {
   addClient,
   addContact,
+  carryName,
   DuplicateContactError,
   readOwnerLead,
   updateContact,
@@ -20,7 +21,9 @@ import {
   addProperty,
   addRegistration,
   historyLine,
+  readPartner,
   readPartners,
+  recordsOfSameName,
   RefusedError,
   StaleError,
   updateClient,
@@ -202,13 +205,13 @@ export async function POST(request: Request) {
 
   // An owner lead added with a history line starts its history with it, dated like any other.
   // It used to be dropped without a word while the save answered as if it had kept it.
-  // Once an owner lead has a Contact, its contact details are the Contact's, edited on the
+  // Once an owner lead or a partner has a Contact, its contact details are the Contact's, edited on the
   // contact's page (CRM migration phase 3a). The lead's own cells stay as they were.
-  if (id && spec.kind === "owner") {
+  if (id && (spec.kind === "owner" || spec.kind === "partner")) {
     const moved = Object.keys(cleaned.changes).filter((key) => key in OWNER_CONTACT_COLUMNS);
     if (moved.length > 0) {
-      const lead = await readOwnerLead(id).catch(() => null);
-      const contactId = (lead?.contact_id ?? "").trim();
+      const held = await (spec.kind === "owner" ? readOwnerLead(id) : readPartner(id)).catch(() => null);
+      const contactId = (held?.contact_id ?? "").trim();
       if (contactId) {
         return NextResponse.json(
           { error: `${id}'s contact details are on contact ${contactId} now. Edit them there; nothing was saved.` },
@@ -268,6 +271,8 @@ export async function POST(request: Request) {
 
     if (id) {
       const options: RowSaveOptions = { expect, check };
+      const renames = "name" in cleaned.changes || "nickname" in cleaned.changes;
+      const samePerson = renames ? await recordsOfSameName(spec.kind, id) : [];
       const wrote =
         spec.kind === "contact"
           ? await updateContact(id, cleaned.changes, session.who, { ...options, notADuplicate: body.notADuplicate === true })
@@ -286,6 +291,13 @@ export async function POST(request: Request) {
         return NextResponse.json(
           { error: NOTHING_CHANGED },
           { status: 400 },
+        );
+      }
+      const failed = await carryName(samePerson, cleaned.changes, session.who);
+      if (failed.length > 0) {
+        return NextResponse.json(
+          { id, error: `The name was saved on ${id} but not on ${failed.join(", ")}, the same person. Change it there too.` },
+          { status: 409 },
         );
       }
       return NextResponse.json({ id });

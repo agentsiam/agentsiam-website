@@ -16,16 +16,17 @@
  * Pure: the caller reads the files and passes the rows in, so the tests can load this alone.
  */
 
+import { shownName } from "@/lib/admin/names";
 import { adminContactPath, adminOwnerPath, adminPartnerPath } from "./routes";
 import type { Contact, OwnerLead, Partner, PoolProperty } from "./types";
 
 type PropertyLinks = Pick<PoolProperty, "owner_lead_id" | "owner_contact_id" | "partner_id">;
 type LeadCells = Pick<OwnerLead, "lead_id" | "name" | "contact_channel" | "main_channel" | "contact_info"> &
-  Partial<Pick<OwnerLead, "email" | "line_id" | "line_user_id" | "contact_id" | "last_contact_date">>;
+  Partial<Pick<OwnerLead, "nickname" | "email" | "line_id" | "line_user_id" | "contact_id" | "last_contact_date">>;
 type PartnerCells = Pick<Partner, "partner_id" | "name" | "contact_channel" | "contact_info"> &
-  Partial<Pick<Partner, "line_user_id" | "contact_id" | "main_channel">> & { last_contact_date?: string };
+  Partial<Pick<Partner, "nickname" | "email" | "line_id" | "line_user_id" | "contact_id" | "main_channel">> & { last_contact_date?: string };
 type ContactCells = Pick<Contact, "contact_id" | "name" | "status" | "email" | "phone" | "line_id" | "contact_notes"> &
-  Partial<Pick<Contact, "line_user_id">>;
+  Partial<Pick<Contact, "nickname" | "line_user_id">>;
 
 /** The rows the resolver reads. Any list may be empty: a file that could not be read. */
 export type People = {
@@ -101,7 +102,7 @@ function fromContact(
   return {
     case: which,
     role,
-    holder: { kind: "contact", id: contact.contact_id, name: text(contact.name), href: adminContactPath(contact.contact_id) },
+    holder: { kind: "contact", id: contact.contact_id, name: shownName(contact), href: adminContactPath(contact.contact_id) },
     record,
     channels,
     mainChannel,
@@ -113,11 +114,11 @@ function fromContact(
 }
 
 function leadRecord(lead: LeadCells): PersonRecord {
-  return { kind: "owner lead", id: lead.lead_id, name: text(lead.name), href: adminOwnerPath(lead.lead_id) };
+  return { kind: "owner lead", id: lead.lead_id, name: shownName(lead), href: adminOwnerPath(lead.lead_id) };
 }
 
 function partnerRecord(partner: PartnerCells): PersonRecord {
-  return { kind: "partner", id: partner.partner_id, name: text(partner.name), href: adminPartnerPath(partner.partner_id) };
+  return { kind: "partner", id: partner.partner_id, name: shownName(partner), href: adminPartnerPath(partner.partner_id) };
 }
 
 /** The person whose details a pool property shows, or null when nobody is linked. */
@@ -179,6 +180,8 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
     }
     const details: [string, string][] = (
       [
+        ["Email", text(partner.email)],
+        ["LINE ID", text(partner.line_id)],
         ["Contact", text(partner.contact_info)],
         ["LINE account", text(partner.line_user_id) ? "linked to AgentSiam's LINE" : ""],
       ] as [string, string][]
@@ -191,7 +194,7 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
       channels: text(partner.contact_channel),
       mainChannel: text(partner.main_channel),
       details,
-      handles: [text(partner.contact_info)].filter(Boolean),
+      handles: [partner.email, partner.line_id, partner.contact_info].map(text).filter(Boolean),
       lastContactDate: text(partner.last_contact_date),
       status: "",
     };
@@ -218,7 +221,7 @@ export function linkedHandles(property: PropertyLinks, people: People): string[]
   if (ownerContact) found.push(...contactHandles(ownerContact));
   const partner = byId(people.partners, "partner_id", text(property.partner_id));
   if (partner) {
-    found.push(text(partner.contact_info));
+    found.push(...[partner.email, partner.line_id, partner.contact_info].map(text));
     const contact = byId(people.contacts, "contact_id", text(partner.contact_id));
     if (contact) found.push(...contactHandles(contact));
   }

@@ -1,3 +1,5 @@
+import { shownName } from "@/lib/admin/names";
+import { NameHeading } from "@/components/admin/name-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/admin/guard";
@@ -70,12 +72,11 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
 
   return (
     <>
-      <h1
-        className="text-xl font-semibold text-text"
-        style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}
-      >
-        {isNew ? "New contact" : values.name || "Unnamed contact"}
-      </h1>
+      {isNew ? (
+        <h1>New contact</h1>
+      ) : (
+        <NameHeading kind="contact" id={contactId} name={values.name ?? ""} nickname={values.nickname} showId={false} />
+      )}
       {!isNew ? <SharedIdNotice id={contactId} file={CONTACT.file} lines={sharedLines} /> : null}
       {!isNew ? <LineLink userId={values.line_user_id} /> : null}
       {!isNew && values.status === "merged" && values.merged_into ? (
@@ -104,7 +105,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
                   <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
                     {lead.lead_id}
                   </Link>
-                  <span>{lead.name}</span>
+                  <span>{shownName(lead)}</span>
                   <StagePill stage={lead.stage} />
                   <span className="text-muted">{lead.area}</span>
                 </li>
@@ -122,7 +123,7 @@ export default async function ContactPage({ params }: { params: Promise<{ contac
                     <Link href={adminPartnerPath(partner.partner_id)} className="font-semibold text-primary hover:underline">
                       {partner.partner_id}
                     </Link>
-                    <span>{partner.company || partner.name}</span>
+                    <span>{partner.company || shownName(partner)}</span>
                     <span className="text-muted">{partner.status}</span>
                   </li>
                 ))}

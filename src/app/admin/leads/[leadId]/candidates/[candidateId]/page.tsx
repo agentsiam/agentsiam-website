@@ -1,3 +1,4 @@
+import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CandidateForm } from "@/components/admin/candidate-form";
@@ -58,7 +59,7 @@ export default async function CandidatePage({
     <>
       <p className="text-xs text-muted">
         <Link href={adminLeadPath(leadId)} className="text-primary hover:underline">
-          {lead.lead_id} {lead.name}
+          {lead.lead_id} {shownName(lead)}
         </Link>
       </p>
       <h1
