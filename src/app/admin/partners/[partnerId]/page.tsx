@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prefillFrom } from "@/lib/admin/enquiries";
 import { requireSession } from "@/lib/admin/guard";
+import { Highlights } from "@/components/admin/highlights";
+import { ChannelTag } from "@/components/admin/mine-switch";
 import { Problem } from "@/components/admin/problem";
 import { ActivityPanel } from "@/components/admin/activity-panel";
 import { QueueBar } from "@/components/admin/queue-bar";
@@ -21,6 +23,7 @@ import {
   adminRegistrationPath,
   NEW_RECORD,
 } from "@/lib/admin/routes";
+import { proseDates } from "@/lib/admin/dates";
 import { PARTNER } from "@/lib/admin/records";
 import { acceptanceShortfall, signBy, unusableDate } from "@/lib/admin/registrations";
 import {
@@ -126,6 +129,20 @@ export default async function PartnerPage({
             {values.lead_id}
           </Link>
         </p>
+      ) : null}
+
+      {!isNew ? (
+        <Highlights
+          items={[
+            { label: "Reach them", value: <ChannelTag channel={values.main_channel ?? ""} /> },
+            {
+              label: "Last contact",
+              value: values.last_contact_date ? proseDates(values.last_contact_date) : <span className="text-muted">none recorded</span>,
+            },
+            { label: "Status", value: values.status || <span className="text-muted">not set</span> },
+            { label: "Grade", value: values.qualification || <span className="text-muted">not graded</span> },
+          ]}
+        />
       ) : null}
 
       {contact ? <ContactPanel contact={contact} /> : null}

@@ -212,6 +212,6 @@ export function prefillOf(kind: "renter" | "owner" | "partner", chat: Chat): Rec
   }
   const theirs = { ...shared, contact_channel: CHANNEL_LABEL[chat.channel], contact_info: number ? `WhatsApp +${number}` : "" };
   return kind === "partner"
-    ? theirs
+    ? { ...theirs, main_channel: main }
     : { ...theirs, main_channel: main, origin: "inbound", source: line ? "line" : "", received_date: day };
 }

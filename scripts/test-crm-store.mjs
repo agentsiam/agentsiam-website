@@ -380,8 +380,8 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
     { lead_id: "L-0002", name: "Lookpla", contact_channel: "phone; LINE", main_channel: "", contact_info: "089 999 9999", email: "", line_id: "lookpla", contact_id: "", last_contact_date: "" },
   ];
   const partners = [
-    { partner_id: "PT-0001", name: "Hatairat", contact_channel: "LINE", contact_info: "LINE hatairat99", contact_id: "", last_contact_date: "2026-12-01" },
-    { partner_id: "PT-0002", name: "Big agency", contact_channel: "phone", contact_info: "", contact_id: "CT-0003", last_contact_date: "" },
+    { partner_id: "PT-0001", name: "Hatairat", contact_channel: "LINE", contact_info: "LINE hatairat99", main_channel: "WhatsApp Official", contact_id: "", last_contact_date: "2026-12-01" },
+    { partner_id: "PT-0002", name: "Big agency", contact_channel: "phone", contact_info: "", main_channel: "LINE (Nils)", contact_id: "CT-0003", last_contact_date: "" },
   ];
   const people = { leads, partners, contacts };
   const of = (links) => person.personOfProperty({ owner_lead_id: "", owner_contact_id: "", partner_id: "", ...links }, people);
@@ -411,6 +411,8 @@ console.log("\ncontact details live on the person (Paul, 23/12/2026)");
     /contact_handle belongs in the Contact/.test(person.removedColumnRefusal(["name", "contact_handle"]) ?? "") &&
       person.removedColumnRefusal(["name", "notes"]) === null,
   );
+
+  check("a partner's main channel is the one their messages are written for", person.messageChannel(five) === "WhatsApp Official" && four?.mainChannel === "LINE (Nils)");
 
   // The blocked check, once the property's own cells are blank.
   const list = {

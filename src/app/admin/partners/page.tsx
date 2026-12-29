@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
+import { ChannelTag } from "@/components/admin/mine-switch";
 import { RecordList } from "@/components/admin/record-list";
 import { ADMIN_REGISTRATIONS, adminPartnerPath } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
@@ -47,6 +48,7 @@ export default async function PartnersPage({
         pathFor={adminPartnerPath}
         active={active}
         blurb="No registration is accepted before the partner agreement is signed."
+        cellFor={{ main_channel: (row) => <ChannelTag channel={row.main_channel ?? ""} /> }}
         extraColumns={[
           {
             label: "Registrations",

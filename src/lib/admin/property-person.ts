@@ -23,7 +23,7 @@ type PropertyLinks = Pick<PoolProperty, "owner_lead_id" | "owner_contact_id" | "
 type LeadCells = Pick<OwnerLead, "lead_id" | "name" | "contact_channel" | "main_channel" | "contact_info"> &
   Partial<Pick<OwnerLead, "email" | "line_id" | "line_user_id" | "contact_id" | "last_contact_date">>;
 type PartnerCells = Pick<Partner, "partner_id" | "name" | "contact_channel" | "contact_info"> &
-  Partial<Pick<Partner, "line_user_id" | "contact_id">> & { last_contact_date?: string };
+  Partial<Pick<Partner, "line_user_id" | "contact_id" | "main_channel">> & { last_contact_date?: string };
 type ContactCells = Pick<Contact, "contact_id" | "name" | "status" | "email" | "phone" | "line_id" | "contact_notes"> &
   Partial<Pick<Contact, "line_user_id">>;
 
@@ -173,7 +173,7 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
         contact,
         record,
         text(partner.contact_channel),
-        "",
+        text(partner.main_channel),
         text(partner.last_contact_date),
       );
     }
@@ -189,7 +189,7 @@ export function personOfProperty(property: PropertyLinks, people: People): Prope
       holder: { ...record, kind: "partner" },
       record,
       channels: text(partner.contact_channel),
-      mainChannel: "",
+      mainChannel: text(partner.main_channel),
       details,
       handles: [text(partner.contact_info)].filter(Boolean),
       lastContactDate: text(partner.last_contact_date),
@@ -226,7 +226,7 @@ export function linkedHandles(property: PropertyLinks, people: People): string[]
 }
 
 /**
- * The channel the owner messages are written for. The main channel when the owner lead has
+ * The channel the owner messages are written for. The main channel when the owner lead or partner has
  * one, as `isEmailChannel` in owner-delivery.ts reads it: the mailbox as "email", anything
  * else as itself. Otherwise every channel the person uses. Blank with nobody linked.
  */

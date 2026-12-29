@@ -534,7 +534,7 @@ owner lead's Contact, the owner lead's own cells, the row's `owner_contact_id`, 
 Contact, the partner's own cells, or nobody. The property page, the guest lead page, the
 candidate form and the agent API (`person` on one property read by id) all show that answer,
 with a link to edit it on the person; the property form has no contact field and no contact
-date. The guest lead page writes its owner messages for the owner lead's main channel, or the
+date. The guest lead page writes its owner messages for the owner lead's or partner's main channel, or the
 person's channels when it has none. A shortlist save writes no contact back to the pool row,
 and Add from pool copies none onto the candidate. Accepting the terms writes today's date to
 `last_contact_date` on the owner lead or partner. The blocked check reads every handle of

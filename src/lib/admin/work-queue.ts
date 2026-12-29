@@ -94,7 +94,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
+        { channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),

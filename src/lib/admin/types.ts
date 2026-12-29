@@ -108,7 +108,7 @@ export type Shortlist = {
  * column: the CRM README keeps a renter's requirement in `requirements`.
  */
 /**
- * The one channel AgentSiam uses with a lead now (Paul, 07/12/2026), against
+ * The one channel AgentSiam uses with a lead or a partner now (Paul, 07/12/2026), against
  * `contact_channel`, which lists every channel they have. "LINE (AgentSiam Admin)" is the
  * AgentSiam Admin LINE account, a personal LINE account and not the LINE OA, and is the
  * default; another only when the lead cannot or will not use it. "LINE (Nils)" and "LINE (Paul)"
@@ -881,6 +881,8 @@ export type Partner = {
   history: string;
   /** The partner's person as a Contact, from the CRM migration. */
   contact_id?: string;
+  /** One of MAIN_CHANNELS, or blank until someone knows, as on an owner lead. */
+  main_channel?: string;
 };
 
 export type Registration = {

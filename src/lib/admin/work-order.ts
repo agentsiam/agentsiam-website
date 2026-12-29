@@ -34,7 +34,7 @@ export type WorkItem = {
   closed: boolean;
   /** Who owns a guest lead. Owner leads and partners have no such column. */
   owner: string;
-  /** The lead's main channel, blank when not set. Partners have none. */
+  /** The lead's or partner's main channel, blank when not set. */
   channel: string;
   lineUserId: string;
   /** The day the lead arrived, ISO, or "" when the file does not say. */
