@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentSession } from "@/lib/admin/guard";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { storeProblem } from "@/lib/admin/store";
+import { readWaits } from "@/lib/guest-waiting";
 import { listIssues } from "@/lib/issues/issues";
 import { readEnquiries } from "@/lib/admin/enquiries";
 import { bucketsOf, readWaiting, readWorkItems } from "@/lib/admin/work-queue";
@@ -27,11 +28,12 @@ export async function GET() {
   if (problem) return NextResponse.json({ error: problem }, { status: 503 });
 
   const today = todayInBangkok();
-  const [{ items, problems }, waiting, issues] = await Promise.all([
+  const [{ items, problems }, waiting, issues, guests] = await Promise.all([
     readWorkItems(today),
     readWaiting(),
     // Null when the log cannot be read, so no number is shown rather than a wrong one.
     listIssues().then((all) => all.filter((one) => !one.closedAt).length).catch(() => null),
+    readWaits().then((list) => list?.items ?? []).catch(() => null),
   ]);
   const buckets = bucketsOf(items, today);
   const whole = problems.length === 0;
@@ -51,6 +53,8 @@ export async function GET() {
       drafts: waiting.drafts,
       enquiries,
       issues,
+      guests: guests?.length ?? null,
+      guestsUrgent: guests?.some((one) => one.urgent) ?? false,
       problems,
     },
     { headers: { "Cache-Control": "no-store" } },

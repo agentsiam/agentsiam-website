@@ -1,6 +1,7 @@
 import { AREAS } from "@/lib/areas";
 import type { BedKind, PublicFacts } from "@/lib/property-facts";
 import { en, type Dictionary } from "@/i18n/dictionaries/en";
+import { guestLimit } from "./guest-limit";
 import { PROPERTY_FEATURES, readLandmarks, splitList } from "./property-features";
 import type { PoolProperty } from "./types";
 
@@ -180,7 +181,8 @@ export function publicFacts(row: PoolProperty, ratePct: number | null): ReadFact
   const checkIn = time("check_in");
   const checkOut = time("check_out");
   const bathrooms = number("bathrooms", /^\d{1,2}(\.5)?$/, "a bare number");
-  const maxGuests = number("max_guests", /^[1-9]\d?$/, "a bare number");
+  const maxGuests = guestLimit(row).guests;
+  if (maxGuests === null && cell("max_guests")) problems.push("max_guests is not a bare number");
   const minStay = number("min_nights", /^[1-9]\d{0,2}$/, "a bare number");
   const sizeSqm = number("size_sqm", /^[1-9]\d{0,3}$/, "a bare number");
   const price = allInPrice(row, ratePct, problems);

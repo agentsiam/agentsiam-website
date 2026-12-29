@@ -18,6 +18,7 @@ import { BUDGET_UNITS, CURRENCIES } from "@/lib/stay-request";
 import { budgetAsWritten } from "@/lib/stay-request-record";
 import { FREE_CURRENT_DAYS, verdictFor, type AvailabilityEntry } from "./availability";
 import { daysBetween } from "./dates";
+import { guestLimit } from "./guest-limit";
 import type { Requirement } from "./owner-delivery";
 import { isClosedHouse } from "./pool-state";
 import { splitList } from "./property-features";
@@ -455,7 +456,7 @@ export function matchHouses(input: {
     const parts: Part[] = [bedroomsPart(house, need), pricePart(price, need.budget), mustHaves, areaPart(house, need)];
 
     const minNights = firstNumber(house.min_nights ?? "");
-    const sleeps = firstNumber(house.max_guests ?? "");
+    const { guests: sleeps, from: sleepsFrom } = guestLimit(house);
     const reasons = [
       input.refused.get(id) ?? "",
       isClosedHouse(house) ? "closed" : "",
@@ -463,7 +464,9 @@ export function matchHouses(input: {
       candidate?.available === "no" ? "owner said not free for these dates" : "",
       candidate?.status === "rejected" ? `rejected for this guest: ${candidate.rejected_reason || "no reason given"}` : "",
       minNights !== null && need.nights !== null && minNights > need.nights ? `minimum stay ${minNights} nights` : "",
-      sleeps !== null && need.guests !== null && sleeps < need.guests ? `sleeps ${sleeps}, party of ${need.guests}` : "",
+      sleeps !== null && need.guests !== null && sleeps < need.guests 
+        ? `sleeps ${sleeps}${sleepsFrom ? `, counted from its ${sleepsFrom}` : ""}, party of ${need.guests}`
+        : "",
       ...parts.map((part) => part.out ?? ""),
       ...mustHaves.missing,
     ].filter(Boolean);

@@ -637,7 +637,7 @@ export const PROPERTY: RecordSpec = {
       key: "max_guests",
       label: "Most guests",
       kind: "number",
-      hint: "The most people the owner takes, children included, a bare number",
+      hint: "The most people the owner takes, children included, a bare number. Left blank, it is counted from the beds",
       pattern: { source: "[1-9]\\d?", says: "It is the most guests the owner takes, in digits only, such as 6." },
     },
     {

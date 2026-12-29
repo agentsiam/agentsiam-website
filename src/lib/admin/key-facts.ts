@@ -1,3 +1,4 @@
+import { guestLimit } from "./guest-limit";
 import { readLandmarks, splitList } from "./property-features";
 import type { PoolProperty } from "./types";
 
@@ -28,7 +29,7 @@ export function pdfFactGaps(row: Row): { key: keyof PoolProperty; says: string }
   const gaps: [keyof PoolProperty, boolean, string][] = [
     ["property_type", cell(row, "property_type") !== "", "the property type"],
     ["area", cell(row, "area") !== "", "the area"],
-    ["max_guests", cell(row, "max_guests") !== "", "most guests"],
+    ["max_guests", guestLimit(row).guests !== null, "most guests"],
     ["bedrooms", cell(row, "bedrooms") !== "", "bedrooms"],
     ["bed_setup", bedsKnown(row), "beds"],
     ["bathrooms", cell(row, "bathrooms") !== "", "bathrooms"],

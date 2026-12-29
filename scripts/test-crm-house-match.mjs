@@ -74,6 +74,7 @@ check("a closed house is out", why(run({ status: "closed 26/12/2026: other, gone
 check("a blocked operator's house is out", why(run({}, { refused: new Map([["P-0001", "blocked operator: X"]]) })) === "blocked operator: X");
 check("a minimum stay longer than the stay is out", /minimum stay 60/.test(why(run({ min_nights: "60" }))));
 check("too few beds is out", /sleeps 3, party of 4/.test(why(run({ max_guests: "3" }))));
+check("with no guest limit the beds decide, and it says so", /sleeps 2, counted from its beds, party of 4/.test(why(run({ max_guests: "", bed_setup: "1 king" }))));
 check("a must-have known to be missing is out", why(run({ pool: "none" })) === "no pool");
 check("a pool nobody recorded is asked", only(run({ pool: "" })).to_ask.includes("pool"));
 

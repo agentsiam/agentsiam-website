@@ -37,6 +37,7 @@ const built = compile("property-facts-test", [
   "src/lib/admin/public-facts.ts", "src/lib/admin/listing-state.ts", "src/lib/admin/live-houses.ts", "src/lib/admin/site-house-rows.ts", "src/lib/admin/records.ts",
   "src/app/api/cron/listing-facts/route.ts", "src/lib/property.ts",
 ], { images: true });
+const { guestLimit } = built.load("lib/admin/guest-limit.js");
 const { publicFacts, readBeds, textToCheck, factsChanged } = built.load("lib/admin/public-facts.js");
 const { readLandmarks } = built.load("lib/admin/property-features.js");
 const { LANDMARKS_PATTERN } = built.load("lib/admin/property-features.js");
@@ -75,7 +76,14 @@ console.log("\nwhat a row puts on a page");
   check("a row's own fee wins", facts({ monthly_short_let_thb: "20000", fee_pct_renter: "10" }).facts.monthlyPrice === 22000);
   check("an owner-paid house shows the owner's price", facts({ fee_paid_by: "owner", monthly_short_let_thb: "", nightly_from_thb: "14000" }).facts.fromPrice === 14000);
   check("no price is shown while the fee is unknown", facts({}, null).facts.fromPrice === null && facts({}, null).problems.length === 1);
-  check("a blank stays blank", facts({ max_guests: "", bathrooms: "" }).facts.maxGuests === null);
+  check("a blank stays blank", facts({ bathrooms: "" }).facts.bathrooms === null);
+  const sleeps = (over) => facts({ max_guests: "", ...over }).facts?.maxGuests ?? guestLimit(row({ max_guests: "", ...over })).guests;
+  check("no guest limit is two to a bed, and a sofa bed counts for nobody", sleeps({}) === 6 && sleeps({ max_guests: "unknown" }) === 6);
+  check("a single sleeps one, a bunk two", sleeps({ bed_setup: "1 king, 1 queen, 4 single, 2 bunk, plus 4 floor mattresses" }) === 12);
+  check("beds with no kind are two each", sleeps({ bed_setup: "2 beds (kinds not stated)" }) === 4);
+  check("no beds either is two to a bedroom", sleeps({ bed_setup: "unknown", bedrooms: "2" }) === 4 && sleeps({ bed_setup: "", bedrooms: "studio" }) === 2);
+  check("a number given always wins", facts({ max_guests: "9" }).facts.maxGuests === 9);
+  check("nothing on the row stays unknown", guestLimit({}).guests === null);
   check("words where a number belongs are refused, not guessed", facts({ max_guests: "about 6" }).problems.length === 1 && facts({ max_guests: "about 6" }).facts.maxGuests === null);
   check("a point on the house itself is never published", facts({ public_point: "18.7003, 98.9003" }).facts === null);
 }

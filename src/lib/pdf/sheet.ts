@@ -1,5 +1,6 @@
 import { AREAS } from "@/lib/areas";
 import { readLandmarks, splitList, type Landmark } from "@/lib/admin/property-features";
+import { guestLimit } from "@/lib/admin/guest-limit";
 import { pdfPriceGaps } from "@/lib/admin/key-facts";
 import { allInPrice } from "@/lib/admin/public-facts";
 import type { PoolProperty } from "@/lib/admin/types";
@@ -120,8 +121,9 @@ export function sheetOf(
 ): { sheet: Sheet; problems: string[] } {
   const cell = (key: keyof PoolProperty) => String(row[key] ?? "").trim();
   const problems: string[] = [];
+  const guests = String(guestLimit(row).guests ?? "");
   const fill = (text: string | undefined) => {
-    const said = (text ?? "").replaceAll("{bedrooms}", cell("bedrooms")).replaceAll("{guests}", cell("max_guests")).trim();
+    const said = (text ?? "").replaceAll("{bedrooms}", cell("bedrooms")).replaceAll("{guests}", guests).trim();
     for (const [pattern, what] of NOT_PRINTED) {
       if (pattern.test(said)) problems.push(`its wording holds ${what}: ${said}`);
     }
@@ -137,7 +139,7 @@ export function sheetOf(
 
   const pool = cell("pool");
   const facts: [string, string][] = [
-    ["Guests", cell("max_guests")],
+    ["Guests", guests],
     ["Bedrooms", capital(cell("bedrooms"))],
     ["Beds", bedWords(cell("bed_setup"))],
     ["Bathrooms", cell("bathrooms")],

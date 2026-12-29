@@ -13,6 +13,7 @@ const { sheetOf, bedWords, priceGaps, sheetFileName } = built.load("lib/pdf/shee
 const { sheetHtml, justify, planPages } = built.load("lib/pdf/sheet-html.js");
 const { choosePhotos, captionOf } = built.load("lib/pdf/sheet-photos.js");
 const { FEATURE_TILES, LAYOUTS } = built.load("lib/pdf/sheet-parts.js");
+const { pdfFactGaps } = built.load("lib/admin/key-facts.js");
 const { pdfPath, rowOfToken } = built.load("lib/pdf/link.js");
 const { PROPERTY_FEATURES } = built.load("lib/admin/property-features.js");
 const { emptyPoolProperty } = built.load("lib/admin/types.js");
@@ -31,6 +32,7 @@ console.log("\nthe facts and the price");
 {
   const { sheet, problems } = say();
   check("the price is the page's, all in", sheet.price.amount === "THB 97,750" && sheet.price.per === "for a full month");
+  check("a missing guest limit is counted from the beds", say({ max_guests: "", bed_setup: "2 beds" }).sheet.facts[0][1] === "4" && !pdfFactGaps(row({ max_guests: "" })).some((gap) => gap.key === "max_guests"));
   check("a changed price changes the PDF", say({ monthly_short_let_thb: "90000" }).sheet.price.amount === "THB 103,500");
   check("the PDF without a price has none", say({}, {}, { ...options, priced: false }).sheet.price === null);
   const gaps = (over, listed = false, rate = 15) => priceGaps(row(over), rate, listed).map((gap) => gap.key).join();

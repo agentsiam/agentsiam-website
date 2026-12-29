@@ -407,7 +407,7 @@ which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 
 | Screen | Is | Where it lives in `agentsiam-consulting` |
 |---|---|---|
-| Today | Every next step that is due, across guest leads, owner leads and partners, and what is waiting on a person | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
+| Today | Everything that waits for a colleague, then every next step that is due, across guest leads, owner leads and partners | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
 | Guest leads | The enquiry, its shortlist, each candidate's decision | `01-crm/renter-leads.csv`, `01-crm/shortlists/G-####.json`, `01-crm/inquiries/G-####.json` |
 | Owner leads | The acquisition pipeline, with dated history, as a list or as a board with a column per stage | `01-crm/leads.csv` |
 | Property pool | Properties AgentSiam does not manage, found while sourcing. The list draws each house's next 90 days as a bar | `01-crm/property-pool.csv` |
@@ -642,10 +642,17 @@ or no date for it, which the CRM README calls dropped; then the next seven days.
 action shows its first line, with the rest a tap away. The order is `src/lib/admin/work-order.ts`
 and Paul set it on 07/12/2026, so that a new lead is never buried under delayed items. A row's
 date moves to tomorrow, in three days or in a week without opening the record,
-one commit per click. Under that, what is waiting on a person: guest reviews to decide,
-follow-ups the sales agent drafted, partner registrations to pre-check, and open leads whose
-newest LINE message is theirs. A reply typed in the LINE Official Account app is not recorded
-by the site, and the page says so.
+one commit per click. A reply typed in the LINE Official Account app is not recorded by the site,
+and the page says so.
+
+**One list of everything that waits for a colleague stands above the leads** (Paul, 28/12/2026):
+what Guest Service Agent asks, cars to book within three days, cleans turned down or not answered
+two days ahead, open issues, drafts to send, guest reviews and partner registrations. Each row is
+read from the place that holds it and goes when it is dealt with there. A source that cannot be read
+is said in words, never shown as nothing to do. The rules are `src/lib/admin/waiting-list.ts`, tested by
+`npm run test:waiting-list`. The agent's part comes in through `PUT /api/guest-waiting`, behind
+`WA_BRIDGE_SECRET`: its whole list each time, no guest name, kept a week (`src/lib/guest-waiting.ts`).
+The page says so when the last list is over four hours old.
 
 **Readable on a phone, Paul's choice of 07/12/2026.** Small print in the admin is 0.82rem, the
 design system's small size, and no text is under 12 pixels; table header labels keep the design
@@ -724,8 +731,8 @@ Today says so in place of the lists.
 
 An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
 
-**The tabs carry counts.** Today shows the new leads and what is overdue or due today, red while
-anything is new or overdue; Partners, Drafts to send and Guest reviews show what waits for a decision. Read after the
+**The tabs carry counts.** Today shows what a guest waits for, the new leads and what is overdue or due today, red while
+anything is urgent, new or overdue; Partners, Drafts to send and Guest reviews show what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
 once after a change saved in place: a quick reschedule, a board move, or a draft or review
 decided. While a lead file cannot be read, Today shows no number rather than one that leaves

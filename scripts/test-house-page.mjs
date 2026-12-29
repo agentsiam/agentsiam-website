@@ -71,7 +71,7 @@ check("a public address never changes by itself", shown(row(), file({ address: "
 check("off is off, whatever else the file says", shown(row(), { show: false }, live).site === null);
 const twice = nextHouses([row(), row({ property_id: "P-0901" })], { "P-0900": file(), "P-0901": file() }, 15, []);
 check("two houses never share an address", twice.houses.length === 1 && twice.held["P-0901"].length === 1);
-check("a fact that changed since the words were read is named", shown(row({ bedrooms: "3" }), file({ checked: { ...file().checked, facts: { bedrooms: 2, type: "house", areaSlug: "hang-dong", bathrooms: null, maxGuests: null, minStay: null, features: [], beds: [], privatePool: false, sizeSqm: null } } })).text.join() === "bedrooms 2 to 3");
+check("a fact that changed since the words were read is named", shown(row({ bedrooms: "3", max_guests: "4" }), file({ checked: { ...file().checked, facts: { bedrooms: 2, type: "house", areaSlug: "hang-dong", bathrooms: null, maxGuests: 4, minStay: null, features: [], beds: [], privatePool: false, sizeSqm: null } } })).text.join() === "bedrooms 2 to 3");
 
 console.log("\nthe admin");
 const input = { address: "testhouse", card: "", rules: [], answers: {}, map_radius: null, rating: null, words: inEach((one) => ({ ...least(one), answers: {}, limits: [], facts: [], price_note: "" })) };

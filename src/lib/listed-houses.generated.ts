@@ -74,7 +74,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "lng": 98.9453,
       "bedrooms": 2,
       "bathrooms": 2,
-      "maxGuests": null,
+      "maxGuests": 4,
       "minStay": null,
       "fromPrice": null,
       "features": [
@@ -83,7 +83,12 @@ export const LISTED_HOUSES: ListedHouse[] = [
         "washer",
         "parking"
       ],
-      "beds": [],
+      "beds": [
+        {
+          "count": 2,
+          "kind": "any"
+        }
+      ],
       "privatePool": false,
       "sizeSqm": 120,
       "nearby": [
@@ -677,7 +682,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "lng": 99.03115,
       "bedrooms": 1,
       "bathrooms": null,
-      "maxGuests": null,
+      "maxGuests": 2,
       "minStay": 30,
       "fromPrice": 850,
       "monthlyPrice": 25300,
@@ -889,7 +894,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "lng": 99.06008,
       "bedrooms": 1,
       "bathrooms": 1.5,
-      "maxGuests": null,
+      "maxGuests": 2,
       "minStay": 30,
       "fromPrice": 620,
       "monthlyPrice": 18400,
@@ -938,7 +943,7 @@ export const LISTED_HOUSES: ListedHouse[] = [
       "lng": 99.06008,
       "bedrooms": 1,
       "bathrooms": 1.5,
-      "maxGuests": null,
+      "maxGuests": 2,
       "minStay": 30,
       "fromPrice": 620,
       "monthlyPrice": 18400,

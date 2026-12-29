@@ -11,9 +11,9 @@ import { todayInBangkok } from "@/lib/cleaning/document";
 import { daysBetween, proseDate } from "@/lib/admin/dates";
 import { dueWords } from "@/lib/admin/readiness";
 import { QUEUE_LIMIT, startQueue } from "@/lib/admin/queue";
-import { ADMIN_DRAFTS, ADMIN_ENQUIRIES, ADMIN_REGISTRATIONS, ADMIN_REVIEWS, ADMIN_TODAY } from "@/lib/admin/routes";
-import { DRAFTS_READY } from "@/lib/drafts";
+import { ADMIN_DRAFTS, ADMIN_ENQUIRIES, ADMIN_TODAY } from "@/lib/admin/routes";
 import { storeProblem } from "@/lib/admin/store";
+import { readWaitingList, type WaitRow } from "@/lib/admin/waiting-list";
 import {
   bucketsOf,
   KIND_LABEL,
@@ -26,7 +26,7 @@ import {
 
 /**
  * Today: every next step across guest leads, owner leads and partners, in the order to work
- * them, and what else is waiting on a person.
+ * them, under one list of everything else that waits for a colleague.
  *
  * The lead lists each sort overdue first already, but separately, so a day's work meant three
  * lists. This page is the one starting point: the new leads nobody has answered, then what was
@@ -173,7 +173,7 @@ export default async function TodayPage({
   const start = startQueue(order.map((item) => item.id));
   let enquiriesProblem = "";
   const [waiting, enquiries] = await Promise.all([
-    readWaiting(),
+    readWaiting().then((counted) => readWaitingList(counted, today)),
     // Every record, not only mine: read against mine alone, a colleague's lead is a stranger.
     // With a lead file missing, its people would be strangers too, so nothing is listed.
     problems.length > 0
@@ -190,6 +190,7 @@ export default async function TodayPage({
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
 
   const counts = [
+    { href: "#waiting", label: "Waiting for a colleague", value: waiting.rows.length, tone: waiting.rows.some((row) => row.urgent) ? "text-deep-red" : "text-deep-gold" },
     { href: "#to-sort", label: "Enquiries to sort", value: enquiries?.unsorted.length ?? 0, tone: "text-deep-red" },
     { href: "#wrote-last", label: "Waiting for a reply", value: wroteLast.length, tone: "text-deep-red" },
     { href: "#new", label: "New, not answered", value: buckets.fresh.length, tone: "text-deep-red" },
@@ -255,18 +256,41 @@ export default async function TodayPage({
           </a>
         ))}
       </nav>
-      <div className="mt-6 hidden grid-cols-4 gap-3 sm:grid xl:grid-cols-7">
+      <div className="mt-6 hidden grid-cols-4 gap-3 sm:grid xl:grid-cols-8">
         {counts.map((count) => (
           <Count key={count.href} {...count} />
         ))}
       </div>
 
-      {order.length === 0 && enquiries?.unsorted.length === 0 && wroteLast.length === 0 ? (
+      {order.length === 0 && waiting.rows.length === 0 && waiting.unread.length === 0 && enquiries?.unsorted.length === 0 && wroteLast.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
           Nothing is due and every open lead has a next step.
           {nextLater ? ` The next one falls on ${proseDate(nextLater.nextDate)}: ${nextLater.id} ${nextLater.name}.` : ""}
         </p>
       ) : null}
+
+      <section id="waiting" className="mt-8 scroll-mt-32">
+        <h2>
+          Waiting for a colleague <span className="text-muted">({waiting.rows.length})</span>
+        </h2>
+        <p className="mt-1 text-xs text-muted">
+          Guests, cleaning, the houses and the office. Whoever sees it first deals with it, and it leaves the list by itself.
+        </p>
+        {waiting.unread.map((text) => (
+          <p key={text} className="mt-3 rounded-panel border border-hairline bg-wash-gold p-4 text-sm text-deep-gold">
+            {text}
+          </p>
+        ))}
+        {waiting.rows.length > 0 ? (
+          <ul className="mt-3 rounded-panel border border-hairline bg-bg">
+            {waiting.rows.map((row) => (
+              <WaitingRow key={row.key} row={row} />
+            ))}
+          </ul>
+        ) : waiting.unread.length === 0 ? (
+          <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">Nothing here waits for anybody.</p>
+        ) : null}
+      </section>
 
       <section id="to-sort" className="mt-8 scroll-mt-32">
         <h2>
@@ -376,65 +400,28 @@ export default async function TodayPage({
         today={today}
         empty="Nothing else falls due this week."
       />
-
-      <section className="mt-8">
-        <h2>Waiting on you</h2>
-        <ul className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
-          <Waiting
-            href={ADMIN_REVIEWS}
-            count={waiting.reviews}
-            what="guest reviews to publish or decline"
-            one="guest review to publish or decline"
-          />
-          <Waiting
-            href={ADMIN_DRAFTS}
-            count={waiting.drafts}
-            what="follow-ups the sales agent drafted"
-            one="follow-up the sales agent drafted"
-            unread={
-              DRAFTS_READY
-                ? "The draft store did not answer. Reload in a minute, or open Drafts to send to see the error."
-                : "No draft store on this deployment."
-            }
-          />
-          <Waiting
-            href={`${ADMIN_REGISTRATIONS}?status=pending`}
-            count={waiting.registrations}
-            what="partner registrations to pre-check"
-            one="partner registration to pre-check"
-          />
-        </ul>
-      </section>
     </>
   );
 }
 
-function Waiting({
-  href,
-  count,
-  what,
-  one,
-  unread = "Could not be read.",
-}: {
-  href: string;
-  count: number | null;
-  /** What is waiting, in the plural; `one` is the same words for a count of one. */
-  what: string;
-  one: string;
-  unread?: string;
-}) {
+/** One row of the list, linked to where it is dealt with. */
+function WaitingRow({ row }: { row: WaitRow }) {
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-      {count === null ? (
-        <span className="text-muted">
-          {what.charAt(0).toUpperCase() + what.slice(1)}: {unread}
-        </span>
-      ) : (
-        <Link href={href} className="text-text hover:underline">
-          <span className={`font-semibold ${count > 0 ? "text-deep-gold" : "text-muted"}`}>{count}</span>{" "}
-          {count === 1 ? one : what}
-        </Link>
-      )}
+    <li className="grid gap-1 border-b border-hairline px-4 py-3 text-sm last:border-0 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-4">
+      <span className={`text-xs font-semibold sm:pt-0.5 ${row.urgent ? "text-deep-red" : "text-muted"}`}>
+        {row.group}
+        {row.urgent ? ", urgent" : ""}
+      </span>
+      <div className="min-w-0">
+        {row.href ? (
+          <Link href={row.href} className="font-semibold text-primary hover:underline">
+            {row.title}
+          </Link>
+        ) : (
+          <span className="font-semibold text-text">{row.title}</span>
+        )}
+        {row.detail ? <p className="mt-0.5 text-text wrap-anywhere">{row.detail}</p> : null}
+      </div>
     </li>
   );
 }

@@ -29,7 +29,7 @@ import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@
  * follow-ups the agent has drafted. Guest Service is everything about a stay that is booked. The
  * address decides the panel, so no URL changed and a link lands in the right one.
  *
- * A number beside a tab is work waiting there: on Today, the new leads and what is overdue or due today, red
+ * A number beside a tab is work waiting there: on Today, what a guest waits for, the new leads and what is overdue or due today, red
  * while anything is new or overdue; on the others, what is waiting to be decided. The counts are read
  * from /api/admin/counts after the page has loaded, so a slow store never holds the page up,
  * and read again on moving between sections at most once every thirty seconds.
@@ -53,6 +53,9 @@ type Counts = {
   enquiries?: number | null;
   /** Open issues. Optional, like `fresh`. */
   issues?: number | null;
+  /** What Guest Service Agent is waiting for, and whether any of it is urgent. Optional, like `fresh`. */
+  guests?: number | null;
+  guestsUrgent?: boolean;
 };
 
 type Badge = { value: number; tone: "red" | "gold"; says: string };
@@ -84,12 +87,13 @@ const CRM: Panel = {
       badge: (counts) => {
         if (counts.overdue === null || counts.today === null) return null;
         const fresh = counts.fresh ?? 0;
-        const value = fresh + counts.overdue + counts.today;
+        const guests = counts.guests ?? 0;
+        const value = guests + fresh + counts.overdue + counts.today;
         if (!value) return null;
         return {
           value,
-          tone: fresh || counts.overdue ? "red" : "gold",
-          says: `${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
+          tone: counts.guestsUrgent || fresh || counts.overdue ? "red" : "gold",
+          says: `${guests ? `${guests} for a guest, ` : ""}${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
         };
       },
     },

@@ -44,6 +44,7 @@ import { isClosedHouse, specForPoolRow } from "@/lib/admin/pool-state";
 import { PdfLink, type PdfNeed } from "@/components/admin/pdf-link";
 import { pdfPath } from "@/lib/pdf/link";
 import { priceGaps } from "@/lib/pdf/sheet";
+import { guestLimit } from "@/lib/admin/guest-limit";
 import { pdfFactGaps } from "@/lib/admin/key-facts";
 import { areaBySlug } from "@/lib/areas";
 import { SITE_URL } from "@/lib/site";
@@ -192,11 +193,14 @@ export default async function PropertyPage({
     const text = (value ?? "").trim();
     return text ? (/^\d/.test(text) ? `${text} ${text === "1" ? one : many}` : text) : "";
   };
+  const limit = guestLimit(values);
   const summary = [
     values.property_type,
     count(values.bedrooms, "bedroom", "bedrooms"),
     count(values.bathrooms, "bathroom", "bathrooms"),
-    count(values.max_guests, "guest", "guests"),
+    limit.from
+      ? `${limit.guests} guests, counted from its ${limit.from}`
+      : count(values.max_guests, "guest", "guests"),
     areaBySlug(values.area_key)?.name ?? values.area,
   ]
     .map((part) => (part ?? "").trim())
