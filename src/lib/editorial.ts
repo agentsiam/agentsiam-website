@@ -121,7 +121,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
       zh: {
         name: "清迈纪事",
         standfirst:
-          "写给正在考虑是否来清迈、以及何时来的人。由 AgentSiam 发布，我们在此地管理房屋，并回答房客在预订前真正会问的问题。",
+          "写给正在考虑是否来清迈、以及何时来的人。由 AgentSiam 发布，我们在清迈管理房屋，并回答房客预订前真正关心的问题。",
         metaTitle: "清迈纪事：关于到访与住宿的诚实指南",
         metaDesc:
           "来自在清迈管理房屋的团队的旅行指南。逐月空气质量、各个街区，以及大多数旅游文章略过的内容。",
@@ -140,7 +140,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
           "สำหรับเจ้าของบ้านในเชียงใหม่ที่กำลังพิจารณาปล่อยเช่าระยะสั้น หน้านี้รวบรวมบทความสำหรับเจ้าของบ้านทั้งหมดที่ AgentSiam เผยแพร่ มีให้อ่านเป็นภาษาไทย อังกฤษ และจีน ท่านสมัครรับฉบับใหม่ทางอีเมลได้",
         metaTitle: "จดหมายข่าวสำหรับเจ้าของบ้านเชียงใหม่ โดย AgentSiam",
         metaDesc:
-          "บันทึกสำหรับเจ้าของทรัพย์สินในเชียงใหม่ เรื่องอัตราการเข้าพัก ฤดูกาล และสิ่งที่การคาดการณ์บอกได้และบอกไม่ได้ จากผู้จัดการที่ดำเนินงานในพื้นที่",
+          "บันทึกสำหรับเจ้าของทรัพย์สินในเชียงใหม่ เรื่องอัตราการเข้าพัก ฤดูกาล และสิ่งที่การคาดการณ์บอกได้และบอกไม่ได้ จากทีมผู้จัดการที่ทำงานอยู่จริงในเชียงใหม่",
         ctaLabel: "บริการจัดการทำงานอย่างไร",
       },
       en: {
@@ -158,7 +158,7 @@ export const OUTLETS: Record<OutletSlug, Outlet> = {
           "写给在清迈拥有物业、正在考虑是否用于短租的业主。AgentSiam 以泰文、英文和中文发布。我们为业主发布的内容都在本页，也可以通过邮件接收每一期新刊。",
         metaTitle: "清迈房东通讯：业主需要知道的事",
         metaDesc:
-          "写给清迈业主的笔记，关于入住率、季节性，以及一份短租预测能说明什么、不能说明什么。来自在当地实际运营的管理方。",
+          "写给清迈业主的笔记，关于入住率、季节性，以及一份短租预测能说明什么、不能说明什么。来自实际在清迈运营的管理团队。",
         ctaLabel: "管理服务如何运作",
       },
     },
@@ -253,6 +253,7 @@ const WHEN_TO_VISIT: Article = {
   slug: "when-to-visit-chiang-mai",
   outlet: "journal",
   datePublished: "2026-11-09",
+  dateModified: "2026-12-29",
   checkedOn: "2026-11-09",
   publishedIn: JOURNAL_LOCALES,
   // Paddy and hills in morning haze, north of the city. The piece is about the air as
@@ -266,7 +267,7 @@ const WHEN_TO_VISIT: Article = {
       metaDesc:
         "When to visit Chiang Mai: cool-season weather, burning-season risks, rainy-season trade-offs and dated air-quality readings.",
       standfirst:
-        "Most guides to Chiang Mai bury the air quality in a paragraph near the bottom. It belongs at the top, because for two months of the year it is the single thing most likely to spoil a trip, and because it is the one part of the decision a booking site has no reason to tell you about.",
+        "Most guides to Chiang Mai bury the air quality in a paragraph near the bottom. It belongs at the top, because for roughly two months of the year it is the factor most likely to affect a trip, and booking sites have little incentive to put it in front of you.",
       answers: [
         {
           q: "The best months",
@@ -289,15 +290,15 @@ const WHEN_TO_VISIT: Article = {
         {
           heading: "What burning season actually is",
           body: [
-            "Every year between roughly February and April, farmland across northern Thailand and the countries bordering it is cleared by fire, and forest fires start in the dry hills at the same time. Chiang Mai sits in a bowl ringed by mountains, so the smoke that would disperse over flat ground collects over the city instead and stays until the weather changes.",
+            "Every year between roughly February and April, agricultural burning takes place across northern Thailand and the countries bordering it, and forest fires start in the dry hills at the same time. Chiang Mai sits in a bowl ringed by mountains, so the smoke that would disperse over flat ground collects over the city instead and stays until the weather changes.",
             "IQAir attributes the problem mainly to biomass burning tied to agricultural practice and seasonal forest fires. NASA FIRMS recorded more than 2,090 hotspots in Chiang Mai Province between 1 January and 27 March 2026. The season does not end on a fixed date: on 7 April the city still ranked first in IQAir's live ranking of major cities.",
-            "The important thing for a visitor is that this is seasonal and not a description of Chiang Mai generally. IQAir put the city's 2025 annual average for fine particulates at 18.2 micrograms per cubic metre, which it classes as moderate. The problem is concentrated, severe, and over by roughly the end of April.",
+            "The important thing for a visitor is that this is seasonal and not a description of Chiang Mai generally. IQAir put the city's 2025 annual average for fine particulates at 18.2 micrograms per cubic metre. The problem is concentrated and severe, and it usually eases by late April or May.",
           ],
         },
         {
           heading: "The measured figures, with their dates",
           body: [
-            "Air quality claims are worth very little without a timestamp, so here are the readings rather than an adjective. On 4 March 2026 IQAir classed the air as unhealthy, above an index of 150, and ranked Chiang Mai third in its live ranking of major cities. On 26 March the air was very unhealthy and the city ranked first. On 29 March a reading of 263 was recorded, with PM2.5 at 188 micrograms per cubic metre. On 30 March at 10am the index stood at 233 and the city again ranked first. Set against those hours, IQAir puts Chiang Mai's average PM2.5 across the whole of 2025 at 18.2 micrograms per cubic metre, an index of 63 and moderate, which is 3.6 times the World Health Organization's annual guideline. The year is not March.",
+            "Air quality claims are worth very little without a timestamp, so here are the readings rather than an adjective. On 4 March 2026 IQAir classed the air as unhealthy, above an index of 150, and ranked Chiang Mai third in its live ranking of major cities. On 26 March the air was very unhealthy and the city ranked first. On 29 March a reading of 263 was recorded, with PM2.5 at 188 micrograms per cubic metre. On 30 March at 10am the index stood at 233 and the city again ranked first. Set against those hours, IQAir puts Chiang Mai's average PM2.5 across the whole of 2025 at 18.2 micrograms per cubic metre, which is 3.6 times the World Health Organization's annual guideline. The year is not March.",
             "Two cautions on those numbers, and they matter. They are instantaneous readings taken at a moment, not monthly averages, and the index moves through the day, usually worst in the morning. And the figures published by different outlets for the same week do not match exactly, because they are snapshots from different hours. Treat them as the right order of magnitude rather than as precise measurements of a month.",
           ],
         },
@@ -332,8 +333,8 @@ const WHEN_TO_VISIT: Article = {
         {
           heading: "If you can only come in February, March or April",
           body: [
-            "This is a real trip, not a write-off, and plenty of people have a very good time then. What separates them from the people who leave early is that they planned for the air instead of hoping.",
-            "Check the AQI each morning rather than the weather, because a clear-looking sky in March is not evidence of clean air. Treat time in well-filtered indoor venues as part of the holiday: Chiang Mai has many cafes, cooking schools, massage venues, museums and covered markets. Before booking, ask whether the room seals properly and has an air purifier sized for the space; a typical room air conditioner is not a substitute for fine-particle filtration. If you want to leave the city, check the destination's AQI first: northern mountain areas can be affected by the same smoke. Some coastal or southern destinations may have cleaner air, but conditions should be checked on the day.",
+            "This is a real trip, not a write-off, and plenty of people have a very good time during that period. What separates them from the people who leave early is that they planned for the air instead of hoping.",
+            "Check the AQI each morning rather than the weather, because a clear-looking sky in March is not evidence of clean air. Choose indoor venues with effective air filtration. Chiang Mai has many cafes, cooking schools, massage venues, museums and covered markets, but being indoors does not mean the air is clean, so ask before you go. Before booking, ask whether the room seals properly and has an air purifier sized for the space; a typical room air conditioner is not a substitute for fine-particle filtration. If you want to leave the city, check the destination's AQI first: northern mountain areas can be affected by the same smoke. Some coastal or southern destinations may have cleaner air, but conditions should be checked on the day.",
             "People with asthma, lung or heart conditions, older adults, children and pregnant travellers are at higher risk and should seek medical advice and consider different dates. When the AQI is very unhealthy, everyone should reduce exposure and follow public-health guidance.",
           ],
         },
@@ -384,7 +385,7 @@ const WHEN_TO_VISIT: Article = {
       metaDesc:
         "เที่ยวเชียงใหม่ช่วงไหนดี ทั้งอากาศเย็น ฤดูหมอกควัน ฤดูฝน และตัวเลขคุณภาพอากาศที่ระบุวันที่และแหล่งอ้างอิง",
       standfirst:
-        "คู่มือเที่ยวเชียงใหม่ส่วนใหญ่ซ่อนเรื่องคุณภาพอากาศไว้ในย่อหน้าท้าย ๆ แต่เรื่องนี้ควรอยู่ด้านบน เพราะสองเดือนของปีมันคือสิ่งเดียวที่มีโอกาสทำให้ทริปของคุณเสียมากที่สุด และเพราะเป็นส่วนเดียวของการตัดสินใจที่เว็บจองที่พักไม่มีเหตุผลจะบอกคุณ",
+        "คู่มือเที่ยวเชียงใหม่ส่วนใหญ่ซ่อนเรื่องคุณภาพอากาศไว้ในย่อหน้าท้าย ๆ แต่เรื่องนี้ควรอยู่ด้านบน เพราะในแต่ละปีจะมีช่วงหนึ่งราวสองเดือนที่คุณภาพอากาศมีแนวโน้มจะกระทบทริปของคุณมากกว่าปัจจัยอื่น ๆ และเว็บจองที่พักก็มีแรงจูงใจน้อยที่จะนำเรื่องนี้มาไว้ในจุดที่คุณเห็นได้ง่าย",
       answers: [
         {
           q: "เดือนที่ดีที่สุด",
@@ -400,22 +401,22 @@ const WHEN_TO_VISIT: Article = {
         },
         {
           q: "ถ้ามาได้แค่เดือนมีนาคม",
-          a: "ทริปเดือนมีนาคมยังเป็นไปได้ แต่ต้องวางแผนตามสภาพอากาศ ดูค่าดัชนีคุณภาพอากาศทุกวัน เลือกห้องที่ปิดได้สนิทและมีเครื่องฟอกอากาศขนาดเหมาะสม และเตรียมกิจกรรมในร่มไว้ หากค่าฝุ่นอยู่ในระดับไม่ดีต่อสุขภาพมาก ให้ทำตามคำแนะนำของหน่วยงานสาธารณสุขและพร้อมเปลี่ยนแผน",
+          a: "ทริปเดือนมีนาคมยังเป็นไปได้ แต่ต้องวางแผนตามคุณภาพอากาศ ดูค่าดัชนีคุณภาพอากาศทุกวัน เลือกห้องที่ปิดได้สนิทและมีเครื่องฟอกอากาศขนาดเหมาะสม และเตรียมกิจกรรมในร่มไว้ หากค่าฝุ่นอยู่ในระดับไม่ดีต่อสุขภาพมาก ให้ทำตามคำแนะนำของหน่วยงานสาธารณสุขและพร้อมเปลี่ยนแผน",
         },
       ],
       sections: [
         {
           heading: "ฤดูหมอกควันคืออะไรกันแน่",
           body: [
-            "ทุกปีราวเดือนกุมภาพันธ์ถึงเมษายน พื้นที่เกษตรทั่วภาคเหนือของไทยและประเทศเพื่อนบ้านถูกเผาเพื่อเตรียมดิน และไฟป่าก็เกิดขึ้นในเขาที่แห้งในช่วงเดียวกัน เชียงใหม่ตั้งอยู่ในแอ่งที่มีภูเขาล้อมรอบ ควันที่ควรกระจายไปในพื้นที่ราบจึงสะสมอยู่เหนือเมืองแทน และอยู่อย่างนั้นจนกว่าสภาพอากาศจะเปลี่ยน",
+            "ทุกปีในช่วงประมาณเดือนกุมภาพันธ์ถึงเมษายน หลายพื้นที่ทางภาคเหนือของไทยและในประเทศเพื่อนบ้านมีการเผาในพื้นที่เกษตร ช่วงเดียวกันนี้ก็เกิดไฟป่าตามภูเขาที่แห้งแล้ง เชียงใหม่ตั้งอยู่ในแอ่งที่มีภูเขาล้อมรอบ ควันที่ควรกระจายไปในพื้นที่ราบจึงสะสมอยู่เหนือเมืองแทน และอยู่อย่างนั้นจนกว่าสภาพอากาศจะเปลี่ยน",
             "IQAir ระบุว่าสาเหตุหลักมาจากการเผาชีวมวลที่เกี่ยวข้องกับการเกษตรและไฟป่าตามฤดูกาล ข้อมูลจาก NASA FIRMS ระบุว่า จังหวัดเชียงใหม่มีจุดความร้อนมากกว่า 2,090 จุดระหว่างวันที่ 1 มกราคมถึง 27 มีนาคม 2026 ฤดูนี้ไม่ได้จบลงในวันที่แน่นอน และเมื่อวันที่ 7 เมษายน เมืองยังอยู่อันดับหนึ่งในการจัดอันดับเมืองใหญ่แบบเรียลไทม์ของ IQAir",
-            "สิ่งสำคัญสำหรับผู้มาเยือนคือ นี่เป็นเรื่องตามฤดูกาล ไม่ใช่คำอธิบายเชียงใหม่โดยทั่วไป IQAir ระบุค่าเฉลี่ยฝุ่นละอองขนาดเล็กทั้งปี 2025 ของเมืองไว้ที่ 18.2 ไมโครกรัมต่อลูกบาศก์เมตร ซึ่งจัดอยู่ในระดับปานกลาง ปัญหานี้กระจุกตัว รุนแรง และจบลงราวปลายเดือนเมษายน",
+            "สิ่งสำคัญสำหรับผู้มาเยือนคือ นี่เป็นเรื่องตามฤดูกาล ไม่ใช่คำอธิบายเชียงใหม่โดยทั่วไป IQAir ระบุค่าเฉลี่ยฝุ่นละอองขนาดเล็กทั้งปี 2025 ของเมืองไว้ที่ 18.2 ไมโครกรัมต่อลูกบาศก์เมตร ปัญหาหมอกควันรุนแรงในช่วงสั้น ๆ ของปี และมักทุเลาลงในช่วงปลายเดือนเมษายนหรือเดือนพฤษภาคม",
           ],
         },
         {
           heading: "ตัวเลขที่วัดได้ พร้อมวันที่",
           body: [
-            "การพูดถึงคุณภาพอากาศโดยไม่ระบุเวลาแทบไม่มีความหมาย นี่คือค่าที่วัดได้จริงแทนคำบรรยาย วันที่ 4 มีนาคม 2026 IQAir จัดระดับอากาศว่าไม่ดีต่อสุขภาพ สูงกว่าดัชนี 150 และจัดให้เชียงใหม่อยู่อันดับสามในการจัดอันดับเมืองใหญ่แบบเรียลไทม์ วันที่ 26 มีนาคม อากาศอยู่ในระดับไม่ดีต่อสุขภาพอย่างมาก และเมืองอยู่อันดับหนึ่ง วันที่ 29 มีนาคม บันทึกค่าได้ 263 โดยมี PM2.5 ที่ 188 ไมโครกรัมต่อลูกบาศก์เมตร และวันที่ 30 มีนาคม เวลา 10 นาฬิกา ดัชนีอยู่ที่ 233 โดยเมืองยังอยู่อันดับหนึ่ง ในทางกลับกัน IQAir ระบุค่าเฉลี่ย PM2.5 ของเชียงใหม่ทั้งปี 2025 ไว้ที่ 18.2 ไมโครกรัมต่อลูกบาศก์เมตร เท่ากับดัชนี 63 ระดับปานกลาง ซึ่งเป็น 3.6 เท่าของค่าแนะนำรายปีขององค์การอนามัยโลก ทั้งปีไม่ได้เป็นเหมือนเดือนมีนาคม",
+            "การพูดถึงคุณภาพอากาศโดยไม่ระบุเวลาแทบไม่มีความหมาย นี่คือค่าที่วัดได้จริงแทนคำบรรยาย วันที่ 4 มีนาคม 2026 IQAir จัดระดับอากาศว่าไม่ดีต่อสุขภาพ สูงกว่าดัชนี 150 และจัดให้เชียงใหม่อยู่อันดับสามในการจัดอันดับเมืองใหญ่แบบเรียลไทม์ วันที่ 26 มีนาคม อากาศอยู่ในระดับไม่ดีต่อสุขภาพอย่างมาก และเมืองอยู่อันดับหนึ่ง วันที่ 29 มีนาคม บันทึกค่าได้ 263 โดยมี PM2.5 ที่ 188 ไมโครกรัมต่อลูกบาศก์เมตร และวันที่ 30 มีนาคม เวลา 10 นาฬิกา ดัชนีอยู่ที่ 233 โดยเมืองยังอยู่อันดับหนึ่ง ในทางกลับกัน IQAir ระบุค่าเฉลี่ย PM2.5 ของเชียงใหม่ทั้งปี 2025 ไว้ที่ 18.2 ไมโครกรัมต่อลูกบาศก์เมตร ซึ่งเป็น 3.6 เท่าของค่าแนะนำรายปีขององค์การอนามัยโลก ทั้งปีไม่ได้เป็นเหมือนเดือนมีนาคม",
             "มีข้อควรระวังสองข้อเกี่ยวกับตัวเลขเหล่านี้ และทั้งสองข้อสำคัญ ค่าเหล่านี้เป็นค่าที่วัด ณ ขณะหนึ่ง ไม่ใช่ค่าเฉลี่ยรายเดือน และดัชนีเปลี่ยนไปตลอดวัน โดยมักแย่ที่สุดในช่วงเช้า อีกทั้งตัวเลขที่สื่อแต่ละแห่งเผยแพร่สำหรับสัปดาห์เดียวกันก็ไม่ตรงกันเป๊ะ เพราะเป็นภาพถ่าย ณ คนละชั่วโมง จึงควรมองว่าเป็นระดับความรุนแรงโดยประมาณ ไม่ใช่การวัดค่าทั้งเดือนอย่างแม่นยำ",
           ],
         },
@@ -451,7 +452,7 @@ const WHEN_TO_VISIT: Article = {
           heading: "ถ้าคุณมาได้แค่เดือนกุมภาพันธ์ มีนาคม หรือเมษายน",
           body: [
             "นี่คือทริปที่เป็นไปได้จริง ไม่ใช่ทริปที่ต้องตัดทิ้ง และหลายคนก็เที่ยวได้สนุกมาก สิ่งที่แยกพวกเขาออกจากคนที่กลับก่อนกำหนดคือ พวกเขาวางแผนเรื่องอากาศไว้แล้ว ไม่ใช่แค่หวัง",
-            "ดูค่าดัชนีทุกเช้าแทนการดูพยากรณ์อากาศ เพราะท้องฟ้าที่ดูใสในเดือนมีนาคมไม่ได้หมายความว่าอากาศสะอาด ให้ถือว่ากิจกรรมในอาคารที่มีระบบกรองอากาศเป็นส่วนหนึ่งของการเที่ยว เชียงใหม่มีคาเฟ่ โรงเรียนสอนทำอาหาร ร้านนวด พิพิธภัณฑ์ และตลาดในร่มให้เลือกมาก ก่อนจองควรถามว่าห้องปิดได้สนิทหรือไม่ และมีเครื่องฟอกอากาศที่เหมาะกับขนาดห้องหรือเปล่า เครื่องปรับอากาศในห้องทั่วไปไม่ใช่สิ่งทดแทนระบบกรองฝุ่นละเอียด หากต้องการออกนอกเมือง ให้ตรวจค่าคุณภาพอากาศของจุดหมายก่อน เพราะพื้นที่ภูเขาทางเหนืออาจได้รับผลกระทบจากควันเช่นกัน จุดหมายริมทะเลหรือทางใต้บางแห่งอาจมีอากาศดีกว่า แต่ควรตรวจข้อมูลในวันเดินทาง",
+            "ดูค่าดัชนีทุกเช้าแทนการดูพยากรณ์อากาศ เพราะท้องฟ้าที่ดูใสในเดือนมีนาคมไม่ได้หมายความว่าอากาศสะอาด ควรเลือกสถานที่ในอาคารที่กรองอากาศได้อย่างมีประสิทธิภาพ เชียงใหม่มีทั้งคาเฟ่ โรงเรียนสอนทำอาหาร ร้านนวด พิพิธภัณฑ์ และตลาดในร่มให้เลือกมาก แต่ถึงจะอยู่ในอาคารก็ไม่ได้หมายความว่าอากาศจะสะอาด ก่อนไปจึงควรสอบถามเรื่องการกรองอากาศ ก่อนจองควรถามว่าห้องปิดได้สนิทหรือไม่ และมีเครื่องฟอกอากาศที่เหมาะกับขนาดห้องหรือเปล่า เครื่องปรับอากาศในห้องทั่วไปไม่ใช่สิ่งทดแทนระบบกรองฝุ่นละเอียด หากต้องการออกนอกเมือง ให้ตรวจค่าคุณภาพอากาศของจุดหมายก่อน เพราะพื้นที่ภูเขาทางเหนืออาจได้รับผลกระทบจากควันเช่นกัน จุดหมายริมทะเลหรือทางใต้บางแห่งอาจมีอากาศดีกว่า แต่ควรตรวจข้อมูลในวันเดินทาง",
             "ผู้ที่เป็นโรคหอบหืด โรคปอดหรือโรคหัวใจ ผู้สูงอายุ เด็ก และผู้ตั้งครรภ์มีความเสี่ยงสูงกว่า ควรปรึกษาแพทย์และพิจารณาเปลี่ยนวันเดินทาง เมื่อดัชนีคุณภาพอากาศอยู่ในระดับไม่ดีต่อสุขภาพมาก ทุกคนควรลดการสัมผัสและทำตามคำแนะนำของหน่วยงานสาธารณสุข",
           ],
         },
@@ -459,7 +460,7 @@ const WHEN_TO_VISIT: Article = {
           heading: "สิ่งที่เดือนเงียบ ๆ มอบให้แทน",
           body: [
             "อีกด้านของฤดูที่นักเดินทางจำนวนมากมองข้าม คือมีคนแย่งพื้นที่และที่พักน้อยลง ฤดูฝนราวพฤษภาคมถึงตุลาคมเป็นหนึ่งในช่วงที่มีนักท่องเที่ยวและการจองน้อยที่สุดของปีในเชียงใหม่ และในหลายแง่คือช่วงที่ดีที่สุด ภูเขาเขียว น้ำตกมีน้ำ และวัดไม่แน่น ฝนมักตกหนักเป็นช่วง ๆ ในตอนบ่ายมากกว่าตกทั้งวัน แต่ฝนต่อเนื่องอาจกระทบแผนได้มากกว่านั้น โดยทั่วไปกันยายนเป็นเดือนที่มีฝนมากที่สุด",
-            "พฤศจิกายนถึงมกราคมคือช่วงที่ดีเยี่ยมจริง และทุกคนก็รู้ ซึ่งเป็นข้อเสียเพียงข้อเดียวของมัน ถ้าคุณอยากเห็นเมืองในสภาพดีที่สุดและไม่รังเกียจการแบ่งปันกับคนอื่น นั่นคือช่วงเวลานั้น ถ้าคุณอยากได้เมืองเกือบทั้งเมืองไว้คนเดียวและยอมแลกกับฝนช่วงบ่าย ให้มาหน้าฝน",
+            "พฤศจิกายนถึงมกราคมคือช่วงที่ดีเยี่ยมจริง และทุกคนก็รู้ ซึ่งเป็นข้อเสียเพียงข้อเดียวของมัน ถ้าคุณอยากเห็นเมืองในสภาพดีที่สุดและไม่รังเกียจนักท่องเที่ยวคนอื่น นั่นคือช่วงเวลานั้น ถ้าคุณอยากได้เมืองเกือบทั้งเมืองไว้คนเดียวและยอมแลกกับฝนช่วงบ่าย ให้มาหน้าฝน",
           ],
         },
       ],
@@ -474,7 +475,7 @@ const WHEN_TO_VISIT: Article = {
         },
         {
           q: "ช่วงฤดูหมอกควันยังควรไปเที่ยวเชียงใหม่หรือไม่",
-          a: "ยังเที่ยวได้หากวางแผนตามสภาพอากาศ ดูค่าดัชนีคุณภาพอากาศทุกวัน เลือกห้องที่ปิดสนิทพร้อมเครื่องฟอกอากาศขนาดเหมาะสม และเตรียมกิจกรรมในร่มไว้ ผู้ที่เป็นโรคหอบหืด โรคปอดหรือโรคหัวใจ ผู้สูงอายุ เด็ก และผู้ตั้งครรภ์มีความเสี่ยงสูงกว่า ควรปรึกษาแพทย์และพิจารณาเลือกวันอื่น",
+          a: "ยังเที่ยวได้หากวางแผนตามคุณภาพอากาศ ดูค่าดัชนีคุณภาพอากาศทุกวัน เลือกห้องที่ปิดสนิทพร้อมเครื่องฟอกอากาศขนาดเหมาะสม และเตรียมกิจกรรมในร่มไว้ ผู้ที่เป็นโรคหอบหืด โรคปอดหรือโรคหัวใจ ผู้สูงอายุ เด็ก และผู้ตั้งครรภ์มีความเสี่ยงสูงกว่า ควรปรึกษาแพทย์และพิจารณาเลือกวันอื่น",
         },
         {
           q: "ฤดูหมอกควันที่เชียงใหม่ยาวนานแค่ไหน",
@@ -524,15 +525,15 @@ const WHEN_TO_VISIT: Article = {
         {
           heading: "烟霾季到底是什么",
           body: [
-            "每年大约二月至四月，泰国北部及周边国家的农田会以焚烧方式清理，同一时间干燥的山地也会发生森林火灾。清迈坐落在群山环抱的盆地中，本应在平地上扩散的烟霾因此积聚在城市上空，直到天气改变才会散去。",
+            "每年大约从二月到四月，泰国北部及其邻国的许多地方都有农田焚烧活动，干燥的山区也会在这段时间发生森林火灾。清迈坐落在群山环抱的盆地中，本应在平地上扩散的烟霾因此积聚在城市上空，直到天气改变才会散去。",
             "IQAir 将问题主要归因于与农业活动相关的生物质燃烧和季节性森林火灾。NASA FIRMS 的数据表明，2026 年 1 月 1 日至 3 月 27 日，清迈府记录到超过 2,090 个火点。烟霾季不会在固定日期结束：4 月 7 日，清迈仍在 IQAir 的全球主要城市实时排名中位列第一。",
-            "对访客而言，关键在于这是季节性的，而不是对清迈的整体描述。IQAir 将该市 2025 年细颗粒物年均值定为每立方米 18.2 微克，归类为中等。问题集中、严重，并在大约四月底结束。",
+            "对访客而言，关键在于这是季节性的，而不是对清迈的整体描述。IQAir 将该市 2025 年细颗粒物年均值定为每立方米 18.2 微克。每年有一段时间烟霾尤为严重，通常到四月下旬或五月会有所缓解。",
           ],
         },
         {
           heading: "实测数据及其日期",
           body: [
-            "没有时间戳的空气质量说法价值很低，因此这里给出读数而不是形容词。2026 年 3 月 4 日，IQAir 将空气判定为“不健康”，指数高于 150，清迈在其全球主要城市实时排名中位列第三。3 月 26 日，空气达到“非常不健康”水平，清迈位列第一。3 月 29 日录得指数 263，PM2.5 浓度为每立方米 188 微克。3 月 30 日上午十点，指数为 233，清迈再次位列第一。 另一方面，IQAir 给出的清迈 2025 全年 PM2.5 平均值为每立方米 18.2 微克，指数 63，属于中等水平，是世界卫生组织年度指导值的 3.6 倍。整年并不等于三月。",
+            "没有时间戳的空气质量说法价值很低，因此这里给出读数而不是形容词。2026 年 3 月 4 日，IQAir 将空气判定为“不健康”，指数高于 150，清迈在其全球主要城市实时排名中位列第三。3 月 26 日，空气达到“非常不健康”水平，清迈位列第一。3 月 29 日录得指数 263，PM2.5 浓度为每立方米 188 微克。3 月 30 日上午十点，指数为 233，清迈再次位列第一。另一方面，IQAir 给出的清迈 2025 全年 PM2.5 平均值为每立方米 18.2 微克，是世界卫生组织年度指导值的 3.6 倍。整年并不等于三月。",
             "关于这些数字有两点提醒，而且都很重要。它们是某一时刻的瞬时读数，不是月度平均值，指数全天都在变化，通常清晨最差。而且不同媒体就同一周发布的数字并不完全一致，因为它们是不同时段的快照。应把它们当作大致的严重程度，而不是对整个月份的精确测量。",
           ],
         },
@@ -566,7 +567,7 @@ const WHEN_TO_VISIT: Article = {
           heading: "如果你只能在二月、三月或四月前来",
           body: [
             "这趟旅行仍然可行，并非注定泡汤；很多人在这段时间也玩得很尽兴。能够顺利完成行程的人，通常会提前为空气质量做好准备，而不是心存侥幸。",
-            "每天早上查看 AQI，而不只是天气预报，因为三月里看似晴朗的天空并不代表空气干净。把有空气过滤的室内活动作为行程的一部分；清迈有许多咖啡馆、烹饪学校、按摩场所、博物馆和室内市场。预订前应确认房间能否妥善密闭，以及净化器是否适合房间面积；普通房间空调不能替代细颗粒物过滤。如果想离开市区，请先查看目的地的 AQI，因为北部山区也可能受到同一片烟霾影响。部分海滨或南部目的地的空气可能更好，但仍应在出发当天核实。",
+            "每天早上查看 AQI，而不只是天气预报，因为三月里看似晴朗的天空并不代表空气干净。选择室内场所时，要看空气过滤效果是否良好。清迈有许多咖啡馆、烹饪学校、按摩店、博物馆和有顶棚的市场可供选择。不过，室内空气未必干净，去之前最好先问清楚那里是怎么过滤空气的。预订前应确认房间能否妥善密闭，以及净化器是否适合房间面积；普通房间空调不能替代细颗粒物过滤。如果想离开市区，请先查看目的地的 AQI，因为北部山区也可能受到同一片烟霾影响。部分海滨或南部目的地的空气可能更好，但仍应在出发当天核实。",
             "哮喘、肺部或心血管疾病患者，以及老年人、儿童和孕妇面临更高风险，应咨询医生并考虑更改日期。当 AQI 达到“非常不健康”水平时，所有人都应减少暴露，并遵循公共卫生建议。",
           ],
         },
@@ -574,7 +575,7 @@ const WHEN_TO_VISIT: Article = {
           heading: "淡季也有它的回报",
           body: [
             "许多旅行者会忽略雨季，而它的另一面是住宿和景点都没有那么拥挤。雨季大约从五月持续到十月，是清迈一年中预订较少的时段，在不少方面却也是最好的季节：山色翠绿、瀑布水量充足，寺庙也较为清静。雨水往往集中在午后，但连续强降雨也可能更明显地影响行程。通常九月最为潮湿。",
-            "十一月至一月确实出色，而所有人都知道，这是反对它的唯一理由。如果你想看到这座城市最好的样子，又不介意与人分享，那就是那个窗口。如果你想把这座城市留给自己，并愿意用一场午后阵雨来交换，就在雨季来。",
+            "十一月至一月确实出色，而所有人都知道，这也是它唯一的缺点。如果你想看到这座城市最好的样子，又不介意与人分享，那就是那个窗口。如果你想把这座城市留给自己，并愿意用一场午后阵雨来交换，就在雨季来。",
           ],
         },
       ],
@@ -642,6 +643,7 @@ const OCCUPANCY_FORECAST: Article = {
   slug: "what-an-occupancy-forecast-cannot-tell-you",
   outlet: "host-newsletter",
   datePublished: "2026-11-09",
+  dateModified: "2026-12-29",
   checkedOn: "2026-11-09",
   publishedIn: HOST_LOCALES,
   // A suburban house of the kind the piece is about, rather than a chart. The reader is
@@ -651,7 +653,7 @@ const OCCUPANCY_FORECAST: Article = {
     th: {
       topic: "ข้อมูลตลาด",
       title: "สิ่งที่การคาดการณ์อัตราการเข้าพักในเชียงใหม่บอกท่านไม่ได้",
-      metaTitle: "อัตราการเข้าพัก Airbnb เชียงใหม่ ตัวเลขต่างกัน 31 จุด",
+      metaTitle: "อัตราการเข้าพัก Airbnb เชียงใหม่ ตัวเลขต่างกัน 31 จุดเปอร์เซ็นต์",
       metaDesc:
         "ผู้ให้บริการสี่รายเผยแพร่ตัวเลขอัตราการเข้าพักของเชียงใหม่รวมหกค่า ตั้งแต่ 36 ถึง 67 เปอร์เซ็นต์ บทความนี้อธิบายสาเหตุที่ต่างกัน และหลักฐานที่เจ้าของควรขอดู",
       standfirst:
@@ -663,7 +665,7 @@ const OCCUPANCY_FORECAST: Article = {
         },
         {
           q: "เหตุใดจึงต่างกัน",
-          a: "ส่วนใหญ่เป็นเรื่องขอบเขตพื้นที่และวิธีคำนวณ ระดับเมืองหรือระดับจังหวัด ค่าเฉลี่ยหรือค่ามัธยฐาน นับเดือนใดบ้าง และสัดส่วนของสตูดิโอ คอนโด และบ้านในกลุ่มตัวอย่าง ที่พักให้เช่าในเชียงใหม่ส่วนใหญ่เป็นคอนโดขนาดเล็ก ค่าเฉลี่ยทั้งเมืองจึงอธิบายคอนโดเป็นหลัก",
+          a: "ส่วนใหญ่เป็นเรื่องขอบเขตพื้นที่และวิธีคำนวณ ระดับเมืองหรือระดับจังหวัด ค่าเฉลี่ยหรือค่ามัธยฐาน นับเดือนใดบ้าง และสัดส่วนของสตูดิโอ คอนโด และบ้านในกลุ่มตัวอย่าง ในบรรดาที่พักที่ลงประกาศให้เช่าในเชียงใหม่ คอนโดและที่พักขนาดเล็กมีสัดส่วนสูง ค่าเฉลี่ยทั้งเมืองจึงสะท้อนตัวเลขของที่พักกลุ่มนี้มากกว่ากลุ่มอื่น",
         },
         {
           q: "สิ่งนี้มีความหมายอย่างไรต่อท่าน",
@@ -676,7 +678,7 @@ const OCCUPANCY_FORECAST: Article = {
       ],
       sections: [
         {
-          heading: "ผู้ให้บริการสี่ราย ห้าคำตอบ",
+          heading: "ผู้ให้บริการสี่ราย ตัวเลขหกค่า",
           body: [
             "ตัวเลขเหล่านี้คือค่าที่ผู้ให้บริการแต่ละรายเผยแพร่ ณ วันที่ 09/11/2026 พร้อมช่วงเวลาและพื้นที่ที่แต่ละรายครอบคลุมจริง เราไม่ได้ปรับหรือเฉลี่ยรวมกัน เพราะการเฉลี่ยตัวเลขที่วัดคนละสิ่งคือวิธีสร้างตัวเลขที่ทำให้เข้าใจผิด",
           ],
@@ -708,7 +710,7 @@ const OCCUPANCY_FORECAST: Article = {
         {
           heading: "เหตุใดตลาดเดียวกันจึงให้ตัวเลขห่างกัน 31 จุดเปอร์เซ็นต์",
           body: [
-            "มีเหตุผลสี่ประการ และไม่มีข้อใดเลยที่บอกว่าผู้ให้บริการรายใดผิด",
+            "ตัวเลขต่างกันด้วยเหตุผลสี่ประการ แต่ความต่างนี้ไม่ได้แปลว่าผู้ให้บริการรายใดรายหนึ่งให้ข้อมูลผิดเสมอไป",
             "ขอบเขตพื้นที่ เมืองเชียงใหม่ เขตเทศบาลนครเชียงใหม่ และจังหวัดเชียงใหม่ เป็นสามพื้นที่ที่มีส่วนผสมของที่พักต่างกัน ระดับจังหวัดรวมอำเภอรอบนอกที่อัตราการเข้าพักไม่เหมือนย่านนิมมานเลย",
             "วิธีคำนวณ ค่าเฉลี่ยกับค่ามัธยฐานตอบคำถามคนละข้อ ในตลาดที่มีประกาศซึ่งแทบไม่มีการจองอยู่เป็นจำนวนมาก ค่าเฉลี่ยอาจถูกดึงให้ต่ำลง ส่วนค่ามัธยฐานอาจได้รับผลกระทบน้อยกว่า ทั้งนี้ขึ้นอยู่กับวิธีคัดกลุ่มตัวอย่าง ผู้ให้บริการหลายรายเผยแพร่ตัวเลขโดยไม่ระบุว่าเป็นค่าเฉลี่ยหรือค่ามัธยฐาน",
             "ช่วงเวลา ตัวเลขเหล่านี้ใช้ช่วงสิบสองเดือนที่สิ้นสุดในเดือนสิงหาคม กันยายน หรือตุลาคม 2026 แต่ละช่วงจึงมีสัปดาห์ของฤดูหมอกควันและสัปดาห์ของฤดูท่องเที่ยวในสัดส่วนต่างกัน",
@@ -727,7 +729,7 @@ const OCCUPANCY_FORECAST: Article = {
           heading: "ควรขออะไรแทนค่าเฉลี่ย",
           body: [
             "คำถามสี่ข้อที่เปลี่ยนการคาดการณ์จากตัวเลขให้เป็นข้อโต้แย้งที่ตรวจสอบได้",
-            "ขอกลุ่มทรัพย์สินเทียบเคียงแทนตัวเลขระดับเมือง คือทรัพย์สินจริง ระบุชื่อหรืออย่างน้อยอธิบายลักษณะ ที่มีจำนวนห้องนอนเท่ากันและอยู่ในย่านเดียวกับท่าน พร้อมผลประกอบการและช่วงเวลาที่วัด เราสร้างอัตราค่าเช่าฐานจากกลุ่มเทียบเคียงที่คัดด้วยมือด้วยเหตุผลนี้ ไม่เคยใช้ค่าเฉลี่ยทั้งเมือง เพราะค่าเฉลี่ยทั้งเมืองคือคอนโดสตูดิโอเป็นส่วนใหญ่",
+            "ขอกลุ่มทรัพย์สินเทียบเคียงแทนตัวเลขระดับเมือง คือทรัพย์สินจริง ระบุชื่อหรืออย่างน้อยอธิบายลักษณะ ที่มีจำนวนห้องนอนเท่ากันและอยู่ในย่านเดียวกับท่าน พร้อมผลประกอบการและช่วงเวลาที่วัด เราสร้างอัตราค่าเช่าฐานจากกลุ่มเทียบเคียงที่คัดด้วยมือด้วยเหตุผลนี้ และไม่เคยใช้ค่าเฉลี่ยทั้งเมือง เพราะในบรรดาที่พักที่นำมาคำนวณค่าเฉลี่ย คอนโด อพาร์ตเมนต์ และที่พักขนาดเล็กมีสัดส่วนสูง ค่าเฉลี่ยนี้จึงไม่เหมาะจะใช้เป็นฐาน",
             "ถามว่าเป็นค่าเฉลี่ยหรือค่ามัธยฐาน และครอบคลุมเดือนใดบ้าง หากไม่มีใครตอบได้ ตัวเลขนั้นเป็นเพียงเครื่องประดับ",
             "ถามว่าการคาดการณ์ตั้งสมมติฐานอย่างไรกับปีแรก ประกาศใหม่ไม่ได้เริ่มต้นที่อัตราการเข้าพักของที่พักที่ดำเนินการมานาน และแบบจำลองที่ใช้ตัวเลขระยะยาวตั้งแต่เดือนแรกจะประเมินปีแรกสูงเกินไปอย่างมาก",
             "ถามผู้ที่นำการคาดการณ์มาเสนอว่าเขาคิดว่าข้อมูลนำเข้าใดมีความไม่แน่นอนสูงที่สุดในแบบจำลอง ผู้ที่สร้างแบบจำลองอย่างตรงไปตรงมาจะมีคำตอบ หากคำตอบคือไม่มีเลย นั่นคือสิ่งที่มีประโยชน์ที่สุดที่ท่านจะได้จากการประชุมครั้งนั้น",
@@ -757,7 +759,7 @@ const OCCUPANCY_FORECAST: Article = {
         },
         {
           q: "ใช้ค่าเฉลี่ยอัตราการเข้าพักทั้งเมืองคาดการณ์ทรัพย์สินของท่านได้หรือไม่",
-          a: "ใช้ได้ไม่ดีนัก ค่าเฉลี่ยทั้งเมืองของเชียงใหม่อธิบายคอนโดสตูดิโอขนาดเล็กเป็นหลัก เพราะที่พักส่วนใหญ่เป็นแบบนั้น การคาดการณ์สำหรับบ้านหรือทรัพย์สินหลายห้องนอนต้องใช้กลุ่มเทียบเคียงที่มีจำนวนห้องนอนเท่ากันในย่านเดียวกัน",
+          a: "ใช้คาดการณ์ได้ไม่ดีนัก เพราะคอนโดและอพาร์ตเมนต์ขนาดเล็กมีสัดส่วนสูงในบรรดาที่พักที่ลงประกาศให้เช่าระยะสั้นในเชียงใหม่ การคาดการณ์สำหรับบ้านหรือทรัพย์สินหลายห้องนอนต้องใช้กลุ่มเทียบเคียงที่มีจำนวนห้องนอนเท่ากันในย่านเดียวกัน",
         },
         {
           q: "ควรถามผู้จัดการทรัพย์สินอะไรเกี่ยวกับการคาดการณ์อัตราการเข้าพัก",
@@ -785,7 +787,7 @@ const OCCUPANCY_FORECAST: Article = {
         },
         {
           q: "Why they differ",
-          a: "Mostly boundaries and arithmetic: city against province, mean against median, which months are counted, and what mix of studios, condos and houses is in the sample. Chiang Mai's listing stock is dominated by small condo units, so a city average mostly describes them.",
+          a: "Mostly boundaries and arithmetic: city against province, mean against median, which months are counted, and what mix of studios, condos and houses is in the sample. Condos and smaller units are heavily represented in Chiang Mai's listings, so a city average leans towards them.",
         },
         {
           q: "What it means for you",
@@ -798,7 +800,7 @@ const OCCUPANCY_FORECAST: Article = {
       ],
       sections: [
         {
-          heading: "Four providers, five answers",
+          heading: "Four providers, six figures",
           body: [
             "These are the figures each provider published as of 9 November 2026, with the period and the area each one actually covers. We have not adjusted or averaged them, because averaging numbers that measure different things is how a misleading figure gets made.",
           ],
@@ -830,7 +832,7 @@ const OCCUPANCY_FORECAST: Article = {
         {
           heading: "Why the same market produces a 31-point spread",
           body: [
-            "Four reasons, and none of them is that one provider is simply wrong.",
+            "There are four reasons, and the spread does not necessarily mean that a provider is wrong.",
             "The boundary. Chiang Mai city, Chiang Mai city municipality and Chiang Mai province are three different areas with different listing mixes. The province includes rural districts where occupancy behaves nothing like Nimman.",
             "The arithmetic. A mean and a median answer different questions. In a market with a long tail of barely active listings, the mean may be pulled down while the median may be less affected, depending on how the sample is filtered. Several providers publish a figure without saying which measure it is.",
             "The window. These figures use twelve-month periods ending in August, September or October 2026, so each contains a different mix of burning-season and high-season weeks.",
@@ -849,7 +851,7 @@ const OCCUPANCY_FORECAST: Article = {
           heading: "What to ask for instead of an average",
           body: [
             "Four questions that move a forecast from a number to an argument.",
-            "Ask for a comparable set rather than a city figure: the actual properties, named or at least described, at your bedroom count and in your area, with what they achieved and over what period. We build our base rate from a hand-built comparable set for exactly this reason and never from the city average, because the city average is mostly condo studios.",
+            "Ask for a comparable set rather than a city figure: the actual properties, named or at least described, at your bedroom count and in your area, with what they achieved and over what period. We build our base rate from a hand-built comparable set for exactly this reason and never from the city average, because condos, apartments and smaller units are heavily represented in it, which makes it an unsuitable base.",
             "Ask whether it is a mean or a median, and over which months. If nobody can answer that, the figure is decoration.",
             "Ask what the forecast assumes about the first year. A new listing does not start at a mature occupancy rate, and a model that applies a steady-state figure from month one will overstate year one substantially.",
             "Ask what the person showing you the forecast thinks its weakest input is. Anyone who has built one honestly will have an answer. If the answer is that there isn't one, that is the most useful thing you will learn in the meeting.",
@@ -879,7 +881,7 @@ const OCCUPANCY_FORECAST: Article = {
         },
         {
           q: "Can I use a city average occupancy rate to forecast my property?",
-          a: "Not usefully. A Chiang Mai city average mostly describes small condo studios, because that is what most of the listing stock is. A forecast for a house or a multi-bedroom property needs a comparable set at the same bedroom count in the same area.",
+          a: "Not usefully. Condos and smaller apartments are heavily represented in Chiang Mai's short-let listings. A forecast for a house or a multi-bedroom property needs a comparable set at the same bedroom count in the same area.",
         },
         {
           q: "What should I ask a property manager about their occupancy forecast?",
@@ -920,7 +922,7 @@ const OCCUPANCY_FORECAST: Article = {
       ],
       sections: [
         {
-          heading: "四家提供商，五个答案",
+          heading: "四家提供商，六个数字",
           body: [
             "以下是各提供商截至 2026 年 11 月 9 日发布的数字，以及每一家实际覆盖的区域与时间段。我们没有对它们进行调整或求平均，因为把测量对象不同的数字平均起来，正是制造误导性数字的方式。",
           ],
@@ -941,26 +943,26 @@ const OCCUPANCY_FORECAST: Article = {
               ],
               ["AirROI 清迈", "44.2%", "清迈，截至 2026 年 10 月的十二个月"],
               [
-                "AirROI 市辖区",
+                "AirROI 清迈市政府辖区",
                 "44.2%",
-                "清迈市辖区，截至 2026 年 10 月的十二个月，与 AirROI 给出的市区数字相同",
+                "清迈市政府辖区，截至 2026 年 10 月的十二个月，与 AirROI 给出的清迈市区数字相同",
               ],
             ],
-            note: "数字为各提供商于 2026 年 11 月 9 日发布的原貌，我们未作调整。它们都是基于抓取房源数据的模型估算，而非经过审计的经营结果，并且测量的区域与时间段各不相同，这正是本表的要点，而不是它的缺陷。",
+            note: "本表按各提供商于 2026 年 11 月 9 日公布的数据列出，未作调整。它们都是基于抓取房源数据的模型估算，而非经过审计的经营结果，并且测量的区域与时间段各不相同，这正是本表的要点，而不是它的缺陷。",
           },
         },
         {
           heading: "同一个市场为何会产生 31 个百分点的差距",
           body: [
-            "有四个原因，而且没有一个是某家提供商出了错。",
-            "地理边界。清迈市、清迈市辖区与清迈府是三个不同的区域，房源构成各异。府级范围包含了周边郊县，那里的入住率与宁曼区完全不同。",
+            "这些数据之所以有差异，原因有四点。数据不一致，并不一定意味着哪家数据提供商出了错。",
+            "地理边界。清迈市、清迈市政府辖区与清迈府是三个不同的区域，房源构成各异。府级范围包含了周边郊县，那里的入住率与宁曼区完全不同。",
             "计算方法。平均数和中位数回答的是不同问题。在存在大量几乎没有预订的房源时，平均数可能被拉低，中位数受到的影响可能较小，但这取决于样本的筛选方式。有些提供商公布数字时并不说明采用的是平均数还是中位数。",
             "时间窗口。这些数字采用的十二个月统计期分别截至 2026 年 8 月、9 月或 10 月，因此每个时间窗口包含的烟霾季和旺季周数并不相同。",
             "样本构成。公寓和小户型房源在清迈短租市场中占比较高，因此全市平均值并不适合作为三卧室住宅的可比依据。有一家提供商在同一页面上为同一市场列出两个入住率数字：仪表板上是 52%，而同一页面的常见问题里是 36%。这提醒我们，这些数字是模型估算，而不是直接测量结果。",
           ],
         },
         {
-          heading: "没有任何城市平均值会让您看到的那几周",
+          heading: "全市平均值看不见的那几周",
           body: [
             "清迈的住宿需求并非全年平稳，低谷也不完全符合传统旅游淡旺季划分。烟霾季大约从二月持续到四月，通常二月下旬和三月最为严重；2026 年三月，清迈多次在 IQAir 的全球主要城市实时污染排名中位列第一。那几周的预订需求会下降，而传统淡旺季标签并不能完全解释这种变化。",
             "这一点对预测很重要，因为许多季节性模型，包括我们自己的，都把二月至四月归入普通的旅游过渡期，并在整个区间套用同一个价格系数。我们公开说明这是自家可行性模型的已知弱点：这个区间既包含一年中需求最弱的几周，也包含表现正常的周次，却使用同一个假定价格。实际效果是高估没有空气过滤设备的物业，同时低估配有过滤设备的物业。",
@@ -968,7 +970,7 @@ const OCCUPANCY_FORECAST: Article = {
           ],
         },
         {
-          heading: "该索取什么来替代平均值",
+          heading: "不用平均值，该看什么",
           body: [
             "四个问题，能让预测从单一数字变成可以检验的判断依据。",
             "索取可比房源组，而不是全市数字：列出实际房源的名称，或至少说明其特征；房源应位于同一区域、卧室数量相同，并附上经营表现和统计期间。我们因此以人工筛选的可比房源组来确定基准租金，而不采用全市平均值。",
@@ -978,11 +980,11 @@ const OCCUPANCY_FORECAST: Article = {
           ],
         },
         {
-          heading: "我们为何发布这个，而不是一个信心十足的数字",
+          heading: "为什么我们不发布一个看似确定的数字",
           body: [
             "我们销售可行性研究。从商业角度看，报出一个入住率，再以此计算收益率并推动决策，要容易得多。我们不这样做，因为业主作出的短租决定通常在一年或更长时间内难以逆转。建立在 31 个百分点的不确定性之上、却被当作实测值呈现的收益率，不是预测，而是销售工具。",
             "关于我们自己的模型，无论在研究报告中还是在这里，我们都会说明：入住率是最不确定、同时对结果影响最大的输入项；目前尚未按区域区分，只按卧室数量和客群类型变化；烟霾季也没有与普通旅游过渡期分开计价。这是我们的数字最可能出错的三个地方，业主在依据结果作决定之前有权知道。",
-            "上述每一个提供商数字都是基于抓取房源数据建立的模型估算，由商业数据供应商发布，读取于 2026 年 11 月 9 日。它们都不是经过审计的经营结果，我们也没有独立验证其中任何一个；这里的发现是它们之间的不一致，而不是其中任何单一数字。我们内部研究中载有的两个数字刻意没有在本页重复，因为我们无法对照原始来源加以核实：DTV 签证持有人数量，以及清迈远程工作者人数的估算。本页任何内容都不是针对任何特定物业的预测，也都不构成投资建议。",
+            "上述每一个提供商数字都是基于抓取房源数据建立的模型估算，由商业数据供应商发布，数据读取日期为 2026 年 11 月 9 日。它们都不是经过审计的经营结果，我们也没有独立验证其中任何一个；这里的发现是它们之间的不一致，而不是其中任何单一数字。我们内部研究中载有的两个数字刻意没有在本页重复，因为我们无法对照原始来源加以核实：DTV 签证持有人数量，以及清迈远程工作者人数的估算。本页任何内容都不是针对任何特定物业的预测，也都不构成投资建议。",
           ],
         },
       ],
