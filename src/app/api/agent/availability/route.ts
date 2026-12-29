@@ -12,13 +12,17 @@ import {
 } from "@/lib/admin/availability";
 import { CsvError } from "@/lib/admin/csv";
 import { isRealDay } from "@/lib/admin/dates";
+import { isWorked } from "@/lib/admin/readiness";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
+import { wantedBy, type WantedBy } from "@/lib/admin/shortlist-answers";
 import {
   addAvailability,
   PROPERTY_ID,
   readAvailability,
+  readLeads,
   readProperties,
   readProperty,
+  readShortlists,
   RefusedError,
   storeProblem,
   StoreError,
@@ -43,6 +47,8 @@ export const dynamic = "force-dynamic";
  *                                       Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
  *                                       A note with a date in it is refused.
+ *                                       `wanted_by` answers with every open guest lead the house is
+ *                                       on, and what is now on record for each one's nights.
  *                                       Correcting an answer or taking it back (`replaces`,
  *                                       `withdrawn`) is a person's, on the house's page.
  *
@@ -114,6 +120,18 @@ export async function GET(request: Request) {
   }
 }
 
+/** The open guest leads this house is on, each with the answer for its own nights. The answer is
+ * already saved when this is read, so a failure here never fails the call. */
+async function openLeadsFor(propertyId: string): Promise<WantedBy[] | null> {
+  try {
+    const open = (await readLeads()).filter(isWorked);
+    const [lists, entries] = await Promise.all([readShortlists(open.map((lead) => lead.lead_id)), readAvailability()]);
+    return wantedBy(propertyId, open, new Map(lists.map((list) => [list.lead_id, list.candidates])), entries, today());
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   const gated = gate(request);
   if (gated instanceof NextResponse) return gated;
@@ -135,7 +153,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ dryRun: true, house: house.name, wouldAdd: { ...input, recorded_by: gated.who } });
     }
     const id = await addAvailability(input, gated.who);
-    return NextResponse.json({ id });
+    return NextResponse.json({ id, wanted_by: await openLeadsFor(input.property_id) });
   } catch (error) {
     return storeFailure(error);
   }

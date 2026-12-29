@@ -8,18 +8,22 @@ import {
 } from "@/lib/admin/pool-to-shortlist";
 import { isWorked } from "@/lib/admin/readiness";
 import { readJsonObject, SAVE_BODY_LIMIT } from "@/lib/admin/request-body";
+import { houseAnswers, type HouseAnswer } from "@/lib/admin/shortlist-answers";
 import {
   LEAD_ID,
   PROPERTY_ID,
+  readAvailability,
   readLead,
+  readLeads,
   readProperty,
   readShortlist,
+  readShortlists,
   RefusedError,
   storeProblem,
   StoreError,
   updateShortlist,
 } from "@/lib/admin/store";
-import { today, YES_NO_UNKNOWN, type Candidate } from "@/lib/admin/types";
+import { today, YES_NO_UNKNOWN, type Candidate, type Lead } from "@/lib/admin/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +31,9 @@ export const dynamic = "force-dynamic";
 /**
  * A guest lead's shortlist for agents (Paul, 26/12/2026), with the same key as /api/agent/leads.
  *
- * GET   ?lead=G-0022                    the shortlist as it is
+ * GET   ?lead=G-0022                    the shortlist as it is, and in `houses`, per house, what its
+ *                                       record says about this guest's nights and which other open
+ *                                       guest leads want it for some of them
  * POST  { lead_id, property_id, dryRun? }
  *                                       put a pool property on it and record the offer on the
  *                                       pool row: Houses offered on the lead's page, by the same
@@ -95,14 +101,32 @@ async function leadProblem(leadId: string): Promise<NextResponse | null> {
   return null;
 }
 
+/** Per house, the answer for this guest and who else wants it. Worked out, never stored. */
+async function housesFor(lead: Lead): Promise<HouseAnswer[]> {
+  const open = (await readLeads()).filter((other) => other.lead_id === lead.lead_id || isWorked(other));
+  const [lists, availability] = await Promise.all([
+    readShortlists(open.map((one) => one.lead_id)),
+    readAvailability(),
+  ]);
+  const shortlists = new Map(lists.map((list) => [list.lead_id, list.candidates]));
+  return houseAnswers(lead, open, shortlists, availability, today());
+}
+
 export async function GET(request: Request) {
   const gated = gate(request);
   if (gated instanceof NextResponse) return gated;
   const leadId = (new URL(request.url).searchParams.get("lead") ?? "").trim();
   if (!LEAD_ID.test(leadId)) return refuse("lead must be a guest lead ID, such as G-0022.", 400);
   try {
-    if (!(await readLead(leadId))) return refuse(`${leadId} is not in the guest leads.`, 404);
-    return NextResponse.json({ shortlist: await readShortlist(leadId) });
+    const lead = await readLead(leadId);
+    if (!lead) return refuse(`${leadId} is not in the guest leads.`, 404);
+    const shortlist = await readShortlist(leadId);
+    try {
+      return NextResponse.json({ shortlist, houses: await housesFor(lead) });
+    } catch {
+      // The shortlist itself was read, so it is still answered, saying what is missing.
+      return NextResponse.json({ shortlist, houses: null, problem: "The houses' own answers could not be read. Use house_availability." });
+    }
   } catch (error) {
     return failure(error);
   }
