@@ -88,6 +88,7 @@ export const REMOTE_WORK: {
 } = {
   path: "/chiang-mai-for-remote-work",
   datePublished: "2026-12-07",
+  dateModified: "2026-12-29",
   checkedOn: "2026-12-07",
   publishedIn: ["en"],
   body: {
@@ -134,7 +135,7 @@ export const REMOTE_WORK: {
       air: {
         heading: "Which months to come, and which to plan around",
         body: [
-          "Every year between roughly late February and April, farmland and forest burn across northern Thailand and its neighbours, and Chiang Mai sits in a bowl of hills that holds the smoke. It is seasonal, not a description of the city: IQAir puts Chiang Mai's 2025 annual average PM2.5 at 18.2 micrograms per cubic metre, which it classes as moderate.",
+          "Every year between roughly late February and April, farmland and forest burn across northern Thailand and its neighbours, and Chiang Mai sits in a bowl of hills that holds the smoke. It is seasonal, not a description of the city: IQAir puts Chiang Mai's 2025 annual average PM2.5 at 18.2 micrograms per cubic metre.",
           "For someone who works indoors all day, the month matters more than the street. If your stay falls in burning season, a well-sealed home with a purifier sized for the room is worth more than any view, and a typical air conditioner is not a substitute for fine-particle filtration.",
         ],
         table: {
