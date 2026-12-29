@@ -17,7 +17,7 @@ import {
   ADMIN_ROOT,
   ADMIN_TODAY,
 } from "@/lib/admin/routes";
-import { ADMIN_BOOKINGS, ADMIN_ISSUES } from "@/lib/issues/routes";
+import { ADMIN_BOOKINGS, ADMIN_GUESTS_TODAY, ADMIN_ISSUES } from "@/lib/issues/routes";
 import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@/lib/cleaning/routes";
 
 /**
@@ -26,11 +26,11 @@ import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@
  * **Two panels, and a page belongs to one of them.** Paul, 16/12/2026: the Lead CRM and the
  * Guest Service panel are separate, so each has the row to itself. The CRM opens with Today, then
  * goes in the order a lead moves (guest, owner, the houses we can offer, signed clients), then the
- * follow-ups the agent has drafted. Guest Service is everything about a stay that is booked. The
+ * follow-ups the agent has drafted. Guest Service is everything from the confirmed booking on, and has a Today of its own. The
  * address decides the panel, so no URL changed and a link lands in the right one.
  *
- * A number beside a tab is work waiting there: on Today, what a guest waits for, the new leads and what is overdue or due today, red
- * while anything is new or overdue; on the others, what is waiting to be decided. The counts are read
+ * A number beside a tab is work waiting there: on the CRM's Today, the new leads and what is overdue or due today, red
+ * while anything is new or overdue; on Guest Service's, what its agent asks; on the others, what is waiting to be decided. The counts are read
  * from /api/admin/counts after the page has loaded, so a slow store never holds the page up,
  * and read again on moving between sections at most once every thirty seconds.
  *
@@ -87,13 +87,12 @@ const CRM: Panel = {
       badge: (counts) => {
         if (counts.overdue === null || counts.today === null) return null;
         const fresh = counts.fresh ?? 0;
-        const guests = counts.guests ?? 0;
-        const value = guests + fresh + counts.overdue + counts.today;
+        const value = fresh + counts.overdue + counts.today;
         if (!value) return null;
         return {
           value,
-          tone: counts.guestsUrgent || fresh || counts.overdue ? "red" : "gold",
-          says: `${guests ? `${guests} for a guest, ` : ""}${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
+          tone: fresh || counts.overdue ? "red" : "gold",
+          says: `${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
         };
       },
     },
@@ -131,8 +130,17 @@ const CRM: Panel = {
 const GUESTS: Panel = {
   key: "guests",
   label: "Guest Service",
-  home: ADMIN_CLEANING,
+  home: ADMIN_GUESTS_TODAY,
   sections: [
+    {
+      href: ADMIN_GUESTS_TODAY,
+      label: "Today",
+      match: startsWith(ADMIN_GUESTS_TODAY),
+      badge: (counts) =>
+        counts.guests
+          ? { value: counts.guests, tone: counts.guestsUrgent ? "red" : "gold", says: `${counts.guests} for a guest` }
+          : null,
+    },
     {
       href: ADMIN_CLEANING,
       label: "Cleaning",

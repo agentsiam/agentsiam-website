@@ -1,6 +1,6 @@
 /**
  * The one list of what waits for a colleague: what Guest Service Agent may send, what is kept, and
- * what each source puts on Today. Made-up bookings; nothing leaves this process.
+ * what each source puts on Guest Service's Today. Made-up bookings; nothing leaves this process.
  *
  *   npm run test:waiting-list
  */
@@ -16,7 +16,7 @@ Object.assign(process.env, {
 });
 writeFileSync(process.env.CLEANING_LOCAL_PATH, "{}");
 const built = compile("waiting-list-test", ["src/lib/admin/waiting-list.ts", "src/app/api/guest-waiting/route.ts"], { images: true, strict: true });
-const { waitingList } = built.load("lib/admin/waiting-list.js");
+const { stayStage, waitingList } = built.load("lib/admin/waiting-list.js");
 const { cleanWaits, readWaits, saveWaits } = built.load("lib/guest-waiting.js");
 const { PUT } = built.load("app/api/guest-waiting/route.js");
 const { check, failures } = checker();
@@ -41,14 +41,20 @@ check("an item still waiting keeps the time it was first asked", later.items[0].
 check("what is not on the next list is gone", (await saveWaits([])).items.length === 0);
 check("the list does not outlive a week", JSON.parse(readFileSync(join(store, "documents.state.json"), "utf8"))["guests:waiting"].expires < Date.now() + 8 * 86_400_000);
 
-console.log("\nthe list on Today");
+console.log("\nwhere the guest is in the stay");
 const TODAY = "2026-12-28";
+const at = (arrival, departure) => stayStage({ arrival, departure }, TODAY);
+check("tomorrow's guest is before arrival, today's is in the house", at("2026-12-29", "2027-01-02") === "before" && at(TODAY, "2027-01-02") === "house");
+check("the day of check-out is still in the house, the day after is not", at("2026-12-20", TODAY) === "house" && at("2026-12-20", "2026-12-27") === "after");
+check("no booking belongs to no stay", stayStage(undefined, TODAY) === "other");
+
+console.log("\nthe list on Today");
 const seat = (status, date, person = "da") => ({ slug: `${date}-x`, date, time: "11:00", house: "Lotus House", cancelled: false, seats: [{ person, role: "cleaner", status }] });
 const transfer = (over = {}) => ({ transfer: { id: 5, booking: 88, guest: "Second Guest", way: "pickup", date: "2026-12-30", ...over }, missing: ["driver"], bookNow: true });
 const input = (over = {}) => ({
   now: new Date("2026-12-28T07:00:00Z"), today: TODAY, waits: { at: "2026-12-28T06:00:00Z", items: [] }, unreadableLines: 0,
   bookings: [{ id: 77, firstName: "Test", lastName: "Guest" }], transfers: [], boards: [{ jobs: [], unread: [] }], issues: [],
-  counts: { reviews: 0, registrations: 0, drafts: 0 }, ...over,
+  reviews: 0, ...over,
 });
 const list = (over) => waitingList(input(over));
 const waits = (items, at = "2026-12-28T06:00:00Z") => ({ at, items: items.map((one) => ({ booking: null, urgent: false, since: at, ...one })) });
@@ -62,8 +68,8 @@ check("a transfer that has gone is not", list({ transfers: [transfer({ date: "20
 check("a clean turned down is listed whenever it is, no answer only when it is near",
   list({ boards: [{ unread: [], jobs: [seat("declined", "2027-01-20"), seat("waiting", "2026-12-29"), seat("waiting", "2027-01-20"), seat("accepted", "2026-12-29"), seat("declined", "2026-12-20")] }] }).rows.map((row) => row.detail.split(" ").slice(0, 3).join(" ")).join() === "Da turned it,Da has not");
 check("issues are one row with the oldest", (() => { const rows = list({ issues: [{ what: "Tap", at: "2026-12-20T00:00:00Z", closedAt: null }, { what: "Door", at: "2026-12-10T00:00:00Z", closedAt: null }, { what: "Old", at: "2026-12-01T00:00:00Z", closedAt: "x" }] }).rows; return rows.length === 1 && rows[0].title === "2 open issues" && /Door/.test(rows[0].detail); })());
-check("one is not said in the plural", list({ counts: { reviews: 1, registrations: 0, drafts: 0 } }).rows[0].title === "1 guest review to publish or decline");
-check("every source that cannot be read is named", list({ waits: undefined, transfers: null, bookings: null, boards: null, issues: null, counts: { reviews: null, registrations: null, drafts: null } }).unread.length === 7);
+check("one is not said in the plural", list({ reviews: 1 }).rows[0].title === "1 guest review to publish or decline");
+check("every source that cannot be read is named", list({ waits: undefined, transfers: null, bookings: null, boards: null, issues: null, reviews: null }).unread.length === 5);
 
 rmSync(store, { recursive: true, force: true });
 built.done();

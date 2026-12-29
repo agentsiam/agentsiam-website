@@ -1,6 +1,8 @@
 /** The booking pages and the issue log. Paths only, so a client component can import them. */
 export const ADMIN_BOOKINGS = "/admin/bookings";
 export const ADMIN_ISSUES = "/admin/issues";
+/** Guest Service's Today: what waits for a colleague about guests who have booked. */
+export const ADMIN_GUESTS_TODAY = "/admin/guests";
 export const ADMIN_API_ISSUES = "/api/admin/issues";
 export const ADMIN_API_ISSUE_PHOTO = "/api/admin/issues/photo";
 

@@ -18,7 +18,7 @@ import {
   ADMIN_TODAY,
   NEW_RECORD,
 } from "@/lib/admin/routes";
-import { ADMIN_BOOKINGS, ADMIN_ISSUES } from "@/lib/issues/routes";
+import { ADMIN_BOOKINGS, ADMIN_GUESTS_TODAY, ADMIN_ISSUES } from "@/lib/issues/routes";
 import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@/lib/cleaning/routes";
 import { isCommand, isSlash } from "@/components/admin/keys";
 import { KIND_WORD, rankEntries, type SearchEntry } from "@/lib/admin/search";
@@ -41,7 +41,8 @@ export const OPEN_FIND_EVENT = "admin:find";
 const page = (label: string, href: string, sub = ""): SearchEntry => ({ kind: "action", id: "", label, sub, href });
 
 const PAGES: SearchEntry[] = [
-  page("Today", ADMIN_TODAY, "Everything due, in the order to work it"),
+  page("Today, leads", ADMIN_TODAY, "Every lead and partner due, in the order to work it"),
+  page("Today, guests", ADMIN_GUESTS_TODAY, "What waits for a colleague about guests who have booked"),
   page("Enquiries to sort", ADMIN_ENQUIRIES, "Who wrote on LINE or WhatsApp and is not in the CRM"),
   page("Guest leads", ADMIN_ROOT),
   page("Owner leads", ADMIN_OWNERS),
