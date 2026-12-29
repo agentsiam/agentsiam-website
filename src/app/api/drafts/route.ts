@@ -13,9 +13,9 @@ export const dynamic = "force-dynamic";
 /**
  * Where the sales-support agent's connector leaves its drafts. Never called by a browser.
  *
- * Behind the bridge's read secret, `WA_BRIDGE_SECRET`, because writing a draft sends nothing.
- * Nothing here can send: that happens only in the admin, at `/admin/drafts`, when Paul or
- * Nils presses Send. See `src/lib/drafts.ts` for the rules a draft is held to.
+ * Behind the bridge's secret, `WA_BRIDGE_SECRET`. Nothing here sends: a colleague does at
+ * `/admin/drafts`, or says so in Buzz and the agent sends through `/api/drafts/send`. See
+ * `src/lib/drafts.ts` for the rules a draft is held to.
  *
  * GET                    every draft still kept, newest first, so the agent can see which
  *                        of its drafts were sent, changed, discarded or are still waiting,

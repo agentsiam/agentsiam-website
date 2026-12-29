@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Sending or discarding a drafted follow-up, from `/admin/drafts`. The only place in the
- * site that sends a draft, and the person recorded as sending it is whoever is signed in.
+ * Sending or discarding a drafted follow-up, from `/admin/drafts`. The person
+ * recorded as sending it is whoever is signed in.
  * Only the names in DRAFT_APPROVERS may do either; anyone else signed in is refused.
  *
  * { id, action: "send", text }   send `text`, which is the draft as approved, edits included

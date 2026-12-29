@@ -10,11 +10,10 @@ import {
 /**
  * Follow-ups the sales-support agent has drafted, waiting for a colleague signed in to the admin.
  *
- * The rule this file exists to hold: every message to an owner or a guest lead is drafted
- * by the agent and sent by a person. The agent's connector can create and withdraw a draft
- * through `/api/drafts` with the bridge's read secret, and nothing else. Sending happens only
- * in `sendDraft`, and only `/api/admin/drafts` calls it, behind an admin session, so the
- * person who approved is whoever signed in, not a name somebody typed.
+ * The rule this file exists to hold: every message to an owner or a guest lead is approved by
+ * a colleague before it goes. Sending happens only in `sendDraft`, which two routes call:
+ * `/api/admin/drafts`, where the colleague signed in presses Send, and `/api/drafts/send`, where
+ * the agent's connector sends a draft as it stands after a colleague said so in Buzz.
  *
  * Kept in the same Upstash store as the conversations, under `draft:` keys. A draft is gone
  * thirty days after it was decided, or thirty days after it was written if nobody decided:
@@ -297,7 +296,7 @@ export async function discardDraft(id: string, who: string): Promise<Result<Draf
 
 /**
  * Send a draft, as `who`, with the text they approved, which may differ from the draft.
- * Called only from the admin. Answers with the draft as it now stands.
+ * Answers with the draft as it now stands.
  */
 export async function sendDraft(id: string, who: string, approvedText: string): Promise<Result<Draft>> {
   const refusal = decisionRefusal(who);
