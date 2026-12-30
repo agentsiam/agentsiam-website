@@ -1101,7 +1101,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "Staying in the Old City",
-          image: { set: "journal", file: "old-city-lane." },
+          image: { set: "journal", file: "old-city-brick-wall." },
           body: [
             "The square kilometre inside the moat. Wat Phra Singh, Wat Chedi Luang and Wat Chiang Man are all within walking distance of each other, and on Sunday evening Ratchadamnoen closes for the Walking Street. It is the best base for a short first visit and a harder one for a long stay with a car: parking inside the moat is genuinely difficult and the lanes are narrow. After dark some lanes are loud and some are silent.",
           ],
@@ -1226,7 +1226,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "พักในเมืองเก่า",
-          image: { set: "journal", file: "old-city-lane." },
+          image: { set: "journal", file: "old-city-brick-wall." },
           body: [
             "พื้นที่ 1 ตารางกิโลเมตรภายในคูเมือง วัดพระสิงห์ วัดเจดีย์หลวง และวัดเชียงมั่นเดินถึงกันได้ เย็นวันอาทิตย์ถนนราชดำเนินปิดให้เป็นถนนคนเดิน เหมาะที่สุดกับการเที่ยวเชียงใหม่ครั้งแรกแบบสั้น ๆ แต่ถ้าอยู่ยาวและมีรถจะลำบากกว่า เพราะหาที่จอดในคูเมืองยากจริงและซอยแคบ หลังมืดบางซอยเสียงดัง บางซอยเงียบ",
           ],
@@ -1376,7 +1376,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "住在古城",
-          image: { set: "journal", file: "old-city-lane." },
+          image: { set: "journal", file: "old-city-brick-wall." },
           body: [
             "护城河内 1 平方公里的区域。帕辛寺、契迪龙寺和清曼寺彼此步行可达，周日傍晚，Ratchadamnoen Road 会封路成为步行街。这里最适合初次短访；如果带车长住，则比较麻烦，因为护城河内确实难停车，巷子也窄。入夜后，有的巷子吵，有的很安静。",
           ],
@@ -2096,7 +2096,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "Is Hang Dong the best area for families?",
-          image: { set: "journal", file: "hang-dong-lane." },
+          image: { set: "journal", file: "hang-dong-garden." },
           body: [
             "For three of these schools, yes. Hang Dong has houses on their own plots, gardens, private pools and room to park. The trade is the car. There is no walkable centre, and a ride into town takes twenty to thirty minutes.",
             "Hang Dong is also bigger than it sounds. Grace is about 5 kilometres by road from the middle of the district. The APIS main campus carries a Hang Dong address too, and it is about 22 kilometres away, up the Samoeng road. Search by the school's name, not the district's.",
@@ -2111,7 +2111,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "If you would rather live in the city",
-          image: { set: "journal", file: "wat-ket-river." },
+          image: { set: "journal", file: "river-market-basket." },
           body: [
             "CMIS is the one on this list inside the city, in Wat Ket, near the river. Around it you can walk to cafés and markets, and you should expect a smaller garden than in Hang Dong. It suits a family that wants to manage without driving every day.",
           ],
@@ -2294,7 +2294,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "หางดงเหมาะที่สุดสำหรับครอบครัวหรือไม่",
-          image: { set: "journal", file: "hang-dong-lane." },
+          image: { set: "journal", file: "hang-dong-garden." },
           body: [
             "สำหรับ 3 โรงเรียนในรายชื่อนี้ ใช่ หางดงมีบ้านบนที่ดินของตัวเอง มีสวน สระว่ายน้ำส่วนตัว และพื้นที่จอดรถ แต่ต้องแลกกับการใช้รถ เพราะไม่มีศูนย์กลางย่านที่เดินไปทำธุระได้ทั่ว และเดินทางเข้าเมืองใช้เวลา 20 ถึง 30 นาที",
             "หางดงกว้างกว่าที่หลายคนคิด Grace อยู่ห่างจากใจกลางอำเภอประมาณ 5 กิโลเมตรตามถนน ส่วนวิทยาเขตหลักของ APIS แม้ใช้ที่อยู่หางดงเช่นกัน แต่ห่างออกไปประมาณ 22 กิโลเมตรตามถนนสะเมิง จึงควรค้นหาบ้านด้วยชื่อโรงเรียน ไม่ใช่ชื่ออำเภอ",
@@ -2309,7 +2309,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "ถ้าอยากอยู่ในตัวเมือง",
-          image: { set: "journal", file: "wat-ket-river." },
+          image: { set: "journal", file: "river-market-basket." },
           body: [
             "CMIS เป็นโรงเรียนในรายชื่อนี้ที่อยู่ในตัวเมือง ตั้งอยู่ย่านวัดเกตใกล้แม่น้ำ รอบโรงเรียนเดินไปคาเฟ่และตลาดได้ แต่ควรเผื่อใจว่าสวนจะเล็กกว่าบ้านในหางดง เหมาะกับครอบครัวที่อยากใช้ชีวิตโดยไม่ต้องขับรถทุกวัน",
           ],
@@ -2492,7 +2492,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "杭东是最适合家庭居住的区域吗？",
-          image: { set: "journal", file: "hang-dong-lane." },
+          image: { set: "journal", file: "hang-dong-garden." },
           body: [
             "如果就读上述三所学校，是的。杭东有独立地块的房屋、花园、私人泳池和停车空间。代价是需要用车。这里没有步行就能满足日常所需的中心区域，进城车程为 20 至 30 分钟。",
             "杭东的范围比想象中大。Grace 距县中心约 5 公里车程。APIS 主校区的地址也在杭东，但沿 Samoeng 公路过去，距离约 22 公里。找房请按学校名称搜索，而不是按县名。",
@@ -2507,7 +2507,7 @@ const SCHOOLS_BY_AREA: Article = {
         },
         {
           heading: "如果您更想住在市区",
-          image: { set: "journal", file: "wat-ket-river." },
+          image: { set: "journal", file: "river-market-basket." },
           body: [
             "这份名单中，CMIS 位于市区内，在河边的瓦格。周边可以步行去咖啡馆和市场，但房子的花园通常要按比杭东小来考虑。这里适合不想每天开车的家庭。",
           ],
@@ -2757,7 +2757,7 @@ const MONTHLY_OR_NIGHTLY: Article = {
         },
         {
           heading: "Which properties suit which?",
-          image: { set: "journal", file: "monthly-family-house." },
+          image: { set: "journal", file: "two-sets-of-keys." },
           body: [
             "By the month suits a condo, a one-bedroom, a property far from what visitors come for, and an owner who wants one conversation a month.",
             "By the night suits a house or townhouse with two or more bedrooms, near the Old City or the river, or further out with a pool and space for a group. It needs someone nearby who can answer a guest at eleven at night.",
@@ -2910,7 +2910,7 @@ const MONTHLY_OR_NIGHTLY: Article = {
         },
         {
           heading: "ที่พักแบบไหนเหมาะกับการปล่อยเช่าแบบใด",
-          image: { set: "journal", file: "monthly-family-house." },
+          image: { set: "journal", file: "two-sets-of-keys." },
           body: [
             "รายเดือนเหมาะกับคอนโด ที่พัก 1 ห้องนอน ที่พักที่อยู่ไกลจากจุดหมายของผู้มาเยือน และเจ้าของที่ต้องการพูดคุยเรื่องที่พักเพียงเดือนละ 1 ครั้ง",
             "รายคืนเหมาะกับบ้านหรือทาวน์โฮมที่มีตั้งแต่ 2 ห้องนอน ใกล้เมืองเก่าหรือแม่น้ำ หรืออยู่ไกลออกไปแต่มีสระว่ายน้ำและพื้นที่สำหรับเข้าพักเป็นกลุ่ม ต้องมีคนอยู่ใกล้ที่ตอบแขกได้ตอน 23:00 น. ด้วย",
@@ -3063,7 +3063,7 @@ const MONTHLY_OR_NIGHTLY: Article = {
         },
         {
           heading: "哪类物业适合哪种出租方式？",
-          image: { set: "journal", file: "monthly-family-house." },
+          image: { set: "journal", file: "two-sets-of-keys." },
           body: [
             "按月出租适合公寓、一居室物业、离游客目的地较远的物业，以及希望每月只需沟通一次的业主。",
             "按晚出租适合两居室及以上的房屋或联排住宅，靠近古城或河边；也可以离市区远一些，但要有泳池及适合团体入住的空间。附近需要有人能在 23:00 回应住客。",
