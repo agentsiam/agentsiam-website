@@ -85,7 +85,7 @@ export function GuestDemandPage({
                   fill
                   priority
                   sizes="(min-width: 900px) min(1240px, 100vw), 150vw"
-                  className="object-cover object-[85%_60%] min-[900px]:object-center"
+                  className="object-cover object-[85%_60%] min-[900px]:object-[50%_85%]"
                 />
               </div>
               <div
