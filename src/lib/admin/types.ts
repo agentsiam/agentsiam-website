@@ -899,6 +899,8 @@ export type Partner = {
   /** One address and one LINE ID, as on an owner lead; anything more stays in `contact_info`. */
   email?: string;
   line_id?: string;
+  /** The colleague who holds the relationship. */
+  assigned_to?: string;
 };
 
 export type Registration = {

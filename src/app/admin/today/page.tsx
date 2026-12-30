@@ -71,12 +71,7 @@ function Row({
         </div>
         <div className="text-xs text-muted">
           {KIND_LABEL[item.kind]}, {item.stage || "no stage"}
-          {item.kind === "partner" ? null : (
-            <>
-              , <OwnerTag owner={item.owner} />
-            </>
-          )}
-          , <ReachThem line reach={item.reach} />
+          , <OwnerTag owner={item.owner} />, <ReachThem line reach={item.reach} />
         </div>
       </div>
       <div className="min-w-0 text-sm">

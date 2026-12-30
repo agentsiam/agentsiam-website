@@ -33,7 +33,7 @@ export type WorkItem = {
   /** Nothing to work: a closed lead, unless it carries the reply to a repeat enquiry, or an
    * inactive partner. */
   closed: boolean;
-  /** Who owns a guest lead. Owner leads and partners have no such column. */
+  /** The colleague who holds it. */
   owner: string;
   /** The lead's or partner's main channel, blank when not set. */
   channel: string;

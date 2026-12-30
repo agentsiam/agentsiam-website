@@ -533,7 +533,7 @@ only.** The CRM migration designed in agentsiam-consulting's
 contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal needs what its kind
 needs, and an activity log is append only. Opportunities and deals are not in `RECORDS`, so
 neither the admin rows route nor the agent API serves them, and the agent API leaves out
-`opportunity_id`, `converted_on`, `assigned_to` and `partner_id` until a later phase fills them.
+`opportunity_id`, `converted_on` and `partner_id` until a later phase fills them.
 
 A contact (`/admin/contacts`) holds a person's email, phone, LINE ID, LINE account and the old
 Contact cell as `contact_notes`. An owner lead with a `contact_id` shows its contact's details
@@ -693,8 +693,8 @@ system's uppercase field label. Every date the admin shows is DD/MM/YYYY (`prose
 `src/lib/admin/dates.ts`), the files keep ISO, and date inputs stay the browser's own. On a
 phone every drop-down, field and button is at least 44 pixels tall, a row's date moves from one "Move date" button at every width, and a list's filters open from a
 "Filters" button. Every colour already met the 4.5 to 1 contrast level for small text, so none
-changed. Today and both lead lists show who owns each lead, "Unassigned" in red, with a Mine
-or Everyone switch on the name signed in; an owner lead's owner is `assigned_to`, set in its
+changed. Today and both lead lists show who owns each lead or partner, "Unassigned" in red, with a Mine
+or Everyone switch on the name signed in; an owner lead's or partner's owner is `assigned_to`, set in its
 Next step. The owner lead list is a work list like Today, with the old table one link away.
 The order opens from one line, a view with nothing in it is left out, and in a table a column nobody
 has filled in is not drawn. Its seven filters sit behind a "Filters" button on every screen, as any list with more than four

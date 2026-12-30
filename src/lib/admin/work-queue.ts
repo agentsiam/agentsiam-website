@@ -103,7 +103,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { reach: reachOf(partner, { contact: contactOfLead(partner, contacts) }), channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
+        { reach: reachOf(partner, { contact: contactOfLead(partner, contacts) }), owner: partner.assigned_to, channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),
