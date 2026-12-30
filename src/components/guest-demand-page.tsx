@@ -90,7 +90,7 @@ export function GuestDemandPage({
               </div>
               <div
                 aria-hidden="true"
-                className="absolute inset-0 hidden min-[900px]:block min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.56)_0px,rgba(10,10,10,0.62)_600px,rgba(10,10,10,0.42)_720px,rgba(10,10,10,0)_900px)]"
+                className="absolute inset-0 hidden min-[900px]:block min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.64)_0px,rgba(10,10,10,0.66)_620px,rgba(10,10,10,0.34)_710px,rgba(10,10,10,0)_830px)]"
               />
             </>
           ) : null}
