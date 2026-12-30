@@ -10,11 +10,20 @@ export const maxDuration = 30;
  *
  * No second try: Buzz may have started the check before the answer was lost, and the next one covers
  * everything since the last. Authenticated the way the other crons are.
+ *
+ * A new check goes through the shared workflow, "Start an agent": it needs a line here and a time in
+ * vercel.json, and no new URL or secret. `agent` picks that workflow's step, which holds the tag:
+ * Buzz wakes an agent only for a tag written in the workflow itself, never for one sent in `text`.
  */
-const CHECKS: Record<string, { url: string; secret: string }> = {
+const SHARED = { url: "BUZZ_AGENT_START_URL", secret: "BUZZ_AGENT_START_SECRET" };
+
+const CHECKS: Record<string, { url: string; secret: string; body?: { agent: string; text: string } }> = {
   "guest-messages": { url: "BUZZ_GUEST_CHECK_URL", secret: "BUZZ_GUEST_CHECK_SECRET" },
   "inbox-triage": { url: "BUZZ_INBOX_TRIAGE_URL", secret: "BUZZ_INBOX_TRIAGE_SECRET" },
-  "kpi-count": { url: "BUZZ_KPI_COUNT_URL", secret: "BUZZ_KPI_COUNT_SECRET" },
+  "kpi-count": {
+    ...SHARED,
+    body: { agent: "ariya", text: 'monthly KPI count. The rules are in decision-rights.md, "The monthly count".' },
+  },
 };
 
 export async function GET(request: Request, { params }: { params: Promise<{ check: string }> }) {
@@ -26,6 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ chec
   const { check } = await params;
   if (!Object.hasOwn(CHECKS, check)) return Response.json({ error: "No such check." }, { status: 404 });
 
+  const { body } = CHECKS[check];
   const url = process.env[CHECKS[check].url]?.trim();
   const secret = process.env[CHECKS[check].secret]?.trim();
   if (!url?.startsWith("https://") || !secret) {
@@ -35,7 +45,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ chec
   try {
     const answer = await fetch(url, {
       method: "POST",
-      headers: { "X-Webhook-Secret": secret },
+      headers: { "X-Webhook-Secret": secret, ...(body && { "Content-Type": "application/json" }) },
+      body: body && JSON.stringify(body),
       redirect: "error",
       signal: AbortSignal.timeout(20_000),
     });
