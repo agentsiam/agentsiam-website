@@ -78,7 +78,7 @@ export default async function FamilyHousesPage({ params }: PageProps<"/[locale]"
       locale={locale}
       path={PATH}
       copy={pageCopy(t)}
-      heroPhoto={pickPhoto("journal", "hang-dong-garden")}
+      heroPhoto={pickPhoto("heroes", "family-school-bag")}
       linkAreas={["hang-dong", "mae-rim", "wat-ket", "san-sai", "pa-daet"]}
     >
       <ArticleLink

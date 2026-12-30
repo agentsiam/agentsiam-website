@@ -2166,8 +2166,8 @@ const SCHOOLS_BY_AREA: Article = {
       ],
       related: [
         {
-          label: "Houses for rent in Chiang Mai, by the month",
-          path: "/house-for-rent-chiang-mai",
+          label: "Family houses in Chiang Mai, by the month or the school term",
+          path: "/family-houses-chiang-mai",
         },
         {
           label: "Hang Dong",
@@ -2364,8 +2364,8 @@ const SCHOOLS_BY_AREA: Article = {
       ],
       related: [
         {
-          label: "บ้านให้เช่ารายเดือนในเชียงใหม่",
-          path: "/house-for-rent-chiang-mai",
+          label: "บ้านเช่าสำหรับครอบครัวในเชียงใหม่ พักเป็นเดือนหรือตามภาคเรียน",
+          path: "/family-houses-chiang-mai",
         },
         {
           label: "หางดง",
@@ -2562,8 +2562,8 @@ const SCHOOLS_BY_AREA: Article = {
       ],
       related: [
         {
-          label: "清迈整栋房屋，按月出租",
-          path: "/house-for-rent-chiang-mai",
+          label: "清迈整栋房屋，全家按月或按学期租住",
+          path: "/family-houses-chiang-mai",
         },
         {
           label: "杭东",

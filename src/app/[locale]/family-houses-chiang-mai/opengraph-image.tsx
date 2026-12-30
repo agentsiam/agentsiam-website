@@ -17,6 +17,6 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   const { locale } = await params;
   if (!isLocale(locale)) return new Response("Not found", { status: 404 });
   const t = getDictionary("en");
-  const photo = await heroDataUri("journal", ["hang-dong-garden."]);
+  const photo = await heroDataUri("heroes", ["family-school-bag."]);
   return photoCard({ photo, eyebrow: t.famEyebrow, title: t.famH1 });
 }
