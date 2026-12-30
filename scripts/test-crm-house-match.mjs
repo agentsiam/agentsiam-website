@@ -139,6 +139,9 @@ check("no exact dates, no owner is asked", undated.ask_now.length === 0 && /exac
 
 const noBudget = plan([], [], pool, { budget_amount: null });
 check("no budget, no owner is asked", noBudget.ask_now.length === 0 && /Ask the guest for their budget/.test(noBudget.next_step), noBudget.next_step);
+const withheld = budgetAsked(lead({ budget_thb: "Not given" }), null);
+const notGiven = matchHouses({ need: { ...need({}), budget: needOf(requirementOf(lead(), null), withheld, null).budget }, houses: pool, shortlist: [], availability: [], ratePct: 15, refused: new Map(), today });
+check("a guest who will not give a budget does not stop the asking", notGiven.ask_now.length === 5 && /Ask 5 owners now/.test(notGiven.next_step), notGiven.next_step);
 const noUnit = plan([], [], pool, { budget_unit: "" });
 check("a budget with no unit is written out first", noUnit.ask_now.length === 0 && /with its unit/.test(noUnit.next_step), noUnit.next_step);
 const typed = budgetAsked(lead({ budget_thb: "30,000 THB per month" }), null);

@@ -80,7 +80,13 @@ function nightsOf(requirement: Requirement): number | null {
 }
 
 /** What the renter said they would pay, before it is turned into a total for the stay. */
-export type BudgetAsked = { amount: number | null; unit: string; currency: string };
+export type BudgetAsked = {
+  amount: number | null;
+  unit: string;
+  currency: string;
+  /** The guest was asked and will not say. The row holds "not given". */
+  withheld?: boolean;
+};
 
 /** "25,000 THB per month", the way the form writes the row's budget, or that without the
  * currency or the unit, with the form's own currencies and units; null for anything else. */
@@ -100,6 +106,7 @@ const BUDGET_IN_ROW = new RegExp(
  */
 export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
   const rowText = (typeof lead.budget_thb === "string" ? lead.budget_thb : "").trim();
+  if (/^not given$/i.test(rowText)) return { amount: null, unit: "", currency: "THB", withheld: true };
   const firstAmount = Number(rowText.match(/\d[\d,]*/)?.[0]?.replace(/,/g, "")) || null;
   const byHand: BudgetAsked = { amount: firstAmount, unit: "", currency: "THB" };
   const match = rowText.match(BUDGET_IN_ROW);
@@ -143,6 +150,7 @@ export function budgetAsked(lead: Lead, inquiry: Inquiry | null): BudgetAsked {
 export type Budget = { total: number | null; reason: string };
 
 const NO_BUDGET = "no budget recorded";
+const WITHHELD = "the guest will not give a budget, so send the price of each house";
 
 export function budgetOf(
   amount: number | null,
@@ -222,7 +230,9 @@ export function needOf(requirement: Requirement, budget: BudgetAsked, inquiry: I
   const open = !useParty && requirement.bedroomsMinimum.includes("+");
   if (fewest === null) notes.push("No houses are matched until the number of guests or bedrooms is known. Ask the guest.");
 
-  const total = budgetOf(budget.amount, budget.unit, budget.currency, nights);
+  const total: Budget = budget.withheld
+    ? { total: null, reason: WITHHELD }
+    : budgetOf(budget.amount, budget.unit, budget.currency, nights);
   if (total.total === null) notes.push(`Price not checked: ${total.reason}.`);
 
   const wanted = requirement.area.trim().toLowerCase();
@@ -529,8 +539,9 @@ function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today:
   // An owner who said yes without a price is still being talked to, so they hold a place too.
   const talking = result.confirmed.length - settled;
   const hasDates = Boolean(need.checkIn && need.checkOut);
-  // Without a budget to compare with, an owner could be asked about a price that cannot fit.
-  const hasBudget = need.budget.total !== null;
+  // Without a budget to compare with, an owner could be asked about a price that cannot fit. A
+  // guest who was asked and will not say is shown the prices instead.
+  const hasBudget = need.budget.total !== null || need.budget.reason === WITHHELD;
   const places =
     settled >= ENOUGH_CONFIRMED || !hasDates || !hasBudget
       ? 0

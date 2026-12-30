@@ -144,6 +144,24 @@ console.log("\nthe owner's answer");
   check("none of those wrote anything", commits.length === before);
 }
 
+console.log("\nthe guest says no");
+{
+  const no = { ...one, guest_declined: "Too far out without a car" };
+  const before = commits.length;
+  check("a no without a reason is refused", (await send("PATCH", { ...one, guest_declined: " " })).status === 400);
+  check("a no with an owner's answer is refused", (await send("PATCH", { ...no, asked_on: day })).status === 400);
+  const dry = await send("PATCH", { ...no, dryRun: true });
+  check("a dry run shows it, and writes nothing", dry.after.status === "rejected" && commits.length === before);
+  await send("PATCH", no);
+  check("a house sent to the guest is marked rejected, with the reason", list()[0].status === "rejected" && list()[0].rejected_reason === "Too far out without a car" && list().length === 2);
+  check("the same no again is refused", (await send("PATCH", no)).status === 400);
+  const held = JSON.parse(files.get(LIST).toString());
+  held.candidates[1].status = "booked";
+  put(LIST, JSON.stringify(held));
+  check("a booked house is left to a person", (await send("PATCH", { ...no, property_id: "P-0002" })).status === 400);
+  check("only the one no was written", commits.length === before + 1);
+}
+
 console.log("\nreading");
 {
   const read = async (id) => route.GET(new Request(`http://localhost/api/agent/shortlist?lead=${id}`, { headers: auth }));

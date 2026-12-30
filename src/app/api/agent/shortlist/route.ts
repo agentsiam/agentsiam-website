@@ -40,10 +40,13 @@ export const dynamic = "force-dynamic";
  *                                       function, closed houses and blocked operators refused
  * PATCH { lead_id, property_id, asked_on?, available?, told_on?, total_price_thb?, dryRun? }
  *                                       what the owner was asked and answered for this stay
+ * PATCH { lead_id, property_id, guest_declined, dryRun? }
+ *                                       the guest said no to this house, with their reason: it is
+ *                                       marked rejected and stays on the shortlist
  *
- * Nothing else. Rejecting, quoting, marking a house ready, sent or booked, recording the owner's
+ * Nothing else. Quoting, marking a house ready, sent or booked, recording the owner's
  * terms and taking a house off stay with a person in the admin, and a house already at one of
- * those points is not changed here.
+ * those points is changed here only by the guest's no.
  */
 
 const MAX_PRICE_THB = 50_000_000;
@@ -51,8 +54,13 @@ const MAX_PRICE_THB = 50_000_000;
 /** The statuses an owner's answer may still change without a person looking. */
 const OPEN_STATUSES: readonly string[] = ["to contact", "contacted", "quoted"];
 
+/** The statuses a guest's no may still change. A booked house is a person's to undo. */
+const DECLINABLE_STATUSES: readonly string[] = [...OPEN_STATUSES, "ready to send", "sent to guest"];
+
+const MAX_REASON = 1000;
+
 const ADD_KEYS = ["lead_id", "property_id", "dryRun"];
-const CHANGE_KEYS = [...ADD_KEYS, "asked_on", "available", "told_on", "total_price_thb"];
+const CHANGE_KEYS = [...ADD_KEYS, "asked_on", "available", "told_on", "total_price_thb", "guest_declined"];
 
 function refuse(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -173,11 +181,22 @@ export async function POST(request: Request) {
 }
 
 type Answer = Partial<
-  Pick<Candidate, "asked_on" | "available" | "availability_confirmed_on" | "total_price_thb">
+  Pick<Candidate, "asked_on" | "available" | "availability_confirmed_on" | "total_price_thb" | "rejected_reason">
 >;
 
 /** What the owner was asked and said, checked, or why it is refused. */
 function answerOf(body: Record<string, unknown>): Answer | string {
+  if (body.guest_declined !== undefined) {
+    if (["asked_on", "available", "told_on", "total_price_thb"].some((key) => body[key] !== undefined)) {
+      return "guest_declined goes alone. Send the owner's answer in its own call.";
+    }
+    const reason = typeof body.guest_declined === "string" ? body.guest_declined.trim() : "";
+    if (!reason || reason.length > MAX_REASON) {
+      return `guest_declined must be why the guest said no, in up to ${MAX_REASON} characters.`;
+    }
+    return { rejected_reason: reason };
+  }
+
   const day = today();
   const dayIn = (key: "asked_on" | "told_on"): string | null | undefined => {
     if (body[key] === undefined) return undefined;
@@ -216,17 +235,18 @@ function answerOf(body: Record<string, unknown>): Answer | string {
     }
     answer.total_price_thb = Math.round(price);
   }
-  if (Object.keys(answer).length === 0) return "Send asked_on, available with told_on, or total_price_thb.";
+  if (Object.keys(answer).length === 0) return "Send asked_on, available with told_on, total_price_thb, or guest_declined.";
   return answer;
 }
 
 /** The candidate with the answer on it. Asked, answered or priced, it is no longer to contact. */
 function changed(candidate: Candidate, answer: Answer): Candidate {
+  if (answer.rejected_reason) return { ...candidate, ...answer, status: "rejected" };
   return { ...candidate, ...answer, status: candidate.status === "to contact" ? "contacted" : candidate.status };
 }
 
 /** The one candidate this property is on this shortlist, or a refusal. */
-function openCandidate(candidates: Candidate[], leadId: string, propertyId: string): Candidate {
+function openCandidate(candidates: Candidate[], leadId: string, propertyId: string, answer: Answer): Candidate {
   const found = candidates.filter((entry) => entry.property_id === propertyId);
   if (found.length === 0) {
     throw new RefusedError(`${propertyId} is not on ${leadId}'s shortlist. Add it first; nothing was saved.`);
@@ -234,7 +254,7 @@ function openCandidate(candidates: Candidate[], leadId: string, propertyId: stri
   if (found.length > 1) {
     throw new RefusedError(`${propertyId} is on ${leadId}'s shortlist ${found.length} times. A person removes one in the admin first.`);
   }
-  if (!OPEN_STATUSES.includes(found[0].status)) {
+  if (!(answer.rejected_reason ? DECLINABLE_STATUSES : OPEN_STATUSES).includes(found[0].status)) {
     throw new RefusedError(`${propertyId} is "${found[0].status}" on ${leadId}'s shortlist, so a person changes it in the admin.`);
   }
   return found[0];
@@ -253,7 +273,7 @@ export async function PATCH(request: Request) {
     const problem = await leadProblem(leadId);
     if (problem) return problem;
 
-    const before = openCandidate((await readShortlist(leadId)).candidates, leadId, propertyId);
+    const before = openCandidate((await readShortlist(leadId)).candidates, leadId, propertyId, answer);
     const after = changed(before, answer);
     const keys = [...Object.keys(answer), "status"] as (keyof Candidate)[];
     const moved = keys.filter((key) => before[key] !== after[key]);
@@ -267,7 +287,7 @@ export async function PATCH(request: Request) {
       leadId,
       (current) => {
         // Checked again on the file as this attempt read it.
-        const held = openCandidate(current.candidates, leadId, propertyId);
+        const held = openCandidate(current.candidates, leadId, propertyId, answer);
         return {
           lead_id: leadId,
           updated_on: now,
