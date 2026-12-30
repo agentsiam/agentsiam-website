@@ -31,8 +31,8 @@ import {
  * has booked is on Guest Service's own Today, at /admin/guests.
  *
  * The lead lists each sort overdue first already, but separately, so a day's work meant three
- * lists. This page is the one starting point: the new leads nobody has answered, then what was
- * missed in the last week and what is due today. The stale, the open leads with no next step and
+ * lists. This page is the one starting point: the new leads nobody has answered, the S3 owners
+ * whose pitch is due, then what was missed in the last week and what is due today. The stale, the open leads with no next step and
  * the week ahead are one line each until opened, and a group with nothing in it is not drawn. "Work through" opens each in turn.
  *
  * Read on every request and never written: a date moved from here is a save through the same
@@ -45,7 +45,7 @@ function arrived(item: WorkItem, today: string): string {
   if (!item.received) return "Arrival date not recorded.";
   const days = daysBetween(item.received, today) ?? 0;
   const when = days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
-  return `Arrived ${when}, ${proseDate(item.received)}.`;
+  return `${item.unpitched && !item.isNew ? "Added" : "Arrived"} ${when}, ${proseDate(item.received)}.`;
 }
 
 function Row({
@@ -305,6 +305,14 @@ export default async function TodayPage({
       ) : null}
 
       <Section id="new" title="New, not yet answered" items={buckets.fresh} today={today} isNew />
+      <Section
+        id="not-pitched"
+        title="S3 owners, not pitched yet"
+        items={buckets.unpitched}
+        today={today}
+        hint="Pitch each one, then move it to contacted."
+        isNew
+      />
       <Section id="overdue" title="Overdue" items={buckets.overdue} today={today} />
       <Section id="due-today" title="Due today" items={buckets.today} today={today} />
 
@@ -322,6 +330,13 @@ export default async function TodayPage({
           items={buckets.noStep}
           today={today}
           hint="Open leads with no next action or no date for it. Give each one."
+        />
+        <Later
+          id="pitch-planned"
+          title="S3 owners, pitch planned"
+          items={buckets.pitchPlanned}
+          today={today}
+          hint="Not pitched yet, each with the day it is planned for."
         />
         <Later id="this-week" title="In the next 7 days" items={buckets.upcoming} today={today} />
       </div>

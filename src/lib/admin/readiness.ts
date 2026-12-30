@@ -46,7 +46,26 @@ export function isWorked(row: { stage: string; next_action?: string }): boolean 
 
 export type Due = "overdue" | "today" | "upcoming" | "none";
 
-type NextStep = { stage: string; next_action?: string; next_action_date: string };
+type NextStep = { stage: string; next_action?: string; next_action_date: string; tier_target?: string };
+
+/** An owner lead's one goal, the CRM README's "The owner pipeline": `S3`, management, or `S7`,
+ * renter introduction. Null where it is not set, or names something else. */
+export type OwnerGoal = "S3" | "S7";
+
+export function goalOf(row: { tier_target?: string }): OwnerGoal | null {
+  const services = (row.tier_target ?? "").split(";").map((service) => service.trim().toUpperCase());
+  return services.includes("S3") ? "S3" : services.includes("S7") ? "S7" : null;
+}
+
+/** An open S3 lead still at `new`: nobody has pitched management to the owner yet. */
+export function isUnpitched(row: { stage: string; tier_target?: string }): boolean {
+  return goalOf(row) === "S3" && stageOf(row.stage) === "new";
+}
+
+/** An S7 lead with no date. It waits for a guest who needs the house, so nothing is missing. */
+function isResting(row: NextStep): boolean {
+  return goalOf(row) === "S7" && !(row.next_action_date ?? "").trim();
+}
 
 /**
  * An open lead with no next action, or none dated, and nothing due now. The CRM README's
@@ -58,7 +77,7 @@ type NextStep = { stage: string; next_action?: string; next_action_date: string 
  * well: the Today page and the list's "No next step" view read this one rule and agree.
  */
 export function lacksNextStep(row: NextStep, today = todayInBangkok()): boolean {
-  if (isClosed(row.stage)) return false;
+  if (isClosed(row.stage) || isResting(row)) return false;
   const due = dueOf(row, today);
   if (due === "overdue" || due === "today") return false;
   return !(row.next_action ?? "").trim() || !isoDay(row.next_action_date);
@@ -161,12 +180,15 @@ export function ownerGaps(lead: OwnerLead, properties: number, contact: Contact 
   return gaps(OWNER, row, [
     {
       step: "to work",
-      keys: ["name", "type", "origin", "source", "received_date", "next_action", "next_action_date"],
+      keys: [
+        "name", "type", "origin", "source", "received_date", "tier_target", "assigned_to",
+        ...(isResting(lead) ? [] : ["next_action", "next_action_date"]),
+      ],
       extra: [...reach, ...property],
     },
     {
       step: "to propose",
-      keys: ["icp", "entry_ask", "property_type", "qualification", "tier_target", "est_monthly_revenue_thb"],
+      keys: ["icp", "entry_ask", "property_type", "qualification", "est_monthly_revenue_thb"],
     },
   ]);
 }

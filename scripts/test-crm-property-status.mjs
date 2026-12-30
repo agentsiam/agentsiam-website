@@ -59,7 +59,7 @@ const { check, failures } = checker();
 
 const owner = {
   ...types.emptyOwnerLead(), lead_id: "L-0001", name: "Owner", type: "owner", origin: "inbound", source: "Facebook",
-  received_date: "2026-12-20", next_action: "Reply", next_action_date: "2026-12-28", contact_info: "0800000000",
+  received_date: "2026-12-20", tier_target: "S7", assigned_to: "Paul", next_action: "Reply", next_action_date: "2026-12-28", contact_info: "0800000000",
 };
 const people = { leads: [owner], partners: [{ partner_id: "PT-0001", name: "Agent", contact_channel: "", contact_info: "0811111111" }], contacts: [] };
 const row = (over = {}) => ({

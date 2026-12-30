@@ -453,7 +453,7 @@ export const OWNER: RecordSpec = {
       label: "Service target",
       kind: "multiselect",
       options: SERVICES,
-      hint: "The services we aim to sell them, from service-model.md",
+      hint: "One goal: S3, management, or S7, renter introduction. See The owner pipeline in the CRM README",
     },
     { key: "est_monthly_revenue_thb", label: "Est. monthly revenue, THB", kind: "number" },
     {

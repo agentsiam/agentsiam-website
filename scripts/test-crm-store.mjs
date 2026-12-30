@@ -394,6 +394,29 @@ check("over a week overdue is stale", ids(buckets.stale) === "L-old", ids(bucket
 check("a new lead is listed once only", !ids(buckets.overdue).includes("new") && !ids(buckets.upcoming).includes("new"));
 check("work through runs new, overdue, stale, today", ids(queue.workOrder(buckets)) === "L-older-new,G-new,L-new,L-2d,L-5d,L-old,L-today", ids(queue.workOrder(buckets)));
 
+console.log("\nthe owner pipeline: S3 is pitched, S7 rests until a guest needs the house");
+{
+  const today = "2026-12-07";
+  const open = (tier_target, stage, next_action_date) => ({ stage, next_action: next_action_date ? "x" : "", next_action_date, tier_target });
+  check("an S7 lead with no date is not a dropped lead", !readiness.lacksNextStep(open("S7", "contacted", ""), today));
+  check("an S3 lead with no date is", readiness.lacksNextStep(open("S3", "contacted", ""), today));
+  check("so is one with no goal", readiness.lacksNextStep(open("", "contacted", ""), today));
+  check("a lead that names both works towards S3", readiness.goalOf({ tier_target: "S7; S3" }) === "S3" && readiness.goalOf({ tier_target: "S1" }) === null);
+  check("not pitched: S3 at new only", readiness.isUnpitched(open("S3", "new", "")) && !readiness.isUnpitched(open("S3", "contacted", "")) && !readiness.isUnpitched(open("S7", "new", "")));
+  const missing = (change) => readiness.ownerGaps({ ...ownerLead, ...change }, 1, people[0]).missing.join("; ");
+  check("a lead with no goal is told so", missing({ tier_target: "" }) !== missing({ tier_target: "S3" }), missing({ tier_target: "" }));
+  check("an S7 lead with no date is not short of one", !/date/i.test(missing({ tier_target: "S7", next_action: "", next_action_date: "", received_date: "2026-12-01" })), missing({ tier_target: "S7", next_action: "", next_action_date: "", received_date: "2026-12-01" }));
+  const pitch = (id, nextDate, received) => ({ ...work(id, "new", nextDate, received), isNew: false, unpitched: true });
+  const pipeline = queue.bucketsOf(
+    [work("L-late", "contacted", "2026-12-05", "2026-11-20"), pitch("L-planned", "2026-12-09", "2026-11-01"), pitch("L-due", "2026-12-07", "2026-12-05"), pitch("L-missed", "2026-11-20", "2026-11-10")],
+    today,
+  );
+  check("an S3 pitch that is due or missed has its own group, longest known first", ids(pipeline.unpitched) === "L-missed,L-due", ids(pipeline.unpitched));
+  check("one planned for later is apart", ids(pipeline.pitchPlanned) === "L-planned", ids(pipeline.pitchPlanned));
+  check("and none is listed twice", ids(pipeline.overdue) === "L-late" && pipeline.stale.length === 0 && pipeline.today.length === 0 && pipeline.upcoming.length === 0);
+  check("work through takes the due pitches before the overdue", ids(queue.workOrder(pipeline)) === "L-missed,L-due,L-late", ids(queue.workOrder(pipeline)));
+}
+
 console.log("\ncontact details live on the person (Paul, 23/12/2026)");
 {
   const contacts = [

@@ -767,8 +767,9 @@ Today says so in place of the lists.
 An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
 
 **Today shows today's work.** What has to be sorted, answered or sent comes first, each only while there
-is some, then the new leads, the overdue and what is due today. What is overdue for more than a week,
-what has no next step and the week ahead are one line each until opened.
+is some, then the new leads, the S3 owners whose pitch is due, the overdue and what is due today. What is
+overdue for more than a week, what has no next step, the pitches planned for a later day and the week
+ahead are one line each until opened. An S7 owner lead without a date is not listed: it waits for a guest.
 
 **The tabs carry counts.** The CRM's Today shows the enquiries to sort, the new leads, what is overdue or
 due today and the drafts to send, red while anything is to sort, new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Owners and partners shows the partner registrations to pre-check, and Guest reviews what waits for a decision. Read after the
@@ -802,7 +803,8 @@ oldest go by `received_date`, then by ID. A guest's arrival is the first real da
 `dates_requested`, and an open lead arriving within two weeks says so in red. An owner nobody has
 contacted counts from the day the lead came in. The orders are in `src/lib/admin/lead-order.ts`.
 
-**The owner board, at `/admin/owners/board`.** A column per stage in the CRM README's order,
+**The owner board, at `/admin/owners/board`.** It opens on the leads whose Service target is S3; S7 and
+all are one click away, and it says when an open lead has no goal. A column per stage in the CRM README's order,
 each with its overdue count and the stage's meaning, and each card with its grade, ICP, due
 date, next action and days since the last contact. A card moves to another stage from the
 board: pick the stage, then Move, never on the change of the list alone, and lost asks why

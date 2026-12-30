@@ -25,7 +25,7 @@ export function readView(value: string | string[] | undefined, opensOn: LeadView
   return LEAD_VIEWS.find((view) => view.key === value)?.key ?? opensOn;
 }
 
-type ViewRow = { stage: string; next_action?: string; next_action_date: string };
+type ViewRow = { stage: string; next_action?: string; next_action_date: string; tier_target?: string };
 
 /** Whether a lead belongs in a view, judged on the day it is in Chiang Mai. */
 export function inView(row: ViewRow, view: LeadView, today: string): boolean {
