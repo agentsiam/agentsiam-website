@@ -803,6 +803,11 @@ oldest go by `received_date`, then by ID. A guest's arrival is the first real da
 `dates_requested`, and an open lead arriving within two weeks says so in red. An owner nobody has
 contacted counts from the day the lead came in. The orders are in `src/lib/admin/lead-order.ts`.
 
+**The guest lead board is the Guest leads page as columns**, opened with "See as a board" and at
+`/admin?as=board`. Everyone or Mine, the views and the order work as on the list. Each card says who
+holds the lead, the dates, how soon the guest arrives, the houses, and the next step, and moves to
+another stage as on the owner board. `src/components/admin/stage-board.tsx` draws both boards.
+
 **The owner board, at `/admin/owners/board`.** It opens on the leads whose Service target is S3; S7 and
 all are one click away, and it says when an open lead has no goal. A column per stage in the CRM README's order,
 each with its overdue count and the stage's meaning, and each card with its grade, ICP, due

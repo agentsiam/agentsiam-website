@@ -57,7 +57,7 @@ export function BoardNotice() {
 }
 
 /**
- * Moving an owner lead to another stage from the board, without opening it.
+ * Moving an owner or guest lead to another stage from its board, without opening it.
  *
  * Pick the stage, then Move: never on the change of the list alone, because arrowing through
  * a closed select fires a change for every stage passed. Two stages ask for one thing more,
@@ -71,21 +71,23 @@ export function BoardNotice() {
  * route refuses such a move with 409, and the board is drawn again to show the lead as it is.
  */
 export function StageMove({
+  kind,
   id,
   stage,
   stages,
   nextDate,
   cells,
   lostReasons,
-  houses,
+  houses = [],
 }: {
+  kind: "owner" | "renter";
   id: string;
   stage: string;
   stages: readonly string[];
   /** The codes `lost` takes, from the CRM README's list. */
   lostReasons: readonly string[];
-  /** The IDs of their pool houses that are still open. */
-  houses: string[];
+  /** The IDs of an owner's pool houses that are still open. */
+  houses?: string[];
   nextDate: string;
   /** The row's cells as stored, untrimmed, for `expect`. */
   cells: BoardCells;
@@ -129,7 +131,7 @@ export function StageMove({
       const response = await fetch("/api/admin/rows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "owner", id, changes, expect }),
+        body: JSON.stringify({ kind, id, changes, expect }),
       });
       if (response.ok) {
         setTarget("");
