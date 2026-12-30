@@ -22,6 +22,7 @@ import type { PoolProperty } from "./types";
 /** Paths under agentsiam.com that are not houses. A test compares this with the site's folders. */
 export const RESERVED_ADDRESSES = [
   "admin", "api", "business-services", "chiang-mai-for-remote-work", "cleaning", "contact", "destinations", "en",
+  "family-houses-chiang-mai",
   "host-newsletter", "house-for-rent-chiang-mai", "how-it-works", "journal", "lotushouse", "management", "pdf",
   "privacy-policy", "properties", "review", "short-term-rental-licence-chiang-mai", "terms-and-conditions", "th", "zh",
 ];

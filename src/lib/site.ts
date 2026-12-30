@@ -328,6 +328,8 @@ export const ROUTES: RouteMeta[] = [
   ),
   // Guest-demand page for "house for rent chiang mai".
   { path: "/house-for-rent-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
+  // Guest-demand page for families, by the month or the school term.
+  { path: "/family-houses-chiang-mai", changeFrequency: "monthly", priority: 0.7 },
   // Guest landing page for remote workers: the months, areas, internet and visa decision,
   // handing the booking to the request form above. English only until R9's pass.
   {

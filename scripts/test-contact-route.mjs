@@ -24,6 +24,7 @@ goes("/management/phuket", "/contact?for=owner&city=phuket");
 goes("/host-newsletter/anything", "/contact?for=owner");
 goes("/short-term-rental-licence-chiang-mai", "/contact?for=owner");
 goes("/house-for-rent-chiang-mai", "/house-for-rent-chiang-mai#request");
+goes("/family-houses-chiang-mai", "/family-houses-chiang-mai#request");
 goes("/destinations", "/contact?for=guest");
 goes("/destinations/nimman", "/contact?for=guest&area=nimman");
 goes("/properties", "/contact?for=guest");

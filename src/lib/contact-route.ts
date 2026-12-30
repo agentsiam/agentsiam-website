@@ -43,6 +43,8 @@ export function contactTarget(route: string, houses: HouseSlugs): string {
       return contactPath("owner");
     case "house-for-rent-chiang-mai":
       return "/house-for-rent-chiang-mai#request";
+    case "family-houses-chiang-mai":
+      return "/family-houses-chiang-mai#request";
     case "destinations":
       return contactPath("guest", second ? { area: second } : {});
     case "properties":
