@@ -14,6 +14,7 @@ export const maxDuration = 30;
 const CHECKS: Record<string, { url: string; secret: string }> = {
   "guest-messages": { url: "BUZZ_GUEST_CHECK_URL", secret: "BUZZ_GUEST_CHECK_SECRET" },
   "inbox-triage": { url: "BUZZ_INBOX_TRIAGE_URL", secret: "BUZZ_INBOX_TRIAGE_SECRET" },
+  "kpi-count": { url: "BUZZ_KPI_COUNT_URL", secret: "BUZZ_KPI_COUNT_SECRET" },
 };
 
 export async function GET(request: Request, { params }: { params: Promise<{ check: string }> }) {
