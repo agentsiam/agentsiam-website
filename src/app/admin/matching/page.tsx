@@ -4,6 +4,7 @@ import { proseDate } from "@/lib/admin/dates";
 import { requireSession } from "@/lib/admin/guard";
 import type { BoardAsk, BoardGuest, BoardOwner, HouseBoard } from "@/lib/admin/house-board";
 import type { MatchedHouse } from "@/lib/admin/house-match";
+import { ownerFacingName } from "@/lib/admin/owner-delivery";
 import { readHouseBoard } from "@/lib/admin/lead-matches";
 import { adminLeadPath, adminOwnerPath, adminPartnerPath, adminPropertyPath } from "@/lib/admin/routes";
 import { storeProblem } from "@/lib/admin/store";
@@ -78,35 +79,44 @@ const ASK_WORDS: Record<BoardAsk["what"], (ask: BoardAsk) => string> = {
   price: () => "Nights confirmed, ask the price",
 };
 
+/** One line per owner to message; the guests, the nights and what is on record open under it. */
 function Owner({ owner }: { owner: BoardOwner }) {
   const houses = [...new Map(owner.asks.map((ask) => [ask.house.property_id, ask.house])).values()];
+  const guests = [...new Set(owner.asks.map((ask) => ask.guest.lead_id))];
+  const waiting = owner.asks.every((ask) => ask.what === "asked");
   return (
-    <li className="py-4">
-      <p>
+    <li className="py-3">
+      <p className="flex flex-wrap items-baseline gap-x-2">
         <Link href={owner.kind === "owner" ? adminOwnerPath(owner.id) : adminPartnerPath(owner.id)} className={LINK}>
           {owner.id} {owner.name}
-        </Link>{" "}
-        <span className="text-xs text-muted">{[owner.kind === "owner" ? "owner" : "property agent", owner.main_channel].filter(Boolean).join(", ")}</span>
+        </Link>
+        <span className="text-xs text-muted">{owner.main_channel || "main channel not set"}</span>
+        {waiting ? <span className="text-xs text-deep-gold">asked, waiting</span> : null}
       </p>
-      <ul className="mt-2 space-y-3">
-        {houses.map((house) => (
-          <li key={house.property_id} className="border-l-2 border-hairline pl-3">
-            <HouseWords house={house} />
-            <ul className="mt-1 space-y-1">
-              {owner.asks
-                .filter((ask) => ask.house.property_id === house.property_id)
-                .map((ask) => (
-                  <li key={ask.guest.lead_id}>
-                    For <GuestWords guest={ask.guest} />
-                    <p className="text-xs text-text">
-                      {ASK_WORDS[ask.what](ask)}. <span className="text-muted">On record: {ask.house.availability}.</span>
-                    </p>
-                  </li>
-                ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <details className="mt-0.5">
+        <summary className="cursor-pointer text-xs text-text">
+          {houses.map((house) => `${house.property_id} ${ownerFacingName(house.name) || house.name}`).join("; ")}, for {guests.join(", ")}
+        </summary>
+        <ul className="mt-2 space-y-3">
+          {houses.map((house) => (
+            <li key={house.property_id} className="border-l-2 border-hairline pl-3">
+              <HouseWords house={house} />
+              <ul className="mt-1 space-y-1">
+                {owner.asks
+                  .filter((ask) => ask.house.property_id === house.property_id)
+                  .map((ask) => (
+                    <li key={ask.guest.lead_id}>
+                      For <GuestWords guest={ask.guest} />
+                      <p className="text-xs text-text">
+                        {ASK_WORDS[ask.what](ask)}. <span className="text-muted">On record: {ask.house.availability}.</span>
+                      </p>
+                    </li>
+                  ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </details>
     </li>
   );
 }
@@ -132,7 +142,7 @@ function Board({ board }: { board: HouseBoard }) {
       </Group>
       <Group
         title="Check"
-        says="It fits, and the owner has not confirmed it. One message per owner covers every guest below their name. The best fit that is most likely free comes first."
+        says="One message per owner, best fit first. Open a line for the nights and what is on record."
         empty="No owner has to be asked."
       >
         {board.check.map((owner) => (
@@ -161,19 +171,22 @@ function Board({ board }: { board: HouseBoard }) {
           </li>
         ))}
       </Group>
-      <Group title="Every open guest" says="What each one needs next." empty="No guest lead is open.">
-        {board.guests.map((guest) => (
-          <li key={guest.lead_id} className="py-3">
-            <GuestWords guest={guest} />
-            {guest.offered.length > 0 ? (
-              <p className="text-xs text-text">
-                Offered {guest.offered.map((house) => `${house.property_id} ${house.name} on ${proseDate(house.offered_on)}`).join(", ")}.
-              </p>
-            ) : null}
-            <p className="text-xs text-text">{guest.next_step}</p>
-          </li>
-        ))}
-      </Group>
+      <details className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm">
+        <summary className="cursor-pointer font-semibold text-text">Every open guest ({board.guests.length})</summary>
+        <ul className="mt-2 divide-y divide-hairline">
+          {board.guests.map((guest) => (
+            <li key={guest.lead_id} className="py-3">
+              <GuestWords guest={guest} />
+              {guest.offered.length > 0 ? (
+                <p className="text-xs text-text">
+                  Offered {guest.offered.map((house) => `${house.property_id} ${house.name} on ${proseDate(house.offered_on)}`).join(", ")}.
+                </p>
+              ) : null}
+              <p className="text-xs text-text">{guest.next_step}</p>
+            </li>
+          ))}
+        </ul>
+      </details>
     </>
   );
 }
@@ -195,7 +208,7 @@ export default async function MatchingPage() {
         Which house for whom
       </h1>
       <p className="mt-2 text-sm text-muted">
-        Every open guest lead against every house in the pool. The CRM works it out, so there is nothing to fill in.
+        Worked out from the open guests and the pool. Nothing to fill in.
       </p>
       {board ? (
         <Board board={board} />

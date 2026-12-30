@@ -173,9 +173,11 @@ export default async function AdminHome({
       <p className="mt-2 text-sm text-muted">
         {leads.length === all.length ? leads.length : `${leads.length} of ${all.length}`}. Add one here when the enquiry came by email, phone or a forward.
       </p>
-      <MineSwitch mine={mine} who={session.who} params={kept} />
-      <ViewTabs current={view} counts={viewCounts(all, today)} params={kept} opensOn={OPENS_ON} />
-      <OrderSwitch current={order} orders={GUEST_ORDERS} params={kept} />
+      <div className="flex flex-wrap items-center gap-x-6">
+        <MineSwitch mine={mine} who={session.who} params={kept} />
+        <ViewTabs current={view} counts={viewCounts(all, today)} params={kept} opensOn={OPENS_ON} />
+        <OrderSwitch current={order} orders={GUEST_ORDERS} params={kept} />
+      </div>
 
       {leads.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-bg p-5 text-sm text-muted">

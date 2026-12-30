@@ -32,20 +32,14 @@ import {
  *
  * The lead lists each sort overdue first already, but separately, so a day's work meant three
  * lists. This page is the one starting point: the new leads nobody has answered, then what was
- * missed in the last week, the stale, what is due today, and the open leads with no next step
- * at all, which the CRM README calls dropped. "Work through" opens each in turn.
+ * missed in the last week and what is due today. The stale, the open leads with no next step and
+ * the week ahead are one line each until opened, and a group with nothing in it is not drawn. "Work through" opens each in turn.
  *
  * Read on every request and never written: a date moved from here is a save through the same
  * route as the record's own form, one commit per click.
  */
 
 export const dynamic = "force-dynamic";
-
-const KIND_TONE: Record<WorkItem["kind"], string> = {
-  renter: "bg-surface-2 text-text",
-  owner: "bg-wash-gold text-deep-gold",
-  partner: "bg-surface-2 text-muted",
-};
 
 function arrived(item: WorkItem, today: string): string {
   if (!item.received) return "Arrival date not recorded.";
@@ -69,17 +63,14 @@ function Row({
   return (
     <li className="grid gap-2 border-b border-hairline px-4 py-3 last:border-0 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
       <div className="min-w-0">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-[0.76rem] font-semibold ${KIND_TONE[item.kind]}`}>
-          {KIND_LABEL[item.kind]}
-        </span>
-        <div className="mt-1">
+        <div>
           <Link href={item.href} className="font-semibold text-primary hover:underline">
             {item.id}
           </Link>{" "}
           <span className="text-text">{item.name || <span className="text-muted">no name</span>}</span>
         </div>
         <div className="text-xs text-muted">
-          {item.stage || "no stage"}
+          {KIND_LABEL[item.kind]}, {item.stage || "no stage"}
           {item.kind === "partner" ? null : (
             <>
               , <OwnerTag owner={item.owner} />
@@ -104,13 +95,13 @@ function Row({
   );
 }
 
+/** One group of leads. Drawn only when it holds something, so an empty heading never takes room. */
 function Section({
   id,
   title,
   hint,
   items,
   today,
-  empty,
   isNew = false,
 }: {
   id: string;
@@ -118,37 +109,41 @@ function Section({
   hint?: string;
   items: WorkItem[];
   today: string;
-  empty: string;
   isNew?: boolean;
 }) {
+  if (items.length === 0) return null;
   return (
     <section id={id} className="mt-8 scroll-mt-32">
       <h2>
         {title} <span className="text-muted">({items.length})</span>
       </h2>
       {hint ? <p className="mt-1 text-xs text-muted">{hint}</p> : null}
-      {items.length === 0 ? (
-        <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">{empty}</p>
-      ) : (
-        <ul className="mt-3 rounded-panel border border-hairline bg-bg">
-          {items.map((item) => (
-            <Row key={item.id} item={item} today={today} isNew={isNew} />
-          ))}
-        </ul>
-      )}
+      <Rows items={items} today={today} isNew={isNew} />
     </section>
   );
 }
 
-function Count({ href, label, value, tone }: { href: string; label: string; value: number; tone: string }) {
+function Rows({ items, today, isNew = false }: { items: WorkItem[]; today: string; isNew?: boolean }) {
   return (
-    <a
-      href={href}
-      className="block rounded-panel border border-hairline bg-bg p-4 transition-colors duration-150 hover:bg-surface"
-    >
-      <span className={`text-2xl font-semibold ${value > 0 ? tone : "text-muted"}`}>{value}</span>
-      <span className="mt-1 block text-xs font-semibold text-muted">{label}</span>
-    </a>
+    <ul className="mt-3 rounded-panel border border-hairline bg-bg">
+      {items.map((item) => (
+        <Row key={item.id} item={item} today={today} isNew={isNew} />
+      ))}
+    </ul>
+  );
+}
+
+/** A group that is not today's work: one line until it is opened. */
+function Later({ id, title, hint, items, today }: { id: string; title: string; hint?: string; items: WorkItem[]; today: string }) {
+  if (items.length === 0) return null;
+  return (
+    <details id={id} className="scroll-mt-32 rounded-panel border border-hairline bg-bg px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold text-text">
+        {title} <span className="text-muted">({items.length})</span>
+      </summary>
+      {hint ? <p className="mt-2 text-xs text-muted">{hint}</p> : null}
+      <Rows items={items} today={today} />
+    </details>
   );
 }
 
@@ -192,16 +187,6 @@ export default async function TodayPage({
     .filter((item) => !item.closed && item.due === "upcoming" && !item.noStep)
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0];
 
-  const counts = [
-    { href: "#to-sort", label: "Enquiries to sort", value: enquiries?.unsorted.length ?? 0, tone: "text-deep-red" },
-    { href: "#wrote-last", label: "Waiting for a reply", value: wroteLast.length, tone: "text-deep-red" },
-    { href: "#new", label: "New, not answered", value: buckets.fresh.length, tone: "text-deep-red" },
-    { href: "#overdue", label: "Overdue", value: buckets.overdue.length + buckets.stale.length, tone: "text-deep-red" },
-    { href: "#due-today", label: "Due today", value: buckets.today.length, tone: "text-deep-gold" },
-    { href: "#no-next-step", label: "No next step", value: buckets.noStep.length, tone: "text-deep-gold" },
-    { href: "#this-week", label: "In the next 7 days", value: buckets.upcoming.length, tone: "text-text" },
-  ];
-
   const weekday = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", weekday: "long" }).format(new Date());
 
   return (
@@ -223,10 +208,7 @@ export default async function TodayPage({
       </div>
       <p className="mt-2 text-sm text-muted">
         {weekday} {proseDate(today)} in Chiang Mai.{" "}
-        <span className="hidden sm:inline">
-          Guest leads, owner leads and partners with a next step, in the order to work them.{" "}
-          {start ? "Work through opens each in turn: save it, or skip it, and the next one opens." : ""}
-        </span>
+        {start ? <span className="hidden sm:inline">Work through opens each lead in turn.</span> : null}
       </p>
 
       <MineSwitch mine={mine} who={session.who} params={{}} />
@@ -244,26 +226,6 @@ export default async function TodayPage({
         </p>
       ))}
 
-      {/* On a phone the counts are one line of chips, so the first lead is on the first screen;
-          the five tiles filled most of it. */}
-      <nav aria-label="Sections" className="-mx-4 mt-3 flex gap-2 overflow-x-auto overscroll-x-contain px-4 sm:hidden">
-        {counts.map((count) => (
-          <a
-            key={count.href}
-            href={count.href}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-bg px-3 text-sm text-text"
-          >
-            <span className={`font-semibold ${count.value > 0 ? count.tone : "text-muted"}`}>{count.value}</span>
-            {count.label}
-          </a>
-        ))}
-      </nav>
-      <div className="mt-6 hidden grid-cols-4 gap-3 sm:grid xl:grid-cols-7">
-        {counts.map((count) => (
-          <Count key={count.href} {...count} />
-        ))}
-      </div>
-
       {order.length === 0 && enquiries?.unsorted.length === 0 && wroteLast.length === 0 ? (
         <p className="mt-6 rounded-panel border border-hairline bg-wash-green p-4 text-sm text-deep-green">
           Nothing is due and every open lead has a next step.
@@ -271,29 +233,35 @@ export default async function TodayPage({
         </p>
       ) : null}
 
-      <section id="to-sort" className="mt-8 scroll-mt-32">
-        <h2>
-          Enquiries to sort {enquiries ? <span className="text-muted">({enquiries.unsorted.length})</span> : null}
-        </h2>
-        {!enquiries ? (
-          <p className="mt-3 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
-            The LINE and WhatsApp messages could not be checked: {enquiriesProblem || "a CRM file above could not be read"}. Look in both before trusting this page.
-          </p>
-        ) : enquiries.unsorted.length === 0 ? (
-          <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm text-muted">
-            Everyone who wrote to the LINE Official Account or the WhatsApp number is in the CRM or set aside.
-          </p>
-        ) : (
-          <p className="mt-3 rounded-panel border border-hairline bg-bg p-4 text-sm">
-            <Link href={ADMIN_ENQUIRIES} className="font-semibold text-primary hover:underline">
-              {enquiries.unsorted.length === 1
-                ? "1 person wrote and is not in the CRM"
-                : `${enquiries.unsorted.length} people wrote and are not in the CRM`}
-            </Link>
-            <span className="text-muted">, the first on {proseDate(bangkokDay(enquiries.unsorted[0].chat.lastInboundTs))}.</span>
-          </p>
-        )}
-      </section>
+      {!enquiries ? (
+        <p id="to-sort" className="mt-6 rounded-panel border border-hairline bg-wash-red p-4 text-sm text-deep-red">
+          The LINE and WhatsApp messages could not be checked: {enquiriesProblem || "a CRM file above could not be read"}. Look in both before trusting this page.
+        </p>
+      ) : enquiries.unsorted.length > 0 ? (
+        <p id="to-sort" className="mt-6 rounded-panel border border-hairline bg-wash-gold p-4 text-sm">
+          <Link href={ADMIN_ENQUIRIES} className="font-semibold text-primary hover:underline">
+            {enquiries.unsorted.length === 1
+              ? "1 person wrote and is not in the CRM"
+              : `${enquiries.unsorted.length} people wrote and are not in the CRM`}
+          </Link>
+          <span className="text-muted">, the first on {proseDate(bangkokDay(enquiries.unsorted[0].chat.lastInboundTs))}.</span>
+        </p>
+      ) : null}
+
+      <Waiting
+        href={ADMIN_DRAFTS}
+        count={waiting.drafts}
+        what="drafts wait to be read and sent"
+        one="draft waits to be read and sent"
+        unread={DRAFTS_READY ? "The drafts could not be read. Reload in a minute." : ""}
+      />
+      <Waiting
+        href={`${ADMIN_REGISTRATIONS}?status=pending`}
+        count={waiting.registrations}
+        what="partner registrations wait for a pre-check"
+        one="partner registration waits for a pre-check"
+        unread="The partner registrations could not be read."
+      />
 
       {wroteLast.length > 0 ? (
         <section id="wrote-last" className="mt-8 scroll-mt-32">
@@ -336,102 +304,54 @@ export default async function TodayPage({
         </section>
       ) : null}
 
-      <Section
-        id="new"
-        title="New, not yet answered"
-        items={buckets.fresh}
-        today={today}
-        empty="No new lead is waiting for a first answer."
-        hint="Every open lead still at new who came to us, whatever its date, oldest arrival first. It leaves this list when its stage moves on."
-        isNew
-      />
-      <Section
-        id="overdue"
-        title="Overdue"
-        items={buckets.overdue}
-        today={today}
-        empty={`Nothing missed in the last ${STALE_AFTER} days.`}
-        hint={`Missed in the last ${STALE_AFTER} days, most recent first. Do it, or move the date to when it will be done.`}
-      />
-      {buckets.stale.length > 0 ? (
-        <Section
+      <Section id="new" title="New, not yet answered" items={buckets.fresh} today={today} isNew />
+      <Section id="overdue" title="Overdue" items={buckets.overdue} today={today} />
+      <Section id="due-today" title="Due today" items={buckets.today} today={today} />
+
+      <div className="mt-8 space-y-3">
+        <Later
           id="stale"
-          title={`Stale, over ${STALE_AFTER} days: re-date or close`}
+          title={`Overdue for more than ${STALE_AFTER} days`}
           items={buckets.stale}
           today={today}
-          empty=""
-          hint="Overdue for more than a week. Give each a real date, or close it as lost with its reason."
+          hint="Give each a real date, or close it as lost with its reason."
         />
-      ) : null}
-      <Section id="due-today" title="Due today" items={buckets.today} today={today} empty="Nothing else falls due today." />
-      <Section
-        id="no-next-step"
-        title="No next step"
-        items={buckets.noStep}
-        today={today}
-        empty="Every open lead has a next action and a date."
-        hint="Open, with no next action or no date for it: the CRM README calls these dropped. Open each and give it one."
-      />
-      <Section
-        id="this-week"
-        title="In the next 7 days"
-        items={buckets.upcoming}
-        today={today}
-        empty="Nothing else falls due this week."
-      />
-
-      <section className="mt-8">
-        <h2>Waiting for a colleague</h2>
-        <ul className="mt-3 divide-y divide-hairline rounded-panel border border-hairline bg-bg text-sm">
-          <Waiting
-            href={ADMIN_DRAFTS}
-            count={waiting.drafts}
-            what="follow-ups the sales agent drafted"
-            one="follow-up the sales agent drafted"
-            unread={
-              DRAFTS_READY
-                ? "The draft store did not answer. Reload in a minute, or open Drafts to send to see the error."
-                : "No draft store on this deployment."
-            }
-          />
-          <Waiting
-            href={`${ADMIN_REGISTRATIONS}?status=pending`}
-            count={waiting.registrations}
-            what="partner registrations to pre-check"
-            one="partner registration to pre-check"
-          />
-        </ul>
-      </section>
+        <Later
+          id="no-next-step"
+          title="No next step"
+          items={buckets.noStep}
+          today={today}
+          hint="Open leads with no next action or no date for it. Give each one."
+        />
+        <Later id="this-week" title="In the next 7 days" items={buckets.upcoming} today={today} />
+      </div>
     </>
   );
 }
 
+/** Work for a colleague that is on another page: one line, only while there is some. */
 function Waiting({
   href,
   count,
   what,
   one,
-  unread = "Could not be read.",
+  unread,
 }: {
   href: string;
   count: number | null;
   /** What is waiting, in the plural; `one` is the same words for a count of one. */
   what: string;
   one: string;
-  unread?: string;
+  /** Said when the count could not be read. Empty where there is no store to read. */
+  unread: string;
 }) {
+  if (count === 0 || (count === null && !unread)) return null;
+  if (count === null) return <p className="mt-3 text-sm text-deep-red">{unread}</p>;
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-      {count === null ? (
-        <span className="text-muted">
-          {what.charAt(0).toUpperCase() + what.slice(1)}: {unread}
-        </span>
-      ) : (
-        <Link href={href} className="text-text hover:underline">
-          <span className={`font-semibold ${count > 0 ? "text-deep-gold" : "text-muted"}`}>{count}</span>{" "}
-          {count === 1 ? one : what}
-        </Link>
-      )}
-    </li>
+    <p className="mt-3 rounded-panel border border-hairline bg-wash-gold p-4 text-sm">
+      <Link href={href} className="font-semibold text-primary hover:underline">
+        {count} {count === 1 ? one : what}
+      </Link>
+    </p>
   );
 }

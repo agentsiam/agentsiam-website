@@ -51,6 +51,7 @@ duplicate one into the other.
 | Which font files ship, where they came from, and how to refresh them | `src/fonts/README.md` |
 | What a build must update beside the code, before it is finished | `/Users/paulb/code/agentsiam/agentsiam-consulting/as-context/00-product-system/product-system.md`, "What changes together", which opens with the golden rule |
 | How the CRM admin is configured, what it writes and what keeps it shut | `README.md`, "The CRM admin" |
+| Whether a page, tab, section or field may be added to the admin | `README.md`, "Keeping the CRM small" |
 | What the cleaning team's app is, who it serves, and every rule it holds | `README.md`, "The cleaning team's schedule app" |
 | Which cleans happen when, who gets one, and every Thai word in that app | The `cleaning-schedule` skill in `/Users/paulb/code/agentsiam/agentsiam-consulting`. This repo holds no roster, no rule and no Thai date |
 | Which DNS and mail records exist, and which must never be touched | `DNS-EMAIL-RUNBOOK.md` |

@@ -1,7 +1,8 @@
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
+import { PeopleTabs } from "@/components/admin/people-tabs";
 import { RecordList } from "@/components/admin/record-list";
-import { adminClientPath } from "@/lib/admin/routes";
+import { ADMIN_CLIENTS, adminClientPath } from "@/lib/admin/routes";
 import { CLIENT } from "@/lib/admin/records";
 import { readClientFiles, storeProblem, type ClientRecord } from "@/lib/admin/store";
 
@@ -33,6 +34,7 @@ export default async function ClientsPage() {
 
   return (
     <>
+      <PeopleTabs current={ADMIN_CLIENTS} />
       {unreadable.length > 0 ? (
         <div className="mb-6">
           <Problem>

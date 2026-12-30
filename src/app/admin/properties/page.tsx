@@ -8,7 +8,7 @@ import { periodsOf, type AvailabilityEntry } from "@/lib/admin/availability";
 import { closedWords, isClosedHouse } from "@/lib/admin/pool-state";
 import { proseDates } from "@/lib/admin/dates";
 import { ownerFacingName, ownerNameOf } from "@/lib/admin/owner-delivery";
-import { adminPropertyPath } from "@/lib/admin/routes";
+import { ADMIN_BLOCKED, adminPropertyPath } from "@/lib/admin/routes";
 import { PROPERTY } from "@/lib/admin/records";
 import { readAvailability, readProperties, storeProblem } from "@/lib/admin/store";
 import { today, type PoolProperty } from "@/lib/admin/types";
@@ -96,7 +96,7 @@ export default async function PropertiesPage({
       total={all.length}
       keep={keep}
       tabs={
-        <>
+        <div className="w-full">
           {closed > 0 ? (
             <p className="mt-3 text-xs text-muted">
               {showClosed
@@ -108,7 +108,7 @@ export default async function PropertiesPage({
             </p>
           ) : null}
           <AvailabilityBarKey />
-        </>
+        </div>
       }
       extraColumns={[
         {
@@ -125,6 +125,11 @@ export default async function PropertiesPage({
         },
       ]}
       pathFor={adminPropertyPath}
+      headerLinks={
+        <Link href={ADMIN_BLOCKED} className="text-sm text-primary hover:underline">
+          Blocked operators
+        </Link>
+      }
       active={active}
       blurb="Start here for a new guest lead: area, size, price, then the dates."
       optionLabel={(key, value) => (key === "area_key" ? (areaBySlug(value)?.name ?? value) : value)}

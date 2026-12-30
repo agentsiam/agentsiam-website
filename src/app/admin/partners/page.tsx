@@ -4,8 +4,9 @@ import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
 import { ReachThem } from "@/components/admin/reach-them";
 import { reachOf } from "@/lib/admin/reach";
+import { PeopleTabs } from "@/components/admin/people-tabs";
 import { RecordList } from "@/components/admin/record-list";
-import { ADMIN_REGISTRATIONS, adminPartnerPath } from "@/lib/admin/routes";
+import { ADMIN_PARTNERS, ADMIN_REGISTRATIONS, adminPartnerPath } from "@/lib/admin/routes";
 import { PARTNER } from "@/lib/admin/records";
 import { contactOfLead, readContactsIfAny, readPartners, readRegistrations, storeProblem } from "@/lib/admin/store";
 import type { Partner, Registration } from "@/lib/admin/types";
@@ -47,6 +48,7 @@ export default async function PartnersPage({
 
   return (
     <>
+      <PeopleTabs current={ADMIN_PARTNERS} />
       <RecordList
         spec={PARTNER}
         rows={partners as unknown as Record<string, string>[]}
@@ -54,7 +56,7 @@ export default async function PartnersPage({
         active={active}
         blurb="No registration is accepted before the partner agreement is signed."
         cellFor={{ name: (row) => shownName(row), main_channel: (row) => <ReachThem line reach={reachOf(row, { contact: contactOfLead(row as unknown as Partner, contacts) })} /> }}
-        extraColumns={[
+        extraColumns={registrations.length === 0 ? [] : [
           {
             label: "Registrations",
             render: (row) => {

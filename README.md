@@ -405,6 +405,23 @@ public, indexed or in the sitemap.
 It was the renter shortlist admin until 12/11/2026 and the document store still calls it that,
 which is worth knowing when reading `as-salesmarketing/01-crm/README.md`.
 
+### Keeping the CRM small
+
+Everyone may add records: a lead, a house, an answer, a note. A page, tab, section or field is added
+only when a colleague has said yes to that one addition, and the commit answers three questions: who
+uses it and when, what they decide with it, and what comes out in exchange.
+
+1. **Use what exists first.** The Lead CRM has five tabs: Today, Guests, Which house for whom,
+   Owners, Houses. A new page is reached from the one it belongs to, and from Find.
+2. **One in, one out.** Whoever adds something names what it replaces.
+3. **A page opens on what has to be done now.** What comes later is one folded line, and what is
+   empty is not shown.
+4. **Each fact is on a page once**, and each row has one button at most.
+5. **A field needs a reader.** If no person or agent acts on it, it goes in the notes.
+
+`scripts/check-admin-size.mjs` counts the tabs, pages and fields before every build and stops one
+that has grown. Its limits are raised only in the commit that carries the yes.
+
 | Screen | Is | Where it lives in `agentsiam-consulting` |
 |---|---|---|
 | Today, Lead CRM | Every next step that is due, across guest leads, owner leads and partners, and the drafts and registrations that wait for a colleague | Reads `01-crm/renter-leads.csv`, `01-crm/leads.csv`, `01-crm/partners.csv`; writes only a moved date |
@@ -670,13 +687,13 @@ with there. A source that cannot be read is said in words, never shown as nothin
 design system's small size, and no text is under 12 pixels; table header labels keep the design
 system's uppercase field label. Every date the admin shows is DD/MM/YYYY (`proseDates` in
 `src/lib/admin/dates.ts`), the files keep ISO, and date inputs stay the browser's own. On a
-phone every drop-down, field and button is at least 44 pixels tall, Today's counts are one line
-of chips, a row's date moves from one "Move date" button, and a list's filters open from a
+phone every drop-down, field and button is at least 44 pixels tall, a row's date moves from one "Move date" button at every width, and a list's filters open from a
 "Filters" button. Every colour already met the 4.5 to 1 contrast level for small text, so none
 changed. Today and both lead lists show who owns each lead, "Unassigned" in red, with a Mine
 or Everyone switch on the name signed in; an owner lead's owner is `assigned_to`, set in its
 Next step. The owner lead list is a work list like Today, with the old table one link away.
-Its seven filters sit behind a "Filters" button on every screen, as any list with more than four
+The order opens from one line, a view with nothing in it is left out, and in a table a column nobody
+has filled in is not drawn. Its seven filters sit behind a "Filters" button on every screen, as any list with more than four
 does, and a row that is short of more than two things says how many. The pool list shows a house's
 short name with its latest note, matching area, size and the owner's own price, by the month or the
 night; an advert's figure is marked "Advert", and a house with neither says "ask the owner". It
@@ -701,7 +718,7 @@ a panel with a form of its own can stand between two sections.
 
 | Page | Row under the name | Wide column | Narrow column |
 |---|---|---|---|
-| Guest lead | Stay, guests, budget, how to reach them | Next step, Houses offered, History | What they need, Contact, Source |
+| Guest lead | Stay, guests, budget, how to reach them | Next step, Houses, History | What they need, Contact, Source |
 | Owner lead | How to reach them, last contact, grade, ICP | Renter introductions, Next step, History | Their details, their houses, the rest of the row |
 | Pool house | Price, availability, offered to, its page | Availability, price and terms, the home, location, notes, photos | Status, PDF, the owner, links |
 
@@ -710,10 +727,10 @@ save. History is on the page once, newest first, though the file keeps it newest
 lead's page lists the houses offered to the renter, its shortlist: a pool house is added from a
 list, a house found elsewhere through the form, and either way its pool row records the lead in
 `offered_to`. Each says what its owner is asked next, from the same `s7Steps` as the owner lead's
-page, and the houses that are out go last. The three owner messages, ask if it is free, the terms and
+page, and the houses that are out are one folded line at the end. The three owner messages, ask if it is free, the terms and
 the renter's details, are folded under it with the one due now open. "Where this lead came from"
 reads the enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
-they offered, the language to reply in and the consent to pass it to an owner. Above the houses offered, "Houses that fit" lists
+they offered, the language to reply in and the consent to pass it to an owner. Above the houses, "Houses that fit" lists
 the pool houses that pass the limits for this guest, best first: what to do next in one line, owner confirmed
 free, ask now, asked with no answer yet and, folded, next in line, has a problem, fits if the guest can move, and every house left out and why. A house offered that is
 outside the limits says so. The rule is the CRM README's in agentsiam-consulting, "Choosing houses for a guest
@@ -745,13 +762,19 @@ Today says so in place of the lists.
 
 An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
 
-**The tabs carry counts.** The CRM's Today shows the new leads and what is overdue or due today, red while
-anything is new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Partners, Drafts to send and Guest reviews show what waits for a decision. Read after the
+**Today shows today's work.** What has to be sorted, answered or sent comes first, each only while there
+is some, then the new leads, the overdue and what is due today. What is overdue for more than a week,
+what has no next step and the week ahead are one line each until opened.
+
+**The tabs carry counts.** The CRM's Today shows the enquiries to sort, the new leads, what is overdue or
+due today and the drafts to send, red while anything is to sort, new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Owners shows the partner registrations to pre-check, and Guest reviews what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
 once after a change saved in place: a quick reschedule, a board move, or a draft or review
 decided. While a lead file cannot be read, Today shows no number rather than one that leaves
 that file out. The tabs have a row
-of their own at every width: ten of them did not fit beside the logo even at 1240px.
+of their own at every width. Partners, Contacts and, once an owner has signed, Owner clients are at the
+top of the owners list; Blocked operators is a link on the houses list; Enquiries and Drafts to send
+open from Today.
 
 **A lead's stage is a path above its next step.** New to won in order, then the ways off it:
 lost, nurture and, for a renter, booked. Picking one shows what the stage means and its exit
@@ -1271,7 +1294,7 @@ documentation, which is not reachable from the sandbox, and were not checked aga
 ## Follow-ups the sales agent drafts
 
 The sales-support agent writes follow-ups to owner and guest leads and sends none of them. Paul
-or Nils sends each one from `/admin/drafts`, the Drafts to send tab, on a phone as easily as at a desk,
+or Nils sends each one from `/admin/drafts`, which Today links to while a draft waits, on a phone as easily as at a desk,
 and the record says who sent it because it reads the sign-in rather than a typed name.
 
 **Only the names in `DRAFT_APPROVERS` send or discard.** Every colleague in `ADMIN_PEOPLE` can sign

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ORDER_LABELS, ORDER_PARAM, type LeadOrder } from "@/lib/admin/lead-order";
 
-/** The order of a lead list, as links beside each other, so every order is one tap away
- * on a phone too and the one in force can be seen. */
+/** The order of a lead list: the one in force, and the others when it is opened. */
 export function OrderSwitch({
   current,
   orders,
@@ -21,8 +20,11 @@ export function OrderSwitch({
     return text ? `?${text}` : "?";
   };
   return (
-    <nav aria-label="Order" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-      <span className="text-xs text-muted">Order</span>
+    <details className="mt-3 text-xs">
+      <summary className="inline-flex min-h-8 cursor-pointer items-center text-muted">
+        Order: <span className="ml-1 font-semibold text-text">{ORDER_LABELS[current]}</span>
+      </summary>
+      <nav aria-label="Order" className="flex flex-wrap items-center gap-x-4 gap-y-1">
       {orders.map((order) => {
         const active = order === current;
         return (
@@ -38,6 +40,7 @@ export function OrderSwitch({
           </Link>
         );
       })}
-    </nav>
+      </nav>
+    </details>
   );
 }

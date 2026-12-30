@@ -2,6 +2,7 @@ import { shownName } from "@/lib/admin/names";
 import Link from "next/link";
 import { requireSession } from "@/lib/admin/guard";
 import { Problem } from "@/components/admin/problem";
+import { PeopleTabs } from "@/components/admin/people-tabs";
 import { matchesFilters, RecordList } from "@/components/admin/record-list";
 import { DueFlag, GapsCell } from "@/components/admin/readiness";
 import { MINE_PARAM, MineSwitch, OwnerTag, readMine } from "@/components/admin/mine-switch";
@@ -16,7 +17,7 @@ import { ORDER_PARAM, orderLeads, OWNER_ORDERS, readOrder } from "@/lib/admin/le
 import { OrderSwitch } from "@/components/admin/order-switch";
 import { housesOfOwner } from "@/lib/admin/house-links";
 import { isoDay, isWorked, ownerGaps } from "@/lib/admin/readiness";
-import { ADMIN_OWNER_BOARD, adminOwnerPath } from "@/lib/admin/routes";
+import { ADMIN_OWNERS, ADMIN_OWNER_BOARD, adminOwnerPath } from "@/lib/admin/routes";
 import { OWNER } from "@/lib/admin/records";
 import { contactOfLead, readContactsIfAny, readOwnerLeads, readProperties, storeProblem } from "@/lib/admin/store";
 import type { OwnerLead } from "@/lib/admin/types";
@@ -91,97 +92,100 @@ export default async function OwnersPage({
   };
 
   return (
-    <RecordList
-      spec={OWNER}
-      rows={ordered as unknown as Record<string, string>[]}
-      extraColumns={[
-        {
-          label: "Due",
-          render: (row) => <DueFlag row={byId.get(row.lead_id)!} />,
-        },
-        {
-          label: "Missing",
-          render: (row) => <GapsCell gaps={missingOf(byId.get(row.lead_id)!)} />,
-        },
-      ]}
-      pathFor={adminOwnerPath}
-      active={active}
-      total={leads.length}
-      // Counted over the leads the filters let through, so a tab's number is what it opens.
-      tabs={
-        <>
-          <ViewTabs
-            opensOn={OPENS_ON}
-            current={view}
-            counts={viewCounts(
-              leads.filter(
-                (lead) =>
-                  matchesFilters(OWNER, lead as unknown as Record<string, string>, active) &&
-                  (!mine || lead.assigned_to === session.who),
-              ),
-              today,
-            )}
+    <>
+      <PeopleTabs current={ADMIN_OWNERS} />
+      <RecordList
+        spec={OWNER}
+        rows={ordered as unknown as Record<string, string>[]}
+        extraColumns={[
+          {
+            label: "Due",
+            render: (row) => <DueFlag row={byId.get(row.lead_id)!} />,
+          },
+          {
+            label: "Missing",
+            render: (row) => <GapsCell gaps={missingOf(byId.get(row.lead_id)!)} />,
+          },
+        ]}
+        pathFor={adminOwnerPath}
+        active={active}
+        total={leads.length}
+        // Counted over the leads the filters let through, so a tab's number is what it opens.
+        tabs={
+          <>
+            <ViewTabs
+              opensOn={OPENS_ON}
+              current={view}
+              counts={viewCounts(
+                leads.filter(
+                  (lead) =>
+                    matchesFilters(OWNER, lead as unknown as Record<string, string>, active) &&
+                    (!mine || lead.assigned_to === session.who),
+                ),
+                today,
+              )}
+              params={carried}
+            />
+            <OrderSwitch current={order} orders={OWNER_ORDERS} params={carried} />
+          </>
+        }
+        switcher={
+          <MineSwitch
+            mine={mine}
+            who={session.who}
             params={carried}
           />
-          <OrderSwitch current={order} orders={OWNER_ORDERS} params={carried} />
-        </>
-      }
-      switcher={
-        <MineSwitch
-          mine={mine}
-          who={session.who}
-          params={carried}
-        />
-      }
-      keep={{ ...kept, ...(table ? { layout: "table" } : {}) }}
-      layout={{ table, rowsHref: hrefWith({}), tableHref: hrefWith({ layout: "table" }) }}
-      rowView={(row) => {
-        const lead = byId.get(row.lead_id)!;
-        const received = isoDay(lead.received_date);
-        const contacted = isoDay(lead.last_contact_date);
-        const gaps = missingOf(lead);
-        return (
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
-            <div className="min-w-0">
-              <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
-                {shownName(lead) || "No name"}
-              </Link>
-              <p className="text-xs text-muted" title={proseDates(lead.received_date)}>
-                {lead.lead_id}
-                {received ? `, received ${agoWords(received, today)}` : ""}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                <StagePill stage={lead.stage} />
-                <OwnerTag owner={lead.assigned_to ?? ""} />
-                <ReachThem line reach={reachOf(lead, { contact: contactOfLead(lead, contacts) })} />
+        }
+        keep={{ ...kept, ...(table ? { layout: "table" } : {}) }}
+        layout={{ table, rowsHref: hrefWith({}), tableHref: hrefWith({ layout: "table" }) }}
+        rowView={(row) => {
+          const lead = byId.get(row.lead_id)!;
+          const received = isoDay(lead.received_date);
+          const contacted = isoDay(lead.last_contact_date);
+          const gaps = missingOf(lead);
+          return (
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_minmax(0,11rem)] sm:gap-4">
+              <div className="min-w-0">
+                <Link href={adminOwnerPath(lead.lead_id)} className="font-semibold text-primary hover:underline">
+                  {shownName(lead) || "No name"}
+                </Link>
+                <p className="text-xs text-muted" title={proseDates(lead.received_date)}>
+                  {lead.lead_id}
+                  {received ? `, received ${agoWords(received, today)}` : ""}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  <StagePill stage={lead.stage} />
+                  <OwnerTag owner={lead.assigned_to ?? ""} />
+                  <ReachThem line reach={reachOf(lead, { contact: contactOfLead(lead, contacts) })} />
+                </div>
+              </div>
+              <div className="min-w-0 text-sm">
+                {lead.next_action ? (
+                  <NextAction text={lead.next_action} />
+                ) : isWorked(lead) ? (
+                  <p className="text-deep-gold">No next action written.</p>
+                ) : null}
+                <p className="mt-0.5 text-xs text-muted">
+                  {[lead.property_type, lead.area].filter(Boolean).join(", ") || "property and area not recorded"}
+                </p>
+                <p className="text-xs text-muted">
+                  {contacted ? `Last contact ${agoWords(contacted, today)}` : "No contact recorded"}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm sm:flex-col">
+                <DueFlag row={lead} />
+                {gaps.step ? <GapsCell gaps={gaps} /> : null}
               </div>
             </div>
-            <div className="min-w-0 text-sm">
-              {lead.next_action ? (
-                <NextAction text={lead.next_action} />
-              ) : isWorked(lead) ? (
-                <p className="text-deep-gold">No next action written.</p>
-              ) : null}
-              <p className="mt-0.5 text-xs text-muted">
-                {[lead.property_type, lead.area].filter(Boolean).join(", ") || "property and area not recorded"}
-              </p>
-              <p className="text-xs text-muted">
-                {contacted ? `Last contact ${agoWords(contacted, today)}` : "No contact recorded"}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm sm:flex-col">
-              <DueFlag row={lead} />
-              {gaps.step ? <GapsCell gaps={gaps} /> : null}
-            </div>
-          </div>
-        );
-      }}
-      headerLinks={
-        <Link href={ADMIN_OWNER_BOARD} className="text-sm text-primary hover:underline">
-          See as a board
-        </Link>
-      }
-      blurb="Missing is what a lead lacks before it can be worked, then before a proposal."
-    />
+          );
+        }}
+        headerLinks={
+          <Link href={ADMIN_OWNER_BOARD} className="text-sm text-primary hover:underline">
+            See as a board
+          </Link>
+        }
+        blurb="Missing is what a lead lacks before it can be worked, then before a proposal."
+      />
+    </>
   );
 }

@@ -25,9 +25,8 @@ import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@
  * The admin's sections, as pill tabs with the current one filled in ink.
  *
  * **Two panels, and a page belongs to one of them.** Paul, 16/12/2026: the Lead CRM and the
- * Guest Service panel are separate, so each has the row to itself. The CRM opens with Today, then
- * goes in the order a lead moves (guest, owner, the houses we can offer, signed clients), then the
- * follow-ups the agent has drafted. Guest Service is everything from the confirmed booking on, and has a Today of its own. The
+ * Guest Service panel are separate, so each has the row to itself. The CRM has five tabs and a new
+ * page gets none of its own: README, "Keeping the CRM small". Guest Service is everything from the confirmed booking on, and has a Today of its own. The
  * address decides the panel, so no URL changed and a link lands in the right one.
  *
  * A number beside a tab is work waiting there: on the CRM's Today, the new leads and what is overdue or due today, red
@@ -84,48 +83,46 @@ const CRM: Panel = {
     {
       href: ADMIN_TODAY,
       label: "Today",
-      match: startsWith(ADMIN_TODAY),
+      // Enquiries and drafts have no tab: Today shows them while something waits there.
+      match: (path) => [ADMIN_TODAY, ADMIN_ENQUIRIES, ADMIN_DRAFTS].some((page) => startsWith(page)(path)),
       badge: (counts) => {
-        if (counts.overdue === null || counts.today === null) return null;
-        const fresh = counts.fresh ?? 0;
-        const value = fresh + counts.overdue + counts.today;
-        if (!value) return null;
+        const parts = [
+          { value: counts.enquiries ?? 0, says: "to sort", red: true },
+          { value: counts.fresh ?? 0, says: "new", red: true },
+          { value: counts.overdue ?? 0, says: "overdue", red: true },
+          { value: counts.today ?? 0, says: "due today", red: false },
+          { value: counts.drafts ?? 0, says: "drafts to send", red: false },
+        ].filter((part) => part.value > 0);
+        if (counts.overdue === null || counts.today === null || parts.length === 0) return null;
         return {
-          value,
-          tone: fresh || counts.overdue ? "red" : "gold",
-          says: `${fresh ? `${fresh} new, ` : ""}${counts.overdue} overdue, ${counts.today} due today`,
+          value: parts.reduce((sum, part) => sum + part.value, 0),
+          tone: parts.some((part) => part.red) ? "red" : "gold",
+          says: parts.map((part) => `${part.value} ${part.says}`).join(", "),
         };
       },
     },
     {
-      href: ADMIN_ENQUIRIES,
-      label: "Enquiries",
-      match: startsWith(ADMIN_ENQUIRIES),
-      badge: (counts) => waitingBadge(counts.enquiries ?? null, "enquiries to sort"),
-    },
-    {
       href: ADMIN_ROOT,
-      label: "Guest leads",
+      label: "Guests",
       match: (path) => path === ADMIN_ROOT || path.startsWith(`${ADMIN_ROOT}/leads`),
     },
     { href: ADMIN_MATCHING, label: "Which house for whom", match: startsWith(ADMIN_MATCHING) },
-    { href: ADMIN_OWNERS, label: "Owner leads", match: startsWith(ADMIN_OWNERS) },
-    { href: ADMIN_CONTACTS, label: "Contacts", match: startsWith(ADMIN_CONTACTS) },
-    { href: ADMIN_PROPERTIES, label: "Property pool", match: startsWith(ADMIN_PROPERTIES) },
-    { href: ADMIN_CLIENTS, label: "Owner clients", match: startsWith(ADMIN_CLIENTS) },
     {
-      href: ADMIN_PARTNERS,
-      label: "Partners",
-      match: (path) => startsWith(ADMIN_PARTNERS)(path) || startsWith(ADMIN_REGISTRATIONS)(path),
+      href: ADMIN_OWNERS,
+      label: "Owners",
+      // Partners, contacts and clients are the tabs at the top of the owners list, see PeopleTabs.
+      match: (path) =>
+        [ADMIN_OWNERS, ADMIN_PARTNERS, ADMIN_REGISTRATIONS, ADMIN_CONTACTS, ADMIN_CLIENTS].some((page) =>
+          startsWith(page)(path),
+        ),
       badge: (counts) => waitingBadge(counts.registrations, "registrations to pre-check"),
     },
     {
-      href: ADMIN_DRAFTS,
-      label: "Drafts to send",
-      match: startsWith(ADMIN_DRAFTS),
-      badge: (counts) => waitingBadge(counts.drafts, "drafts waiting"),
+      href: ADMIN_PROPERTIES,
+      label: "Houses",
+      // The blocked operators are a link on the houses list.
+      match: (path) => startsWith(ADMIN_PROPERTIES)(path) || startsWith(ADMIN_BLOCKED)(path),
     },
-    { href: ADMIN_BLOCKED, label: "Blocked operators", match: startsWith(ADMIN_BLOCKED) },
   ],
 };
 

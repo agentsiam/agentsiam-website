@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   ADMIN_BLOCKED,
   ADMIN_CLIENTS,
+  ADMIN_CONTACTS,
   ADMIN_DRAFTS,
   ADMIN_EMAILS,
   ADMIN_ENQUIRIES,
@@ -50,6 +51,7 @@ const PAGES: SearchEntry[] = [
   page("Owner pipeline board", ADMIN_OWNER_BOARD, "Owner leads in columns, one per stage"),
   page("Property pool", ADMIN_PROPERTIES),
   page("Which house for whom", ADMIN_MATCHING),
+  page("Contacts", ADMIN_CONTACTS),
   page("Owner clients", ADMIN_CLIENTS),
   page("Partners", ADMIN_PARTNERS),
   page("Partner registrations", ADMIN_REGISTRATIONS),

@@ -57,7 +57,7 @@ import { otaCheckLinks } from "@/lib/admin/ota-links";
 import { AddPoolHouse } from "@/components/admin/add-pool-house";
 import { HouseMatchList } from "@/components/admin/house-matches";
 import { budgetAsked, matchHouses, needOf } from "@/lib/admin/house-match";
-import { findBlockedPoolRow, unmatchableOutlets } from "@/lib/admin/blocked";
+import { findBlockedPoolRow } from "@/lib/admin/blocked";
 import { linkedHandles, messageChannel, personLine, personTitle, personOfProperty, type People } from "@/lib/admin/property-person";
 import { isReadyToSend, missingForReady, today, type Candidate } from "@/lib/admin/types";
 import { verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "@/lib/admin/availability";
@@ -139,7 +139,6 @@ export default async function LeadPage({
   const shortlist = await readShortlist(leadId);
   const activity = await readActivity(LEADS_FILE, leadId);
   const blocked = await readBlocked().catch(() => null);
-  const unmatchable = blocked ? unmatchableOutlets(blocked) : [];
 
   // Putting the requirement to pool owners. Each read fails soft: a pool or price book that
   // cannot be read is reported on the screen rather than taking the lead page down with it.
@@ -362,30 +361,9 @@ export default async function LeadPage({
   const offers = shortlist.candidates
     .map((candidate) => ({ candidate, step: stepOf(candidate) }))
     .sort((a, b) => Number(isOver(a)) - Number(isOver(b)));
-  const none = (words: string) => <span className="text-muted">{words}</span>;
-
-  const houses = (
-    <section id="houses" className="scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2>Houses offered{offers.length > 0 ? ` (${offers.length})` : ""}</h2>
-        <Link href={adminCandidatePath(leadId, NEW_CANDIDATE)} className="text-xs font-semibold text-primary hover:underline">
-          Add a house not in the pool
-        </Link>
-      </div>
-      {matches ? <HouseMatchList leadId={leadId} need={need} matches={matches} open={offers.length === 0} /> : null}
-      <AddPoolHouse leadId={leadId} houses={addable} />
-
-      {poolProblem.map((line) => (
-        <p key={line} className="mt-3 rounded-box bg-wash-red p-3 text-xs text-deep-red">
-          {line}
-        </p>
-      ))}
-
-      {offers.length === 0 ? (
-        <p className="mt-4 text-muted">No house offered yet. Add one before asking its owner.</p>
-      ) : (
-        <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
-          {offers.map(({ candidate, step }) => {
+  const going = offers.filter((offer) => !isOver(offer));
+  const over = offers.filter(isOver);
+  const offerRow = ({ candidate, step }: { candidate: Candidate; step: S7Step | null }) => {
             const missing = missingForReady(candidate);
             const owner = candidate.property_id ? rowById.get(candidate.property_id) : undefined;
             const verdict = candidate.property_id ? verdictOf(candidate.property_id) : null;
@@ -483,23 +461,46 @@ export default async function LeadPage({
                 ) : null}
               </li>
             );
-          })}
-        </ul>
+          };
+  const none = (words: string) => <span className="text-muted">{words}</span>;
+
+  const houses = (
+    <section id="houses" className="scroll-mt-32 rounded-panel border border-hairline bg-bg p-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2>Houses{going.length > 0 ? ` (${going.length})` : ""}</h2>
+        <Link href={adminCandidatePath(leadId, NEW_CANDIDATE)} className="text-xs font-semibold text-primary hover:underline">
+          Add a house not in the pool
+        </Link>
+      </div>
+      {matches ? <HouseMatchList leadId={leadId} need={need} matches={matches} open={offers.length === 0} /> : null}
+      <AddPoolHouse leadId={leadId} houses={addable} />
+
+      {poolProblem.map((line) => (
+        <p key={line} className="mt-3 rounded-box bg-wash-red p-3 text-xs text-deep-red">
+          {line}
+        </p>
+      ))}
+
+      {offers.length === 0 ? (
+        <p className="mt-4 text-muted">No house offered yet. Add one before asking its owner.</p>
+      ) : (
+        <>
+          {going.length > 0 ? (
+            <ul className="mt-4 divide-y divide-hairline border-t border-hairline">{going.map(offerRow)}</ul>
+          ) : (
+            <p className="mt-4 text-muted">No house on this list is still possible.</p>
+          )}
+          {over.length > 0 ? (
+            <details className="mt-4 border-t border-hairline pt-3">
+              <summary className="cursor-pointer text-xs font-semibold text-muted">
+                {over.length} no longer possible for these dates or closed
+              </summary>
+              <ul className="mt-2 divide-y divide-hairline">{over.map(offerRow)}</ul>
+            </details>
+          ) : null}
+        </>
       )}
 
-      {unmatchable.length > 0 ? (
-        <details className="mt-4 border-t border-hairline pt-3 text-xs text-muted">
-          <summary className="cursor-pointer font-semibold">What the blocked check cannot catch</summary>
-          <ul className="mt-2 space-y-1">
-            {unmatchable.map(({ operator, outlet }) => (
-              <li key={`${operator}-${outlet.value}`}>
-                {operator}
-                {outlet.channel ? `, ${outlet.channel}` : ""}: {outlet.note ?? outlet.value}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
     </section>
   );
 

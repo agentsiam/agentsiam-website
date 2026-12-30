@@ -4,7 +4,7 @@ import { LEAD_VIEWS, VIEW_PARAM, type LeadView } from "@/lib/admin/views";
 /**
  * The views over a lead list, as a row of tabs with their counts. Each is a link, so a view
  * can be bookmarked or sent, and any filter already in the address is kept when the view
- * changes.
+ * changes. A view with nothing in it is left out.
  */
 export function ViewTabs({
   current,
@@ -27,9 +27,9 @@ export function ViewTabs({
     return text ? `?${text}` : "?";
   };
   return (
-    <nav aria-label="Views" className="mt-4 overflow-x-auto overscroll-x-contain">
+    <nav aria-label="Views" className="mt-3 max-w-full overflow-x-auto overscroll-x-contain">
       <ul className="flex items-center gap-1.5">
-        {LEAD_VIEWS.map((view) => {
+        {LEAD_VIEWS.filter((view) => counts[view.key] > 0 || view.key === current || view.key === opensOn).map((view) => {
           const active = view.key === current;
           return (
             <li key={view.key}>

@@ -53,8 +53,7 @@ export function QuickReschedule({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [moved, setMoved] = useState("");
-  // On a phone the choices open from one button, so a row carries one thumb-sized target
-  // instead of three small ones.
+  // The choices open from one button, so a long list is not three buttons on every row.
   const [open, setOpen] = useState(false);
 
   async function move(iso: string) {
@@ -113,22 +112,16 @@ export function QuickReschedule({
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <div className="flex flex-wrap items-center gap-2 sm:hidden">
-        <button
-          type="button"
-          disabled={busy}
-          className={`${CHIP} min-h-11 px-4`}
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          Move date
-        </button>
-        {open ? buttons("min-h-11 px-4") : null}
-      </div>
-      <div className="hidden flex-wrap items-center gap-1.5 sm:flex">
-        <span className="text-xs text-muted">Move to</span>
-        {buttons("min-h-8")}
-      </div>
+      <button
+        type="button"
+        disabled={busy}
+        className={`${CHIP} min-h-11 px-4 sm:min-h-8 sm:px-3`}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        Move date
+      </button>
+      {open ? buttons("min-h-11 px-4 sm:min-h-8 sm:px-2.5") : null}
       {moved && !error ? (
         <span role="status" className="text-xs text-deep-green">
           {moved}

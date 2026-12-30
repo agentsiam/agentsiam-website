@@ -81,7 +81,11 @@ export function RecordList({
   hideId?: boolean;
 }) {
   const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
-  const filters = spec.filters ?? [];
+  // A column or filter nothing in the file has a value for is not drawn. It appears by itself
+  // with the first value.
+  const used = (key: string) => allRows.length === 0 || allRows.some((row) => shownValue(spec, row, key).trim() !== "");
+  const filters = (spec.filters ?? []).filter(({ key }) => used(key) || active[key]);
+  const columns = spec.listColumns.filter(({ key }) => used(key) || cellFor[key]);
 
   const rows = allRows.filter((row) => matchesFilters(spec, row, active));
   const filtering = filters.some(({ key }) => active[key]);
@@ -108,8 +112,10 @@ export function RecordList({
       <p className="mt-2 text-sm text-muted">
         {rows.length !== (total ?? allRows.length) ? `${rows.length} of ${total ?? allRows.length}` : rows.length}. {blurb}
       </p>
-      {switcher}
-      {tabs}
+      <div className="flex flex-wrap items-center gap-x-6">
+        {switcher}
+        {tabs}
+      </div>
 
       {filters.length > 0 ? (
         <PhoneFold label={filtering ? "Filters, in use" : "Filters"} open={filtering} always={filters.length > MANY_FILTERS}>
@@ -167,19 +173,18 @@ export function RecordList({
         </p>
       ) : rowView && layout && !layout.table ? (
         <>
-          <p className="mt-6 text-xs text-muted">
-            <Link href={layout.tableHref} className="text-primary hover:underline">
-              Full table
-            </Link>{" "}
-            shows every column.
-          </p>
-          <ul className="mt-2 rounded-panel border border-hairline bg-bg">
+          <ul className="mt-6 rounded-panel border border-hairline bg-bg">
             {rows.map((row) => (
               <li key={row[spec.idColumn]} className="border-b border-hairline px-4 py-3 last:border-0">
                 {rowView(row)}
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-xs text-muted">
+            <Link href={layout.tableHref} className="text-primary hover:underline">
+              See as a table
+            </Link>
+          </p>
         </>
       ) : (
         <>
@@ -195,7 +200,7 @@ export function RecordList({
               <thead>
                 <tr className="border-b border-hairline text-left text-xs font-semibold text-muted">
                   {hideId ? null : <th className="px-3 py-2">ID</th>}
-                  {spec.listColumns.map((column) => (
+                  {columns.map((column) => (
                     <th key={column.key} className="px-3 py-2">
                       {column.label}
                     </th>
@@ -220,7 +225,7 @@ export function RecordList({
                         </Link>
                       </td>
                     )}
-                    {spec.listColumns.map((column, index) => (
+                    {columns.map((column, index) => (
                       <td key={column.key} className="px-3 py-3 align-top">
                         {hideId && index === 0 ? (
                           <Link
@@ -240,7 +245,7 @@ export function RecordList({
                             {row[column.fallback]} (suggested)
                           </span>
                         ) : (
-                          <span className="text-muted">not set</span>
+                          <span className="sr-only">not set</span>
                         )}
                       </td>
                     ))}
