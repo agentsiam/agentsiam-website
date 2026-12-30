@@ -1108,7 +1108,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "Chang Khlan, between the Old City and the river",
-          image: { set: "journal", file: "chang-khlan-noodle-stall." },
+          image: { set: "journal", file: "khao-soi-bowl." },
           body: [
             "The strip between the south east corner of the Old City and the Ping, built around the Night Bazaar. Behind the bazaar it turns residential fast: lanes of houses, the wet market at Kad Kom, small kitchens that open at six in the morning, and the reopened Khlong Mae Kha canal walkway. We manage houses here ourselves, so it is the part of Chiang Mai we know best. The trade: Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
           ],
@@ -1233,7 +1233,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "ช้างคลาน ระหว่างเมืองเก่ากับแม่น้ำ",
-          image: { set: "journal", file: "chang-khlan-noodle-stall." },
+          image: { set: "journal", file: "khao-soi-bowl." },
           body: [
             "พื้นที่ระหว่างมุมตะวันออกเฉียงใต้ของเมืองเก่ากับแม่น้ำปิง โดยมีไนท์บาซาร์เป็นศูนย์กลาง หลังไนท์บาซาร์เข้าไปก็เป็นย่านอยู่อาศัย มีซอยบ้านเรือน ตลาดสดกาดก้อม ร้านอาหารเล็ก ๆ ที่เปิดตั้งแต่ 06:00 น. และทางเดินเลียบคลองแม่ข่าที่เปิดอีกครั้ง เราดูแลบ้านในย่านนี้เอง จึงเป็นย่านในเชียงใหม่ที่เรารู้จักดีที่สุด สิ่งที่ต้องเผื่อใจคือถนนช้างคลานเป็นถนนหลัก และบริเวณใกล้ไนท์บาซาร์จะไม่เงียบเร็ว",
           ],
@@ -1383,7 +1383,7 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "昌康，古城与河流之间",
-          image: { set: "journal", file: "chang-khlan-noodle-stall." },
+          image: { set: "journal", file: "khao-soi-bowl." },
           body: [
             "昌康位于古城东南角与湄平河之间，以夜市为中心。走到夜市后面，很快就是住宅区：一条条住家巷子、Kad Kom 生鲜市场、早上 06:00 开门的小餐馆，以及重新开放的 Khlong Mae Kha 运河步道。我们在这里直接管理房屋，所以这是我们最熟悉的清迈区域。需要考虑的是，昌康路属于主干道，离夜市最近的街区不会很早安静下来。",
           ],

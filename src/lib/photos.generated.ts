@@ -299,8 +299,8 @@ import jasminevilla_27 from "@/house-photos/jasminevilla/28-d5e3083d.jpeg";
 import jasminevilla_28 from "@/house-photos/jasminevilla/29-e843c700.jpeg";
 import jasminevilla_29 from "@/house-photos/jasminevilla/30-fc7c4b52.jpeg";
 import jasminevilla_30 from "@/house-photos/jasminevilla/31-c702e24e.jpeg";
-import journal_0 from "@/photos/journal/chang-khlan-noodle-stall.jpg";
-import journal_1 from "@/photos/journal/hang-dong-garden.jpg";
+import journal_0 from "@/photos/journal/hang-dong-garden.jpg";
+import journal_1 from "@/photos/journal/khao-soi-bowl.jpg";
 import journal_2 from "@/photos/journal/mae-rim-hills.jpg";
 import journal_3 from "@/photos/journal/monthly-cover.jpg";
 import journal_4 from "@/photos/journal/monthly-guest-room.jpg";
@@ -836,8 +836,8 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: jasminevilla_30, file: "31-c702e24e.jpeg", alt: "The pool and a planted border under tall trees" },
   ],
   "journal": [
-    { src: journal_0, file: "chang-khlan-noodle-stall.jpg", alt: "A cook lifting noodles from a steaming pot at an outdoor food stall in the evening, beside stacked bowls" },
-    { src: journal_1, file: "hang-dong-garden.jpg", alt: "Water arcing over a white garden wall, with a neighbour walking a dog along the lane and a green ridge behind" },
+    { src: journal_0, file: "hang-dong-garden.jpg", alt: "Water arcing over a white garden wall, with a neighbour walking a dog along the lane and a green ridge behind" },
+    { src: journal_1, file: "khao-soi-bowl.jpg", alt: "A bowl of khao soi with crispy noodles, chicken and coriander, and a small basket of pickles, on a wooden table at a street shop" },
     { src: journal_2, file: "mae-rim-hills.jpg", alt: "A large tree beside a rice field below forested hills, with a person riding a motorbike along a dirt road" },
     { src: journal_3, file: "monthly-cover.jpg", alt: "A woman with her hand on a garden gate, looking at a white two-storey house with a car in the carport" },
     { src: journal_4, file: "monthly-guest-room.jpg", alt: "Hands smoothing a folded blanket on a freshly made bed, beside a sliding glass door onto a garden" },
