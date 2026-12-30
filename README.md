@@ -411,13 +411,17 @@ Everyone may add records: a lead, a house, an answer, a note. A page, tab, secti
 only when a colleague has said yes to that one addition, and the commit answers three questions: who
 uses it and when, what they decide with it, and what comes out in exchange.
 
-1. **Use what exists first.** The Lead CRM has five tabs: Today, Guests, Which house for whom,
-   Owners, Houses. A new page is reached from the one it belongs to, and from Find.
+1. **Use what exists first.** The Lead CRM has five tabs, the ones people open most first: Today,
+   Property pool, Guest leads, Which house for whom, Owners and partners. A new page is reached from the one it belongs to, and from Find.
 2. **One in, one out.** Whoever adds something names what it replaces.
 3. **A page opens on what has to be done now.** What comes later is one folded line, and what is
    empty is not shown.
 4. **Each fact is on a page once**, and each row has one button at most.
 5. **A field needs a reader.** If no person or agent acts on it, it goes in the notes.
+6. **Look at real use before moving or renaming anything**: the page visits (Vercel, Observability,
+   Functions, search `/admin`; the menu loads every tab in advance, so compare tabs with each other)
+   and what each colleague saves, in the document store's git history. A page people use keeps its
+   name and its tab.
 
 `scripts/check-admin-size.mjs` counts the tabs, pages and fields before every build and stops one
 that has grown. Its limits are raised only in the commit that carries the yes.
@@ -767,13 +771,13 @@ is some, then the new leads, the overdue and what is due today. What is overdue 
 what has no next step and the week ahead are one line each until opened.
 
 **The tabs carry counts.** The CRM's Today shows the enquiries to sort, the new leads, what is overdue or
-due today and the drafts to send, red while anything is to sort, new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Owners shows the partner registrations to pre-check, and Guest reviews what waits for a decision. Read after the
+due today and the drafts to send, red while anything is to sort, new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Owners and partners shows the partner registrations to pre-check, and Guest reviews what waits for a decision. Read after the
 page loads from `/api/admin/counts`, so a slow store never holds a page up, and read again at
 once after a change saved in place: a quick reschedule, a board move, or a draft or review
 decided. While a lead file cannot be read, Today shows no number rather than one that leaves
 that file out. The tabs have a row
 of their own at every width. Partners, Contacts and, once an owner has signed, Owner clients are at the
-top of the owners list; Blocked operators is a link on the houses list; Enquiries and Drafts to send
+top of the owners list; Blocked operators is a link on the pool list; Enquiries and Drafts to send
 open from Today.
 
 **A lead's stage is a path above its next step.** New to won in order, then the ways off it:

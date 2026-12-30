@@ -25,7 +25,8 @@ import { ADMIN_CLEANING, ADMIN_CLEANING_TEAM, ADMIN_CLEANING_TRANSFERS } from "@
  * The admin's sections, as pill tabs with the current one filled in ink.
  *
  * **Two panels, and a page belongs to one of them.** Paul, 16/12/2026: the Lead CRM and the
- * Guest Service panel are separate, so each has the row to itself. The CRM has five tabs and a new
+ * Guest Service panel are separate, so each has the row to itself. The CRM has five tabs, the ones people
+ * open most first, and a new
  * page gets none of its own: README, "Keeping the CRM small". Guest Service is everything from the confirmed booking on, and has a Today of its own. The
  * address decides the panel, so no URL changed and a link lands in the right one.
  *
@@ -102,26 +103,26 @@ const CRM: Panel = {
       },
     },
     {
+      href: ADMIN_PROPERTIES,
+      label: "Property pool",
+      // The blocked operators are a link on the pool list.
+      match: (path) => startsWith(ADMIN_PROPERTIES)(path) || startsWith(ADMIN_BLOCKED)(path),
+    },
+    {
       href: ADMIN_ROOT,
-      label: "Guests",
+      label: "Guest leads",
       match: (path) => path === ADMIN_ROOT || path.startsWith(`${ADMIN_ROOT}/leads`),
     },
     { href: ADMIN_MATCHING, label: "Which house for whom", match: startsWith(ADMIN_MATCHING) },
     {
       href: ADMIN_OWNERS,
-      label: "Owners",
+      label: "Owners and partners",
       // Partners, contacts and clients are the tabs at the top of the owners list, see PeopleTabs.
       match: (path) =>
         [ADMIN_OWNERS, ADMIN_PARTNERS, ADMIN_REGISTRATIONS, ADMIN_CONTACTS, ADMIN_CLIENTS].some((page) =>
           startsWith(page)(path),
         ),
       badge: (counts) => waitingBadge(counts.registrations, "registrations to pre-check"),
-    },
-    {
-      href: ADMIN_PROPERTIES,
-      label: "Houses",
-      // The blocked operators are a link on the houses list.
-      match: (path) => startsWith(ADMIN_PROPERTIES)(path) || startsWith(ADMIN_BLOCKED)(path),
     },
   ],
 };

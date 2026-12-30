@@ -92,6 +92,7 @@ export default async function PropertiesPage({
   return (
     <RecordList
       spec={PROPERTY}
+      title="Property pool"
       rows={rows}
       total={all.length}
       keep={keep}

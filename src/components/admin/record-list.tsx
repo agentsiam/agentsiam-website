@@ -46,6 +46,7 @@ export function RecordList({
   cellFor = {},
   optionLabel = (_key, value) => value,
   hideId = false,
+  title,
 }: {
   spec: RecordSpec;
   rows: Record<string, string>[];
@@ -79,8 +80,10 @@ export function RecordList({
   /** Leave the id column out and link the first column instead, for a record whose id means
    * nothing to the person reading, such as a contact's CT-####. */
   hideId?: boolean;
+  /** The heading, where the menu calls the list something other than the record's plural. */
+  title?: string;
 }) {
-  const heading = spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
+  const heading = title ?? spec.many.charAt(0).toUpperCase() + spec.many.slice(1);
   // A column or filter nothing in the file has a value for is not drawn. It appears by itself
   // with the first value.
   const used = (key: string) => allRows.length === 0 || allRows.some((row) => shownValue(spec, row, key).trim() !== "");

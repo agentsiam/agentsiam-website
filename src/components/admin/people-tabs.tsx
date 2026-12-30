@@ -3,7 +3,7 @@ import { ADMIN_CLIENTS, ADMIN_CONTACTS, ADMIN_OWNERS, ADMIN_PARTNERS } from "@/l
 import { readClientFiles } from "@/lib/admin/store";
 
 /**
- * The lists of people behind the one Owners tab. Owner clients appears with the first
+ * The lists of people behind the one Owners and partners tab. Owner clients appears with the first
  * signed owner, and also when a client file cannot be read, so the problem is seen.
  */
 const PEOPLE = [
