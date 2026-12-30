@@ -158,11 +158,11 @@ export function GuestDemandPage({
       </section>
 
       {/* shape: answer-grid -- the four questions both leads asked, each a card rather than
-          a row of a definition list, so the first screen reads as four answers. */}
+          a row of a definition list, so the first screen reads as the answers. An odd last tile takes the whole row. */}
       <section className="mx-auto max-w-(--container-prose) px-5 pt-14">
         <dl className="grid gap-4 sm:grid-cols-2">
           {copy.answers.map((item, i) => (
-            <div key={item.q} className={`tile-grad ${["sand", "sky", "pink", "green"][i % 4]} relative rounded-[28px] px-6.5 pt-6 pb-7 sm:min-h-[200px] sm:pr-[184px]`}>
+            <div key={item.q} className={`tile-grad ${["sand", "sky", "pink", "green"][i % 4]} relative rounded-[28px] sm:last:odd:col-span-2 px-6.5 pt-6 pb-7 sm:min-h-[200px] sm:pr-[184px]`}>
               <dt className="flex flex-wrap items-center gap-3">
                 <Image
                   src={item.art}

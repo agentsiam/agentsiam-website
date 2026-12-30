@@ -9,7 +9,6 @@ import { searchToQuery } from "@/lib/search";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { alt as ogAlt } from "./opengraph-image";
 import artSpace from "@/illustrations/renter-segments/renter-family-watering-can.png";
-import artChildren from "@/illustrations/why-book/why-direct-brass-key.png";
 import artSchool from "@/illustrations/why-book/why-two-ways-signpost.png";
 import artPrice from "@/illustrations/house-for-rent/monthly-rate.png";
 
@@ -19,8 +18,8 @@ import artPrice from "@/illustrations/house-for-rent/monthly-rate.png";
  * remote worker's (Paul, 30/12/2026).
  *
  * The same limits as /house-for-rent-chiang-mai: nothing here says a home we do not run is
- * checked, and the owner's fee stays off the page. Stairs and pools are asked about, never
- * vouched for.
+ * checked, and the owner's fee stays off the page. It makes no promise about stairs, gates or pool
+ * fences: judging that is the owner's part (Paul, 30/12/2026).
  */
 
 const PATH = "/family-houses-chiang-mai";
@@ -34,8 +33,7 @@ function pageCopy(t: Dictionary): GuestDemandCopy {
     answers: [
       { q: t.famAns1Q, a: t.famAns1A, art: artSchool },
       { q: t.famAns2Q, a: t.famAns2A, art: artSpace },
-      { q: t.famAns3Q, a: t.famAns3A, art: artChildren },
-      { q: t.famAns4Q, a: t.famAns4A, art: artPrice },
+      { q: t.famAns3Q, a: t.famAns3A, art: artPrice },
     ],
     howTitle: t.hfrHowTitle,
     how: [t.famHow1, t.hfrHow2, t.hfrHow3, t.hfrHow4],
