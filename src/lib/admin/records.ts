@@ -453,7 +453,7 @@ export const OWNER: RecordSpec = {
       label: "Service target",
       kind: "multiselect",
       options: SERVICES,
-      hint: "The services we aim to sell them, from service-model.md",
+      hint: "One goal: S3, management, or S7, renter introduction. See The owner pipeline in the CRM README",
     },
     { key: "est_monthly_revenue_thb", label: "Est. monthly revenue, THB", kind: "number" },
     {
@@ -910,7 +910,7 @@ export const PARTNER: RecordSpec = {
       title: "Next step",
       hint: NEXT_STEP_HINT,
       next: true,
-      keys: ["status", "main_channel", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
+      keys: ["status", "assigned_to", "main_channel", "next_action", "next_action_date", "last_contact_date", "lost_reason"],
     },
     {
       title: "Partner",
@@ -929,12 +929,14 @@ export const PARTNER: RecordSpec = {
     { key: "company", label: "Company" },
     { key: "partner_type", label: "Type" },
     { key: "status", label: "Status" },
+    { key: "assigned_to", label: "Assigned to" },
     { key: "main_channel", label: "Main channel" },
     { key: "qualification", label: "Grade" },
     { key: "agreement_signed_date", label: "Agreement signed" },
     { key: "next_action", label: "Next action" },
   ],
   filters: [
+    { key: "assigned_to", label: "Assigned to" },
     { key: "status", label: "Status" },
     { key: "partner_type", label: "Type" },
     { key: "qualification", label: "Grade" },
@@ -958,6 +960,13 @@ export const PARTNER: RecordSpec = {
       kind: "select",
       options: PARTNER_STATUSES,
       hint: "Prospect until the partner agreement is signed",
+    },
+    {
+      key: "assigned_to",
+      label: "Assigned to",
+      kind: "select",
+      options: PEOPLE,
+      hint: "The AS Admin person who holds the relationship",
     },
     {
       key: "qualification",

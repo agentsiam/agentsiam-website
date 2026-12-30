@@ -533,7 +533,7 @@ only.** The CRM migration designed in agentsiam-consulting's
 contact, opportunity stages move only as `OPPORTUNITY_MOVES` allows, a deal needs what its kind
 needs, and an activity log is append only. Opportunities and deals are not in `RECORDS`, so
 neither the admin rows route nor the agent API serves them, and the agent API leaves out
-`opportunity_id`, `converted_on`, `assigned_to` and `partner_id` until a later phase fills them.
+`opportunity_id`, `converted_on` and `partner_id` until a later phase fills them.
 
 A contact (`/admin/contacts`) holds a person's email, phone, LINE ID, LINE account and the old
 Contact cell as `contact_notes`. An owner lead with a `contact_id` shows its contact's details
@@ -693,8 +693,8 @@ system's uppercase field label. Every date the admin shows is DD/MM/YYYY (`prose
 `src/lib/admin/dates.ts`), the files keep ISO, and date inputs stay the browser's own. On a
 phone every drop-down, field and button is at least 44 pixels tall, a row's date moves from one "Move date" button at every width, and a list's filters open from a
 "Filters" button. Every colour already met the 4.5 to 1 contrast level for small text, so none
-changed. Today and both lead lists show who owns each lead, "Unassigned" in red, with a Mine
-or Everyone switch on the name signed in; an owner lead's owner is `assigned_to`, set in its
+changed. Today and both lead lists show who owns each lead or partner, "Unassigned" in red, with a Mine
+or Everyone switch on the name signed in; an owner lead's or partner's owner is `assigned_to`, set in its
 Next step. The owner lead list is a work list like Today, with the old table one link away.
 The order opens from one line, a view with nothing in it is left out, and in a table a column nobody
 has filled in is not drawn. Its seven filters sit behind a "Filters" button on every screen, as any list with more than four
@@ -767,8 +767,9 @@ Today says so in place of the lists.
 An owner we found ourselves (`origin` outbound) is not "New, not yet answered": they never wrote.
 
 **Today shows today's work.** What has to be sorted, answered or sent comes first, each only while there
-is some, then the new leads, the overdue and what is due today. What is overdue for more than a week,
-what has no next step and the week ahead are one line each until opened.
+is some, then the new leads, the S3 owners whose pitch is due, the overdue and what is due today. What is
+overdue for more than a week, what has no next step, the pitches planned for a later day and the week
+ahead are one line each until opened. An S7 owner lead without a date is not listed: it waits for a guest.
 
 **The tabs carry counts.** The CRM's Today shows the enquiries to sort, the new leads, what is overdue or
 due today and the drafts to send, red while anything is to sort, new or overdue; Guest Service's shows what its agent asks, red while any of it is urgent; Owners and partners shows the partner registrations to pre-check, and Guest reviews what waits for a decision. Read after the
@@ -802,7 +803,13 @@ oldest go by `received_date`, then by ID. A guest's arrival is the first real da
 `dates_requested`, and an open lead arriving within two weeks says so in red. An owner nobody has
 contacted counts from the day the lead came in. The orders are in `src/lib/admin/lead-order.ts`.
 
-**The owner board, at `/admin/owners/board`.** A column per stage in the CRM README's order,
+**The guest lead board is the Guest leads page as columns**, opened with "See as a board" and at
+`/admin?as=board`. Everyone or Mine, the views and the order work as on the list. Each card says who
+holds the lead, the dates, how soon the guest arrives, the houses, and the next step, and moves to
+another stage as on the owner board. `src/components/admin/stage-board.tsx` draws both boards.
+
+**The owner board, at `/admin/owners/board`.** It opens on the leads whose Service target is S3; S7 and
+all are one click away, and it says when an open lead has no goal. A column per stage in the CRM README's order,
 each with its overdue count and the stage's meaning, and each card with its grade, ICP, due
 date, next action and days since the last contact. A card moves to another stage from the
 board: pick the stage, then Move, never on the change of the list alone, and lost asks why

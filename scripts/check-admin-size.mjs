@@ -5,7 +5,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 
-const LIMITS = { "Lead CRM tabs": 5, "Guest Service tabs": 7, "admin pages": 35, "fields on the CRM forms": 188 };
+const LIMITS = { "Lead CRM tabs": 5, "Guest Service tabs": 7, "admin pages": 35, "fields on the CRM forms": 189 };
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const nav = read("src/components/admin/admin-nav.tsx");

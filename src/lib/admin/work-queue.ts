@@ -2,7 +2,7 @@ import { shownName } from "@/lib/admin/names";
 import { todayInBangkok } from "@/lib/cleaning/document";
 import { DRAFTS_READY, listDrafts } from "@/lib/drafts";
 import { lastRecordedDay } from "./enquiry-match";
-import { dueOf, isoDay, isWorked, lacksNextStep, stageOf } from "./readiness";
+import { dueOf, isoDay, isUnpitched, isWorked, lacksNextStep, stageOf } from "./readiness";
 import { recordHref } from "./queue";
 import { reachOf, type Reach } from "./reach";
 import {
@@ -31,14 +31,14 @@ import type { WorkItem, WorkKind } from "./work-order";
 
 function item(
   kind: WorkKind,
-  row: { id: string; name: string; nickname?: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string },
+  row: { id: string; name: string; nickname?: string; stage: string; next_action: string; next_action_date: string; received_date?: string; history?: string; last_contact_date?: string; tier_target?: string },
   extra: { reach: Reach; owner?: string; channel?: string; lineUserId?: string; phone?: string; closed?: boolean; outbound?: boolean },
   today: string,
 ): WorkItem {
   const closed = extra.closed ?? !isWorked(row);
   // A partner's status is not a lead stage, so whether it is worked is decided here and the
   // due logic is given a stage it reads as closed or open accordingly.
-  const asLead = { stage: closed ? "won" : "open", next_action: row.next_action, next_action_date: row.next_action_date };
+  const asLead = { stage: closed ? "won" : "open", next_action: row.next_action, next_action_date: row.next_action_date, tier_target: row.tier_target };
   return {
     kind,
     id: row.id,
@@ -58,6 +58,7 @@ function item(
     reach: extra.reach,
     received: isoDay(row.received_date) ?? "",
     isNew: kind !== "partner" && !closed && !extra.outbound && stageOf(row.stage) === "new",
+    unpitched: kind === "owner" && isUnpitched(row),
     lastRecorded: lastRecordedDay(row.history ?? "", row.last_contact_date),
   };
 }
@@ -102,7 +103,7 @@ export async function readWorkItems(today = todayInBangkok()): Promise<{ items: 
       item(
         "partner",
         { ...partner, id: partner.partner_id, stage: partner.status },
-        { reach: reachOf(partner, { contact: contactOfLead(partner, contacts) }), channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
+        { reach: reachOf(partner, { contact: contactOfLead(partner, contacts) }), owner: partner.assigned_to, channel: partner.main_channel, lineUserId: partner.line_user_id, closed: stageOf(partner.status) === "inactive" },
         today,
       ),
     ),

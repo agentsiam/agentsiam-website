@@ -36,6 +36,8 @@ export async function GET() {
     readWaits().then((list) => list?.items ?? []).catch(() => null),
   ]);
   const buckets = bucketsOf(items, today);
+  // An S3 owner whose pitch is due has a group of its own on Today, and still counts by its date.
+  const toPitch = (due: "overdue" | "today") => buckets.unpitched.filter((entry) => entry.due === due).length;
   const whole = problems.length === 0;
   // With a lead file missing, its people would read as strangers.
   const enquiries = whole
@@ -45,9 +47,9 @@ export async function GET() {
   return NextResponse.json(
     {
       fresh: whole ? buckets.fresh.length : null,
-      overdue: whole ? buckets.overdue.length + buckets.stale.length : null,
-      today: whole ? buckets.today.length : null,
-      noStep: whole ? buckets.noStep.length : null,
+      overdue: whole ? buckets.overdue.length + buckets.stale.length + toPitch("overdue") : null,
+      today: whole ? buckets.today.length + toPitch("today") : null,
+      noStep: whole ? buckets.noStep.length + buckets.unpitched.filter((entry) => entry.noStep && entry.due !== "overdue" && entry.due !== "today").length : null,
       reviews: waiting.reviews,
       registrations: waiting.registrations,
       drafts: waiting.drafts,

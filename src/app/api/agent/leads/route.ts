@@ -205,7 +205,7 @@ function idPattern(kind: Kind): RegExp {
  */
 const NOT_YET_LIVE: Record<Kind, readonly string[]> = {
   renter: [],
-  owner: ["opportunity_id", "converted_on", "assigned_to"],
+  owner: ["opportunity_id", "converted_on"],
   property: [],
   contact: [],
   partner: [],

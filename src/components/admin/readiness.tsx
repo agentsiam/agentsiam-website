@@ -8,7 +8,7 @@ import { proseDates } from "@/lib/admin/dates";
  * and for missing data.
  */
 
-type NextStepRow = { stage: string; next_action?: string; next_action_date: string };
+type NextStepRow = { stage: string; next_action?: string; next_action_date: string; tier_target?: string };
 
 const PILL = "inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold";
 
