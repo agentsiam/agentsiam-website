@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleLink } from "@/components/article-link";
 import { Faq } from "@/components/faq";
 import heroWideSrc from "@/illustrations/brand-character/hero-wide.jpg";
 import heroMobileSrc from "@/illustrations/brand-character/hero-mobile.jpg";
@@ -412,6 +413,11 @@ export default async function HowItWorksPage({
           {t.faqTitle}
         </h2>
         <Faq items={faq} />
+        <ArticleLink
+          outlet="host-newsletter"
+          slug="monthly-or-nightly-letting-chiang-mai"
+          locale={locale as Locale}
+        />
         <JsonLd data={faqSchema(faq)} />
         {/* The six services this page describes, named from the same dictionary keys the
             cards above render. Here rather than in the layout's organisation node, which

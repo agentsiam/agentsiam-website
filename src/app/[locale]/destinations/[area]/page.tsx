@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleLink } from "@/components/article-link";
 import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
@@ -61,6 +62,9 @@ import { Hl } from "@/components/hl";
 
 /** Six is the point where a list stops being a taste of the guide and becomes the guide. */
 const GUIDE_PREVIEW = 6;
+
+/** The areas /journal/chiang-mai-international-schools-by-area tells a family to look in. */
+const SCHOOL_AREAS = ["hang-dong", "mae-rim", "san-sai", "wat-ket"];
 
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => AREAS.map((area) => ({ locale, area: area.slug })));
@@ -401,6 +405,15 @@ export default async function AreaPage({
             {t.areaFaqMonthLink}
           </Link>
         </section>
+      ) : null}
+
+      {/* Shown only on the areas the schools article sends a family to. */}
+      {SCHOOL_AREAS.includes(area.slug) ? (
+        <ArticleLink
+          outlet="journal"
+          slug="chiang-mai-international-schools-by-area"
+          locale={locale as Locale}
+        />
       ) : null}
 
       {/* The other neighbourhoods, so this page is a junction rather than a cul-de-sac. */}

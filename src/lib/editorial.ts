@@ -1050,9 +1050,8 @@ const WHERE_TO_STAY: Article = {
   outlet: "journal",
   datePublished: "2026-12-05",
   checkedOn: "2026-12-05",
-  // English first and, until the Thai and Chinese are written in one pass (R9), English only.
-  publishedIn: ["en"],
-  image: { set: "areas", file: "nimman." },
+  publishedIn: JOURNAL_LOCALES,
+  image: { set: "journal", file: "nimman-street." },
   body: {
     en: {
       topic: "Neighbourhoods",
@@ -1095,18 +1094,21 @@ const WHERE_TO_STAY: Article = {
         },
         {
           heading: "Santitham, where people who live in Chiang Mai live",
+          image: { set: "journal", file: "santitham-lane." },
           body: [
             "North of the moat and east of Nimman. The markets are for residents rather than visitors, and the rents are why the cafés have not taken the whole street. Nimman is fifteen to twenty five minutes on foot from most of it. Little here is a sight, so it suits a long stay better than a short first visit, and the walk to the moat is not a pleasant one at midday.",
           ],
         },
         {
           heading: "Staying in the Old City",
+          image: { set: "journal", file: "old-city-lane." },
           body: [
             "The square kilometre inside the moat. Wat Phra Singh, Wat Chedi Luang and Wat Chiang Man are all within walking distance of each other, and on Sunday evening Ratchadamnoen closes for the Walking Street. It is the best base for a short first visit and a harder one for a long stay with a car: parking inside the moat is genuinely difficult and the lanes are narrow. After dark some lanes are loud and some are silent.",
           ],
         },
         {
           heading: "Chang Khlan, between the Old City and the river",
+          image: { set: "journal", file: "chang-khlan-noodle-stall." },
           body: [
             "The strip between the south east corner of the Old City and the Ping, built around the Night Bazaar. Behind the bazaar it turns residential fast: lanes of houses, the wet market at Kad Kom, small kitchens that open at six in the morning, and the reopened Khlong Mae Kha canal walkway. We manage houses here ourselves, so it is the part of Chiang Mai we know best. The trade: Chang Khlan Road is a main road, and the blocks nearest the bazaar do not go quiet early.",
           ],
@@ -1178,6 +1180,306 @@ const WHERE_TO_STAY: Article = {
         { label: "Chang Khlan", path: "/destinations/chang-khlan" },
       ],
     },
+    th: {
+      topic: "ย่านต่าง ๆ",
+      title: "อยู่เชียงใหม่หนึ่งเดือนขึ้นไป เลือกย่านไหนดี",
+      metaTitle: "อยู่เชียงใหม่ย่านไหนดี นิมมาน สันติธรรม เมืองเก่า ช้างคลาน",
+      metaDesc: "อยู่เชียงใหม่ระยะยาวย่านไหนดี เปรียบเทียบนิมมาน สันติธรรม เมืองเก่า และช้างคลาน ทั้งการทำงาน อาหาร เสียงรบกวน และการเดินทาง",
+      standfirst: "ถามว่าอยู่เชียงใหม่ย่านไหนดี คำตอบที่ได้บ่อยคือนิมมาน สำหรับบางคนก็เหมาะ แต่บางคนกลับเสียค่าใช้จ่ายสูงโดยไม่จำเป็น ย่านที่ใช่ขึ้นอยู่กับชีวิตในวันธรรมดาของคุณมากกว่าชื่อย่าน ลองดู 4 ย่านใจกลางเมืองที่คนมักเลือก พร้อมสิ่งที่ต้องแลกในแต่ละย่าน",
+      answers: [
+        {
+          q: "ทำงานตามคาเฟ่และโคเวิร์กกิงสเปซ",
+          a: "นิมมาน ธุรกิจกาแฟแทบจะเป็นอุตสาหกรรมประจำย่าน และในคาเฟ่ส่วนใหญ่ ลูกค้าราวครึ่งหนึ่งมานั่งทำงาน",
+        },
+        {
+          q: "อยู่ยาวโดยคุมงบ",
+          a: "สันติธรรม อยู่ทางเหนือของคูเมืองและตะวันออกของนิมมาน เป็นย่านที่คนเชียงใหม่จำนวนมากใช้ชีวิตอยู่จริง อาหารอร่อยและราคาไม่แพง",
+        },
+        {
+          q: "มาเที่ยวครั้งแรก ไม่เกินหนึ่งสัปดาห์",
+          a: "เมืองเก่า วัดสำคัญแต่ละแห่งเดินถึงกันได้ภายใน 20 นาที",
+        },
+        {
+          q: "เดินถึงทั้งเมืองเก่าและแม่น้ำ",
+          a: "ช้างคลาน แถวไนท์บาซาร์ ถัดจากถนนหลักเข้าไปเพียง 1 บล็อกก็เป็นย่านบ้านพักอาศัย",
+        },
+      ],
+      sections: [
+        {
+          heading: "คำถามที่ควรถามก่อนเลือกย่าน",
+          body: [
+            "ลองนึกถึงวันอังคารธรรมดาสักวัน คุณทำงานที่ไหน กินข้าว 2 มื้อที่ไหน และเดินทางระหว่างนั้นอย่างไร คนที่ทำงานในคาเฟ่และกินข้าวนอกบ้านวันละ 3 มื้อ ย่อมต้องการคนละย่านกับคนที่ทำงานที่โต๊ะในบ้านและทำอาหารเอง ทั้ง 4 ย่านด้านล่างอยู่ใจกลางเมืองและนั่งรถถึงกันได้ไม่นาน สิ่งที่ต่างคือก้าวออกจากบ้านแล้วเจออะไร ค่าเช่าเปลี่ยนตามฤดูกาลและตัวบ้าน จึงไม่ได้ลงราคาไว้ที่นี่ แจ้งวันที่ต้องการมา แล้วเราจะบอกว่ามีบ้านไหนว่าง",
+          ],
+        },
+        {
+          heading: "นิมมานเป็นย่านที่เหมาะที่สุดสำหรับพักในเชียงใหม่ไหม",
+          body: [
+            "ถนนนิมมานเหมินท์และซอยที่เรียงตามหมายเลข อยู่ทางตะวันตกของเมืองเก่า ติดมหาวิทยาลัย และมีดอยสุเทพเป็นฉากหลัง ซอยช่วงต้น ๆ มีทั้งโรงคั่วกาแฟ ร้านงานดีไซน์ และร้านอาหารที่เปิดดึก รวมถึงโคเวิร์กกิงสเปซที่เดินถึงได้ สิ่งที่ต้องแลกคือระยะทางไปคูเมือง ขับรถ 10 นาที หรือเดินไกลหน่อยบนทางราบ และค่าใช้จ่ายที่สูงขึ้นเพื่ออยู่ในย่านที่ใคร ๆ ก็อยากอยู่",
+          ],
+        },
+        {
+          heading: "สันติธรรม ย่านที่คนเชียงใหม่ใช้ชีวิต",
+          image: { set: "journal", file: "santitham-lane." },
+          body: [
+            "อยู่ทางเหนือของคูเมืองและตะวันออกของนิมมาน ตลาดขายให้คนในย่านมากกว่านักท่องเที่ยว และค่าเช่าที่ยังย่อมเยาก็เป็นเหตุผลที่คาเฟ่ยังไม่ได้ครองทั้งถนน จากพื้นที่ส่วนใหญ่เดินไปนิมมานใช้เวลา 15 ถึง 25 นาที ที่เที่ยวมีไม่มาก จึงเหมาะกับอยู่ยาวมากกว่ามาเที่ยวครั้งแรกช่วงสั้น ๆ ส่วนการเดินไปคูเมืองตอนเที่ยงก็ไม่ค่อยสบาย",
+          ],
+        },
+        {
+          heading: "พักในเมืองเก่า",
+          image: { set: "journal", file: "old-city-lane." },
+          body: [
+            "พื้นที่ 1 ตารางกิโลเมตรภายในคูเมือง วัดพระสิงห์ วัดเจดีย์หลวง และวัดเชียงมั่นเดินถึงกันได้ เย็นวันอาทิตย์ถนนราชดำเนินปิดให้เป็นถนนคนเดิน เหมาะที่สุดกับการเที่ยวเชียงใหม่ครั้งแรกแบบสั้น ๆ แต่ถ้าอยู่ยาวและมีรถจะลำบากกว่า เพราะหาที่จอดในคูเมืองยากจริงและซอยแคบ หลังมืดบางซอยเสียงดัง บางซอยเงียบ",
+          ],
+        },
+        {
+          heading: "ช้างคลาน ระหว่างเมืองเก่ากับแม่น้ำ",
+          image: { set: "journal", file: "chang-khlan-noodle-stall." },
+          body: [
+            "พื้นที่ระหว่างมุมตะวันออกเฉียงใต้ของเมืองเก่ากับแม่น้ำปิง โดยมีไนท์บาซาร์เป็นศูนย์กลาง หลังไนท์บาซาร์เข้าไปก็เป็นย่านอยู่อาศัย มีซอยบ้านเรือน ตลาดสดกาดก้อม ร้านอาหารเล็ก ๆ ที่เปิดตั้งแต่ 06:00 น. และทางเดินเลียบคลองแม่ข่าที่เปิดอีกครั้ง เราดูแลบ้านในย่านนี้เอง จึงเป็นย่านในเชียงใหม่ที่เรารู้จักดีที่สุด สิ่งที่ต้องเผื่อใจคือถนนช้างคลานเป็นถนนหลัก และบริเวณใกล้ไนท์บาซาร์จะไม่เงียบเร็ว",
+          ],
+          table: {
+            title: "สี่ย่านเทียบกัน",
+            head: [
+              "ย่าน",
+              "เหมาะกับ",
+              "ควรคิดอีกครั้งหาก",
+            ],
+            rows: [
+              [
+                "นิมมาน",
+                "มาทำงาน เดินถึงคาเฟ่และโคเวิร์กกิงสเปซ ออกไปกินข้าวโดยไม่ต้องนั่งรถ",
+                "อยากอยู่ใกล้วัด หรืออยากลดค่าใช้จ่ายรายเดือน",
+              ],
+              [
+                "สันติธรรม",
+                "อยู่ยาวโดยคุมค่าอาหาร ใกล้นิมมานแต่ไม่ต้องจ่ายแบบนิมมาน",
+                "มาเชียงใหม่ครั้งแรกและอยากเดินไปเที่ยวได้",
+              ],
+              [
+                "เมืองเก่า",
+                "มาเที่ยวครั้งแรก พัก 3 หรือ 4 คืน ไม่มีรถ",
+                "อยู่ 1 เดือนและมีรถ",
+              ],
+              [
+                "ช้างคลาน",
+                "เดินถึงทั้งเมืองเก่าและแม่น้ำ มีอาหารดึกและตลาดในย่าน",
+                "ต้องการความเงียบตลอดเวลา",
+              ],
+            ],
+            note: "ทั้ง 4 ย่านอยู่ใจกลางเมือง ปกตินั่งรถระหว่างย่านใช้เวลาไม่นาน เลือกไม่ตรงใจก็เสียเวลาเพิ่มวันละไม่กี่นาที ไม่ได้ทำให้ทั้งทริปเสียไป",
+          },
+        },
+        {
+          heading: "สองเรื่องที่สำคัญกว่าทำเล",
+          body: [
+            "เรื่องแรกคืออากาศช่วงปลายเดือนกุมภาพันธ์ถึงเดือนเมษายน ฤดูหมอกควันกระทบทุกย่านพอ ๆ กัน เพราะควันปกคลุมทั้งหุบเขา หากเดือนที่คุณมาอยู่ตรงกับช่วงนี้ บ้านที่ปิดได้มิดชิดและมีเครื่องฟอกอากาศสำคัญกว่าการเลือกถนน",
+            "อีกเรื่องคืออินเทอร์เน็ต หากต้องทำงาน ไม่ว่าจะเลือกย่านไหน ให้ขอผลทดสอบความเร็วจากเจ้าของก่อนตกลงเช่า",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "ดิจิทัลโนแมดควรพักย่านไหนในเชียงใหม่",
+          a: "นิมมาน หากคุณทำงานตามคาเฟ่และโคเวิร์กกิงสเปซ และยอมจ่ายเพื่อความสะดวก ส่วนสันติธรรมที่อยู่ติดกัน เหมาะกับคนที่อยากเดินไปคาเฟ่กลุ่มเดียวกันได้ แต่มีค่าใช้จ่ายประจำวันต่ำกว่า",
+        },
+        {
+          q: "พักนิมมานหรือเมืองเก่าดีกว่ากัน",
+          a: "ถ้ามาเที่ยวครั้งแรกช่วงสั้น ๆ เลือกเมืองเก่า เพราะเดินถึงวัดต่าง ๆ ได้ ถ้ามาทำงาน 1 เดือน เลือกนิมมาน เพราะเดินถึงคาเฟ่ โคเวิร์กกิงสเปซ และร้านอาหารที่เปิดดึก",
+        },
+        {
+          q: "คนที่อยู่เชียงใหม่ระยะยาวอยู่ย่านไหน",
+          a: "สันติธรรม ทางเหนือของคูเมือง เป็นย่านที่คนเชียงใหม่จำนวนมากใช้ชีวิตอยู่จริง ตลาดขายให้คนในย่าน และอาหารอร่อยราคาไม่แพง",
+        },
+        {
+          q: "ช้างคลานเหมาะกับการพักในเชียงใหม่ไหม",
+          a: "เหมาะ หากอยากเดินถึงทั้งเมืองเก่าและแม่น้ำ และกินร้านเดียวกับคนในย่าน บริเวณใกล้ไนท์บาซาร์และถนนหลักยังคึกคักจนดึก จึงเหมาะกับคนที่ไม่จำเป็นต้องเงียบตลอดเวลา",
+        },
+        {
+          q: "เช่าบ้านรายเดือนในย่านเหล่านี้ได้ไหม",
+          a: "ได้ แจ้งวันที่ต้องการ ขนาดบ้าน ย่าน และงบประมาณ เราจะหาบ้านส่วนตัวที่ตรงกับความต้องการ โดยหาจากเจ้าของบ้านเท่านั้น ไม่ผ่านตัวแทนรายอื่น",
+        },
+      ],
+      related: [
+        {
+          label: "บ้านให้เช่ารายเดือนในเชียงใหม่",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "เชียงใหม่สำหรับคนทำงานทางไกล",
+          path: "/chiang-mai-for-remote-work",
+        },
+        {
+          label: "ไปเชียงใหม่ช่วงไหนดี",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+        {
+          label: "นิมมาน",
+          path: "/destinations/nimman",
+        },
+        {
+          label: "สันติธรรม",
+          path: "/destinations/santitham",
+        },
+        {
+          label: "เมืองเก่า",
+          path: "/destinations/old-city",
+        },
+        {
+          label: "ช้างคลาน",
+          path: "/destinations/chang-khlan",
+        },
+      ],
+    },
+    zh: {
+      topic: "街区",
+      title: "在清迈住一个月或更久，各区域怎么选？",
+      metaTitle: "清迈住哪里：尼曼、善提坦、古城、昌康",
+      metaDesc: "清迈长住选哪个街区？对比尼曼、善提坦、古城和昌康的工作环境、餐饮、噪声与出行。",
+      standfirst: "问清迈住哪里，常听到的答案是尼曼。它适合一些人，对另一些人却可能只是花钱住习惯了。选对街区，关键不在街区名气，而在您平常怎么过一天。这里比较大家实际常选的四个中心区域，以及各自需要取舍的地方。",
+      answers: [
+        {
+          q: "在咖啡馆和共享办公空间工作",
+          a: "尼曼。咖啡在这里几乎成了当地产业，多数咖啡馆里，约一半客人都在工作。",
+        },
+        {
+          q: "预算有限的长住",
+          a: "善提坦。位于护城河以北、尼曼以东，是很多清迈居民真正生活的地方，吃饭便宜又好吃。",
+        },
+        {
+          q: "初次到访，住一周以内",
+          a: "古城。几座主要寺庙之间，步行都不超过 20 分钟。",
+        },
+        {
+          q: "步行可达古城和河边",
+          a: "昌康，夜市周边。从主路往后走一个街区，就进入住宅区。",
+        },
+      ],
+      sections: [
+        {
+          heading: "选街区前，先问自己",
+          body: [
+            "想象一个普通的周二：您在哪里工作，每天两顿饭在哪里吃，两者之间怎么走？在咖啡馆工作、三餐都在外面吃的人，和在家用书桌、自己做饭的人，需要的街道并不一样。下面四个区域都在市中心，彼此之间坐车都不远，区别在于家门口有什么。租金随季节和房屋而变，因此这里不列价格。告诉我们您的日期，我们会告知有哪些房子可住。",
+          ],
+        },
+        {
+          heading: "尼曼是清迈最适合住宿的区域吗？",
+          body: [
+            "尼曼路及两侧以数字命名的小巷，位于古城以西、大学旁边，背后是素贴山。低号数的小巷里有咖啡烘焙店、设计店和营业到深夜的餐厅，共享办公空间也在步行范围内。需要取舍的是距离：去护城河 10 分钟车程，或沿平路走较长一段；住在大家都想住的地方，费用也更高。",
+          ],
+        },
+        {
+          heading: "善提坦，清迈居民生活的地方",
+          image: { set: "journal", file: "santitham-lane." },
+          body: [
+            "善提坦在护城河以北、尼曼以东。市场主要服务居民，租金水平也说明这里还没变成满街咖啡馆的地方。从区内大部分位置步行到尼曼，需要 15 至 25 分钟。景点不多，更适合长住，而非第一次短途游；中午走去护城河也不太舒服。",
+          ],
+        },
+        {
+          heading: "住在古城",
+          image: { set: "journal", file: "old-city-lane." },
+          body: [
+            "护城河内 1 平方公里的区域。帕辛寺、契迪龙寺和清曼寺彼此步行可达，周日傍晚，Ratchadamnoen Road 会封路成为步行街。这里最适合初次短访；如果带车长住，则比较麻烦，因为护城河内确实难停车，巷子也窄。入夜后，有的巷子吵，有的很安静。",
+          ],
+        },
+        {
+          heading: "昌康，古城与河流之间",
+          image: { set: "journal", file: "chang-khlan-noodle-stall." },
+          body: [
+            "昌康位于古城东南角与湄平河之间，以夜市为中心。走到夜市后面，很快就是住宅区：一条条住家巷子、Kad Kom 生鲜市场、早上 06:00 开门的小餐馆，以及重新开放的 Khlong Mae Kha 运河步道。我们在这里直接管理房屋，所以这是我们最熟悉的清迈区域。需要考虑的是，昌康路属于主干道，离夜市最近的街区不会很早安静下来。",
+          ],
+          table: {
+            title: "四个区域对照",
+            head: [
+              "区域",
+              "适合",
+              "以下情况请再考虑",
+            ],
+            rows: [
+              [
+                "尼曼",
+                "工作旅居，步行去咖啡馆和共享办公空间，出门吃饭无需坐车",
+                "想把寺庙放在家门口，或想降低每月开销",
+              ],
+              [
+                "善提坦",
+                "长住且在意餐费，靠近尼曼却不用承担尼曼的价格",
+                "第一次来，想步行游览景点",
+              ],
+              [
+                "古城",
+                "初次到访，住 3 或 4 晚，不带车",
+                "住一个月且带车",
+              ],
+              [
+                "昌康",
+                "步行可达古城和河边，有宵夜和本地市场",
+                "需要全天安静",
+              ],
+            ],
+            note: "四个区域都在市中心，任意两区之间通常车程不长。即使选得不太合适，也只是每天多花几分钟，不至于毁掉整趟行程。",
+          },
+        },
+        {
+          heading: "比街区更重要的两件事",
+          body: [
+            "第一是 2 月下旬至 4 月的空气。烟霾笼罩整个山谷，因此烟霾季对各街区的影响相同。如果您计划住的月份落在这段时间，密封良好、有空气净化器的房子，比选哪条街更重要。",
+            "如果要工作，另一件事就是网络。不论选哪个区，都请在确定租房前向房东索取网速测试结果。",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "数字游民在清迈住哪个区域最合适？",
+          a: "如果您在咖啡馆和共享办公空间工作，也愿意为方便多付一些，选尼曼。如果想步行去同样的咖啡馆，同时降低日常开销，可选旁边的善提坦。",
+        },
+        {
+          q: "住尼曼还是古城更合适？",
+          a: "初次短访，选古城，寺庙都在步行范围内。如果来工作一个月，选尼曼，咖啡馆、共享办公空间和深夜餐厅都可以走到。",
+        },
+        {
+          q: "长期住在清迈的人住在哪些区域？",
+          a: "护城河以北的善提坦，是很多清迈居民真正生活的区域。市场服务当地居民，吃饭便宜又好吃。",
+        },
+        {
+          q: "昌康适合住宿吗？",
+          a: "适合，尤其是想步行去古城和河边、在居民常去的店吃饭的人。靠近夜市和主路的街区会热闹到很晚，因此更适合不需要全天安静的人。",
+        },
+        {
+          q: "这些区域可以按月租整栋房屋吗？",
+          a: "可以。请告诉我们日期、房屋大小、区域和预算，我们会寻找合适的私人房源，只向业主找房，不通过其他中介。",
+        },
+      ],
+      related: [
+        {
+          label: "清迈整栋房屋，按月出租",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "在清迈远程工作",
+          path: "/chiang-mai-for-remote-work",
+        },
+        {
+          label: "什么时候来清迈合适？",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+        {
+          label: "尼曼",
+          path: "/destinations/nimman",
+        },
+        {
+          label: "善提坦",
+          path: "/destinations/santitham",
+        },
+        {
+          label: "古城",
+          path: "/destinations/old-city",
+        },
+        {
+          label: "昌康",
+          path: "/destinations/chang-khlan",
+        },
+      ],
+    },
   },
   sources: [],
 };
@@ -1187,8 +1489,7 @@ const NOMAD_COMMUNITY: Article = {
   outlet: "journal",
   datePublished: "2026-12-08",
   checkedOn: "2026-12-08",
-  // English first and, until the Thai and Chinese are written in one pass (R9), English only.
-  publishedIn: ["en"],
+  publishedIn: JOURNAL_LOCALES,
   // Generated on Soul 2.0, 08/12/2026, and picked by Paul for this slot. Hands around a cup,
   // cropped below the eyes, so no face reads. A standing substitute until real photography of
   // the same subject clears intake.
@@ -1294,6 +1595,7 @@ const NOMAD_COMMUNITY: Article = {
         },
         {
           heading: "How to get into it in your first month",
+          image: { set: "journal", file: "nomad-cafe-morning." },
           body: [
             "Pick one co-working space or one café in your first week and go every day. Being a familiar face is most of it.",
             "Say yes to the first two invitations, even the ones that do not sound like you. The hike you nearly skipped is where you meet the person who invites you to everything else.",
@@ -1334,6 +1636,330 @@ const NOMAD_COMMUNITY: Article = {
         { label: "Nimman", path: "/destinations/nimman" },
       ],
     },
+    th: {
+      topic: "ชุมชน",
+      title: "ชุมชนดิจิทัลโนแมดในเชียงใหม่เป็นอย่างไรจริง ๆ",
+      metaTitle: "ดิจิทัลโนแมดเชียงใหม่ พบปะ กิจกรรม และเพื่อน",
+      metaDesc: "ชุมชนคนทำงานทางไกลในเชียงใหม่ พบกันที่ไหน งาน Nomad Summit เดือนมกราคม กิจกรรมแลกเปลี่ยนภาษา และวิธีไม่ต้องทำงานคนเดียว",
+      standfirst: "เชียงใหม่มีชื่อเรื่องชุมชนพอ ๆ กับเรื่องค่าเช่า ก่อนมา หลายคนจึงถามว่าชุมชนนี้ยังอยู่ไหม และถ้ามาถึงโดยไม่รู้จักใครเลย จะเริ่มรู้จักคนได้อย่างไร คำตอบคือยังอยู่ เพียงแต่กระจายตัวไปหลายแห่งกว่าเดิม และการกลับไปกิจกรรมเดิมเป็นครั้งที่ 2 ก็ช่วยให้เริ่มรู้จักกันได้",
+      answers: [
+        {
+          q: "ที่นี่ยังมีชุมชนดิจิทัลโนแมดอยู่ไหม",
+          a: "ยังมี ในเดือนมกราคม 2026 สมาชิก Nomads.com โหวตให้เชียงใหม่เป็นเมืองยอดนิยมสำหรับดิจิทัลโนแมดอันดับ 2 ของโลก รองจากกรุงเทพฯ และในเดือนพฤษภาคม 2026 Forbes ก็รวมเชียงใหม่ไว้ในรายชื่อเมืองสำหรับดิจิทัลโนแมดและครีเอเตอร์",
+        },
+        {
+          q: "ผู้คนพบกันที่ไหน",
+          a: "ตามโคเวิร์กกิงสเปซ งานพบปะที่ประกาศบน Meetup และ Nomads.com กิจกรรมแลกเปลี่ยนภาษา รวมถึงกลุ่ม Facebook และ LINE โคเวิร์กกิงสเปซเป็นจุดเริ่มต้นที่ง่ายที่สุด เพราะคนที่นั่งข้างคุณวันนี้ พรุ่งนี้ก็ยังมาอีก",
+        },
+        {
+          q: "งานที่ควรรู้กำหนดไว้",
+          a: "Nomad Summit จัดทุกเดือนมกราคม งานปี 2027 จัดวันที่ 15 ถึง 24 มกราคม เริ่มจากการประชุม แล้วตามด้วยกิจกรรมอีก 1 สัปดาห์ที่ผู้ร่วมงานจัดกันเอง",
+        },
+        {
+          q: "ใช้เวลานานแค่ไหนกว่าจะรู้สึกเป็นส่วนหนึ่ง",
+          a: "1 สัปดาห์พอให้ลองสัมผัส แต่ 1 เดือนจะได้ร่วมเป็นส่วนหนึ่ง เพราะมีโอกาสกลับไปงานพบปะที่จัดเป็นประจำมากกว่า 1 ครั้ง และเริ่มเห็นคนคุ้นหน้า",
+        },
+      ],
+      sections: [
+        {
+          heading: "ปี 2026 เชียงใหม่ยังเป็นศูนย์กลางดิจิทัลโนแมดอยู่ไหม",
+          body: [
+            "ทุกปีมีคนเขียนว่าเชียงใหม่หมดเสน่ห์แล้ว แต่ผลจัดอันดับกลับบอกอีกอย่าง เดือนมกราคม 2026 สมาชิก Nomads.com ซึ่งเป็นเว็บไซต์ชุมชนคนทำงานทางไกลที่ใหญ่ที่สุด โหวตให้เชียงใหม่เป็นเมืองยอดนิยมอันดับ 2 ของโลก รองจากกรุงเทพฯ และอยู่เหนือเมลเบิร์น โตเกียว และบัวโนสไอเรส ส่วนเดือนพฤษภาคม 2026 Forbes เลือกเชียงใหม่เป็น 1 ใน 8 เมืองสำหรับดิจิทัลโนแมดและครีเอเตอร์ ร่วมกับลิสบอน เมเดยิน และเม็กซิโกซิตี",
+            "อันดับเหล่านี้มาจากคะแนนความนิยม ไม่ใช่การสำรวจจำนวนประชากร และไม่มีใครเผยแพร่ว่ามีคนทำงานทางไกลอาศัยอยู่ที่นี่จริง ๆ เท่าไร แต่คุณจะสัมผัสได้เอง แค่เดินเข้าคาเฟ่ในนิมมานเช้าวันธรรมดา ก็เห็นแล็ปท็อปอยู่ทั่วร้าน",
+          ],
+        },
+        {
+          heading: "คนที่คุณจะได้รู้จัก",
+          body: [
+            "ชุมชนนี้ไม่ได้มีแค่คนทำงานหน้าแล็ปท็อป เชียงใหม่มีชาวต่างชาติที่ตั้งรกรากมานานและมีชมรมของตัวเอง เช่น Chiang Mai Expats Club ซึ่งเป็นองค์กรไม่แสวงหากำไร มีแนวคิดว่าชาวต่างชาติช่วยเหลือกัน มหาวิทยาลัยเชียงใหม่อยู่ติดนิมมาน คาเฟ่ที่คนทำงานทางไกลนั่งจึงเป็นที่อ่านหนังสือของนักศึกษาด้วย นักออกแบบ ผู้ก่อตั้งกิจการ และคนทำงานสร้างสรรค์ชาวไทยก็จัดกิจกรรมของตัวเอง งานพบปะที่น่าสนใจจึงมีคนเหล่านี้มาร่วมกัน ไม่ได้แยกให้ชาวต่างชาติอยู่ด้วยกันเอง",
+            "คุณจะได้พบคนหลายวัยและมีแผนชีวิตต่างกัน บางคนแวะอยู่ 1 ฤดูกาลก่อนย้ายไปเมืองอื่น บางคนตั้งใจมาแค่ 1 ฤดูกาลเมื่อหลายปีก่อนแล้วอยู่ต่อมาจนวันนี้ รู้จักทั้งสองกลุ่มก็ดี กลุ่มแรกเป็นเพื่อนร่วมกิจกรรม ส่วนกลุ่มหลังบอกได้ว่าควรไปคลินิกไหน ใช้ช่างคนไหน หรือเช่าบ้านกับใคร",
+          ],
+          pull: "เจอกันครั้งเดียวก็คุยกันสบายใจ เจอกันสามครั้งก็เริ่มเป็นเพื่อน",
+        },
+        {
+          heading: "สถานที่ที่ผู้คนมาพบกันจริง ๆ",
+          body: [
+            "ไม่จำเป็นต้องเข้าชมรมใดชมรมหนึ่ง ชุมชนนี้ประกอบด้วยหลายวงที่เชื่อมถึงกัน แต่ละวงเป็นอีกทางให้คุณเริ่มรู้จักคน",
+          ],
+          image: {
+            set: "journal",
+            file: "nomad-shared-table.",
+          },
+          table: {
+            title: "ห้าทางเริ่มรู้จักคน",
+            head: [
+              "ทางเริ่มต้น",
+              "ลักษณะกิจกรรม",
+              "เหมาะกับ",
+            ],
+            rows: [
+              [
+                "โคเวิร์กกิงสเปซ",
+                "โต๊ะทำงานท่ามกลางคนที่มาทุกวันทำงาน หลายแห่งมีมื้อกลางวันร่วมกัน งานเสวนา หรือกิจกรรมพบปะทุกสัปดาห์",
+                "สัปดาห์แรก และการรู้จักคนในสายงานเดียวกัน",
+              ],
+              [
+                "งานพบปะ",
+                "กินข้าว ดื่มกาแฟ หรือเดินป่า ผู้จัดในเดือนนั้นประกาศนัดบน Meetup และ Nomads.com",
+                "รู้จักคนนอกสายงานของตัวเอง",
+              ],
+              [
+                "กิจกรรมแลกเปลี่ยนภาษา",
+                "แลกภาษาอังกฤษหรือภาษาอื่นที่คุณพูดได้กับภาษาไทยของอีกคน ระหว่างดื่มกาแฟหรือในสวนช่วงสุดสัปดาห์",
+                "รู้จักคนไทย ไม่ใช่เฉพาะชาวต่างชาติ",
+              ],
+              [
+                "ชมรมชาวต่างชาติ",
+                "งานพบปะรายเดือนและมื้อเช้าวันเสาร์ที่จัดเป็นประจำ โดยคนที่อยู่ระยะยาว เพื่อคนที่อยู่ระยะยาว",
+                "อยู่ระยะยาว และหาคำตอบเรื่องชีวิตประจำวัน",
+              ],
+              [
+                "Nomad Summit",
+                "งานประชุมทุกเดือนมกราคม ตามด้วยกิจกรรมอีก 1 สัปดาห์ที่ผู้ร่วมงานเป็นคนจัด",
+                "รู้จักคนจำนวนมากในเวลาไม่นาน",
+              ],
+            ],
+            note: "งานพบปะจะมีต่อหรือหยุดไปขึ้นอยู่กับผู้จัด ควรดูว่ามีกิจกรรมอะไรในสัปดาห์ที่คุณมาถึง",
+          },
+        },
+        {
+          heading: "Nomad Summit งานประจำที่ควรลงปฏิทิน",
+          body: [
+            "Nomad Summit จัดที่เชียงใหม่ทุกเดือนมกราคมมานานกว่า 10 ปี ในปี 2026 มีงานต้อนรับค่ำวันที่ 16 มกราคม ตามด้วยการบรรยายและเสวนา 2 วัน คือวันที่ 17 และ 18 มกราคม จากนั้นกิจกรรมสัปดาห์ถัดไปเป็นของผู้ร่วมงาน ทั้งเวิร์กช็อป วันทำงานร่วมกัน เดินป่า มื้อเย็น และปาร์ตี้ ใครเสนอกิจกรรมไหนก็เป็นคนจัด Time Out Chiang Mai กล่าวถึงเครือข่ายที่เกิดขึ้นว่ามักอยู่ต่อไปนานกว่างาน",
+            "ตามประกาศของผู้จัดเมื่อเดือนธันวาคม 2026 งานปี 2027 กำหนดจัดวันที่ 15 ถึง 24 มกราคม 2027 มกราคมเป็นเดือนที่เชียงใหม่คึกคักที่สุดอยู่แล้ว หากตั้งใจมาร่วมงาน ควรจองที่พักแต่เนิ่น ๆ",
+          ],
+        },
+        {
+          heading: "จังหวัดเริ่มสนับสนุนแล้ว",
+          body: [
+            "เดือนมกราคม 2026 จังหวัดตั้งคณะทำงานร่วมกับหน่วยงานรัฐ ภาคเอกชน และภาคประชาสังคม เพื่อพัฒนาย่านสร้างสรรค์สำหรับคนทำงานทางไกล พื้นที่นำร่องอยู่ที่สันป่าข่อยและวัดเกต ทางตะวันออกของแม่น้ำ มุ่งพัฒนาโครงสร้างพื้นฐานที่เอื้อต่อการทำงาน โอกาสเรียนรู้ และการแลกเปลี่ยนระหว่างคนทำงานทางไกลที่มาเยือนกับคนในพื้นที่",
+            "ยังเร็วเกินไปที่จะบอกว่าชีวิตในวันธรรมดาจะเปลี่ยนไปอย่างไร แต่สิ่งนี้บอกได้ว่าเมืองเริ่มวางแผนรองรับคนทำงานทางไกลแล้ว ไม่ได้เพียงยอมให้มาอยู่เท่านั้น",
+          ],
+          pull: "เมืองเริ่มวางแผนรองรับคนทำงานทางไกลแล้ว ไม่ได้เพียงยอมให้มาอยู่",
+        },
+        {
+          heading: "เริ่มเป็นส่วนหนึ่งในเดือนแรกได้อย่างไร",
+          image: { set: "journal", file: "nomad-cafe-morning." },
+          body: [
+            "สัปดาห์แรก เลือกโคเวิร์กกิงสเปซหรือคาเฟ่สัก 1 แห่ง แล้วไปทุกวัน แค่กลายเป็นคนคุ้นหน้าก็ช่วยได้มากแล้ว",
+            "ตอบรับคำชวน 2 ครั้งแรก แม้กิจกรรมนั้นจะดูไม่ใช่แนวคุณ ทริปเดินป่าที่เกือบไม่ได้ไปนี่เอง ที่ทำให้ได้รู้จักคนชวนคุณไปกิจกรรมอื่น ๆ ต่อ",
+            "สมัครกิจกรรมแลกเปลี่ยนภาษา 1 ครั้ง เป็นวิธีที่เร็วที่สุดในการรู้จักคนไทยแบบต่างฝ่ายต่างได้เรียนรู้ และภาษาไทยแค่ 20 คำก็เปลี่ยนวิธีที่คนในเมืองปฏิบัติต่อคุณได้",
+            "เข้ากลุ่ม Facebook และ LINE ก่อนเดินทางมาถึง จะได้เห็นกิจกรรมประจำสัปดาห์ไว้แล้วตั้งแต่วันแรก",
+            "เลือกอยู่ในย่านที่เดินไปเข้าร่วมได้ นิมมาน สันติธรรม และวัดเกต มีคาเฟ่ โคเวิร์กกิงสเปซ และงานพบปะตอนเย็นในระยะเดินไม่นาน บ้านพร้อมสวนที่หางดงหรือแม่ริมเหมาะกับการทำงานเงียบ ๆ มากกว่า แต่จะแวะไปกินข้าวกับกลุ่มในคืนวันอังคารก็ยากกว่า ทั้งสองแบบดีได้เหมือนกัน เพียงแต่คุณจะใช้ชีวิตตลอดเดือนต่างกัน",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "ดิจิทัลโนแมดที่มาเชียงใหม่หาเพื่อนง่ายไหม",
+          a: "ง่ายกว่าในหลายเมือง เพราะมีกิจกรรมมากมายที่ใครมาถึงก็ร่วมได้ คนที่เริ่มคุ้นเคยได้เร็ว มักกลับไปโคเวิร์กกิงสเปซ งานพบปะ หรือกิจกรรมแลกเปลี่ยนภาษาเดิมทุกสัปดาห์ จึงได้พบคนเดิมซ้ำ ๆ",
+        },
+        {
+          q: "ดิจิทัลโนแมดในเชียงใหม่พบกันที่ไหน",
+          a: "ตามโคเวิร์กกิงสเปซ งานพบปะที่ประกาศบน Meetup และ Nomads.com กิจกรรมแลกเปลี่ยนภาษา ชมรมชาวต่างชาติ และทุกเดือนมกราคมที่ Nomad Summit กับกิจกรรมอีก 1 สัปดาห์หลังงาน",
+        },
+        {
+          q: "Nomad Summit 2027 ที่เชียงใหม่จัดเมื่อไร",
+          a: "ผู้จัดกำหนดไว้วันที่ 15 ถึง 24 มกราคม 2027 เริ่มจากการประชุม ตามด้วยกิจกรรมชุมชนอีก 1 สัปดาห์ที่ผู้ร่วมงานจัดกันเอง ดูกำหนดการและบัตรได้ที่ nomadsummit.com",
+        },
+        {
+          q: "ต้องพูดภาษาไทยได้ก่อนเข้าร่วมชุมชนไหม",
+          a: "ไม่จำเป็น งานพบปะและโคเวิร์กกิงสเปซใช้ภาษาอังกฤษ แต่ภาษาไทยสักไม่กี่คำและกิจกรรมแลกเปลี่ยนภาษา 1 หรือ 2 ครั้ง จะช่วยให้คุณรู้จักเมืองนอกวงชาวต่างชาติด้วย",
+        },
+        {
+          q: "อยากรู้จักคนทำงานทางไกล ควรอยู่ย่านไหนในเชียงใหม่",
+          a: "นิมมานและวัดเกต มีโคเวิร์กกิงสเปซ คาเฟ่ และงานพบปะตอนเย็นที่เดินถึงได้ ส่วนสันติธรรมที่ติดนิมมานก็เข้าถึงกลุ่มเดียวกันได้ โดยมีค่าใช้จ่ายประจำวันต่ำกว่า",
+        },
+      ],
+      related: [
+        {
+          label: "อยู่เชียงใหม่หนึ่งเดือนขึ้นไป เลือกย่านไหนดี",
+          path: "/journal/where-to-stay-in-chiang-mai",
+        },
+        {
+          label: "เชียงใหม่สำหรับคนทำงานทางไกล",
+          path: "/chiang-mai-for-remote-work",
+        },
+        {
+          label: "บ้านให้เช่ารายเดือนในเชียงใหม่",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "ไปเชียงใหม่ช่วงไหนดี",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+        {
+          label: "วัดเกต",
+          path: "/destinations/wat-ket",
+        },
+        {
+          label: "นิมมาน",
+          path: "/destinations/nimman",
+        },
+      ],
+    },
+    zh: {
+      topic: "社群",
+      title: "清迈的数字游民社群，实际是什么样？",
+      metaTitle: "清迈数字游民社群：聚会、活动与交友",
+      metaDesc: "清迈远程工作社群是什么样？了解聚会地点、1 月的 Nomad Summit、语言交换，以及如何告别独自工作。",
+      standfirst: "清迈的名气既来自租金，也同样来自社群。如今来之前，大家会问：这样的社群还在吗？一个谁也不认识的新来者，要怎样融入？它还在，只是比以前分散在更多地方。参加同一个活动第二次，就会开始感受到不同。",
+      answers: [
+        {
+          q: "这里还有数字游民社群吗？",
+          a: "有。2026 年 1 月，Nomads.com 会员投票将清迈评为全球第二受数字游民欢迎的城市，仅次于曼谷；2026 年 5 月，Forbes 也将清迈列入适合数字游民和创作者的城市名单。",
+        },
+        {
+          q: "大家在哪里认识彼此？",
+          a: "在共享办公空间、Meetup 和 Nomads.com 上发布的聚会、语言交换活动，以及 Facebook 和 LINE 群里。共享办公空间最容易迈出第一步，因为今天坐在旁边的人，明天还会来。",
+        },
+        {
+          q: "值得记住的一个时间点",
+          a: "Nomad Summit，每年 1 月举行。2027 年的活动为 1 月 15 日至 24 日：先是大会，再接上一周由参与者自行组织的周边活动。",
+        },
+        {
+          q: "多久能有融入的感觉？",
+          a: "一周可以体验，一个月则能真正参与其中。定期聚会会轮到不止一次，面孔也逐渐熟悉起来。",
+        },
+      ],
+      sections: [
+        {
+          heading: "2026 年，清迈还是数字游民聚集地吗？",
+          body: [
+            "每年都有人说清迈已失去吸引力，但每年的排名都给出不同答案。2026 年 1 月，最大的远程工作者社群网站 Nomads.com 的会员，将清迈评为全球第二受欢迎的城市，排在曼谷之后、墨尔本、东京和布宜诺斯艾利斯之前。2026 年 5 月，Forbes 将清迈列为适合数字游民和创作者的 8 座城市之一，与里斯本、麦德林和墨西哥城同列。",
+            "排名反映的是人气投票，不是人口普查，也没有人公布究竟有多少远程工作者住在这里。不过您还是能感受到：工作日早晨，尼曼咖啡馆里满是笔记本电脑。",
+          ],
+        },
+        {
+          heading: "您会认识哪些人",
+          body: [
+            "这个社群不只有带着电脑工作的人。清迈有长期定居的外籍居民，也有他们自己的俱乐部，例如非营利组织 Chiang Mai Expats Club，其理念是外籍居民互相帮助。清迈大学就在尼曼旁，远程工作者常去的咖啡馆，也是学生复习的地方。泰国设计师、创业者和手作创作者也办自己的活动。较好的聚会会把这些人聚在一起，而不是让外国人只待在同一个圈子里。",
+            "年龄和打算各不相同。有些人只在两座城市之间停留一季；有些人多年前原本也只打算住一季，却一直留了下来。两类人都值得认识：前者能一起活动，后者知道该去哪家诊所、找哪个修车师傅、向哪位房东租房。",
+          ],
+          pull: "见过一次的人，相处愉快；见过三次，就成了朋友。",
+        },
+        {
+          heading: "大家实际在哪里见面",
+          body: [
+            "没有一个统一的俱乐部需要加入。这个社群由彼此交叠的小圈子组成，每个圈子都是一种融入的方式。",
+          ],
+          image: {
+            set: "journal",
+            file: "nomad-shared-table.",
+          },
+          table: {
+            title: "五种融入方式",
+            head: [
+              "方式",
+              "是什么",
+              "最适合",
+            ],
+            rows: [
+              [
+                "共享办公空间",
+                "和每个工作日都会来的人一起办公，许多空间组织午餐、讲座或每周社交活动",
+                "刚来的第一周，认识同行",
+              ],
+              [
+                "聚会",
+                "当月组织者在 Meetup 和 Nomads.com 上发布的聚餐、咖啡聚会和徒步",
+                "认识不同领域的人",
+              ],
+              [
+                "语言交换",
+                "用您的英语或其他语言，交换对方的泰语，一起喝咖啡，或周末在花园里聊聊",
+                "认识泰国人，而不只是其他外国人",
+              ],
+              [
+                "外籍居民俱乐部",
+                "由长期居民为长期居民组织的月度聚会和固定周六早餐",
+                "长期居住，寻找生活中的实用答案",
+              ],
+              [
+                "Nomad Summit",
+                "每年 1 月的大会，之后有一周由参与者组织的活动",
+                "短时间内认识很多人",
+              ],
+            ],
+            note: "聚会会随着组织者的来去而出现或停办，请查看您抵达那一周实际有哪些活动。",
+          },
+        },
+        {
+          heading: "Nomad Summit：日历上的固定活动",
+          body: [
+            "Nomad Summit 在清迈每年 1 月举办，已有 10 多年。2026 年，1 月 16 日晚先举行欢迎活动，17 日和 18 日是为期两天的演讲与讨论。随后一周交给参与者组织：工作坊、共同办公日、徒步、聚餐和派对，谁提出活动，谁来承办。Time Out Chiang Mai 形容，活动建立的人际网络，往往比活动本身延续得更久。",
+            "按照主办方 2026 年 12 月发布的安排，2027 年的活动定于 2027 年 1 月 15 日至 24 日。1 月本就是清迈最繁忙的月份，如果计划来参会，请尽早订住宿。",
+          ],
+        },
+        {
+          heading: "当地也开始支持",
+          body: [
+            "2026 年 1 月，清迈府成立由政府部门、私营伙伴和民间组织共同参与的工作组，推动面向远程工作者的创意街区。试点集中在河东的 San Pa Koi 和瓦格，目标是改善适合工作的基础设施、提供学习机会，并促进到访的远程工作者与本地居民交流。",
+            "现在还太早，无法判断这会怎样改变普通工作日的生活。但它说明，远程工作者已经成为城市规划会考虑的人群，而不只是被允许存在。",
+          ],
+          pull: "远程工作者已经成为城市规划会考虑的人群，而不只是被允许存在。",
+        },
+        {
+          heading: "第一个月怎样融入",
+          image: { set: "journal", file: "nomad-cafe-morning." },
+          body: [
+            "第一周选定一家共享办公空间或咖啡馆，每天都去。成为熟面孔，就已经完成了大半。",
+            "前两次有人邀请，就答应吧，即使听起来不像您的兴趣。那次差点没去的徒步，正是您认识那个此后总邀您参加活动的人的地方。",
+            "报名一次语言交换。这是以平等方式认识泰国人最快的途径，学会 20 个泰语词，就会改变这座城市回应您的方式。",
+            "出发前就加入 Facebook 和 LINE 群，抵达时，您已经知道当周有哪些活动。",
+            "住在能步行参与活动的地方。尼曼、善提坦和瓦格的咖啡馆、共享办公空间和晚间聚会，都在不远的步行范围内。杭东或湄林的花园住宅更适合安静工作，但想临时参加周二晚餐，就难一些。两种选择都好，只是会过出不同的一个月。",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "数字游民在清迈容易交朋友吗？",
+          a: "比很多城市容易，因为许多活动对到场的人都开放。融入最快的人，每周都会回到同一个共享办公空间、聚会或语言交换活动，让面孔反复出现。",
+        },
+        {
+          q: "清迈的数字游民在哪里见面？",
+          a: "在共享办公空间、Meetup 和 Nomads.com 上发布的聚会、语言交换、外籍居民俱乐部，以及每年 1 月的 Nomad Summit 和之后一周的活动中。",
+        },
+        {
+          q: "清迈 Nomad Summit 2027 什么时候举行？",
+          a: "主办方公布的日期为 2027 年 1 月 15 日至 24 日，先是大会，再接上一周由参与者组织的社群活动。日程和门票请查看 nomadsummit.com。",
+        },
+        {
+          q: "加入社群需要会说泰语吗？",
+          a: "不需要。聚会和共享办公使用英语。会几句泰语，再参加一两次语言交换，就能走出外国人圈子，认识更多清迈生活。",
+        },
+        {
+          q: "想认识其他远程工作者，清迈哪个区域最合适？",
+          a: "尼曼和瓦格，共享办公空间、咖啡馆和晚间聚会都能步行到达。尼曼旁边的善提坦，同样方便参与这些活动，日常开销却更低。",
+        },
+      ],
+      related: [
+        {
+          label: "在清迈住一个月或更久，选哪里？",
+          path: "/journal/where-to-stay-in-chiang-mai",
+        },
+        {
+          label: "在清迈远程工作",
+          path: "/chiang-mai-for-remote-work",
+        },
+        {
+          label: "清迈整栋房屋，按月出租",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "什么时候来清迈合适？",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+        {
+          label: "瓦格",
+          path: "/destinations/wat-ket",
+        },
+        {
+          label: "尼曼",
+          path: "/destinations/nimman",
+        },
+      ],
+    },
   },
   sources: [
     {
@@ -1363,8 +1989,1171 @@ const NOMAD_COMMUNITY: Article = {
   ],
 };
 
+const SCHOOLS_BY_AREA: Article = {
+  slug: "chiang-mai-international-schools-by-area",
+  outlet: "journal",
+  datePublished: "2026-12-30",
+  checkedOn: "2026-12-30",
+  publishedIn: ["en", "th", "zh"],
+  image: { set: "journal", file: "schools-cover." },
+  body: {
+    en: {
+      topic: "Families and schools",
+      title: "Where to live in Chiang Mai near the international schools",
+      metaTitle: "House near an international school in Chiang Mai: which area",
+      metaDesc: "Which part of Chiang Mai to rent in for each international school: Hang Dong, Mae Rim, Wat Ket, San Sai or Mae Hia, with road distances and what to ask.",
+      standfirst: "Choose the school first and the house second. Chiang Mai's international schools sit on different sides of the city, and a house that is perfect for one can be 35 kilometres from another. Here is where eight of them are, and which area to look in for each.",
+      answers: [
+        {
+          q: "For Lanna, Panyaden or Grace",
+          a: "Hang Dong, south west of the city. All three campuses are in the district.",
+        },
+        {
+          q: "For Prem",
+          a: "Mae Rim, north of the city. From Hang Dong it is about 36 kilometres each way.",
+        },
+        {
+          q: "For CMIS",
+          a: "Wat Ket and the streets east of the river. The school is on Chetupon Road, inside the city.",
+        },
+        {
+          q: "For Nakornpayap or Mill Hill",
+          a: "The north and north east, around San Sai.",
+        },
+      ],
+      sections: [
+        {
+          heading: "Where is each international school in Chiang Mai?",
+          body: [
+            "Eight schools and nine campuses, with the area whose houses put you on the right side of the city.",
+          ],
+          table: {
+            title: "Eight international schools and the area to look in",
+            head: [
+              "School",
+              "Where it is",
+              "Curriculum",
+              "Look for a house in",
+            ],
+            rows: [
+              [
+                "Lanna International School",
+                "Ban Waen, Hang Dong",
+                "British, Cambridge",
+                "Hang Dong",
+              ],
+              [
+                "Panyaden International School",
+                "Nam Phrae, Hang Dong",
+                "British, then IB Diploma",
+                "Hang Dong",
+              ],
+              [
+                "Grace International School",
+                "Han Kaeo, Hang Dong",
+                "American with AP, Christian",
+                "Hang Dong",
+              ],
+              [
+                "American Pacific (APIS), main campus, grades 1 to 12",
+                "Ban Pong, on the Hang Dong to Samoeng road",
+                "American and IB",
+                "The Samoeng road side of Hang Dong",
+              ],
+              [
+                "American Pacific (APIS), primary campus, to grade 6",
+                "Mae Hia, south west edge of the city",
+                "IB primary",
+                "Pa Daet, or the city side of Hang Dong",
+              ],
+              [
+                "Prem Tinsulanonda International School",
+                "Huai Sai, Mae Rim",
+                "IB, with boarding",
+                "Mae Rim",
+              ],
+              [
+                "Chiang Mai International School (CMIS)",
+                "Chetupon Road, Wat Ket",
+                "American with AP",
+                "Wat Ket",
+              ],
+              [
+                "Nakornpayap International School (NIS)",
+                "San Phi Suea, north of the city",
+                "American with AP",
+                "San Sai, or the north of the city",
+              ],
+              [
+                "Mill Hill International School",
+                "San Pu Loei, Doi Saket",
+                "British",
+                "San Sai",
+              ],
+            ],
+            note: "There are more international and bilingual schools than these eight. Grades and programmes change, so confirm them with the school.",
+          },
+        },
+        {
+          heading: "Is Hang Dong the best area for families?",
+          image: { set: "journal", file: "hang-dong-lane." },
+          body: [
+            "For three of these schools, yes. Hang Dong has houses on their own plots, gardens, private pools and room to park. The trade is the car. There is no walkable centre, and a ride into town takes twenty to thirty minutes.",
+            "Hang Dong is also bigger than it sounds. Grace is about 5 kilometres by road from the middle of the district. The APIS main campus carries a Hang Dong address too, and it is about 22 kilometres away, up the Samoeng road. Search by the school's name, not the district's.",
+          ],
+        },
+        {
+          heading: "Living in Mae Rim for Prem",
+          image: { set: "journal", file: "mae-rim-hills." },
+          body: [
+            "Mae Rim is green, quiet and spread along a valley. Prem is about 11 kilometres from the middle of the district and about 22 from Nimman. A family with one child at Prem and a parent working in the city has a real choice to make: a short school run and a long commute, or the reverse. Prem also takes boarders, which changes the sum for older children.",
+          ],
+        },
+        {
+          heading: "If you would rather live in the city",
+          image: { set: "journal", file: "wat-ket-river." },
+          body: [
+            "CMIS is the one on this list inside the city, in Wat Ket, near the river. Around it you can walk to cafés and markets, and you should expect a smaller garden than in Hang Dong. It suits a family that wants to manage without driving every day.",
+          ],
+        },
+        {
+          heading: "San Sai and the north east",
+          body: [
+            "San Sai is housing estates, family houses with gardens and supermarkets. It is where people live rather than where they visit, which is what a school year needs. Nakornpayap and Mill Hill are both on this side of the city.",
+          ],
+          pull: "Search by the school's name, not the district's.",
+        },
+        {
+          heading: "Rent for a term before you rent for a year",
+          body: [
+            "A first house chosen from abroad is a guess about traffic, neighbours and how your child takes to the school. A stay of one term answers all three, and you can then choose the second house from inside the city.",
+            "Try the school run once at the hour you will actually drive it. The distances here are by road, and they say nothing about the traffic at half past seven.",
+          ],
+        },
+        {
+          heading: "What to ask before you book the house",
+          body: [
+            "How long does the school run take at drop-off time, and does the school bus pass nearby?",
+            "Is the pool fenced, or can the garden doors be locked from inside?",
+            "Are the stairs open, and is there a gate?",
+            "Which rooms seal well, and is there an air purifier? Smoke settles over the valley from roughly late February to April.",
+            "What is included: electricity, water, internet, garden and pool care?",
+            "Will the owner file the TM30, the address notice immigration requires when a foreigner moves in?",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "Which area of Chiang Mai is best for families with children at international school?",
+          a: "It depends on the school. Hang Dong for Lanna, Panyaden and Grace, Mae Rim for Prem, Wat Ket for CMIS, and San Sai for Nakornpayap and Mill Hill.",
+        },
+        {
+          q: "Which international schools are in Hang Dong?",
+          a: "Lanna in Ban Waen, Panyaden in Nam Phrae, Grace in Han Kaeo, and the American Pacific main campus at Ban Pong on the Samoeng road. Others are in the district as well.",
+        },
+        {
+          q: "How far is Prem from Chiang Mai city?",
+          a: "About 22 kilometres by road from Nimman, and about 36 from the middle of Hang Dong.",
+        },
+        {
+          q: "Can we live near an international school in Chiang Mai without a car?",
+          a: "Near CMIS it is realistic, because the school is inside the city. In Hang Dong, Mae Rim and San Sai, plan on a car, and ask the school about its bus.",
+        },
+        {
+          q: "Can we rent a furnished house for one school term?",
+          a: "Yes. Tell us the school, your dates, the number of bedrooms and your budget, and we look for a privately owned home that fits and send you the total price for your stay.",
+        },
+      ],
+      related: [
+        {
+          label: "Houses for rent in Chiang Mai, by the month",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "Hang Dong",
+          path: "/destinations/hang-dong",
+        },
+        {
+          label: "Mae Rim",
+          path: "/destinations/mae-rim",
+        },
+        {
+          label: "Wat Ket",
+          path: "/destinations/wat-ket",
+        },
+        {
+          label: "San Sai",
+          path: "/destinations/san-sai",
+        },
+        {
+          label: "Where to stay in Chiang Mai for a month or more",
+          path: "/journal/where-to-stay-in-chiang-mai",
+        },
+        {
+          label: "When to come to Chiang Mai",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+      ],
+    },
+    th: {
+      topic: "ครอบครัวและโรงเรียน",
+      title: "เลือกอยู่ย่านไหนในเชียงใหม่ให้ใกล้โรงเรียนนานาชาติ",
+      metaTitle: "บ้านใกล้โรงเรียนนานาชาติเชียงใหม่ เลือกย่านไหนดี",
+      metaDesc: "เช่าบ้านใกล้โรงเรียนนานาชาติเชียงใหม่ เลือกหางดง แม่ริม วัดเกต สันทราย หรือแม่เหียะ พร้อมระยะทางตามถนนและคำถามก่อนเช่า",
+      standfirst: "เลือกโรงเรียนก่อน แล้วค่อยเลือกบ้าน โรงเรียนนานาชาติในเชียงใหม่กระจายอยู่คนละฝั่งเมือง บ้านที่เหมาะกับโรงเรียนหนึ่งอาจอยู่ห่างจากอีกโรงเรียนถึง 35 กิโลเมตร บทความนี้รวบรวมที่ตั้งของโรงเรียน 8 แห่ง พร้อมย่านที่ควรมองหาบ้านสำหรับแต่ละโรงเรียน",
+      answers: [
+        {
+          q: "สำหรับ Lanna, Panyaden หรือ Grace",
+          a: "หางดง ทางตะวันตกเฉียงใต้ของเมือง ทั้ง 3 โรงเรียนตั้งอยู่ในอำเภอนี้",
+        },
+        {
+          q: "สำหรับ Prem",
+          a: "แม่ริม ทางเหนือของเมือง หากเดินทางจากหางดงจะมีระยะทางประมาณ 36 กิโลเมตรต่อเที่ยว",
+        },
+        {
+          q: "สำหรับ CMIS",
+          a: "วัดเกตและย่านทางตะวันออกของแม่น้ำ โรงเรียนอยู่บนถนนเชตุพนในตัวเมือง",
+        },
+        {
+          q: "สำหรับ Nakornpayap หรือ Mill Hill",
+          a: "ทางเหนือและตะวันออกเฉียงเหนือของเมือง แถวสันทราย",
+        },
+      ],
+      sections: [
+        {
+          heading: "โรงเรียนนานาชาติแต่ละแห่งในเชียงใหม่อยู่ที่ไหน",
+          body: [
+            "โรงเรียน 8 แห่ง รวม 9 วิทยาเขต พร้อมย่านที่ควรหาบ้านเพื่อให้อยู่ฝั่งเดียวกับโรงเรียน",
+          ],
+          table: {
+            title: "โรงเรียนนานาชาติ 8 แห่ง และย่านที่ควรหาบ้าน",
+            head: [
+              "โรงเรียน",
+              "ที่ตั้ง",
+              "หลักสูตร",
+              "ย่านที่ควรหาบ้าน",
+            ],
+            rows: [
+              [
+                "Lanna International School",
+                "บ้านแหวน หางดง",
+                "อังกฤษ Cambridge",
+                "หางดง",
+              ],
+              [
+                "Panyaden International School",
+                "น้ำแพร่ หางดง",
+                "อังกฤษ ต่อด้วย IB Diploma",
+                "หางดง",
+              ],
+              [
+                "Grace International School",
+                "หารแก้ว หางดง",
+                "อเมริกัน มี AP แนวทางคริสเตียน",
+                "หางดง",
+              ],
+              [
+                "American Pacific (APIS) วิทยาเขตหลัก เกรด 1 ถึง 12",
+                "บ้านปง บนถนนหางดงไปสะเมิง",
+                "อเมริกันและ IB",
+                "หางดงฝั่งถนนสะเมิง",
+              ],
+              [
+                "American Pacific (APIS) วิทยาเขตประถม ถึงเกรด 6",
+                "แม่เหียะ ริมเมืองด้านตะวันตกเฉียงใต้",
+                "IB ระดับประถม",
+                "ป่าแดด หรือหางดงฝั่งใกล้เมือง",
+              ],
+              [
+                "Prem Tinsulanonda International School",
+                "ห้วยทราย แม่ริม",
+                "IB มีหอพักนักเรียน",
+                "แม่ริม",
+              ],
+              [
+                "Chiang Mai International School (CMIS)",
+                "ถนนเชตุพน วัดเกต",
+                "อเมริกัน มี AP",
+                "วัดเกต",
+              ],
+              [
+                "Nakornpayap International School (NIS)",
+                "สันผีเสื้อ ทางเหนือของเมือง",
+                "อเมริกัน มี AP",
+                "สันทราย หรือทางเหนือของเมือง",
+              ],
+              [
+                "Mill Hill International School",
+                "สันปูเลย ดอยสะเก็ด",
+                "อังกฤษ",
+                "สันทราย",
+              ],
+            ],
+            note: "เชียงใหม่ยังมีโรงเรียนนานาชาติและโรงเรียนสองภาษาอีกหลายแห่งนอกเหนือจาก 8 แห่งนี้ ระดับชั้นและหลักสูตรอาจเปลี่ยนแปลงได้ จึงควรสอบถามยืนยันกับโรงเรียน",
+          },
+        },
+        {
+          heading: "หางดงเหมาะที่สุดสำหรับครอบครัวหรือไม่",
+          image: { set: "journal", file: "hang-dong-lane." },
+          body: [
+            "สำหรับ 3 โรงเรียนในรายชื่อนี้ ใช่ หางดงมีบ้านบนที่ดินของตัวเอง มีสวน สระว่ายน้ำส่วนตัว และพื้นที่จอดรถ แต่ต้องแลกกับการใช้รถ เพราะไม่มีศูนย์กลางย่านที่เดินไปทำธุระได้ทั่ว และเดินทางเข้าเมืองใช้เวลา 20 ถึง 30 นาที",
+            "หางดงกว้างกว่าที่หลายคนคิด Grace อยู่ห่างจากใจกลางอำเภอประมาณ 5 กิโลเมตรตามถนน ส่วนวิทยาเขตหลักของ APIS แม้ใช้ที่อยู่หางดงเช่นกัน แต่ห่างออกไปประมาณ 22 กิโลเมตรตามถนนสะเมิง จึงควรค้นหาบ้านด้วยชื่อโรงเรียน ไม่ใช่ชื่ออำเภอ",
+          ],
+        },
+        {
+          heading: "อยู่แม่ริม เมื่อลูกเรียน Prem",
+          image: { set: "journal", file: "mae-rim-hills." },
+          body: [
+            "แม่ริมเขียวสงบ มีชุมชนกระจายตามแนวหุบเขา Prem อยู่ห่างจากใจกลางอำเภอประมาณ 11 กิโลเมตร และห่างจากนิมมานประมาณ 22 กิโลเมตร หากมีลูก 1 คนเรียนที่ Prem และพ่อหรือแม่ทำงานในเมือง ก็ต้องเลือกระหว่างส่งลูกใกล้แต่ไปทำงานไกล หรือส่งลูกไกลแต่ไปทำงานใกล้ ส่วนเด็กโต Prem รับนักเรียนประจำด้วย จึงมีอีกทางเลือกให้พิจารณา",
+          ],
+        },
+        {
+          heading: "ถ้าอยากอยู่ในตัวเมือง",
+          image: { set: "journal", file: "wat-ket-river." },
+          body: [
+            "CMIS เป็นโรงเรียนในรายชื่อนี้ที่อยู่ในตัวเมือง ตั้งอยู่ย่านวัดเกตใกล้แม่น้ำ รอบโรงเรียนเดินไปคาเฟ่และตลาดได้ แต่ควรเผื่อใจว่าสวนจะเล็กกว่าบ้านในหางดง เหมาะกับครอบครัวที่อยากใช้ชีวิตโดยไม่ต้องขับรถทุกวัน",
+          ],
+        },
+        {
+          heading: "สันทรายและฝั่งตะวันออกเฉียงเหนือ",
+          body: [
+            "สันทรายมีหมู่บ้านจัดสรร บ้านสำหรับครอบครัวพร้อมสวน และซูเปอร์มาร์เก็ต เป็นย่านอยู่อาศัยมากกว่าย่านท่องเที่ยว เหมาะกับชีวิตตลอดปีการศึกษา ทั้ง Nakornpayap และ Mill Hill อยู่ทางฝั่งนี้ของเมือง",
+          ],
+          pull: "ค้นหาบ้านด้วยชื่อโรงเรียน ไม่ใช่ชื่ออำเภอ",
+        },
+        {
+          heading: "เช่าสักหนึ่งเทอม ก่อนตัดสินใจเช่าทั้งปี",
+          body: [
+            "การเลือกบ้านหลังแรกจากต่างประเทศ ยังต้องคาดเดาทั้งการจราจร เพื่อนบ้าน และการปรับตัวของลูกที่โรงเรียน อยู่สัก 1 เทอมก็จะรู้ทั้ง 3 เรื่อง แล้วจึงเลือกบ้านหลังถัดไปจากประสบการณ์ที่ได้มาอยู่ในเชียงใหม่จริง",
+            "ลองขับรถไปโรงเรียนสัก 1 ครั้งในเวลาที่จะใช้จริง ระยะทางในบทความนี้เป็นระยะตามถนน ไม่ได้บอกว่าการจราจรตอน 07:30 น. จะเป็นอย่างไร",
+          ],
+        },
+        {
+          heading: "คำถามที่ควรถามก่อนจองบ้าน",
+          body: [
+            "ช่วงส่งนักเรียน ใช้เวลาเดินทางไปโรงเรียนนานเท่าไร และมีรถโรงเรียนผ่านใกล้บ้านไหม",
+            "สระว่ายน้ำมีรั้วกั้นไหม หรือประตูที่เปิดออกสวนล็อกจากด้านในได้ไหม",
+            "บันไดเป็นแบบเปิดโล่งหรือไม่ และมีประตูกั้นไหม",
+            "ห้องไหนปิดได้มิดชิด และมีเครื่องฟอกอากาศไหม หมอกควันปกคลุมหุบเขาในช่วงประมาณปลายเดือนกุมภาพันธ์ถึงเดือนเมษายน",
+            "ค่าเช่ารวมอะไรบ้าง ทั้งค่าไฟ น้ำ อินเทอร์เน็ต การดูแลสวนและสระว่ายน้ำ",
+            "เจ้าของบ้านจะยื่น TM30 ซึ่งเป็นการแจ้งที่พักต่อสำนักงานตรวจคนเข้าเมืองเมื่อชาวต่างชาติย้ายเข้าหรือไม่",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "ครอบครัวที่ลูกเรียนโรงเรียนนานาชาติในเชียงใหม่ ควรอยู่ย่านไหน",
+          a: "ขึ้นอยู่กับโรงเรียน เลือกหางดงสำหรับ Lanna, Panyaden และ Grace แม่ริมสำหรับ Prem วัดเกตสำหรับ CMIS และสันทรายสำหรับ Nakornpayap กับ Mill Hill",
+        },
+        {
+          q: "หางดงมีโรงเรียนนานาชาติอะไรบ้าง",
+          a: "Lanna อยู่บ้านแหวน Panyaden อยู่น้ำแพร่ Grace อยู่หารแก้ว และวิทยาเขตหลักของ American Pacific อยู่บ้านปงบนถนนสะเมิง นอกจากนี้ยังมีโรงเรียนอื่นในอำเภอด้วย",
+        },
+        {
+          q: "Prem อยู่ห่างจากตัวเมืองเชียงใหม่เท่าไร",
+          a: "ประมาณ 22 กิโลเมตรตามถนนจากนิมมาน และประมาณ 36 กิโลเมตรจากใจกลางหางดง",
+        },
+        {
+          q: "อยู่ใกล้โรงเรียนนานาชาติในเชียงใหม่โดยไม่มีรถได้ไหม",
+          a: "ถ้าอยู่ใกล้ CMIS ก็เป็นไปได้ เพราะโรงเรียนอยู่ในตัวเมือง ส่วนหางดง แม่ริม และสันทราย ควรวางแผนให้มีรถใช้ และสอบถามเรื่องรถโรงเรียน",
+        },
+        {
+          q: "เช่าบ้านพร้อมเฟอร์นิเจอร์แค่หนึ่งเทอมได้ไหม",
+          a: "ได้ แจ้งชื่อโรงเรียน วันที่เข้าพักและออก จำนวนห้องนอน และงบประมาณ เราจะหาบ้านส่วนตัวที่ตรงกับความต้องการ แล้วส่งราคารวมตลอดการเข้าพักให้คุณ",
+        },
+      ],
+      related: [
+        {
+          label: "บ้านให้เช่ารายเดือนในเชียงใหม่",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "หางดง",
+          path: "/destinations/hang-dong",
+        },
+        {
+          label: "แม่ริม",
+          path: "/destinations/mae-rim",
+        },
+        {
+          label: "วัดเกต",
+          path: "/destinations/wat-ket",
+        },
+        {
+          label: "สันทราย",
+          path: "/destinations/san-sai",
+        },
+        {
+          label: "อยู่เชียงใหม่หนึ่งเดือนขึ้นไป เลือกย่านไหนดี",
+          path: "/journal/where-to-stay-in-chiang-mai",
+        },
+        {
+          label: "ไปเชียงใหม่ช่วงไหนดี",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+      ],
+    },
+    zh: {
+      topic: "家庭与学校",
+      title: "清迈国际学校附近，住哪个区域合适？",
+      metaTitle: "清迈国际学校附近租房，选哪个区域？",
+      metaDesc: "清迈国际学校附近租房怎么选？对照杭东、湄林、瓦格、训赛和 Mae Hia，了解各校对应区域、行车距离及租前要问的问题。",
+      standfirst: "先选学校，再选房子。清迈的国际学校分布在城市不同方向，适合一所学校的房子，可能离另一所学校有 35 公里。这里列出 8 所学校的位置，以及各自适合找房的区域。",
+      answers: [
+        {
+          q: "就读 Lanna、Panyaden 或 Grace",
+          a: "杭东，位于市区西南方向。这三所学校的校区都在该县。",
+        },
+        {
+          q: "就读 Prem",
+          a: "湄林，位于市区以北。从杭东出发，单程约 36 公里。",
+        },
+        {
+          q: "就读 CMIS",
+          a: "瓦格及河东一带。学校位于市区内的 Chetupon Road。",
+        },
+        {
+          q: "就读 Nakornpayap 或 Mill Hill",
+          a: "市区北部及东北部，训赛一带。",
+        },
+      ],
+      sections: [
+        {
+          heading: "清迈各所国际学校在哪里？",
+          body: [
+            "8 所学校，共 9 个校区，以及能让您住在学校同一侧城区的找房区域。",
+          ],
+          table: {
+            title: "8 所国际学校与找房区域",
+            head: [
+              "学校",
+              "位置",
+              "课程",
+              "建议找房区域",
+            ],
+            rows: [
+              [
+                "Lanna International School",
+                "杭东 Ban Waen",
+                "英式，Cambridge",
+                "杭东",
+              ],
+              [
+                "Panyaden International School",
+                "杭东 Nam Phrae",
+                "英式，之后为 IB Diploma",
+                "杭东",
+              ],
+              [
+                "Grace International School",
+                "杭东 Han Kaeo",
+                "美式，设 AP 课程，基督教背景",
+                "杭东",
+              ],
+              [
+                "American Pacific (APIS)主校区，1 至 12 年级",
+                "Ban Pong，杭东通往 Samoeng 的公路沿线",
+                "美式及 IB",
+                "杭东靠 Samoeng 公路一侧",
+              ],
+              [
+                "American Pacific (APIS)小学校区，最高至 6 年级",
+                "Mae Hia，市区西南边缘",
+                "IB 小学课程",
+                "Pa Daet，或杭东靠市区一侧",
+              ],
+              [
+                "Prem Tinsulanonda International School",
+                "湄林 Huai Sai",
+                "IB，可寄宿",
+                "湄林",
+              ],
+              [
+                "Chiang Mai International School (CMIS)",
+                "瓦格，Chetupon Road",
+                "美式，设 AP 课程",
+                "瓦格",
+              ],
+              [
+                "Nakornpayap International School (NIS)",
+                "San Phi Suea，市区以北",
+                "美式，设 AP 课程",
+                "训赛，或市区北部",
+              ],
+              [
+                "Mill Hill International School",
+                "Doi Saket 的 San Pu Loei",
+                "英式",
+                "训赛",
+              ],
+            ],
+            note: "除了这 8 所，清迈还有其他国际学校和双语学校。年级设置和课程会调整，请向学校确认。",
+          },
+        },
+        {
+          heading: "杭东是最适合家庭居住的区域吗？",
+          image: { set: "journal", file: "hang-dong-lane." },
+          body: [
+            "如果就读上述三所学校，是的。杭东有独立地块的房屋、花园、私人泳池和停车空间。代价是需要用车。这里没有步行就能满足日常所需的中心区域，进城车程为 20 至 30 分钟。",
+            "杭东的范围比想象中大。Grace 距县中心约 5 公里车程。APIS 主校区的地址也在杭东，但沿 Samoeng 公路过去，距离约 22 公里。找房请按学校名称搜索，而不是按县名。",
+          ],
+        },
+        {
+          heading: "孩子就读 Prem，住在湄林",
+          image: { set: "journal", file: "mae-rim-hills." },
+          body: [
+            "湄林绿意多、安静，住区沿山谷分布。Prem 距县中心约 11 公里，距尼曼约 22 公里。如果家里有一个孩子在 Prem 上学，而家长在市区工作，就需要认真取舍：上学路近、通勤路远，还是反过来。Prem 也招收寄宿生，对年龄较大的孩子而言，考虑方式会有所不同。",
+          ],
+        },
+        {
+          heading: "如果您更想住在市区",
+          image: { set: "journal", file: "wat-ket-river." },
+          body: [
+            "这份名单中，CMIS 位于市区内，在河边的瓦格。周边可以步行去咖啡馆和市场，但房子的花园通常要按比杭东小来考虑。这里适合不想每天开车的家庭。",
+          ],
+        },
+        {
+          heading: "训赛及东北部",
+          body: [
+            "训赛有住宅小区、带花园的家庭住宅和超市。这里以日常居住为主，而不是游览，正适合一个学年的生活。Nakornpayap 和 Mill Hill 都在城市的这一侧。",
+          ],
+          pull: "找房请按学校名称搜索，而不是按县名。",
+        },
+        {
+          heading: "先租一个学期，再决定是否租一年",
+          body: [
+            "人在国外时选第一套房，交通、邻居和孩子能否适应学校，都只能先凭判断。住上一个学期，这三件事就有了答案，之后再选下一套房，您已经身在清迈。",
+            "请在实际送学的时段试走一次。这里列的是行车距离，无法说明早上 07:30 的路况。",
+          ],
+        },
+        {
+          heading: "订房前要问什么？",
+          body: [
+            "送学时段到学校要多久？校车是否经过附近？",
+            "泳池是否有围栏，或者通往花园的门能否从室内锁上？",
+            "楼梯是否开放无围挡？有没有安全门？",
+            "哪些房间密封性好？有没有空气净化器？大约从 2 月下旬到 4 月，烟霾会笼罩山谷。",
+            "租金包含哪些费用：电、水、网络、花园及泳池维护？",
+            "房东会办理 TM30 吗？这是外国人入住时，移民局要求提交的住址申报。",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "孩子在清迈读国际学校，住哪个区域最合适？",
+          a: "取决于学校。Lanna、Panyaden 和 Grace 对应杭东，Prem 对应湄林，CMIS 对应瓦格，Nakornpayap 和 Mill Hill 对应训赛。",
+        },
+        {
+          q: "杭东有哪些国际学校？",
+          a: "Lanna 在 Ban Waen，Panyaden 在 Nam Phrae，Grace 在 Han Kaeo，American Pacific 主校区在 Samoeng 公路沿线的 Ban Pong。县内也有其他学校。",
+        },
+        {
+          q: "Prem 离清迈市区多远？",
+          a: "从尼曼出发，行车距离约 22 公里；从杭东县中心出发，约 36 公里。",
+        },
+        {
+          q: "在清迈国际学校附近生活，可以不开车吗？",
+          a: "住在 CMIS 附近是可行的，因为学校就在市区内。如果选择杭东、湄林或训赛，请做好用车安排，并向学校询问校车服务。",
+        },
+        {
+          q: "能只租一个学期的带家具房屋吗？",
+          a: "可以。请告诉我们学校、入住及退房日期、卧室数量和预算，我们会寻找符合需求的私人房源，并向您提供整个入住期间的总价。",
+        },
+      ],
+      related: [
+        {
+          label: "清迈整栋房屋，按月出租",
+          path: "/house-for-rent-chiang-mai",
+        },
+        {
+          label: "杭东",
+          path: "/destinations/hang-dong",
+        },
+        {
+          label: "湄林",
+          path: "/destinations/mae-rim",
+        },
+        {
+          label: "瓦格",
+          path: "/destinations/wat-ket",
+        },
+        {
+          label: "训赛",
+          path: "/destinations/san-sai",
+        },
+        {
+          label: "在清迈住一个月或更久，选哪里？",
+          path: "/journal/where-to-stay-in-chiang-mai",
+        },
+        {
+          label: "什么时候来清迈合适？",
+          path: "/journal/when-to-visit-chiang-mai",
+        },
+      ],
+    },
+  },
+  sources: [
+    {
+      name: "Lanna International School, address",
+      url: "https://www.lannaist.ac.th/book-a-school-tour/",
+    },
+    {
+      name: "Lanna International School, curriculum (Doris)",
+      url: "https://www.doris.school/schools/thailand/lanna-international-school-thailand",
+    },
+    {
+      name: "Panyaden International School (Doris)",
+      url: "https://www.doris.school/schools/thailand/panyaden-international-school",
+    },
+    {
+      name: "Grace International School (Doris)",
+      url: "https://www.doris.school/schools/thailand/grace-international-school",
+    },
+    {
+      name: "American Pacific International School, campus addresses",
+      url: "https://www.apis.ac.th/?p=2300",
+    },
+    {
+      name: "Prem Tinsulanonda International School (Doris)",
+      url: "https://www.doris.school/schools/thailand/prem-international-school",
+    },
+    {
+      name: "Chiang Mai International School, school profile 2025-26",
+      url: "https://cmis.ac.th/sites/default/files/CMIS_School_Profile_2025-26.pdf",
+    },
+    {
+      name: "Chiang Mai International School, curriculum (Doris)",
+      url: "https://www.doris.school/schools/thailand/chiang-mai-international-school",
+    },
+    {
+      name: "Nakornpayap International School (Doris)",
+      url: "https://www.doris.school/schools/thailand/nakornpayap-international-school",
+    },
+    {
+      name: "Mill Hill International School Thailand (Doris)",
+      url: "https://www.doris.school/schools/thailand/mill-hill-international-school-thailand",
+    },
+    {
+      name: "Road distances: OpenStreetMap routing, from the centre point of each area on this site",
+      url: "https://www.openstreetmap.org/",
+    },
+  ],
+};
+
+const MONTHLY_OR_NIGHTLY: Article = {
+  slug: "monthly-or-nightly-letting-chiang-mai",
+  outlet: "host-newsletter",
+  datePublished: "2026-12-30",
+  checkedOn: "2026-12-30",
+  // English first because it was written in English, unlike the occupancy piece below.
+  publishedIn: ["en", "th", "zh"],
+  image: { set: "journal", file: "monthly-cover." },
+  body: {
+    en: {
+      topic: "Monthly or nightly",
+      title: "Rent your Chiang Mai house by the month or by the night?",
+      metaTitle: "Rent out a house in Chiang Mai: monthly or nightly?",
+      metaDesc: "Letting a Chiang Mai house by the month or by the night: what the Hotel Act says about each, the land tax difference, the work, and how to compare income.",
+      standfirst: "Letting by the month is simpler: one guest, one price, and no hotel registration. Letting by the night can earn more, and it asks more of the property and of you. The right answer comes from three things: what the law asks, what the work costs, and how many nights it takes to beat the rent you could have had.",
+      answers: [
+        {
+          q: "The simpler route",
+          a: "By the month. The Hotel Act leaves out accommodation that charges by the month or longer only.",
+        },
+        {
+          q: "What nightly letting needs",
+          a: "Stays under 30 nights fall under hotel-type registration. A house, townhouse or villa with up to 8 rooms and 30 guests can take the non-hotel route instead.",
+        },
+        {
+          q: "The tax difference",
+          a: "Land and building tax starts at 0.02 percent a year for residential use and 0.3 percent for commercial use. How the house is let decides which one applies.",
+        },
+        {
+          q: "How to compare the income",
+          a: "Work out how many nights a month cover the rent you would have had plus the costs of running it nightly. If your area cannot fill that many, let it by the month.",
+        },
+      ],
+      sections: [
+        {
+          heading: "What does the law say about each?",
+          body: [
+            "The Hotel Act of 2004 defines a hotel as a place set up as a business to give travellers temporary accommodation for payment. Section 4 leaves out places that charge by the month or longer only. The word that matters is \"only\". A property that takes monthly guests in the rainy season and nightly guests in December is not a monthly property, and it needs its position for nightly stays in order.",
+            "For stays under 30 nights, landed property has a lighter route than a hotel licence. Since the rules changed in 2023, a property with up to 8 rooms and 30 guests can notify the local registrar as non-hotel accommodation. The notice is valid for 5 years.",
+            "A condo is different. The non-hotel route is not open to condominium units, and the building's own rules can restrict letting as well. For a condo, by the month is the route to look at first.",
+            "This is a summary of published sources, not legal advice. Confirm the position for your own property before you list it.",
+          ],
+        },
+        {
+          heading: "Does nightly letting change the land and building tax?",
+          body: [
+            "It can. A joint notice of the Finance and Interior Ministries, in force since May 2020, sets what counts as residential use. Offering a building as temporary lodging for payment does not, with two exceptions: where the charge is by the month or longer, and a homestay, meaning up to 4 rooms and 20 guests under the same roof as the owner.",
+            "At the 2026 rates, on a house and land with an official assessed value of THB 5,000,000 that is not the owner's exempt main home, residential use comes to THB 1,000 a year and commercial use to THB 15,000. The local office decides how a property is classed, so ask it before you change how you let.",
+          ],
+        },
+        {
+          heading: "Side by side",
+          body: [
+            "The same house, let two ways.",
+          ],
+          table: {
+            title: "Letting by the month and by the night",
+            head: [
+              "What changes",
+              "By the month",
+              "By the night",
+            ],
+            rows: [
+              [
+                "Registration",
+                "None under the Hotel Act, if monthly is all you do",
+                "Non-hotel notice or hotel licence",
+              ],
+              [
+                "Land and building tax",
+                "Residential, from 0.02 percent",
+                "Commercial, from 0.3 percent, unless it is a homestay",
+              ],
+              [
+                "Income",
+                "Steady while let, nothing between guests",
+                "Rises and falls with the season",
+              ],
+              [
+                "Work",
+                "One check-in, one contract, repairs",
+                "Messages, cleaning, linen and prices, every week",
+              ],
+              [
+                "Running costs",
+                "Often paid by the guest",
+                "Paid by you, with booking site fees and cleaning on top",
+              ],
+              [
+                "Your own use",
+                "Only between lets",
+                "Any nights you block in time",
+              ],
+              [
+                "Foreign guests",
+                "TM30 within 24 hours of arrival",
+                "TM30 within 24 hours of every arrival",
+              ],
+            ],
+            note: "The tax line is the ordinary case. The local office decides how a property is classed.",
+          },
+        },
+        {
+          heading: "How many nights does it take to beat the monthly rent?",
+          image: { set: "journal", file: "monthly-guest-room." },
+          body: [
+            "Use your own figures in this sum:",
+            "(monthly rent you would have had + monthly costs you would now pay) ÷ what one night leaves you = nights you need each month",
+            "What one night leaves you is the room price after booking site fees, management and cleaning.",
+            "An example, with round figures chosen only to show the sum. The house would rent for THB 25,000 a month. Let by the night, the owner pays THB 8,000 a month for electricity, water, internet and the garden. A night leaves THB 1,800. That is 33,000 ÷ 1,800, or 19 nights a month, every month, before nightly letting earns one baht more.",
+            "Then ask whether 19 is realistic for a property like yours, across a whole year that includes the burning season from roughly late February to April. A city average will not tell you. Comparable properties will: same area, same number of bedrooms.",
+            "This sum is an estimate and not a guarantee of income.",
+          ],
+          pull: "The question is not what a good month earns. It is how many nights an ordinary month needs.",
+        },
+        {
+          heading: "Which properties suit which?",
+          image: { set: "journal", file: "monthly-family-house." },
+          body: [
+            "By the month suits a condo, a one-bedroom, a property far from what visitors come for, and an owner who wants one conversation a month.",
+            "By the night suits a house or townhouse with two or more bedrooms, near the Old City or the river, or further out with a pool and space for a group. It needs someone nearby who can answer a guest at eleven at night.",
+            "Not sure yet is a fair place to be. Work out the sum first, then the permission, then the furniture. In that order, a no costs you very little.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "Do I need a licence to rent out my house monthly in Chiang Mai?",
+          a: "The Hotel Act leaves out accommodation that charges by the month or longer only, so monthly letting needs no hotel registration. If you also take shorter stays, that no longer holds.",
+        },
+        {
+          q: "Can I rent monthly in the low season and nightly in the high season?",
+          a: "Yes, if the property's permission for nightly stays is in order. The monthly exception covers only properties that charge by the month or longer and nothing shorter.",
+        },
+        {
+          q: "Is it better to rent out a condo monthly or nightly?",
+          a: "Monthly is the route to look at first. The non-hotel route for stays under 30 nights is not open to condominium units, and the building may have its own rules.",
+        },
+        {
+          q: "Do I have to report a foreign tenant who rents by the month?",
+          a: "Yes. The TM30 is due within 24 hours of a foreigner moving in, whether the stay is a night or a year. The duty sits with the owner or whoever is in charge of the property.",
+        },
+        {
+          q: "Does nightly letting always earn more than monthly rent?",
+          a: "No. It earns more only when the nights sold cover the rent you gave up and the costs you took on. The sum on this page gives you that number.",
+        },
+      ],
+      related: [
+        {
+          label: "How management works",
+          path: "/how-it-works",
+        },
+        {
+          label: "Short-term rental licence in Chiang Mai",
+          path: "/short-term-rental-licence-chiang-mai",
+        },
+        {
+          label: "What a Chiang Mai occupancy forecast cannot tell you",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+    th: {
+      topic: "รายเดือนหรือรายคืน",
+      title: "บ้านในเชียงใหม่ ควรปล่อยเช่ารายเดือนหรือรายคืน",
+      metaTitle: "ปล่อยเช่าบ้านเชียงใหม่ รายเดือนหรือรายคืนดี",
+      metaDesc: "ปล่อยเช่าบ้านเชียงใหม่รายเดือนหรือรายคืน เปรียบเทียบข้อกำหนดตามกฎหมายโรงแรม ภาษีที่ดิน งานที่ต้องดูแล และวิธีคำนวณรายได้",
+      standfirst: "การปล่อยเช่ารายเดือนจัดการง่ายกว่า มีแขก 1 ราย ราคาเดียว และไม่ต้องจดทะเบียนโรงแรม ส่วนรายคืนอาจให้รายได้มากกว่า แต่ทั้งที่พักและท่านต้องพร้อมรับภาระที่มากขึ้น คำตอบขึ้นอยู่กับ 3 เรื่อง ได้แก่ ข้อกำหนดทางกฎหมาย ต้นทุนการดูแล และจำนวนคืนที่ต้องขายให้ได้เพื่อให้รายได้เกินค่าเช่ารายเดือนที่ท่านอาจได้รับ",
+      answers: [
+        {
+          q: "ทางเลือกที่จัดการง่ายกว่า",
+          a: "รายเดือน กฎหมายโรงแรมไม่ครอบคลุมสถานที่พักที่คิดค่าบริการเป็นรายเดือนขึ้นไปเท่านั้น โดยไม่รับการเข้าพักที่สั้นกว่านั้นเลย",
+        },
+        {
+          q: "สิ่งที่การปล่อยเช่ารายคืนต้องมี",
+          a: "การเข้าพักต่ำกว่า 30 คืนอยู่ภายใต้การจดทะเบียนในลักษณะโรงแรม บ้าน ทาวน์โฮม หรือวิลล่าที่มีห้องพักไม่เกิน 8 ห้อง และรองรับแขกไม่เกิน 30 คน อาจใช้แนวทางสถานที่พักที่ไม่เป็นโรงแรมแทนได้",
+        },
+        {
+          q: "ภาษีที่ต่างกัน",
+          a: "ภาษีที่ดินและสิ่งปลูกสร้างเริ่มที่ร้อยละ 0.02 ต่อปีสำหรับการใช้เพื่ออยู่อาศัย และร้อยละ 0.3 สำหรับการใช้เชิงพาณิชย์ รูปแบบการปล่อยเช่าเป็นตัวกำหนดว่าจะใช้อัตราใด",
+        },
+        {
+          q: "วิธีเปรียบเทียบรายได้",
+          a: "คำนวณว่าต้องขายกี่คืนต่อเดือนจึงจะครอบคลุมค่าเช่ารายเดือนที่ท่านอาจได้รับ รวมกับต้นทุนการปล่อยเช่ารายคืน หากย่านนั้นไม่สามารถหาการเข้าพักได้ถึงจำนวนคืนดังกล่าว ให้เลือกรายเดือน",
+        },
+      ],
+      sections: [
+        {
+          heading: "กฎหมายกำหนดไว้อย่างไรสำหรับแต่ละแบบ",
+          body: [
+            "พระราชบัญญัติโรงแรม พ.ศ. 2547 (2004) ให้นิยามโรงแรมว่าเป็นสถานที่ที่จัดตั้งเพื่อประกอบธุรกิจให้ที่พักชั่วคราวแก่ผู้เดินทางโดยมีค่าตอบแทน มาตรา 4 ยกเว้นสถานที่ที่คิดค่าบริการเป็นรายเดือนขึ้นไปเท่านั้น คำสำคัญคือ “เท่านั้น” หากที่พักรับแขกรายเดือนในฤดูฝน แล้วรับแขกรายคืนในเดือนธันวาคม ก็ไม่ใช่ที่พักรายเดือนตามข้อยกเว้นนี้ และต้องดำเนินการด้านการอนุญาตสำหรับรายคืนให้ถูกต้อง",
+            "สำหรับการเข้าพักต่ำกว่า 30 คืน บ้านและที่พักบนที่ดินมีแนวทางที่มีภาระน้อยกว่าการขอใบอนุญาตโรงแรม ตั้งแต่ปรับกฎในปี 2566 (2023) ที่พักที่มีห้องพักไม่เกิน 8 ห้อง และรองรับแขกไม่เกิน 30 คน สามารถแจ้งเป็นสถานที่พักที่ไม่เป็นโรงแรมต่อนายทะเบียนท้องถิ่นได้ โดยการแจ้งมีอายุ 5 ปี",
+            "ห้องชุดต่างออกไป ห้องชุดไม่สามารถใช้แนวทางสถานที่พักที่ไม่เป็นโรงแรม และข้อบังคับของอาคารอาจจำกัดการปล่อยเช่าด้วย สำหรับคอนโด จึงควรพิจารณารายเดือนก่อน",
+            "เนื้อหานี้เป็นการสรุปจากแหล่งข้อมูลที่เผยแพร่ ไม่ใช่คำแนะนำทางกฎหมาย ควรยืนยันข้อกำหนดที่ใช้กับที่พักของท่านก่อนลงประกาศ",
+          ],
+        },
+        {
+          heading: "ปล่อยเช่ารายคืนแล้วภาษีที่ดินและสิ่งปลูกสร้างเปลี่ยนไหม",
+          body: [
+            "อาจเปลี่ยน ประกาศร่วมของกระทรวงการคลังและกระทรวงมหาดไทย ซึ่งมีผลตั้งแต่เดือนพฤษภาคม 2563 (2020) กำหนดว่าการใช้ประโยชน์แบบใดนับเป็นที่อยู่อาศัย การให้ที่พักชั่วคราวโดยมีค่าตอบแทนไม่อยู่ในประเภทนี้ ยกเว้น 2 กรณี คือคิดค่าบริการเป็นรายเดือนขึ้นไป หรือเป็นโฮมสเตย์ที่มีห้องพักไม่เกิน 4 ห้อง รองรับแขกไม่เกิน 20 คน และอยู่ใต้ชายคาเดียวกับเจ้าของ",
+            "ตามอัตราปี 2569 (2026) หากบ้านพร้อมที่ดินมีราคาประเมินราชการ THB 5,000,000 และไม่ใช่บ้านหลักของเจ้าของที่ได้รับยกเว้นภาษี การใช้เพื่ออยู่อาศัยจะมีภาษีปีละ THB 1,000 ส่วนการใช้เชิงพาณิชย์ปีละ THB 15,000 หน่วยงานท้องถิ่นเป็นผู้พิจารณาว่าที่พักจัดอยู่ในประเภทใด จึงควรสอบถามก่อนเปลี่ยนรูปแบบการปล่อยเช่า",
+          ],
+        },
+        {
+          heading: "เปรียบเทียบทั้งสองแบบ",
+          body: [
+            "บ้านหลังเดียวกัน ปล่อยเช่า 2 แบบ",
+          ],
+          table: {
+            title: "ปล่อยเช่ารายเดือนกับรายคืน",
+            head: [
+              "สิ่งที่ต่างกัน",
+              "รายเดือน",
+              "รายคืน",
+            ],
+            rows: [
+              [
+                "การจดทะเบียน",
+                "ไม่ต้องจดทะเบียนตามกฎหมายโรงแรม หากปล่อยเช่ารายเดือนเท่านั้น",
+                "แจ้งเป็นสถานที่พักที่ไม่เป็นโรงแรม หรือขอใบอนุญาตโรงแรม",
+              ],
+              [
+                "ภาษีที่ดินและสิ่งปลูกสร้าง",
+                "ที่อยู่อาศัย เริ่มร้อยละ 0.02",
+                "เชิงพาณิชย์ เริ่มร้อยละ 0.3 เว้นแต่เป็นโฮมสเตย์",
+              ],
+              [
+                "รายได้",
+                "สม่ำเสมอระหว่างที่มีผู้เช่า ไม่มีรายได้ช่วงว่างระหว่างแขก",
+                "ขึ้นลงตามฤดูกาล",
+              ],
+              [
+                "งานที่ต้องดูแล",
+                "เช็กอิน 1 ครั้ง สัญญา 1 ฉบับ และงานซ่อม",
+                "ข้อความจากแขก ทำความสะอาด ผ้า และราคา ทุกสัปดาห์",
+              ],
+              [
+                "ค่าใช้จ่ายในการดำเนินงาน",
+                "แขกมักเป็นผู้จ่าย",
+                "ท่านเป็นผู้จ่าย รวมทั้งค่าธรรมเนียมช่องทางจองและค่าทำความสะอาดที่เพิ่มเข้ามา",
+              ],
+              [
+                "การใช้ที่พักเอง",
+                "เฉพาะช่วงว่างระหว่างการเช่า",
+                "คืนใดก็ได้ที่ท่านปิดรับจองไว้ทัน",
+              ],
+              [
+                "แขกต่างชาติ",
+                "ยื่น TM30 ภายใน 24 ชั่วโมงหลังเข้าพัก",
+                "ยื่น TM30 ภายใน 24 ชั่วโมงหลังเข้าพักทุกครั้ง",
+              ],
+            ],
+            note: "ข้อมูลภาษีในตารางเป็นกรณีทั่วไป หน่วยงานท้องถิ่นเป็นผู้พิจารณาว่าที่พักจัดอยู่ในประเภทใด",
+          },
+        },
+        {
+          heading: "ต้องขายกี่คืนจึงจะได้มากกว่าค่าเช่ารายเดือน",
+          image: { set: "journal", file: "monthly-guest-room." },
+          body: [
+            "นำตัวเลขของท่านมาแทนในสูตรนี้",
+            "(ค่าเช่ารายเดือนที่ท่านอาจได้รับ + ค่าใช้จ่ายรายเดือนที่ท่านต้องรับภาระเมื่อปล่อยรายคืน) ÷ เงินที่เหลือต่อคืน = จำนวนคืนที่ต้องขายต่อเดือน",
+            "เงินที่เหลือต่อคืนคือค่าห้องพักหลังหักค่าธรรมเนียมช่องทางจอง ค่าจัดการ และค่าทำความสะอาด",
+            "ตัวอย่างนี้ใช้ตัวเลขกลม ๆ เพื่อแสดงวิธีคำนวณเท่านั้น บ้านปล่อยเช่ารายเดือนได้ THB 25,000 หากเปลี่ยนเป็นรายคืน เจ้าของต้องจ่ายค่าไฟ น้ำ อินเทอร์เน็ต และสวนเดือนละ THB 8,000 โดยเหลือเงินคืนละ THB 1,800 จึงคำนวณเป็น 33,000 ÷ 1,800 หรือต้องขาย 19 คืนต่อเดือนให้ได้ทุกเดือน ก่อนที่รายคืนจะให้รายได้มากกว่ารายเดือนแม้เพียงบาทเดียว",
+            "จากนั้นพิจารณาว่า 19 คืนเป็นไปได้จริงหรือไม่สำหรับที่พักแบบของท่าน ตลอดทั้งปีที่รวมฤดูหมอกควันตั้งแต่ประมาณปลายเดือนกุมภาพันธ์ถึงเดือนเมษายน ค่าเฉลี่ยทั้งเมืองตอบไม่ได้ ต้องดูที่พักเทียบเคียงในย่านเดียวกันและมีจำนวนห้องนอนเท่ากัน",
+            "การคำนวณนี้เป็นการประมาณการ ไม่ใช่การรับประกันรายได้",
+          ],
+          pull: "คำถามไม่ใช่ว่าเดือนที่ดีจะได้เท่าไร แต่คือเดือนปกติต้องขายให้ได้กี่คืน",
+        },
+        {
+          heading: "ที่พักแบบไหนเหมาะกับการปล่อยเช่าแบบใด",
+          image: { set: "journal", file: "monthly-family-house." },
+          body: [
+            "รายเดือนเหมาะกับคอนโด ที่พัก 1 ห้องนอน ที่พักที่อยู่ไกลจากจุดหมายของผู้มาเยือน และเจ้าของที่ต้องการพูดคุยเรื่องที่พักเพียงเดือนละ 1 ครั้ง",
+            "รายคืนเหมาะกับบ้านหรือทาวน์โฮมที่มีตั้งแต่ 2 ห้องนอน ใกล้เมืองเก่าหรือแม่น้ำ หรืออยู่ไกลออกไปแต่มีสระว่ายน้ำและพื้นที่สำหรับเข้าพักเป็นกลุ่ม ต้องมีคนอยู่ใกล้ที่ตอบแขกได้ตอน 23:00 น. ด้วย",
+            "ยังไม่แน่ใจก็ไม่เป็นไร คำนวณก่อน แล้วค่อยจัดการเรื่องการอนุญาต จากนั้นจึงเลือกเฟอร์นิเจอร์ ทำตามลำดับนี้ แม้คำตอบสุดท้ายคือไม่ทำ ก็เสียค่าใช้จ่ายไปน้อยมาก",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "ปล่อยเช่าบ้านรายเดือนในเชียงใหม่ ต้องมีใบอนุญาตไหม",
+          a: "กฎหมายโรงแรมไม่ครอบคลุมสถานที่พักที่คิดค่าบริการเป็นรายเดือนขึ้นไปเท่านั้น จึงไม่ต้องจดทะเบียนโรงแรมสำหรับการปล่อยเช่ารายเดือน แต่หากท่านรับการเข้าพักที่สั้นกว่านั้นด้วย ข้อยกเว้นนี้จะใช้ไม่ได้",
+        },
+        {
+          q: "ช่วงโลว์ซีซันปล่อยรายเดือน แล้วเปลี่ยนเป็นรายคืนช่วงไฮซีซันได้ไหม",
+          a: "ได้ หากการอนุญาตสำหรับการเข้าพักรายคืนของที่พักถูกต้องเรียบร้อย ข้อยกเว้นสำหรับรายเดือนครอบคลุมเฉพาะที่พักที่คิดค่าบริการเป็นรายเดือนขึ้นไป และไม่รับการเข้าพักที่สั้นกว่านั้นเลย",
+        },
+        {
+          q: "คอนโดควรปล่อยเช่ารายเดือนหรือรายคืน",
+          a: "ควรพิจารณารายเดือนก่อน ห้องชุดไม่สามารถใช้แนวทางสถานที่พักที่ไม่เป็นโรงแรมสำหรับการเข้าพักต่ำกว่า 30 คืน และอาคารอาจมีข้อบังคับของตนเองด้วย",
+        },
+        {
+          q: "ผู้เช่าต่างชาติอยู่รายเดือน ต้องแจ้งที่พักไหม",
+          a: "ต้องแจ้ง ต้องยื่น TM30 ภายใน 24 ชั่วโมงหลังชาวต่างชาติย้ายเข้า ไม่ว่าจะพัก 1 คืนหรือ 1 ปี หน้าที่นี้เป็นของเจ้าของหรือผู้รับผิดชอบดูแลที่พัก",
+        },
+        {
+          q: "ปล่อยเช่ารายคืนได้มากกว่ารายเดือนเสมอหรือไม่",
+          a: "ไม่เสมอ รายคืนจะได้มากกว่าก็ต่อเมื่อจำนวนคืนที่ขายได้ครอบคลุมค่าเช่ารายเดือนที่ท่านสละไป และต้นทุนที่ท่านรับเพิ่ม สูตรในหน้านี้ช่วยคำนวณจำนวนคืนนั้น",
+        },
+      ],
+      related: [
+        {
+          label: "บริการจัดการทำงานอย่างไร",
+          path: "/how-it-works",
+        },
+        {
+          label: "ใบอนุญาตปล่อยเช่าระยะสั้นในเชียงใหม่",
+          path: "/short-term-rental-licence-chiang-mai",
+        },
+        {
+          label: "สิ่งที่การคาดการณ์อัตราการเข้าพักในเชียงใหม่บอกท่านไม่ได้",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+    zh: {
+      topic: "月租还是日租",
+      title: "清迈的房子，该按月出租还是按晚出租？",
+      metaTitle: "清迈房屋出租，选月租还是日租？",
+      metaDesc: "清迈房屋按月还是按晚出租？了解《酒店法》的不同规定、土地税差别、日常工作，以及比较收入的方法。",
+      standfirst: "按月出租更简单：一位租客、一个价格，无需酒店登记。按晚出租可能收入更高，但对房屋和您的要求也更多。该选哪一种，要看三件事：法律要求、运营成本，以及需要出租多少晚，才能超过原本可得的月租。",
+      answers: [
+        {
+          q: "更简单的方式",
+          a: "按月出租。《酒店法》不涵盖仅按月或更长周期收费、完全不接受更短住宿的场所。",
+        },
+        {
+          q: "按晚出租需要什么",
+          a: "少于 30 晚的住宿属于酒店类登记范畴。房屋、联排住宅或别墅，如客房不超过 8 间且接待人数不超过 30 人，可改走非酒店途径。",
+        },
+        {
+          q: "税务上的差别",
+          a: "土地及建筑物税，住宅用途的年税率从 0.02% 起，商业用途从 0.3% 起。适用哪一种，取决于房屋的出租方式。",
+        },
+        {
+          q: "怎样比较收入",
+          a: "算出每月要出租多少晚，才能覆盖原本可得的月租，加上按晚运营的成本。如果所在区域无法达到这个入住晚数，就选择按月出租。",
+        },
+      ],
+      sections: [
+        {
+          heading: "法律对两种出租方式分别怎么规定？",
+          body: [
+            "2004 年的《酒店法》将酒店定义为以经营为目的，向旅客提供收费临时住宿的场所。第 4 条排除了仅按月或更长周期收费的场所，关键是“仅”。如果雨季接月租客，12 月又接日租客，就不属于这项月租例外，必须办妥按晚出租所需的手续。",
+            "对于少于 30 晚的住宿，独立落地物业有比申请酒店执照更简便的途径。自 2023 年规则调整后，客房不超过 8 间、接待人数不超过 30 人的物业，可向当地登记官申报，采用非酒店途径。该申报有效期为 5 年。",
+            "公寓则不同。公寓单元不能采用非酒店途径，楼宇自身的规定也可能限制出租。对于公寓，应先考虑按月出租。",
+            "本文根据已公开的资料整理，不构成法律意见。刊登房源前，请确认您的物业具体适用哪些规定。",
+          ],
+        },
+        {
+          heading: "按晚出租会改变土地及建筑物税吗？",
+          body: [
+            "可能会。财政部与内政部联合发布、于 2020 年 5 月起生效的公告，界定了住宅用途。将建筑物用作收费临时住宿不算住宅用途，但有两个例外：按月或更长周期收费；或属于民宿，即客房不超过 4 间、接待人数不超过 20 人，且与业主住在同一屋檐下。",
+            "按 2026 年的税率，若房屋及土地的官方评估值为 THB 5,000,000，且不是业主享有免税待遇的主要住所，住宅用途每年应缴 THB 1,000，商业用途则为 THB 15,000。具体归入哪一类，由当地主管部门决定，因此请在改变出租方式前先询问。",
+          ],
+        },
+        {
+          heading: "两种方式对照",
+          body: [
+            "同一套房，两种出租方式。",
+          ],
+          table: {
+            title: "按月出租与按晚出租",
+            head: [
+              "差别",
+              "按月",
+              "按晚",
+            ],
+            rows: [
+              [
+                "登记",
+                "仅做月租，无需依《酒店法》登记",
+                "按非酒店途径申报，或申请酒店执照",
+              ],
+              [
+                "土地及建筑物税",
+                "住宅用途，从 0.02% 起",
+                "商业用途，从 0.3% 起，民宿除外",
+              ],
+              [
+                "收入",
+                "租期内稳定，两位租客之间空置时无收入",
+                "随季节波动",
+              ],
+              [
+                "日常工作",
+                "一次入住、1 份合同及维修",
+                "每周处理消息、清洁、布草和定价",
+              ],
+              [
+                "运营费用",
+                "通常由租客支付",
+                "由您支付，另加订房平台费用和清洁费",
+              ],
+              [
+                "自用",
+                "仅限两段租期之间",
+                "任何及时关闭预订的夜晚",
+              ],
+              [
+                "外国住客",
+                "入住后 24 小时内申报 TM30",
+                "每次入住后 24 小时内申报 TM30",
+              ],
+            ],
+            note: "表中税务信息为一般情况。物业具体如何分类，由当地主管部门决定。",
+          },
+        },
+        {
+          heading: "要出租多少晚，才能超过月租收入？",
+          image: { set: "journal", file: "monthly-guest-room." },
+          body: [
+            "请将您自己的数字代入：",
+            "(原本可得的月租 + 改为按晚出租后每月需承担的费用) ÷ 每晚剩余收入 = 每月需要出租的晚数",
+            "每晚剩余收入，指房价扣除订房平台费用、管理费和清洁费后的金额。",
+            "以下仅用整数举例说明算法。房屋原本每月可租 THB 25,000。改为按晚出租后，业主每月需承担 THB 8,000 的电费、水费、网络费和花园维护费，每晚剩余 THB 1,800。计算为 33,000 ÷ 1,800，也就是每月都要出租 19 晚，按晚出租才会比月租多赚哪怕一泰铢。",
+            "接着要问：对您这样的物业，全年每月 19 晚是否现实？这还包括大约 2 月下旬至 4 月的烟霾季。全市平均值回答不了这个问题，要看同区域、同卧室数量的可比房源。",
+            "这一计算仅为估算，不是收入保证。",
+          ],
+          pull: "要问的不是旺月能赚多少，而是普通月份需要出租多少晚。",
+        },
+        {
+          heading: "哪类物业适合哪种出租方式？",
+          image: { set: "journal", file: "monthly-family-house." },
+          body: [
+            "按月出租适合公寓、一居室物业、离游客目的地较远的物业，以及希望每月只需沟通一次的业主。",
+            "按晚出租适合两居室及以上的房屋或联排住宅，靠近古城或河边；也可以离市区远一些，但要有泳池及适合团体入住的空间。附近需要有人能在 23:00 回应住客。",
+            "还没确定也没关系。先算账，再处理许可，最后才考虑家具。按这个顺序，即使最后决定不做，付出的成本也很小。",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "在清迈按月出租房屋，需要执照吗？",
+          a: "《酒店法》不涵盖仅按月或更长周期收费的住宿，因此月租无需酒店登记。但如果您也接受更短的住宿，这项例外就不再适用。",
+        },
+        {
+          q: "淡季做月租，旺季做日租，可以吗？",
+          a: "可以，前提是物业按晚出租的许可手续已办妥。月租例外只适用于按月或更长周期收费、完全不接更短住宿的物业。",
+        },
+        {
+          q: "公寓按月出租还是按晚出租更合适？",
+          a: "应先考虑按月出租。少于 30 晚住宿所适用的非酒店途径，不对公寓单元开放，而且楼宇可能另有规定。",
+        },
+        {
+          q: "外国租客按月入住，也需要申报吗？",
+          a: "需要。外国人入住后 24 小时内必须申报 TM30，无论住 1 晚还是 1 年。责任由业主或物业负责人承担。",
+        },
+        {
+          q: "按晚出租一定比月租赚得多吗？",
+          a: "不一定。只有售出的住宿晚数足以覆盖您放弃的月租和新增成本，按晚出租才会赚得更多。本页的公式可以算出所需晚数。",
+        },
+      ],
+      related: [
+        {
+          label: "管理服务如何运作",
+          path: "/how-it-works",
+        },
+        {
+          label: "清迈短租许可",
+          path: "/short-term-rental-licence-chiang-mai",
+        },
+        {
+          label: "清迈入住率预测无法告诉您的事",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+  },
+  sources: [
+    {
+      name: "Observations on enforcing the Hotel Act 2004, section 4 (Senate of Thailand, in Thai)",
+      url: "https://www.senate.go.th/assets/portals/185/fileups/487/files/%E0%B8%9A%E0%B8%97%E0%B8%84%E0%B8%A7%E0%B8%B204-69.pdf",
+    },
+    {
+      name: "Supreme Court decision 3464/2558 on monthly letting (Thai Law Online, in Thai)",
+      url: "https://www.thailawonline.com/th/supreme-court-decisions/3464-2558-monthly-let-apartment-not-innkeeper-liability/",
+    },
+    {
+      name: "New regulation on small accommodation, 8 rooms and 30 guests, 30 August 2023 (Prachachat, in Thai)",
+      url: "https://www.prachachat.net/economy/news-1382558",
+    },
+    {
+      name: "Non-hotel registration, documents and 5-year validity (Prime Host Partners, in Thai)",
+      url: "https://primehostpartners.com/blog/non-hotel-registration-thailand-2026",
+    },
+    {
+      name: "Joint notice on residential use for land and building tax, 2020 (Real Estate Information Center, in Thai)",
+      url: "https://www.reic.or.th/Upload/12_5472_1598322526_95068.pdf",
+    },
+    {
+      name: "Royal Decree on land and building tax rates, from tax year 2022 (Royal Gazette, in Thai)",
+      url: "https://ratchakitcha.soc.go.th/documents/17190183.pdf",
+    },
+    {
+      name: "Land and building tax rates for 2026 (Thairath Money, in Thai)",
+      url: "https://www.thairath.co.th/money/personal_finance/finance_banking/2901142",
+    },
+    {
+      name: "TM30 duties for landlords (PropertyScout)",
+      url: "https://propertyscout.co.th/en/finance-legal/tm30-thailand/",
+    },
+  ],
+};
+
 /** Every article, newest first. The outlet index filters this. */
-export const ARTICLES: Article[] = [NOMAD_COMMUNITY, WHERE_TO_STAY, WHEN_TO_VISIT, OCCUPANCY_FORECAST];
+export const ARTICLES: Article[] = [
+  SCHOOLS_BY_AREA,
+  MONTHLY_OR_NIGHTLY,
+  NOMAD_COMMUNITY,
+  WHERE_TO_STAY,
+  WHEN_TO_VISIT,
+  OCCUPANCY_FORECAST,
+];
 
 export function articlesForOutlet(outlet: OutletSlug): Article[] {
   return ARTICLES.filter((article) => article.outlet === outlet);

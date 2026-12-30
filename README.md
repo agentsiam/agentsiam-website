@@ -2280,7 +2280,7 @@ flow, end to end, with nothing live anywhere near it.
   with English because it was written in English, the owner outlet leads with Thai because it was
   written in Thai and because Paul set the owner audience on 09/11/2026 as Thai, then English, then
   Chinese, largest to smallest. The sitemap, the hreflang set and the canonical all read it.
-  Three things are open. A review came back on 09/11/2026 and was applied as one scripted patch:
+  Two things are open. A review came back on 09/11/2026 and was applied as one scripted patch:
   it found four of the five published occupancy figures in the owner article stale, and every
   figure in that table was then re-read off the provider's own page before it shipped. **Whether
   that review was a native read is not established, so the Thai and Chinese have no confirmed
@@ -2289,10 +2289,9 @@ flow, end to end, with nothing live anywhere near it.
   regenerated from the live module after the patch, with a `PB:` line under each, and its README
   records which of the reviewer's changes were not taken. The owner article is the
   one to read hardest: it was written in Thai as primary copy, so there is no English original
-  behind it to check it against. Nothing routes a reader from the body of a relevant page into
-  either outlet yet: the only links in are the two footer entries and the cross-link between the
-  two indexes, so `/short-term-rental-licence-chiang-mai` and `/house-for-rent-chiang-mai` do not
-  point at the owner outlet, and the neighbourhood pages do not point at the journal. And **the
+  behind it to check it against. The licence page, `/how-it-works`,
+  `/house-for-rent-chiang-mai` and four neighbourhood pages each link to one article through
+  `src/components/article-link.tsx`, which takes its words from the article's own headline. And **the
   owner outlet is called a newsletter while no list, no signup and no sending path exists**; the
   index says so in its standfirst rather than implying one, but the name still promises a cadence
   that nothing delivers. Either an email capture is built or the name is reconsidered.

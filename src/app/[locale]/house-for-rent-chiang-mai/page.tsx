@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleLink } from "@/components/article-link";
 import { Faq } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
 import { StayRequestForm } from "@/components/stay-request-form";
@@ -267,6 +268,11 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
             </li>
           ))}
         </ul>
+        <ArticleLink
+          outlet="journal"
+          slug="chiang-mai-international-schools-by-area"
+          locale={locale as Locale}
+        />
       </section>
 
       {/* shape: highlight-panel -- the houses we run ourselves, as the page's closing beat

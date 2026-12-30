@@ -299,8 +299,20 @@ import jasminevilla_27 from "@/house-photos/jasminevilla/28-d5e3083d.jpeg";
 import jasminevilla_28 from "@/house-photos/jasminevilla/29-e843c700.jpeg";
 import jasminevilla_29 from "@/house-photos/jasminevilla/30-fc7c4b52.jpeg";
 import jasminevilla_30 from "@/house-photos/jasminevilla/31-c702e24e.jpeg";
-import journal_0 from "@/photos/journal/nomad-coffee-cup.jpg";
-import journal_1 from "@/photos/journal/nomad-shared-table.jpg";
+import journal_0 from "@/photos/journal/chang-khlan-noodle-stall.jpg";
+import journal_1 from "@/photos/journal/hang-dong-lane.jpg";
+import journal_2 from "@/photos/journal/mae-rim-hills.jpg";
+import journal_3 from "@/photos/journal/monthly-cover.jpg";
+import journal_4 from "@/photos/journal/monthly-family-house.jpg";
+import journal_5 from "@/photos/journal/monthly-guest-room.jpg";
+import journal_6 from "@/photos/journal/nimman-street.jpg";
+import journal_7 from "@/photos/journal/nomad-cafe-morning.jpg";
+import journal_8 from "@/photos/journal/nomad-coffee-cup.jpg";
+import journal_9 from "@/photos/journal/nomad-shared-table.jpg";
+import journal_10 from "@/photos/journal/old-city-lane.jpg";
+import journal_11 from "@/photos/journal/santitham-lane.jpg";
+import journal_12 from "@/photos/journal/schools-cover.jpg";
+import journal_13 from "@/photos/journal/wat-ket-river.jpg";
 import lotushouse_0 from "@/photos/lotushouse/Terrace/IMG_4991_editedfinal.jpg";
 import lotushouse_1 from "@/photos/lotushouse/Bed - 1st Floor/IMG_5578_edited.jpg";
 import lotushouse_2 from "@/photos/lotushouse/Bed - 2nd Floor/IMG_5687_edited.jpg";
@@ -824,8 +836,20 @@ export const PHOTOS: Record<string, Photo[]> = {
     { src: jasminevilla_30, file: "31-c702e24e.jpeg", alt: "The pool and a planted border under tall trees" },
   ],
   "journal": [
-    { src: journal_0, file: "nomad-coffee-cup.jpg", alt: "A woman's hands around a coffee cup on a cafe table, beside an open notebook and two laptops" },
-    { src: journal_1, file: "nomad-shared-table.jpg", alt: "People working at laptops along a shared timber table under pendant lights, trees through the windows behind" },
+    { src: journal_0, file: "chang-khlan-noodle-stall.jpg", alt: "A cook lifting noodles from a steaming pot at an outdoor food stall in the evening, beside stacked bowls" },
+    { src: journal_1, file: "hang-dong-lane.jpg", alt: "White two-storey houses along a curving lane, with a person walking and green hills behind" },
+    { src: journal_2, file: "mae-rim-hills.jpg", alt: "A large tree beside a rice field below forested hills, with a person riding a motorbike along a dirt road" },
+    { src: journal_3, file: "monthly-cover.jpg", alt: "A woman with her hand on a garden gate, looking at a white two-storey house with a car in the carport" },
+    { src: journal_4, file: "monthly-family-house.jpg", alt: "A white two-storey house with a tiled roof and a glass balcony behind a garden wall, a small tree and trimmed shrubs" },
+    { src: journal_5, file: "monthly-guest-room.jpg", alt: "Hands smoothing a folded blanket on a freshly made bed, beside a sliding glass door onto a garden" },
+    { src: journal_6, file: "nimman-street.jpg", alt: "A low concrete building with timber doors open onto a leafy street, two people at a table inside and two walking" },
+    { src: journal_7, file: "nomad-cafe-morning.jpg", alt: "A barista at a timber counter in a small cafe, with two people sitting at a window that looks onto trees" },
+    { src: journal_8, file: "nomad-coffee-cup.jpg", alt: "A woman's hands around a coffee cup on a cafe table, beside an open notebook and two laptops" },
+    { src: journal_9, file: "nomad-shared-table.jpg", alt: "People working at laptops along a shared timber table under pendant lights, trees through the windows behind" },
+    { src: journal_10, file: "old-city-lane.jpg", alt: "Old two-storey wooden houses with open shutters along a quiet lane, potted plants on a brick wall and people cycling" },
+    { src: journal_11, file: "santitham-lane.jpg", alt: "A person carrying a bag of vegetables along a narrow lane of houses with plants on their balconies, in the early evening" },
+    { src: journal_12, file: "schools-cover.jpg", alt: "A navy backpack and a pair of small white shoes on the front step of a white house, with green hills behind" },
+    { src: journal_13, file: "wat-ket-river.jpg", alt: "A white and timber house with wooden shutters beside a tree-lined road along a river, with two people walking" },
   ],
   "lotushouse": [
     { src: lotushouse_0, file: "Terrace/IMG_4991_editedfinal.jpg", alt: "The soaking tub and a wicker lounger on the roof terrace at sunset", room: "Terrace" },

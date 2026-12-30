@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleLink } from "@/components/article-link";
 import { Faq } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
 import { getDictionary, type Dictionary } from "@/i18n";
@@ -278,6 +279,11 @@ export default async function LicencePage({ params }: PageProps<"/[locale]">) {
       <section className="mx-auto max-w-(--container-prose) px-5 pt-15">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">{COPY.faqTitle}</h2>
         <Faq items={COPY.faq.map((item) => ({ q: item.q, a: item.a }))} />
+        <ArticleLink
+          outlet="host-newsletter"
+          slug="monthly-or-nightly-letting-chiang-mai"
+          locale={locale as Locale}
+        />
       </section>
 
       {/* shape: sources-block -- what the page is and what it is not, then the sources it
