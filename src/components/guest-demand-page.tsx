@@ -41,6 +41,7 @@ export function GuestDemandPage({
   path,
   copy,
   heroPhoto,
+  wide = false,
   linkAreas,
   children,
 }: {
@@ -48,6 +49,8 @@ export function GuestDemandPage({
   path: string;
   copy: GuestDemandCopy;
   heroPhoto: ReturnType<typeof pickPhoto>;
+  /** A landscape photograph that fills the whole hero card, in place of the portrait strip. */
+  wide?: boolean;
   /** The neighbourhoods to link to, by slug. All of them when left out. */
   linkAreas?: string[];
   /** The way out to an article or a sister page, under the neighbourhoods. */
@@ -69,7 +72,31 @@ export function GuestDemandPage({
               `symptom`, `reframe` and `ask`, and the first pair of frames was briefed
               against `fit` and pulled for it. The ground stays underneath as what shows
               if the file fails to load. */}
-          {heroPhoto ? (
+          {wide && heroPhoto ? (
+            <>
+              {/* The photograph fills the whole card, as on the homepage. One scrim runs left to
+                  right, with stops in px because the text column has a fixed width, and stays
+                  light enough that the room still reads behind the words. On a phone the
+                  photograph is a band above the copy, so nothing needs a scrim. */}
+              <div className="relative -mx-6 -mt-13 mb-8 h-[240px] overflow-hidden sm:-mx-12 sm:-mt-14 min-[900px]:absolute min-[900px]:inset-0 min-[900px]:m-0 min-[900px]:h-auto">
+                <Image
+                  src={heroPhoto.src}
+                  alt={heroPhoto.alt}
+                  lang="en"
+                  placeholder="blur"
+                  fill
+                  priority
+                  sizes="(min-width: 900px) min(1240px, 100vw), 150vw"
+                  className="object-cover object-[85%_60%] min-[900px]:object-center"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 hidden min-[900px]:block min-[900px]:bg-[linear-gradient(90deg,rgba(10,10,10,0.56)_0px,rgba(10,10,10,0.62)_600px,rgba(10,10,10,0.42)_720px,rgba(10,10,10,0)_900px)]"
+              />
+            </>
+          ) : null}
+          {!wide && heroPhoto ? (
             <div className="absolute inset-y-0 left-[40%] right-[32%] hidden min-[900px]:block">
               {/* The host photograph sits between the copy and the A, fading into the black
                   on the copy side so her face never sits behind the headline. */}
@@ -86,12 +113,14 @@ export function GuestDemandPage({
               <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-black via-black/10 to-transparent" />
             </div>
           ) : null}
-          <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
-            {/* The A as a solid brown shape on yellow: the brown and yellow pairing. */}
-            <div className="a-window h-full !min-h-0 !rounded-none">
-              <div className="img bg-ink" />
+          {wide ? null : (
+            <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[32%] min-[900px]:block">
+              {/* The A as a solid brown shape on yellow: the brown and yellow pairing. */}
+              <div className="a-window h-full !min-h-0 !rounded-none">
+                <div className="img bg-ink" />
+              </div>
             </div>
-          </div>
+          )}
           <div className="relative min-[900px]:max-w-[min(680px,calc(66%-24px))]">
             <span className="glass-pill">
               {copy.eyebrow}
@@ -111,7 +140,7 @@ export function GuestDemandPage({
               out of the middle of a 2:3 frame is a slice, not a photograph. Its own
               `sizes` keeps the two copies from both being fetched, and it is above the
               fold on a phone, so it carries `priority`. */}
-          {heroPhoto ? (
+          {!wide && heroPhoto ? (
             <div className="relative mt-8 aspect-4/5 overflow-hidden rounded-box min-[900px]:hidden">
               <Image
                 src={heroPhoto.src}
