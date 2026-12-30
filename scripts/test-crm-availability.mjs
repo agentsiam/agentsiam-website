@@ -29,7 +29,9 @@ const verdict = (entries, from = "2026-12-29", to = "2027-01-05", id = "P-0015")
 // Flukie: booked until 31/12, Laura from 29/12 to 05/01.
 check("a booking overlapping any night makes the house booked", verdict([row({})]).state === "booked");
 check("the reason names the range and who said it", verdict([row({})]).says.includes("31/12/2026") && verdict([row({})]).says.includes("owner, LINE"));
-check("the check-out day is not a booked night", verdict([row({})], "2026-12-31", "2027-01-05").state === "unknown");
+const after = verdict([row({})], "2026-12-31", "2027-01-05");
+check("the day a booking ends is free, and the owner is still asked", after.state === "free" && after.byOwner === false && after.says.includes("not confirmed by the owner"));
+check("the last booked night is not free", verdict([row({})], "2026-12-30", "2027-01-05").state === "booked");
 check("no answer at all is unknown", verdict([]).state === "unknown");
 check("another house's answer does not count", verdict([row({})], "2026-12-29", "2027-01-05", "P-0016").state === "unknown");
 
@@ -76,11 +78,14 @@ const airbnb = (from, to, read, told, over) =>
     from_date: from, to_date: to, source: "listing calendar", channel: "Airbnb", told_on: told,
     note: `Blocked on the Airbnb calendar: booked. ${av.readForStay(...read)}.`, ...over,
   });
-check("an answer that ended is not shown", lines([row({ from_date: "2026-11-01", to_date: "2026-12-07" })]) === "");
-check("a running booking starts from today", lines([row({ from_date: "2026-11-01", to_date: "2026-12-20" })]) === "booked 2026-12-07 2026-12-20");
-check("bookings that touch or overlap are one", lines([row({ to_date: "2026-12-20" }), row({ from_date: "2026-12-18", to_date: "2026-12-31" })]) === "booked 2026-12-07 2026-12-31");
-check("free inside a booking splits it", lines([row({ told_on: "2026-12-01" }), free({ from_date: "2026-12-10", to_date: "2026-12-12" })]) === "booked 2026-12-07 2026-12-10, free 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-31");
-check("a gap nobody spoke of is unknown", lines([row({ to_date: "2026-12-10" }), row({ from_date: "2026-12-12", to_date: "2026-12-14" })]) === "booked 2026-12-07 2026-12-10, unknown 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-14");
+check("a booking that ended today leaves the house free", lines([row({ from_date: "2026-11-01", to_date: "2026-12-07" })]) === "after 2026-12-07 ");
+check("a booking that ended 8 days ago says nothing", lines([row({ from_date: "2026-11-01", to_date: "2026-11-29" })]) === "");
+check("a listing's booking says nothing about after it", lines([airbnb("2026-12-07", "2026-12-20", ["2026-12-07", "2026-12-20"], "2026-12-06")]) === "booked 2026-12-07 2026-12-20");
+check("the owner's free range that ended later stops it", lines([row({ to_date: "2026-12-10" }), free({ from_date: "2026-12-10", to_date: "2026-12-14" })]) === "booked 2026-12-07 2026-12-10, free 2026-12-10 2026-12-14");
+check("a running booking starts from today", lines([row({ from_date: "2026-11-01", to_date: "2026-12-20" })]) === "booked 2026-12-07 2026-12-20, after 2026-12-20 ");
+check("bookings that touch or overlap are one", lines([row({ to_date: "2026-12-20" }), row({ from_date: "2026-12-18", to_date: "2026-12-31" })]) === "booked 2026-12-07 2026-12-31, after 2026-12-31 ");
+check("free inside a booking splits it", lines([row({ told_on: "2026-12-01" }), free({ from_date: "2026-12-10", to_date: "2026-12-12" })]) === "booked 2026-12-07 2026-12-10, free 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-31, after 2026-12-31 ");
+check("a gap between two bookings is free after the first", lines([row({ to_date: "2026-12-10" }), row({ from_date: "2026-12-12", to_date: "2026-12-14" })]) === "booked 2026-12-07 2026-12-10, after 2026-12-10 2026-12-12, booked 2026-12-12 2026-12-14, after 2026-12-14 ");
 check("a check's unblocked nights read as free on the listing", lines([airbnb("2026-12-10", "2026-12-12", ["2026-12-07", "2026-12-20"], "2026-12-06")]) === "listing 2026-12-07 2026-12-10, booked 2026-12-10 2026-12-12, listing 2026-12-12 2026-12-20");
 check("a booking gone at the next check stops counting", lines([
   airbnb("2026-12-10", "2026-12-12", ["2026-12-07", "2026-12-20"], "2026-12-05"),
@@ -94,14 +99,14 @@ const stands = av.periodsOf([
   row({ to_date: "2026-12-20", told_on: "2026-12-01" }),
   free({ from_date: "2026-12-07", to_date: "2026-12-10", source: "listing calendar", channel: "Airbnb" }),
 ], "P-0015", today);
-check("a free listing never undoes the owner's booking, and is marked", stands.length === 1 && stands[0].kind === "booked" && stands[0].listingOpen[0].to === "2026-12-10");
+check("a free listing never undoes the owner's booking, and is marked", stands.length === 2 && stands[0].kind === "booked" && stands[0].listingOpen[0].to === "2026-12-10");
 check("the owner's current free is kept over the listing's", lines([
   free({ from_date: "2026-12-07", to_date: "2026-12-10", told_on: "2026-12-05" }),
   free({ from_date: "2026-12-07", to_date: "2026-12-10", source: "listing calendar" }),
 ]) === "free 2026-12-07 2026-12-10");
 check("a verdict names the whole booking, not one row of it", verdict([row({ to_date: "2026-12-31" }), row({ from_date: "2026-12-31", to_date: "2027-01-20" })]).says.includes("to 20/01/2027"));
 check("free on the listing alone says the owner has not confirmed", verdict([free({ source: "listing calendar", channel: "Airbnb" })]).says.includes("not confirmed by the owner"));
-check("the headline says where it stands and what is next", av.headline(av.periodsOf([row({})], "P-0015", today)) === "Booked to 31/12/2026, then not known");
+check("the headline says where it stands and what is next", av.headline(av.periodsOf([row({})], "P-0015", today)) === "Booked, free from 31/12/2026, ask the owner");
 check("no answer, no headline", av.headline([]) === "no current answer");
 
 // Answers with no end.
@@ -121,15 +126,16 @@ const opening = (entries) => av.longestOpening(av.periodsOf(entries, "P-0015", t
 check("the longest opening wins, not the first", opening([free({ from_date: "2026-12-08", to_date: "2026-12-10" }), free({ from_date: "2026-12-20", to_date: "2027-01-10" })]).from === "2026-12-20");
 check("free nights of different kinds are one opening", opening([free({ from_date: "2026-12-20", to_date: "2026-12-25" }), free({ from_date: "2026-12-25", to_date: "2026-12-31", source: "listing calendar" })]).to === "2026-12-31");
 check("an opening with no end beats any other", opening([free({ from_date: "2026-12-08", to_date: "2027-03-10" }), onwards({ from_date: "2027-04-01" })]).to === "");
-check("a booked house has no opening", opening([row({})]) === null);
+check("a booked house opens when its booking ends", opening([row({})]).from === "2026-12-31");
+check("a house booked with no end has no opening", opening([row({ to_date: "" })]) === null);
 
 // Correcting an answer, and taking one back.
 const wrong = row({ availability_id: "AV-9001", to_date: "2028-01-30" });
 const right = row({ availability_id: "AV-9002", to_date: "2027-01-30", replaces: "AV-9001" });
 const standing = (rows) => av.standingAnswers(rows);
 const ids = (rows) => standing(rows).map((r) => r.availability_id).join(",");
-check("a shorter correction ends the booking earlier", lines(standing([wrong, right])) === "booked 2026-12-07 2027-01-30");
-check("a correction told earlier than the wrong answer still counts", lines(standing([wrong, { ...right, told_on: "2026-11-01" }])) === "booked 2026-12-07 2027-01-30");
+check("a shorter correction ends the booking earlier", lines(standing([wrong, right])) === "booked 2026-12-07 2027-01-30, after 2027-01-30 ");
+check("a correction told earlier than the wrong answer still counts", lines(standing([wrong, { ...right, told_on: "2026-11-01" }])) === "booked 2026-12-07 2027-01-30, after 2027-01-30 ");
 const gone = { ...wrong, availability_id: "AV-9003", state: "withdrawn", replaces: "AV-9001" };
 check("an answer taken back counts for nothing", ids([wrong, gone]) === "");
 check("what it covered shows again once it is taken back", lines(standing([free({ availability_id: "AV-9000", told_on: "2026-12-01" }), { ...wrong, from_date: "2026-12-20", to_date: "2027-01-10" }, gone])) === "unknown 2026-12-07 2026-12-20, free 2026-12-20 2027-01-10");

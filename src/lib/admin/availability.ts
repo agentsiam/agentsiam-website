@@ -28,6 +28,11 @@
  *   read from the stay the check's note names, so a cancelled booking stops counting at the
  *   next check.
  *
+ * An owner's booking that ends says the house is free from that day (Paul, 30/12/2026): "booked
+ * till 14 January" is a `to_date` of 15 January, and from the 15th the nights read as free after
+ * the booking until another answer covers them. The owner has not confirmed them for a stay, so
+ * they are asked. FREE_CURRENT_DAYS after the booking has ended it says nothing any more.
+ *
  * `to_date` is blank when the owner gave no end ("free from 1 February onwards", Paul,
  * 26/12/2026). Such an answer runs until a newer one covers the nights.
  *
@@ -225,9 +230,10 @@ function isRecent(entry: AvailabilityEntry, today: string): boolean {
  * ------------------------------------------------------------------------------------- */
 
 /** How one night reads. free: the owner said so within FREE_CURRENT_DAYS. listing: only the
- * listing's calendar said so, as recently. recheck: said free, but longer ago. unknown: nobody
+ * listing's calendar said so, as recently. after: nobody spoke of it, and the owner's booking
+ * before it has ended. recheck: said free, but longer ago. unknown: nobody
  * has said. */
-export type NightKind = "booked" | "free" | "listing" | "recheck" | "unknown";
+export type NightKind = "booked" | "free" | "listing" | "after" | "recheck" | "unknown";
 
 export type AvailabilityPeriod = {
   kind: NightKind;
@@ -285,10 +291,24 @@ function claimsOf(own: AvailabilityEntry[]): Claim[] {
   );
 }
 
+/** The owner's booking that ended last before `night`, when nothing the owner said since ends
+ * later. Null once that booking is FREE_CURRENT_DAYS past. */
+function bookingBefore(claims: Claim[], night: string, today: string): AvailabilityEntry | null {
+  let last: Claim | null = null;
+  for (const claim of claims) {
+    if (isOwners(claim.entry) && claim.to <= night && (!last || claim.to > last.to)) last = claim;
+  }
+  if (last?.state !== "booked") return null;
+  return (daysBetween(last.to, today) ?? 0) <= FREE_CURRENT_DAYS ? last.entry : null;
+}
+
 function readNight(claims: Claim[], night: string, today: string): Night {
   const said = claims.filter((claim) => covers(claim, night));
   const newest = said[0];
-  if (!newest) return { kind: "unknown", entry: null, listingOpen: false };
+  if (!newest) {
+    const booking = bookingBefore(claims, night, today);
+    return { kind: booking ? "after" : "unknown", entry: booking, listingOpen: false };
+  }
   if (newest.state === "booked") return { kind: "booked", entry: newest.entry, listingOpen: false };
   const free = (claim: Claim): Night => ({
     kind: !isRecent(claim.entry, today) ? "recheck" : isOwners(claim.entry) ? "free" : "listing",
@@ -366,6 +386,7 @@ const KIND_WORDS: Record<NightKind, string> = {
   booked: "Booked",
   free: "Free",
   listing: "Free on the listing, ask the owner",
+  after: "Free after the booking, ask the owner",
   recheck: "Was free, recheck",
   unknown: "Not known, ask",
 };
@@ -398,12 +419,13 @@ export function headline(periods: AvailabilityPeriod[]): string {
   }
   const first = `${KIND_WORDS[now.kind]}, to ${until}`;
   if (now.kind !== "booked") return first;
+  if (next?.kind === "after") return `Booked, free from ${until}, ask the owner`;
   return `Booked to ${until}, then ${next ? KIND_WORDS[next.kind].toLowerCase() : "not known"}`;
 }
 
 /**
  * The longest run of nights nobody has said are booked, out of what is on record: free, free on
- * the listing, or free when last asked. `to` is blank when it has no end, which beats any
+ * the listing, free after a booking, or free when last asked. `to` is blank when it has no end, which beats any
  * length. `only` says there is no other. Null when there is none.
  */
 export function longestOpening(periods: AvailabilityPeriod[]): { from: string; to: string; only: boolean } | null {
@@ -427,7 +449,8 @@ export type AvailabilityVerdict = {
   state: "booked" | "free" | "recheck" | "unknown";
   /** One line saying why, with the answers it rests on. */
   says: string;
-  /** Set when free: whether the owner said so for every night, or only the listing's calendar. */
+  /** Set when free or recheck: whether the owner said so for every night. False when a night rests on the
+   * listing's calendar, or on a booking that ends before it. */
   byOwner?: boolean;
 };
 
@@ -471,7 +494,11 @@ export function verdictFor(
     return { state: "unknown", says: `free for some of these nights only (${sources}); ask about the rest` };
   }
   if (answered.some((period) => period.kind === "recheck")) {
-    return { state: "recheck", says: `was free for these dates, recheck (${sources})` };
+    const byOwner = answered.every((period) => period.kind !== "after" && period.entries.every(isOwners));
+    return { state: "recheck", says: `was free for these dates, recheck (${sources})`, byOwner };
+  }
+  if (answered.some((period) => period.kind === "after")) {
+    return { state: "free", says: `free after the booking before it, not confirmed by the owner for these dates (${sources})`, byOwner: false };
   }
   return answered.some((period) => period.kind === "listing")
     ? { state: "free", says: `free on the listing's calendar, not confirmed by the owner (${sources})`, byOwner: false }

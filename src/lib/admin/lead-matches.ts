@@ -1,21 +1,31 @@
 import { findBlockedPoolRow } from "./blocked";
+import { houseBoard, type HouseBoard } from "./house-board";
 import { budgetAsked, matchHouses, needOf, type HouseMatches, type Need } from "./house-match";
 import { introductionFee, requirementOf } from "./owner-delivery";
 import { linkedHandles } from "./property-person";
-import { readAvailability, readBlocked, readInquiry, readPeople, readPriceBook, readProperties, readShortlist } from "./store";
-import { today, type Lead } from "./types";
+import { byDue, isWorked } from "./readiness";
+import {
+  readAvailability,
+  readBlocked,
+  readInquiry,
+  readLeads,
+  readPeople,
+  readPriceBook,
+  readProperties,
+  readShortlist,
+  readShortlists,
+} from "./store";
+import { today, type Candidate, type Lead } from "./types";
 
 /**
- * The house matches for one guest lead, read from the store, for the agent API. The lead's page
- * works them out from what it has already read, with the same two functions. Any file that cannot
- * be read refuses the whole answer: a list worked out without the bookings or the blocked list
- * would suggest a house that must not be.
+ * The house matches read from the store: for one guest lead, for the agent API, and for every open
+ * one, for the list of which house goes to whom. A lead's page works its own out from what it has
+ * already read, with the same functions. Any file that cannot be read refuses the whole answer: a
+ * list worked out without the bookings or the blocked list would suggest a house that must not be.
  */
-export async function matchesForLead(lead: Lead): Promise<{ need: Need; matches: HouseMatches }> {
-  const [inquiry, houses, shortlist, availability, people, blocked, priceBook] = await Promise.all([
-    readInquiry(lead.lead_id),
+async function matcher() {
+  const [houses, availability, people, blocked, priceBook] = await Promise.all([
     readProperties(),
-    readShortlist(lead.lead_id),
     readAvailability(),
     readPeople(),
     readBlocked(),
@@ -26,15 +36,28 @@ export async function matchesForLead(lead: Lead): Promise<{ need: Need; matches:
     const match = findBlockedPoolRow(blocked, house, linkedHandles(house, people));
     if (match) refused.set(house.property_id, `blocked operator: ${match.operator}`);
   }
-  const need = needOf(requirementOf(lead, inquiry), budgetAsked(lead, inquiry), inquiry);
-  const matches = matchHouses({
-    need,
-    houses,
-    shortlist: shortlist.candidates,
-    availability,
-    ratePct: priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null,
-    refused,
-    today: today(),
-  });
-  return { need, matches };
+  const ratePct = priceBook ? (introductionFee(priceBook)?.ratePct ?? null) : null;
+  const day = today();
+  const match = async (lead: Lead, shortlist: Candidate[]): Promise<{ need: Need; matches: HouseMatches }> => {
+    const inquiry = await readInquiry(lead.lead_id);
+    const need = needOf(requirementOf(lead, inquiry), budgetAsked(lead, inquiry), inquiry);
+    return { need, matches: matchHouses({ need, houses, shortlist, availability, ratePct, refused, today: day }) };
+  };
+  return { houses, people, match };
+}
+
+export async function matchesForLead(lead: Lead): Promise<{ need: Need; matches: HouseMatches }> {
+  const [{ match }, shortlist] = await Promise.all([matcher(), readShortlist(lead.lead_id)]);
+  return match(lead, shortlist.candidates);
+}
+
+/** Every open guest lead against every pool house, the leads in the order their work is due. */
+export async function readHouseBoard(): Promise<HouseBoard> {
+  const [{ houses, people, match }, leads] = await Promise.all([matcher(), readLeads()]);
+  const open = byDue(leads.filter(isWorked));
+  const shortlists = await readShortlists(open.map((lead) => lead.lead_id));
+  const all = await Promise.all(
+    open.map(async (lead, index) => ({ lead, ...(await match(lead, shortlists[index].candidates)) })),
+  );
+  return houseBoard(all, houses, people);
 }

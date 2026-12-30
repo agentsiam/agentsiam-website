@@ -25,6 +25,9 @@ export const ADMIN_EMAILS = "/admin/emails";
 /** Who wrote on LINE or WhatsApp and is in no CRM record, to make a lead or set aside. */
 export const ADMIN_ENQUIRIES = "/admin/enquiries";
 
+/** Every open guest lead against every pool house: propose, check, or a few days later. */
+export const ADMIN_MATCHING = "/admin/matching";
+
 /** Everything due across the lead files, in the order to work it. */
 export const ADMIN_TODAY = "/admin/today";
 

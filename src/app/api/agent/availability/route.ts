@@ -43,7 +43,8 @@ export const dynamic = "force-dynamic";
  *                                       every answer behind it, newest first
  * POST { property_id, from_date, to_date, state, source?, channel?, told_on, note?, dryRun? }
  *                                       add one answer. Leave to_date out when no end was given,
- *                                       and a period with no end comes back with `to` blank.
+ *                                       and a period with no end comes back with `to` blank. For a
+ *                                       booking, to_date is the first day it is free again.
  *                                       Rows are only added; a later answer for
  *                                       the same nights is read over an earlier one.
  *                                       A note with a date in it is refused.

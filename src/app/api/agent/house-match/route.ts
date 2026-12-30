@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
  * Which pool houses fit one guest lead, for agents, with the same key as /api/agent/leads. It is
  * the list the lead's page shows, by the same functions, and it only reads.
  *
- * GET ?lead=G-0023   { need, next_step, confirmed, ask_now, asked, next_in_line, has_problem, left_out }
+ * GET ?lead=G-0023   { need, next_step, confirmed, ask_now, asked, next_in_line, has_problem,
+ *                    if_guest_moves, left_out }
  */
 
 function refuse(error: string, status: number) {

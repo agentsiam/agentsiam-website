@@ -715,10 +715,12 @@ the renter's details, are folded under it with the one due now open. "Where this
 reads the enquiry in `inquiries/`: the form page, the house asked about, how they found us, the channels
 they offered, the language to reply in and the consent to pass it to an owner. Above the houses offered, "Houses that fit" lists
 the pool houses that pass the limits for this guest, best first: what to do next in one line, owner confirmed
-free, ask now, asked with no answer yet and, folded, next in line, has a problem, and every house left out and why. A house offered that is
+free, ask now, asked with no answer yet and, folded, next in line, has a problem, fits if the guest can move, and every house left out and why. A house offered that is
 outside the limits says so. The rule is the CRM README's in agentsiam-consulting, "Choosing houses for a guest
 lead", and `src/lib/admin/house-match.ts` is that rule as code: change the README first. `npm run
-test:crm-house-match` holds it. A queue holds
+test:crm-house-match` holds it. `/admin/matching`, "Which house for whom", adds the same lists up over every open guest
+lead (`src/lib/admin/house-board.ts`): what can be proposed, which owners to ask and for which guests, and what fits a few
+days later. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
 started shows the admin's not-found page, with the queue strip to go on or stop.
 
@@ -1164,9 +1166,10 @@ marking ready, sent or booked, the owner's terms and taking a house off stay wit
 `npm run test:crm-agent-shortlist` holds the rules.
 
 `GET /api/agent/house-match?lead=G-0022`, behind the same key, answers which pool houses fit that lead: what
-was matched on (`need`), `next_step`, then `confirmed`, `ask_now`, `asked`, `next_in_line`, `has_problem` and
-`left_out`, the list on the lead's page, by the same
-functions. It only reads, and refuses a closed lead. When any file it needs cannot be read it answers an error
+was matched on (`need`), `next_step`, then `confirmed`, `ask_now`, `asked`, `next_in_line`, `has_problem`,
+`if_guest_moves` and `left_out`, the list on the lead's page, by the same
+functions. `GET /api/agent/house-board` answers the list for every open guest that `/admin/matching` shows: `propose`,
+`check` with one entry per owner, `if_guest_moves` and `guests`. It only reads, and refuses a closed lead. When any file it needs cannot be read it answers an error
 rather than a list worked out without it.
 
 `POST /api/agent/availability/listing-check {from, to, property_ids?, dryRun?}`, behind the same

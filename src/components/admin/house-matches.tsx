@@ -20,7 +20,7 @@ function needWords(need: Need): string {
     .join("; ");
 }
 
-function Row({ leadId, house }: { leadId: string; house: MatchedHouse }) {
+function Row({ leadId, house }: { leadId: string; house: MatchedHouse & { move_to?: string } }) {
   const price =
     house.guest_price_for_stay === null
       ? "price not known"
@@ -38,6 +38,7 @@ function Row({ leadId, house }: { leadId: string; house: MatchedHouse }) {
         <p className="text-xs text-muted">
           {[house.bedrooms ? `${house.bedrooms} bed` : "", house.pool ? `pool: ${house.pool}` : "", price].filter(Boolean).join(", ")}
         </p>
+        {house.move_to ? <p className="text-xs text-text">Check-in from {proseDate(house.move_to)}</p> : null}
         <p className="text-xs text-muted">{house.availability}</p>
         {house.status_note ? <p className="line-clamp-2 text-xs text-muted">Note: {house.status_note}</p> : null}
         {house.asked_on ? <p className="text-xs text-text">Asked {proseDate(house.asked_on)}, no answer yet</p> : null}
@@ -57,7 +58,7 @@ function Row({ leadId, house }: { leadId: string; house: MatchedHouse }) {
   );
 }
 
-function Rows({ leadId, houses }: { leadId: string; houses: MatchedHouse[] }) {
+function Rows({ leadId, houses }: { leadId: string; houses: (MatchedHouse & { move_to?: string })[] }) {
   return (
     <ul className="divide-y divide-hairline">
       {houses.map((house) => (
@@ -128,6 +129,7 @@ export function HouseMatchList({
               <Rows leadId={leadId} houses={asked} />
             </>
           ) : null}
+          <Folded leadId={leadId} title="Fits if the guest can move" houses={matches.if_guest_moves} />
           <Folded leadId={leadId} title="Next in line" houses={matches.next_in_line} />
           <Folded leadId={leadId} title="Has a problem, not asked" houses={matches.has_problem} />
           {out.length > 0 ? (

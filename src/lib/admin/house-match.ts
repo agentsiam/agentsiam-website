@@ -6,7 +6,8 @@
  *
  * A house first has to pass every limit: no booked night, not closed, the minimum stay, the beds,
  * the bedrooms, the price and no must-have known to be missing. One that fails is listed with the
- * reasons and never suggested. What passes is ordered by points out of 100. What nobody has recorded
+ * reasons and never suggested. What passes is ordered by points out of 100, plus up to CHANCE.told
+ * for how likely it is to be free, so an owner who may well say yes is asked first. What nobody has recorded
  * gets half its points and is named, so a blank never reads as a yes or a no. Only the first few
  * owners are asked at once, `ask_now`; the rest wait in line until one says no or does not answer.
  *
@@ -16,8 +17,8 @@
 import { AREAS, distanceKm, type Area } from "@/lib/areas";
 import { BUDGET_UNITS, CURRENCIES } from "@/lib/stay-request";
 import { budgetAsWritten } from "@/lib/stay-request-record";
-import { FREE_CURRENT_DAYS, verdictFor, type AvailabilityEntry } from "./availability";
-import { daysBetween } from "./dates";
+import { FREE_CURRENT_DAYS, verdictFor, type AvailabilityEntry, type AvailabilityVerdict } from "./availability";
+import { addDaysIso, daysBetween } from "./dates";
 import { guestLimit } from "./guest-limit";
 import type { Requirement } from "./owner-delivery";
 import { isClosedHouse } from "./pool-state";
@@ -31,6 +32,12 @@ export const PRICE_LIMIT = 1.15;
 export const EXTRA_BEDROOMS = 1;
 /** Points out of 100. */
 export const POINTS = { bedrooms: 30, price: 30, mustHaves: 25, area: 15 } as const;
+
+/** Added to the points for the order only. told: the owner said these nights were free, too long ago
+ * to count as confirmed. likely: free on the listing, or after a booking ends. */
+export const CHANCE = { told: 10, likely: 5 } as const;
+/** A house booked at check-in is still named when it is free at most this many days later. */
+export const MOVE_DAYS = 7;
 
 /** The most owners asked and not yet answered at once, for one guest. */
 export const ASK_AT_ONCE = 5;
@@ -393,6 +400,8 @@ export type MatchedHouse = {
   pool: string;
   area: string;
   availability: string;
+  /** Added to `points` for the order: how likely it is to be free. */
+  chance: number;
   /** What the guest pays for the stay in baht, for our own use; null when not known. */
   guest_price_for_stay: number | null;
   /** The price is a nightly rate added up, which a month usually undercuts. */
@@ -407,6 +416,10 @@ export type MatchedHouse = {
   /** The day the owner was asked for this guest and has not answered since; blank when not. */
   asked_on: string;
 };
+
+/** Fits in every way but the first nights, which are booked. `move_to` is the first check-in, at most
+ * MOVE_DAYS later, from which no night of a stay of the same length is booked. */
+export type MovedHouse = MatchedHouse & { move_to: string };
 
 export type LeftOutHouse = { property_id: string; name: string; reasons: string[]; on_shortlist: boolean };
 
@@ -425,6 +438,8 @@ export type HouseMatches = {
   next_in_line: MatchedHouse[];
   /** Passes the limits but has a doubt, so its owner is asked only when a person says so. */
   has_problem: MatchedHouse[];
+  /** Fits if the guest can arrive a few days later. Offered only while fewer than two are confirmed. */
+  if_guest_moves: MovedHouse[];
   left_out: LeftOutHouse[];
 };
 
@@ -448,11 +463,11 @@ export function matchHouses(input: {
     asked: [],
     next_in_line: [],
     has_problem: [],
+    if_guest_moves: [],
     left_out: [],
   };
   if (need.bedrooms === null) return result;
   const fits: MatchedHouse[] = [];
-  const rank = new Map<string, number>();
 
   for (const house of input.houses) {
     const id = house.property_id;
@@ -467,11 +482,13 @@ export function matchHouses(input: {
 
     const minNights = firstNumber(house.min_nights ?? "");
     const { guests: sleeps, from: sleepsFrom } = guestLimit(house);
-    const reasons = [
-      input.refused.get(id) ?? "",
-      isClosedHouse(house) ? "closed" : "",
+    const nightsTaken = [
       verdict.state === "booked" ? verdict.says : "",
       candidate?.available === "no" ? "owner said not free for these dates" : "",
+    ].filter(Boolean);
+    const otherReasons = [
+      input.refused.get(id) ?? "",
+      isClosedHouse(house) ? "closed" : "",
       candidate?.status === "rejected" ? `rejected for this guest: ${candidate.rejected_reason || "no reason given"}` : "",
       minNights !== null && need.nights !== null && minNights > need.nights ? `minimum stay ${minNights} nights` : "",
       sleeps !== null && need.guests !== null && sleeps < need.guests 
@@ -480,24 +497,17 @@ export function matchHouses(input: {
       ...parts.map((part) => part.out ?? ""),
       ...mustHaves.missing,
     ].filter(Boolean);
+    const reasons = [...nightsTaken, ...otherReasons];
     const onShortlist = candidate !== null;
-    if (reasons.length > 0) {
-      result.left_out.push({ property_id: id, name: house.name, reasons, on_shortlist: onShortlist });
-      continue;
-    }
-
-    const said = candidate?.available === "yes" ? daysBetween(candidate.availability_confirmed_on, today) : null;
-    const saidHere = said !== null && said >= 0 && said <= FREE_CURRENT_DAYS;
-    const confirmed = saidHere || (verdict.state === "free" && verdict.byOwner === true);
-    rank.set(id, ["free", "recheck", "unknown"].indexOf(verdict.state));
-    (confirmed ? result.confirmed : fits).push({
+    const matched = (found: AvailabilityVerdict): MatchedHouse => ({
       property_id: id,
       name: house.name,
       points: Math.round(parts.reduce((sum, part) => sum + part.points, 0)),
       bedrooms: house.bedrooms,
       pool: house.pool,
       area: house.area,
-      availability: saidHere && verdict.state === "unknown" ? "owner confirmed these dates for this guest" : verdict.says,
+      availability: found.says,
+      chance: chanceOf(found),
       guest_price_for_stay: price.total === null ? null : Math.round(price.total),
       price_from_nightly_rate: price.nightlyForMonth,
       to_ask: parts.flatMap((part) => part.ask ?? []),
@@ -506,18 +516,54 @@ export function matchHouses(input: {
       on_shortlist: onShortlist,
       asked_on: candidate && isUnanswered(candidate) ? candidate.asked_on : "",
     });
+    // Only what the calendar says can move: an owner's bare "not free" gives no other day.
+    const later = verdict.state === "booked" && otherReasons.length === 0 ? laterStay(input.availability, id, need, today) : null;
+    if (later) result.if_guest_moves.push({ ...matched(later.verdict), move_to: later.from });
+    if (reasons.length > 0) {
+      result.left_out.push({ property_id: id, name: house.name, reasons, on_shortlist: onShortlist });
+      continue;
+    }
+
+    const said = candidate?.available === "yes" ? daysBetween(candidate.availability_confirmed_on, today) : null;
+    const saidHere = said !== null && said >= 0 && said <= FREE_CURRENT_DAYS;
+    const confirmed = saidHere || (verdict.state === "free" && verdict.byOwner === true);
+    const one = matched(verdict);
+    if (saidHere && verdict.state === "unknown") one.availability = "owner confirmed these dates for this guest";
+    (confirmed ? result.confirmed : fits).push(one);
   }
 
   const order = (a: MatchedHouse, b: MatchedHouse) =>
     Number(a.doubts.length > 0) - Number(b.doubts.length > 0) ||
-    b.points - a.points ||
-    (rank.get(a.property_id) ?? 0) - (rank.get(b.property_id) ?? 0) ||
+    b.points + b.chance - (a.points + a.chance) ||
     (a.guest_price_for_stay ?? Infinity) - (b.guest_price_for_stay ?? Infinity) ||
     a.property_id.localeCompare(b.property_id);
   result.confirmed.sort(order);
   fits.sort(order);
+  result.if_guest_moves.sort(order);
   shareOut(result, fits, need, today);
   return result;
+}
+
+/** How likely the nights are to be free, out of what is on record. */
+function chanceOf(verdict: AvailabilityVerdict): number {
+  if (verdict.state !== "free" && verdict.state !== "recheck") return 0;
+  return verdict.byOwner ? CHANCE.told : CHANCE.likely;
+}
+
+/** The first stay of the same length, at most MOVE_DAYS later, with no booked night in it. */
+function laterStay(
+  entries: AvailabilityEntry[],
+  propertyId: string,
+  need: Need,
+  today: string,
+): { from: string; verdict: AvailabilityVerdict } | null {
+  if (!need.checkIn || need.checkIn < today) return null;
+  for (let days = 1; days <= MOVE_DAYS; days += 1) {
+    const from = addDaysIso(need.checkIn, days);
+    const verdict = verdictFor(entries, propertyId, from, addDaysIso(need.checkOut, days), today);
+    if (verdict.state !== "booked") return { from, verdict };
+  }
+  return null;
 }
 
 /** Asked, with no answer since. An old yes that was asked about again waits like a first ask. */
@@ -526,10 +572,13 @@ function isUnanswered(entry: Candidate): boolean {
   return entry.available !== "yes" || entry.asked_on > (entry.availability_confirmed_on || "");
 }
 
+/** Whether a confirmed house can go to the guest: a price for the stay and nothing in doubt. */
+export function isSettled(house: MatchedHouse): boolean {
+  return house.guest_price_for_stay !== null && !house.price_from_nightly_rate && house.doubts.length === 0;
+}
+
 /** Who is asked now and who waits, out of the houses that fit, best first. */
 function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today: string) {
-  const isSettled = (house: MatchedHouse) =>
-    house.guest_price_for_stay !== null && !house.price_from_nightly_rate && house.doubts.length === 0;
   const settled = result.confirmed.filter(isSettled).length;
   result.asked = fits.filter((house) => house.asked_on);
   result.has_problem = fits.filter((house) => !house.asked_on && house.doubts.length > 0);
@@ -539,23 +588,27 @@ function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today:
   // An owner who said yes without a price is still being talked to, so they hold a place too.
   const talking = result.confirmed.length - settled;
   const hasDates = Boolean(need.checkIn && need.checkOut);
+  // Nights already gone cannot be asked for.
+  const arrivalPassed = hasDates && need.checkIn < today;
   // Without a budget to compare with, an owner could be asked about a price that cannot fit. A
   // guest who was asked and will not say is shown the prices instead.
   const hasBudget = need.budget.total !== null || need.budget.reason === WITHHELD;
   const places =
-    settled >= ENOUGH_CONFIRMED || !hasDates || !hasBudget
+    settled >= ENOUGH_CONFIRMED || !hasDates || arrivalPassed || !hasBudget
       ? 0
       : Math.max(0, Math.min(ASK_AT_ONCE - waiting - talking, ASK_AT_MOST - result.owners_asked));
   result.ask_now = line.slice(0, places);
   result.next_in_line = line.slice(places);
 
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  const guestChoice = "offer the guest what is confirmed, or ask them to change the budget, the dates or the size";
+  const guestChoice = `${result.if_guest_moves.length > 0 ? "ask the guest if they can arrive a few days later, " : ""}offer the guest what is confirmed, or ask them to change the budget, the dates or the size`;
   result.next_step =
     settled >= ENOUGH_CONFIRMED
       ? `${settled} houses are confirmed free with a price. Send the guest the options and ask nobody else.`
       : !hasDates
         ? "Ask the guest for exact dates before any owner is asked."
+      : arrivalPassed
+        ? "The arrival day on this lead has passed. Write the new dates on it, or ask the guest for them, before any owner is asked."
         : !hasBudget
           ? need.budget.reason === NO_BUDGET
             ? "Ask the guest for their budget before any owner is asked."

@@ -2,7 +2,7 @@
  * Which pool houses fit a guest lead: the limits, the two lists, the points and the agent route,
  * over the GitHub backend with a contents API kept in memory. Nothing leaves this process. The
  * rule is the CRM README's, "Choosing houses for a guest lead". Run with
- * `npm run test:crm-house-match`.
+ * `npm run test:crm-house-match`. The list of which house goes to whom is tested here too.
  */
 import { checker, compile } from "./crm-test-compile.mjs";
 
@@ -26,13 +26,15 @@ globalThis.fetch = async (input, init = {}) => {
 
 const built = compile(
   "crm-house-match",
-  ["src/lib/admin/types.ts", "src/lib/admin/house-match.ts", "src/lib/admin/owner-delivery.ts", "src/app/api/agent/house-match/route.ts"],
+  ["src/lib/admin/types.ts", "src/lib/admin/house-match.ts", "src/lib/admin/owner-delivery.ts", "src/lib/admin/house-board.ts", "src/app/api/agent/house-match/route.ts", "src/app/api/agent/house-board/route.ts"],
   { images: true },
 );
 const types = built.load("lib/admin/types.js");
 const { budgetAsked, matchHouses, needOf } = built.load("lib/admin/house-match.js");
 const { requirementOf } = built.load("lib/admin/owner-delivery.js");
 const route = built.load("app/api/agent/house-match/route.js");
+const boardRoute = built.load("app/api/agent/house-board/route.js");
+const { houseBoard } = built.load("lib/admin/house-board.js");
 const { check, failures } = checker();
 
 const today = types.today();
@@ -134,6 +136,8 @@ check("a house with a problem is never asked by itself", sizes(plan([], [], [row
 const stale = [on(1, { asked_on: day(-20), available: "yes", availability_confirmed_on: day(-19) })];
 check("an old yes is asked again", ids(plan(stale).ask_now).startsWith("P-0001"));
 check("and once asked again it waits", ids(plan([{ ...stale[0], asked_on: today }]).asked) === "P-0001");
+const gone = plan([], [], pool, { check_in: day(-3), check_out: day(27) });
+check("an arrival day that has passed, no owner is asked", gone.ask_now.length === 0 && /has passed/.test(gone.next_step));
 const undated = plan([], [], pool, { check_in: "", check_out: "", nights: null });
 check("no exact dates, no owner is asked", undated.ask_now.length === 0 && /exact dates/.test(undated.next_step));
 
@@ -147,6 +151,46 @@ check("a budget with no unit is written out first", noUnit.ask_now.length === 0 
 const typed = budgetAsked(lead({ budget_thb: "30,000 THB per month" }), null);
 check("a budget typed with its unit counts on a lead entered by hand", typed.amount === 30000 && typed.unit === "per month");
 check("a range is not guessed", budgetAsked(lead({ budget_thb: "25,000 to 30,000 per month" }), null).unit === "");
+
+console.log("\nhow likely it is to be free");
+const told = answer({ property_id: "P-0002", told_on: day(-20) });
+check("one the owner said was free goes before a better fit nobody spoke of", ids(plan([], [told], [row(1), row(2, { bedrooms: "3" })]).ask_now) === "P-0002,P-0001");
+const after = answer({ property_id: "P-0002", state: "booked", from_date: day(-5), to_date: day(4) });
+check("one free after a booking goes before one nobody spoke of", ids(plan([], [after], [row(1), row(2)]).ask_now) === "P-0002,P-0001");
+check("the points themselves do not change", plan([], [told], [row(2)]).ask_now[0].points === 100);
+
+console.log("\nfits if the guest can move");
+const until = (n, over) => run(over ?? {}, { availability: [answer({ state: "booked", from_date: day(0), to_date: day(10 + n) })] });
+check("free 3 days after check-in is named with its day", until(3).if_guest_moves[0]?.move_to === day(13) && until(3).left_out.length === 1);
+check("free 7 days after is the last", until(7).if_guest_moves.length === 1 && until(8).if_guest_moves.length === 0);
+check("one that also fails another limit is not", until(3, { bedrooms: "5" }).if_guest_moves.length === 0);
+const twice = [answer({ state: "booked", from_date: day(0), to_date: day(13) }), answer({ state: "booked", from_date: day(20), to_date: day(22) })];
+check("one booked again inside the stay is not", run({}, { availability: twice }).if_guest_moves.length === 0);
+
+console.log("\nwhich house for whom");
+{
+  const guest = (id, over = {}, shortlist = [], availability = [], houses = pool) => ({
+    lead: { lead_id: id, name: id }, need: need(over),
+    matches: matchHouses({ need: need(over), houses, shortlist, availability, ratePct: 15, refused: new Map(), today }),
+  });
+  const people = { leads: [{ lead_id: "L-0001", name: "Khun A", contact_channel: "", main_channel: "", contact_info: "" }], partners: [], contacts: [] };
+  const few = [row(1), row(2, { owner_lead_id: "", partner_id: "PT-0001" })];
+  const shared = houseBoard([guest("G-0001", {}, [], [], few), guest("G-0002", {}, [], [], few)], few, people);
+  check("an owner is listed once, with every guest their house fits", shared.check.length === 2 && shared.check.every((one) => one.asks.length === 2 && one.asks.every((ask) => ask.what === "ask")));
+  check("each is an owner or an agent, by name where there is one", shared.check.map((one) => `${one.kind} ${one.id} ${one.name}`).join() === "owner L-0001 Khun A,partner PT-0001 ", JSON.stringify(shared.check.map((one) => one.name)));
+  const free = [answer({})];
+  const both = houseBoard([guest("G-0001", {}, [], free, few), guest("G-0002", {}, [], free, few)], few, people);
+  check("a confirmed house is proposed, and says who else it is confirmed for", both.propose.length === 2 && both.propose[0].houses[0].also_for.join() === "G-0002");
+  const apart = houseBoard([guest("G-0001", {}, [], free, few), guest("G-0002", { check_in: day(60), check_out: day(90) }, [], [...free, answer({ from_date: day(60), to_date: day(90) })], few)], few, people);
+  check("but not when their nights do not overlap", apart.propose.every((one) => one.houses[0].also_for.length === 0));
+  const bare = [row(1, { monthly_short_let_thb: "" })];
+  const unpriced = houseBoard([guest("G-0001", {}, [], free, bare)], bare, people);
+  check("confirmed without a price is still to check", unpriced.propose.length === 0 && unpriced.check[0].asks[0].what === "price");
+  const waits = houseBoard([guest("G-0001", {}, [on(1, { asked_on: today })], [], few)], few, people);
+  check("an owner who only has to answer goes below the ones to ask", waits.check.map((one) => one.id).join() === "PT-0001,L-0001");
+  const noBudgetYet = houseBoard([guest("G-0001", { budget_amount: null }, [], [], few)], few, people);
+  check("a guest whose budget is missing has no owner asked, and says so", noBudgetYet.check.length === 0 && /budget/.test(noBudgetYet.guests[0].next_step));
+}
 
 console.log("\nwhat the guest needs");
 const page = need({ bedrooms_minimum: "5", property_ref: "somehouse", adults: 2, children: 0 });
@@ -185,6 +229,10 @@ console.log("\nthe agent route");
   check("it answers the list", answered.status === 200 && answered.confirmed[0]?.property_id === "P-0001" && answered.left_out[0]?.property_id === "P-0002", JSON.stringify(answered).slice(0, 400));
   check("a closed lead is refused", (await get("G-0002")).status === 400);
   check("a lead that is not there is refused", (await get("G-0099")).status === 404);
+  const listed = await boardRoute.GET(new Request("http://localhost/api/agent/house-board", { headers: { Authorization: `Bearer ${KEY}` } }));
+  const board = await listed.json();
+  check("the list for every guest answers, closed leads left out", listed.status === 200 && board.guests.map((one) => one.lead_id).join() === "G-0001" && board.propose[0]?.houses[0]?.property_id === "P-0001", JSON.stringify(board).slice(0, 400));
+  check("and needs the key too", (await boardRoute.GET(new Request("http://localhost/api/agent/house-board"))).status === 401);
   check("it wrote nothing", writes === 0);
 }
 

@@ -37,6 +37,7 @@ const TONE: Record<NightKind, string> = {
   booked: "bg-wash-red text-deep-red",
   free: "bg-wash-green text-deep-green",
   listing: "bg-wash-green text-deep-green",
+  after: "bg-wash-green text-deep-green",
   recheck: "bg-wash-gold text-deep-gold",
   unknown: "bg-surface-2 text-muted",
 };
@@ -237,7 +238,9 @@ export function AvailabilityPanel({
             </div>
             <div>
               <label htmlFor="av-to" className={LABEL}>
-                To, the check-out day (empty if no end given)
+                {state === "booked"
+                  ? "To, the first day it is free again (empty if no end given)"
+                  : "To, the check-out day (empty if no end given)"}
               </label>
               <input id="av-to" type="date" className={INPUT} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
             </div>

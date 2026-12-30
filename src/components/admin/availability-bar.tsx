@@ -19,6 +19,7 @@ const FILL: Record<NightKind, string> = {
   booked: "bg-deep-red/70",
   free: "bg-deep-green",
   listing: "bg-deep-green/40",
+  after: "bg-deep-green/20",
   recheck: "bg-gold-on-ink",
   unknown: "bg-surface-2",
 };
@@ -98,7 +99,7 @@ export function AvailabilityBar({ periods, today }: { periods: AvailabilityPerio
 export function AvailabilityBarKey() {
   return (
     <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-      {(["booked", "free", "listing", "recheck", "unknown"] as const).map((kind) => (
+      {(["booked", "free", "listing", "after", "recheck", "unknown"] as const).map((kind) => (
         <span key={kind} className="inline-flex items-center gap-1.5">
           <span className={`size-2.5 rounded-sm border border-hairline ${FILL[kind]}`} aria-hidden />
           {kind === "free" ? "Free, the owner said so" : kindWords(kind)}
