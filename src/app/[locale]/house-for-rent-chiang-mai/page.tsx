@@ -10,6 +10,7 @@ import { getDictionary, type Dictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { AREAS } from "@/lib/areas";
 import { pickPhoto } from "@/lib/photos";
+import { PROPERTIES } from "@/lib/property";
 import { pageMeta, routeOgImage } from "@/lib/site";
 import { stayRequestLabels } from "@/lib/stay-request-copy";
 import { alt as ogAlt } from "./opengraph-image";
@@ -67,7 +68,7 @@ function pageCopy(t: Dictionary) {
     crumb: t.hfrCrumb,
     eyebrow: t.hfrEyebrow,
     h1: t.hfrH1,
-    intro: t.hfrIntro,
+    intro: t.hfrIntro.replace("{count}", String(PROPERTIES.length)),
     answers: [
       { q: t.hfrAns1Q, a: t.hfrAns1A, art: artMonthlyRate },
       { q: t.hfrAns2Q, a: t.hfrAns2A, art: artWhatsIncluded },
@@ -87,6 +88,7 @@ function pageCopy(t: Dictionary) {
       { q: t.hfrFaq3Q, a: t.hfrFaq3A },
       { q: t.hfrFaq4Q, a: t.hfrFaq4A },
       { q: t.hfrFaq5Q, a: t.hfrFaq5A },
+      { q: t.hfrFaq7Q, a: t.hfrFaq7A },
       { q: t.hfrFaq6Q, a: t.hfrFaq6A },
     ],
   };

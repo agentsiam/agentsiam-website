@@ -969,6 +969,8 @@ export const zh: Dictionary = {
   hfrFaq4A: "视房屋而定。如果您需要高速网络，请在咨询时告诉我们。我们会向房东确认，也可以在您决定前请房东提供近期的网速测试结果。",
   hfrFaq5Q: "能在尼曼、善提坦或古城附近找房吗？",
   hfrFaq5A: "可以。在表单中选择区域，或选择清迈任何地方。如果找不到合适的，我们会直接告诉您。",
+  hfrFaq7Q: "TODO translate",
+  hfrFaq7A: "TODO translate",
   hfrFaq6Q: "你们和其他中介合作吗？",
   hfrFaq6A: "不。我们直接与房东合作。",
   hfrFormName: "您的姓名",
