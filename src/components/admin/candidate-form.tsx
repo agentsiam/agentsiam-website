@@ -396,6 +396,18 @@ export function CandidateForm({
           </div>
 
           <div>
+            <Label htmlFor="offered_on" label="Date the guest was offered it" />
+            <input
+              id="offered_on"
+              type="date"
+              className={INPUT}
+              value={form.offered_on}
+              onChange={(event) => set("offered_on", event.target.value)}
+            />
+            <p className="mt-1 text-xs text-muted">Once filled, it is not proposed to them again.</p>
+          </div>
+
+          <div>
             <Label
               htmlFor="availability_confirmed_on"
               label="Date the owner confirmed that"

@@ -51,7 +51,7 @@ import {
 import { AREAS } from "@/lib/areas";
 import { isRealDay } from "./dates";
 import { readMapPoint } from "./map-point";
-import { LANDMARKS_PATTERN, PROPERTY_FEATURES } from "./property-features";
+import { LACKS, LANDMARKS_PATTERN, PROPERTY_FEATURES } from "./property-features";
 
 /** The area slugs a pool row can be matched on: the site's own list, one spelling each. */
 const AREA_KEYS = AREAS.map((area) => area.slug);
@@ -522,7 +522,7 @@ export const PROPERTY: RecordSpec = {
     {
       title: "The home",
       main: true,
-      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "features", "pool", "size_sqm", "check_in", "check_out", "short_stay_licence"],
+      keys: ["property_type", "max_guests", "bedrooms", "bathrooms", "bed_setup", "features", "lacks", "pool", "size_sqm", "check_in", "check_out", "short_stay_licence"],
     },
     {
       title: "Location",
@@ -642,6 +642,16 @@ export const PROPERTY: RecordSpec = {
       separator: ", ",
       ordered: true,
       hint: "Only what the owner or a photo shows. The PDF shows up to eight",
+    },
+    {
+      key: "lacks",
+      label: "What it does not have",
+      kind: "multiselect",
+      wide: true,
+      options: LACKS,
+      separator: ", ",
+      ordered: true,
+      hint: "Only what is known to be missing. It is then not offered to a guest who needs it. Leave blank what nobody knows",
     },
     {
       key: "size_sqm",

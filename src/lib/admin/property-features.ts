@@ -29,6 +29,10 @@ export const PROPERTY_FEATURES: Record<string, string | null> = {
   "pool-table": null,
 };
 
+/** What `lacks` can hold: the features a guest can ask for as a must-have, for a house known not to
+ * have them. Blank says nothing is known, never that it has everything. */
+export const LACKS = ["aircon", "wifi", "kitchen", "washer", "workspace", "parking", "pet-friendly"];
+
 /** The whole `landmarks` cell, for the form: readLandmarks below reads each one. */
 export const LANDMARKS_PATTERN =
   "[^|;]+\\| ?(?:walk|drive) ?\\| ?\\d{1,3} min ?\\| ?\\d+(?:\\.\\d+)? k?m ?\\| ?\\d{2}/\\d{2}/\\d{4}(?:; ?[^|;]+\\| ?(?:walk|drive) ?\\| ?\\d{1,3} min ?\\| ?\\d+(?:\\.\\d+)? k?m ?\\| ?\\d{2}/\\d{2}/\\d{4})*";

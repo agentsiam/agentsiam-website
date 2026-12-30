@@ -114,7 +114,7 @@ function Owner({ owner }: { owner: BoardOwner }) {
 function Board({ board }: { board: HouseBoard }) {
   return (
     <>
-      <Group title="Propose" says="The owner confirmed the nights, and the price is known." empty="No house is confirmed for an open guest.">
+      <Group title="Propose" says="The owner confirmed the nights, the price is known, and the guest has not been offered it yet." empty="No confirmed house is waiting to be offered.">
         {board.propose.map(({ guest, houses }) => (
           <li key={guest.lead_id} className="py-4">
             <GuestWords guest={guest} />
@@ -165,6 +165,11 @@ function Board({ board }: { board: HouseBoard }) {
         {board.guests.map((guest) => (
           <li key={guest.lead_id} className="py-3">
             <GuestWords guest={guest} />
+            {guest.offered.length > 0 ? (
+              <p className="text-xs text-text">
+                Offered {guest.offered.map((house) => `${house.property_id} ${house.name} on ${proseDate(house.offered_on)}`).join(", ")}.
+              </p>
+            ) : null}
             <p className="text-xs text-text">{guest.next_step}</p>
           </li>
         ))}

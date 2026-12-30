@@ -40,6 +40,8 @@ export const dynamic = "force-dynamic";
  *                                       function, closed houses and blocked operators refused
  * PATCH { lead_id, property_id, asked_on?, available?, told_on?, total_price_thb?, dryRun? }
  *                                       what the owner was asked and answered for this stay
+ * PATCH { lead_id, property_id, offered_on, dryRun? }
+ *                                       the day the house went to the guest as an offer
  * PATCH { lead_id, property_id, guest_declined, dryRun? }
  *                                       the guest said no to this house, with their reason: it is
  *                                       marked rejected and stays on the shortlist
@@ -60,7 +62,7 @@ const DECLINABLE_STATUSES: readonly string[] = [...OPEN_STATUSES, "ready to send
 const MAX_REASON = 1000;
 
 const ADD_KEYS = ["lead_id", "property_id", "dryRun"];
-const CHANGE_KEYS = [...ADD_KEYS, "asked_on", "available", "told_on", "total_price_thb", "guest_declined"];
+const CHANGE_KEYS = [...ADD_KEYS, "asked_on", "available", "told_on", "total_price_thb", "offered_on", "guest_declined"];
 
 function refuse(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -181,14 +183,14 @@ export async function POST(request: Request) {
 }
 
 type Answer = Partial<
-  Pick<Candidate, "asked_on" | "available" | "availability_confirmed_on" | "total_price_thb" | "rejected_reason">
+  Pick<Candidate, "asked_on" | "available" | "availability_confirmed_on" | "total_price_thb" | "offered_on" | "rejected_reason">
 >;
 
 /** What the owner was asked and said, checked, or why it is refused. */
 function answerOf(body: Record<string, unknown>): Answer | string {
   if (body.guest_declined !== undefined) {
-    if (["asked_on", "available", "told_on", "total_price_thb"].some((key) => body[key] !== undefined)) {
-      return "guest_declined goes alone. Send the owner's answer in its own call.";
+    if (["asked_on", "available", "told_on", "total_price_thb", "offered_on"].some((key) => body[key] !== undefined)) {
+      return "guest_declined goes alone. Send anything else in its own call.";
     }
     const reason = typeof body.guest_declined === "string" ? body.guest_declined.trim() : "";
     if (!reason || reason.length > MAX_REASON) {
@@ -198,7 +200,7 @@ function answerOf(body: Record<string, unknown>): Answer | string {
   }
 
   const day = today();
-  const dayIn = (key: "asked_on" | "told_on"): string | null | undefined => {
+  const dayIn = (key: "asked_on" | "told_on" | "offered_on"): string | null | undefined => {
     if (body[key] === undefined) return undefined;
     const value = typeof body[key] === "string" ? (body[key] as string).trim() : "";
     return isRealDay(value) && value <= day ? value : null;
@@ -208,6 +210,10 @@ function answerOf(body: Record<string, unknown>): Answer | string {
   const askedOn = dayIn("asked_on");
   if (askedOn === null) return "asked_on must be the day the owner was asked, YYYY-MM-DD, not after today.";
   if (askedOn) answer.asked_on = askedOn;
+
+  const offeredOn = dayIn("offered_on");
+  if (offeredOn === null) return "offered_on must be the day the guest was offered the house, YYYY-MM-DD, not after today.";
+  if (offeredOn) answer.offered_on = offeredOn;
 
   const toldOn = dayIn("told_on");
   if (toldOn === null) return "told_on must be the day the owner answered, YYYY-MM-DD, not after today.";
@@ -235,14 +241,16 @@ function answerOf(body: Record<string, unknown>): Answer | string {
     }
     answer.total_price_thb = Math.round(price);
   }
-  if (Object.keys(answer).length === 0) return "Send asked_on, available with told_on, total_price_thb, or guest_declined.";
+  if (Object.keys(answer).length === 0) return "Send asked_on, available with told_on, total_price_thb, offered_on, or guest_declined.";
   return answer;
 }
 
 /** The candidate with the answer on it. Asked, answered or priced, it is no longer to contact. */
 function changed(candidate: Candidate, answer: Answer): Candidate {
   if (answer.rejected_reason) return { ...candidate, ...answer, status: "rejected" };
-  return { ...candidate, ...answer, status: candidate.status === "to contact" ? "contacted" : candidate.status };
+  // Offering it to the guest says nothing about the owner, so that alone does not move the status.
+  const ownerSide = Object.keys(answer).some((key) => key !== "offered_on");
+  return { ...candidate, ...answer, status: ownerSide && candidate.status === "to contact" ? "contacted" : candidate.status };
 }
 
 /** The one candidate this property is on this shortlist, or a refusal. */

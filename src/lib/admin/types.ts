@@ -77,6 +77,9 @@ export type Candidate = {
    * asks. It is what a timeout reads: `availability_confirmed_on` says when an answer came
    * back, and nothing else said when the question went out. */
   asked_on: string;
+  /** The day this house went to the guest as an offer, blank until it did. It keeps an offered
+   * house from being proposed again. */
+  offered_on: string;
   available: string;
   availability_confirmed_on: string;
   total_price_thb: number | null;
@@ -332,6 +335,7 @@ export function emptyCandidate(): Candidate {
     transport_if_not_walkable: "",
     licence: "unknown",
     asked_on: "",
+    offered_on: "",
     available: "unknown",
     availability_confirmed_on: "",
     total_price_thb: null,
@@ -669,6 +673,8 @@ export type PoolProperty = {
   public_point?: string;
   /** What the house has, as words from PROPERTY_FEATURES in public-facts.ts, comma-separated. */
   features?: string;
+  /** What it is known not to have, in the words of LACKS. Never shown to a guest. */
+  lacks?: string;
   /** Measured from `public_point`: `name | walk or drive | 7 min | 2.4 km | DD/MM/YYYY`, one after
    * another with semicolons. */
   landmarks?: string;

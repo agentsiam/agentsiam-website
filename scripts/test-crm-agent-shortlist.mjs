@@ -125,8 +125,11 @@ console.log("\nthe owner's answer");
   check("the same answer again writes nothing", (await send("PATCH", { ...one, available: "no", told_on: day })).status === 400);
   const rent = await send("PATCH", { ...one, available: "yes", told_on: day, total_price_thb: 36000 });
   check("the rent is recorded", rent.status === 200 && list()[0].total_price_thb === 36000);
+  const offered = await send("PATCH", { ...one, offered_on: day });
+  check("the day the guest was offered it is recorded, and nothing else", offered.status === 200 && list()[0].offered_on === day && list()[0].status === "contacted" && Object.keys(offered.after).join() === "offered_on");
   const before = commits.length;
   for (const [name, body] of [
+    ["an offer on a day after today", { offered_on: "2999-01-01" }],
     ["an answer with no day", { available: "no" }],
     ["a day after today", { asked_on: "2999-01-01" }],
     ["a day that is not one", { asked_on: "26/12/2026" }],

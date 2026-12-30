@@ -78,6 +78,11 @@ check("a minimum stay longer than the stay is out", /minimum stay 60/.test(why(r
 check("too few beds is out", /sleeps 3, party of 4/.test(why(run({ max_guests: "3" }))));
 check("with no guest limit the beds decide, and it says so", /sleeps 2, counted from its beds, party of 4/.test(why(run({ max_guests: "", bed_setup: "1 king" }))));
 check("a must-have known to be missing is out", why(run({ pool: "none" })) === "no pool");
+{
+  const wants = { ask: { must_haves: ["a kitchen", "a washing machine"] } };
+  check("so is one the row says it lacks", why(run({ lacks: "washer" }, wants)) === "does not have a washing machine", why(run({ lacks: "washer" }, wants)));
+  check("what it lacks and the guest did not ask for changes nothing", why(run({ features: "kitchen, washer", lacks: "parking" }, wants)) === why(run({ features: "kitchen, washer" }, wants)));
+}
 check("a pool nobody recorded is asked", only(run({ pool: "" })).to_ask.includes("pool"));
 
 console.log("\nthe price the guest pays");
@@ -183,6 +188,10 @@ console.log("\nwhich house for whom");
   check("a confirmed house is proposed, and says who else it is confirmed for", both.propose.length === 2 && both.propose[0].houses[0].also_for.join() === "G-0002");
   const apart = houseBoard([guest("G-0001", {}, [], free, few), guest("G-0002", { check_in: day(60), check_out: day(90) }, [], [...free, answer({ from_date: day(60), to_date: day(90) })], few)], few, people);
   check("but not when their nights do not overlap", apart.propose.every((one) => one.houses[0].also_for.length === 0));
+  const sent = houseBoard([guest("G-0001", {}, [on(1, { offered_on: today })], free, few)], few, people);
+  check("a house already offered is not proposed again, and is named with its day", sent.propose.length === 0 && sent.guests[0].offered.map((one) => `${one.property_id} ${one.offered_on}`).join() === `P-0001 ${today}`, JSON.stringify(sent.guests));
+  const byHandSent = houseBoard([guest("G-0001", {}, [on(1, { status: "sent to guest", updated_on: today })], free, few)], few, people);
+  check("nor one a person marked as sent", byHandSent.propose.length === 0 && byHandSent.guests[0].offered.length === 1);
   const bare = [row(1, { monthly_short_let_thb: "" })];
   const unpriced = houseBoard([guest("G-0001", {}, [], free, bare)], bare, people);
   check("confirmed without a price is still to check", unpriced.propose.length === 0 && unpriced.check[0].asks[0].what === "price");

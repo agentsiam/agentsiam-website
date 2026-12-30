@@ -221,6 +221,11 @@ export async function POST(request: Request) {
     return badRequest("The date the owner was asked has to be a date.");
   }
 
+  const offeredOn = text(incoming.offered_on);
+  if (offeredOn && !ISO_DATE.test(offeredOn)) {
+    return badRequest("The date the guest was offered it has to be a date.");
+  }
+
   const photoLinks = Array.isArray(incoming.photo_links)
     ? incoming.photo_links.map((link) => text(link)).filter(Boolean)
     : [];
@@ -258,6 +263,7 @@ export async function POST(request: Request) {
     transport_if_not_walkable: walkable === "no" ? typed.transport_if_not_walkable : "",
     licence,
     asked_on: askedOn,
+    offered_on: offeredOn,
     available,
     availability_confirmed_on: confirmedOn,
     total_price_thb: price,

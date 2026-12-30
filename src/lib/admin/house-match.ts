@@ -348,6 +348,7 @@ function pricePart(price: ReturnType<typeof guestPrice>, budget: Budget): Part {
 
 function mustHavesPart(house: PoolProperty, need: Need): Part & { missing: string[] } {
   const has = splitList(house.features ?? "", ",");
+  const lacks = splitList(house.lacks ?? "", ",");
   const missing: string[] = [];
   const ask: string[] = [];
   let reached = 0;
@@ -370,7 +371,8 @@ function mustHavesPart(house: PoolProperty, need: Need): Part & { missing: strin
       const rule = MEETS[wanted];
       const word = rule?.words.find((one) => has.includes(one));
       if (!word) {
-        unknown(wanted);
+        if (rule?.words.some((one) => lacks.includes(one))) missing.push(`does not have ${wanted}`);
+        else unknown(wanted);
         continue;
       }
       reached += 1;
@@ -415,6 +417,8 @@ export type MatchedHouse = {
   on_shortlist: boolean;
   /** The day the owner was asked for this guest and has not answered since; blank when not. */
   asked_on: string;
+  /** The day this guest was offered it; blank when they were not. */
+  offered_on: string;
 };
 
 /** Fits in every way but the first nights, which are booked. `move_to` is the first check-in, at most
@@ -428,6 +432,8 @@ export type HouseMatches = {
   next_step: string;
   /** How many owners have been asked for this guest, whatever they answered. */
   owners_asked: number;
+  /** The houses this guest was offered and has not turned down, whether or not they still fit. */
+  offered: { property_id: string; name: string; offered_on: string }[];
   /** Every night free, as the owner said in the last seven days. */
   confirmed: MatchedHouse[];
   /** The owners to ask today. */
@@ -458,6 +464,13 @@ export function matchHouses(input: {
   const result: HouseMatches = {
     next_step: "Ask the guest how many people are coming, or how many bedrooms they need.",
     owners_asked: input.shortlist.filter((entry) => entry.asked_on).length,
+    offered: input.shortlist
+      .filter((entry) => entry.status !== "rejected" && offeredOn(entry))
+      .map((entry) => ({
+        property_id: entry.property_id,
+        name: input.houses.find((house) => house.property_id === entry.property_id)?.name ?? entry.property_name,
+        offered_on: offeredOn(entry),
+      })),
     confirmed: [],
     ask_now: [],
     asked: [],
@@ -515,6 +528,7 @@ export function matchHouses(input: {
       status_note: house.status,
       on_shortlist: onShortlist,
       asked_on: candidate && isUnanswered(candidate) ? candidate.asked_on : "",
+      offered_on: candidate ? offeredOn(candidate) : "",
     });
     // Only what the calendar says can move: an owner's bare "not free" gives no other day.
     const later = verdict.state === "booked" && otherReasons.length === 0 ? laterStay(input.availability, id, need, today) : null;
@@ -566,6 +580,11 @@ function laterStay(
   return null;
 }
 
+/** The day the guest was offered this house, a house a person marked as sent included. */
+function offeredOn(entry: Candidate): string {
+  return entry.offered_on || (entry.status === "sent to guest" || entry.status === "booked" ? entry.updated_on : "");
+}
+
 /** Asked, with no answer since. An old yes that was asked about again waits like a first ask. */
 function isUnanswered(entry: Candidate): boolean {
   if (!entry.asked_on) return false;
@@ -579,7 +598,8 @@ export function isSettled(house: MatchedHouse): boolean {
 
 /** Who is asked now and who waits, out of the houses that fit, best first. */
 function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today: string) {
-  const settled = result.confirmed.filter(isSettled).length;
+  const ready = result.confirmed.filter(isSettled);
+  const settled = ready.length;
   result.asked = fits.filter((house) => house.asked_on);
   result.has_problem = fits.filter((house) => !house.asked_on && house.doubts.length > 0);
   const line = fits.filter((house) => !house.asked_on && house.doubts.length === 0);
@@ -604,7 +624,9 @@ function shareOut(result: HouseMatches, fits: MatchedHouse[], need: Need, today:
   const guestChoice = `${result.if_guest_moves.length > 0 ? "ask the guest if they can arrive a few days later, " : ""}offer the guest what is confirmed, or ask them to change the budget, the dates or the size`;
   result.next_step =
     settled >= ENOUGH_CONFIRMED
-      ? `${settled} houses are confirmed free with a price. Send the guest the options and ask nobody else.`
+      ? ready.every((house) => house.offered_on)
+        ? `The ${settled} houses confirmed free have been offered. Wait for the guest's answer and ask nobody else.`
+        : `${settled} houses are confirmed free with a price. Send the guest the options and ask nobody else.`
       : !hasDates
         ? "Ask the guest for exact dates before any owner is asked."
       : arrivalPassed

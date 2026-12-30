@@ -719,7 +719,7 @@ free, ask now, asked with no answer yet and, folded, next in line, has a problem
 outside the limits says so. The rule is the CRM README's in agentsiam-consulting, "Choosing houses for a guest
 lead", and `src/lib/admin/house-match.ts` is that rule as code: change the README first. `npm run
 test:crm-house-match` holds it. `/admin/matching`, "Which house for whom", adds the same lists up over every open guest
-lead (`src/lib/admin/house-board.ts`): what can be proposed, which owners to ask and for which guests, and what fits a few
+lead (`src/lib/admin/house-board.ts`): what can be proposed and was not offered yet, which owners to ask and for which guests, and what fits a few
 days later. A queue holds
 at most 500. A record needing nothing goes on with Next. One that has gone since the queue
 started shows the admin's not-found page, with the queue strip to go on or stop.
@@ -1161,7 +1161,8 @@ answers the shortlist. `POST {lead_id, property_id, dryRun?}` puts a pool proper
 the offer on the pool row, through the function the admin's button uses
 (`src/lib/admin/pool-to-shortlist.ts`), so a blocked operator is refused the same way; a closed lead
 or a closed house is refused too. `PATCH {lead_id, property_id, asked_on?, available?, told_on?,
-total_price_thb?, dryRun?}` records what the owner was asked and answered for that stay. Rejecting,
+total_price_thb?, dryRun?}` records what the owner was asked and answered for that stay, `offered_on` the
+day the guest was offered the house, and `guest_declined` the guest's no with its reason. Rejecting for any other reason,
 marking ready, sent or booked, the owner's terms and taking a house off stay with a person.
 `npm run test:crm-agent-shortlist` holds the rules.
 

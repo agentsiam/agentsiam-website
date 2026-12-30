@@ -20,6 +20,8 @@ export type BoardGuest = {
   guests: number | null;
   /** What this guest needs next, the same line as on the lead's page. */
   next_step: string;
+  /** The houses already offered to this guest and not turned down. They are not proposed again. */
+  offered: HouseMatches["offered"];
 };
 
 type For = Pick<BoardGuest, "lead_id" | "name" | "check_in" | "check_out" | "guests">;
@@ -84,7 +86,7 @@ export function houseBoard(all: LeadMatches[], houses: PoolProperty[], people: P
       const guest = forGuest(one);
       return {
         guest,
-        houses: (settled.get(guest.lead_id) ?? []).map((house) => ({
+        houses: (settled.get(guest.lead_id) ?? []).filter((house) => !house.offered_on).map((house) => ({
           ...house,
           also_for: alsoFor(guest, house.property_id),
         })),
@@ -141,12 +143,17 @@ export function houseBoard(all: LeadMatches[], houses: PoolProperty[], people: P
     propose,
     check,
     if_guest_moves: all
-      .filter((one) => one.matches.if_guest_moves.length > 0 && (settled.get(one.lead.lead_id) ?? []).length < ENOUGH_CONFIRMED)
+      .map((one) => ({ ...one, later: one.matches.if_guest_moves.filter((house) => !house.offered_on) }))
+      .filter((one) => one.later.length > 0 && (settled.get(one.lead.lead_id) ?? []).length < ENOUGH_CONFIRMED)
       .map((one) => {
         const guest = forGuest(one);
-        const houses = one.matches.if_guest_moves.map((house) => ({ ...house, also_for: alsoFor(guest, house.property_id) }));
+        const houses = one.later.map((house) => ({ ...house, also_for: alsoFor(guest, house.property_id) }));
         return { guest, houses };
       }),
-    guests: all.map((one) => ({ ...forGuest(one), next_step: one.matches.next_step })),
+    guests: all.map((one) => ({
+      ...forGuest(one),
+      next_step: one.matches.next_step,
+      offered: one.matches.offered,
+    })),
   };
 }
