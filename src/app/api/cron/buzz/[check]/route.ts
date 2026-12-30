@@ -5,24 +5,26 @@ export const maxDuration = 30;
  * Starts the agents' checks in Buzz at the times in vercel.json.
  *
  * Buzz's own schedules do not fire on its hosted service (github.com/block/buzz/issues/8483), while
- * a webhook does. So each check is a Buzz workflow with a webhook trigger, and this calls it. What
- * the agent then does is written in agentsiam-consulting and the CRM README, never here.
+ * a webhook does. So this calls a Buzz workflow with a webhook trigger, which tags the agent. What the
+ * agent then does is written in agentsiam-consulting and the CRM README, never here.
  *
  * No second try: Buzz may have started the check before the answer was lost, and the next one covers
  * everything since the last. Authenticated the way the other crons are.
  *
- * A new check goes through the shared workflow, "Start an agent": it needs a line here and a time in
- * vercel.json, and no new URL or secret. `agent` picks that workflow's step, which holds the tag:
- * Buzz wakes an agent only for a tag written in the workflow itself, never for one sent in `text`.
+ * The inbox triage workflow in #general is the shared one: it tags the agent named in `agent`. A new
+ * check needs a line here and a time in vercel.json, and no new URL or secret. A new agent needs its
+ * step added to that workflow, because Buzz wakes an agent only for a tag written in the workflow
+ * itself, never for one sent in `job`. Editing it keeps its URL and secret. Guest messages keep
+ * their own, so guest details stay in #guest-service.
  */
-const SHARED = { url: "BUZZ_AGENT_START_URL", secret: "BUZZ_AGENT_START_SECRET" };
+const SHARED = { url: "BUZZ_INBOX_TRIAGE_URL", secret: "BUZZ_INBOX_TRIAGE_SECRET" };
 
-const CHECKS: Record<string, { url: string; secret: string; body?: { agent: string; text: string } }> = {
+const CHECKS: Record<string, { url: string; secret: string; body?: { agent: string; job: string } }> = {
   "guest-messages": { url: "BUZZ_GUEST_CHECK_URL", secret: "BUZZ_GUEST_CHECK_SECRET" },
-  "inbox-triage": { url: "BUZZ_INBOX_TRIAGE_URL", secret: "BUZZ_INBOX_TRIAGE_SECRET" },
+  "inbox-triage": { ...SHARED, body: { agent: "sales-support", job: "inbox triage run" } },
   "kpi-count": {
     ...SHARED,
-    body: { agent: "ariya", text: 'monthly KPI count. The rules are in decision-rights.md, "The monthly count".' },
+    body: { agent: "ariya", job: 'monthly KPI count. The rules are in decision-rights.md, "The monthly count".' },
   },
 };
 
