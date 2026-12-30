@@ -106,7 +106,7 @@ export default async function HouseForRentPage({ params }: PageProps<"/[locale]"
       locale={locale}
       path={PATH}
       copy={pageCopy(t)}
-      heroPhoto={pickPhoto("heroes", "host-at-the-door")}
+      heroPhoto={pickPhoto("heroes", "laptop-garden-window")}
     >
       <Link
         href={localePath(locale, "/family-houses-chiang-mai")}
