@@ -3145,8 +3145,597 @@ const MONTHLY_OR_NIGHTLY: Article = {
   ],
 };
 
+const LISTED_FEW_BOOKINGS: Article = {
+  slug: "listed-but-few-bookings-chiang-mai",
+  outlet: "host-newsletter",
+  datePublished: "2026-12-31",
+  checkedOn: "2026-12-31",
+  publishedIn: ["th", "en", "zh"],
+  image: { set: "journal", file: "few-bookings-cover." },
+  body: {
+    th: {
+      topic: "ยอดจองน้อย",
+      title: "ลงลิสติ้งแล้ว แต่ยอดจองยังน้อย ควรเริ่มเช็กตรงไหน",
+      metaTitle: "Airbnb เชียงใหม่ ยอดจองน้อย เช็ก 5 จุดสำหรับเจ้าของ",
+      metaDesc: "ที่พักเชียงใหม่ลงลิสติ้งแล้ว แต่ยอดจองน้อย ลองเช็กตามลำดับ ตั้งแต่เดือนที่เงียบ จุดที่แขกไม่ไปต่อ ปฏิทิน รูปถ่าย ไปจนถึงราคา",
+      standfirst: "ปฏิทินที่ว่างมีสาเหตุ และบ่อยครั้งท่านก็หาสาเหตุเองได้ในเวลาหนึ่งบ่าย เริ่มจากดูว่าเป็นเดือนอะไร แล้วค่อยดูว่าแขกหยุดอยู่ที่ขั้นตอนไหน ยังไม่เห็นลิสติ้ง เห็นแล้วแต่ไม่เปิดดู หรือเปิดดูแล้วแต่ไม่จอง แต่ละขั้นตอนมีวิธีแก้ต่างกัน และการลดราคาก็เป็นเพียงหนึ่งในนั้น",
+      answers: [
+        {
+          q: "เป็นที่ลิสติ้งของท่านหรือเป็นเพราะฤดูกาล",
+          a: "ลองเทียบแต่ละเดือนของท่านกับภาพรวมของเมือง ในพื้นที่ใจกลางเชียงใหม่ อัตราการเข้าพักของ Airbnb อยู่ที่ 60 เปอร์เซ็นต์ในเดือนมกราคม พ.ศ. 2569 (2026) และ 39 เปอร์เซ็นต์ในเดือนพฤษภาคม",
+        },
+        {
+          q: "แขกหยุดอยู่ที่ขั้นตอนไหน",
+          a: "Airbnb มีตัวเลขให้ดู 3 อย่าง ลิสติ้งปรากฏในหน้าแรกบ่อยแค่ไหน มีคนเปิดดูบ่อยแค่ไหน และมีคนจองบ่อยแค่ไหน ตัวเลขที่อ่อนที่สุดบอกได้ว่าควรแก้ตรงไหน",
+        },
+        {
+          q: "ควรเช็กอะไรก่อน",
+          a: "ปฏิทิน แขกจองวันที่ปิดไว้ไม่ได้ และจองจำนวนคืนที่น้อยกว่าขั้นต่ำที่ท่านกำหนดไม่ได้เช่นกัน",
+        },
+        {
+          q: "ควรลดราคาหรือไม่",
+          a: "ควรเช็กราคา แต่ยังไม่ใช่สิ่งแรก การลดราคาไม่ได้ทำให้วันที่ปิดไว้เปิดรับจอง และไม่ได้ช่วยให้รูปที่มืดดูชัดขึ้น",
+        },
+      ],
+      sections: [
+        {
+          heading: "ยอดจองน้อยเพราะที่พัก หรือเพราะช่วงเวลาของปี",
+          body: [
+            "เชียงใหม่มีเดือนที่ยอดจองเงียบ การที่เดือนหนึ่งเงียบจึงไม่ได้แปลว่าลิสติ้งมีปัญหา ตัวเลขต่อไปนี้เป็นของอำเภอเมืองเชียงใหม่",
+            "ลองเทียบตัวเลขเหล่านี้กับปฏิทินของท่าน หากเดือนมกราคมเต็ม แต่เดือนพฤษภาคมว่างครึ่งหนึ่ง ก็สอดคล้องกับภาพรวมของเมือง แต่ถ้าเดือนมกราคมก็ยังว่าง สาเหตุน่าจะอยู่ที่ที่พักหรือลิสติ้งของท่านเอง ขั้นตอนถัดไปจะช่วยหาคำตอบ",
+          ],
+          table: {
+            title: "อัตราการเข้าพักของ Airbnb ในอำเภอเมืองเชียงใหม่",
+            head: [
+              "เดือน",
+              "อัตราการเข้าพัก",
+            ],
+            rows: [
+              [
+                "มกราคม 2026",
+                "60.2%",
+              ],
+              [
+                "มีนาคม 2026",
+                "42.8%",
+              ],
+              [
+                "พฤษภาคม 2026",
+                "38.7%",
+              ],
+              [
+                "สิงหาคม 2026",
+                "48.8%",
+              ],
+              [
+                "ตุลาคม 2026",
+                "50.7%",
+              ],
+            ],
+            note: "ตัวเลขประมาณการจาก AirROI ครอบคลุมลิสติ้งราว 4,900 แห่ง โดยในกลุ่มที่ปล่อยเช่าทั้งหลังหรือทั้งยูนิต 53 เปอร์เซ็นต์มี 1 ห้องนอน ใช้ตารางนี้ดูแนวโน้มตลอดปี ไม่ใช่ตั้งเป็นเป้าหมายให้ที่พักของท่าน",
+          },
+        },
+        {
+          heading: "แขกหยุดอยู่ที่ขั้นตอนไหนก่อนจอง",
+          body: [
+            "การจองมี 3 ขั้นตอน แขกเห็นลิสติ้งในผลการค้นหา เปิดดู แล้วจึงจอง เมื่อเปิดใช้เครื่องมือสำหรับโฮสต์มืออาชีพของ Airbnb ท่านจะดูตัวเลขทั้ง 3 ขั้นตอนได้ที่ Insights, Performance, Conversion พร้อมข้อมูลเปรียบเทียบกับลิสติ้งที่คล้ายกัน",
+          ],
+          pull: "หาขั้นตอนที่มีปัญหาให้เจอก่อน แล้วค่อยปรับทีละอย่าง",
+          table: {
+            title: "ตัวเลขบอกให้เช็กอะไร",
+            head: [
+              "ตัวเลขที่เห็น",
+              "สิ่งที่อาจเป็นปัญหา",
+              "เช็กก่อน",
+            ],
+            rows: [
+              [
+                "แทบไม่ปรากฏในหน้าแรก",
+                "แขกไม่เห็นลิสติ้ง",
+                "วันที่เปิดรับจอง จำนวนคืนขั้นต่ำ ราคาในวันที่ค้นหา รีวิว",
+              ],
+              [
+                "เห็นลิสติ้ง แต่แทบไม่เปิดดู",
+                "ความรู้สึกเมื่อเห็นครั้งแรก",
+                "รูปแรก ชื่อลิสติ้ง ราคาที่แสดงคู่กัน",
+              ],
+              [
+                "เปิดดูแล้ว แต่แทบไม่จอง",
+                "มีบางอย่างในหน้าลิสติ้งที่ทำให้แขกไม่จอง",
+                "ราคารวมค่าธรรมเนียม รูปที่ยังขาด กฎที่พัก รีวิว",
+              ],
+            ],
+            note: "ข้อสังเกตว่าแต่ละขั้นตอนอาจมีปัญหาตรงไหนเป็นการตีความของเรา ไม่ใช่ของ Airbnb",
+          },
+        },
+        {
+          heading: "แขกจองวันที่ต้องการได้หรือไม่",
+          body: [
+            "การเช็กส่วนนี้ใช้เวลา 10 นาที และไม่มีค่าใช้จ่าย",
+            "ท่านเปิดปฏิทินรับจองล่วงหน้ากี่เดือน Airbnb ให้เลือกเปิดล่วงหน้าได้ 3, 6, 9, 12 หรือ 24 เดือน และระบุว่าการเปิดรับจองล่วงหน้านานขึ้นช่วยให้ลิสติ้งปรากฏในการค้นหาได้มากขึ้น",
+            "ท่านกำหนดให้พักขั้นต่ำกี่คืน หากกำหนดไว้ 5 คืน แขกที่ค้นหาที่พักตั้งแต่วันศุกร์ถึงวันอาทิตย์ก็จองไม่ได้",
+            "มีวันไหนที่ท่านปิดไว้แล้วลืมเปิดบ้าง ลองดูวันที่เคยกันไว้ให้ครอบครัวแต่ไม่ได้มา หรือวันที่ปิดซ่อมแซมแต่งานเสร็จแล้ว",
+            "ท่านตอบแขกเร็วแค่ไหน หากแขกต้องส่งคำขอก่อนจอง Airbnb จะดูว่าท่านตอบเร็วเพียงใด และปฏิเสธคำขอบ่อยแค่ไหน",
+          ],
+        },
+        {
+          heading: "ที่พักของท่านเหมาะกับแขกแบบไหน และอยู่ในเว็บที่แขกกลุ่มนั้นใช้หรือไม่",
+          body: [
+            "ลองระบุแขกสักกลุ่มที่เหมาะกับที่พักของท่าน เช่น คู่รักที่อยากพักใกล้เมืองเก่า 3 คืน ครอบครัวที่มีรถและพัก 1 สัปดาห์ หรือคนทำงานทางไกลที่พัก 2 เดือน หากคำตอบคือทุกคน รูปและข้อความก็จะไม่ได้สื่อถึงแขกกลุ่มไหนอย่างชัดเจน",
+            "จากนั้นลองค้นหาแบบแขกกลุ่มนั้น ใช้วันที่เข้าพัก จำนวนคน และภาษาของเขาในทุกเว็บที่ท่านลงลิสติ้งไว้ ดูที่พักอีก 10 แห่งที่ปรากฏใกล้กับลิสติ้งของท่าน แล้วลองเทียบว่าที่พักเหล่านั้นแสดงอะไรที่ของท่านยังไม่มี",
+            "หากท่านลงลิสติ้งไว้เว็บเดียว ลองดูว่าแขกกลุ่มนั้นใช้เว็บอื่นด้วยหรือไม่ ก่อนเพิ่มเว็บ ควรเชื่อมปฏิทินเข้าด้วยกัน เพื่อไม่ให้คืนเดียวกันถูกจองซ้ำ",
+            "หากลงไว้หลายเว็บ ให้เช็กว่าลิสติ้งแต่ละเว็บมีข้อมูลครบหรือไม่ เว็บที่ไม่มียอดจองอาจมีรูปเพียง 4 รูปและคำบรรยายที่ไม่ได้อัปเดต ตัวอย่างเช่น Agoda ให้คะแนนเนื้อหาของแต่ละลิสติ้ง โดยรูปถ่ายคิดเป็น 70 เปอร์เซ็นต์ของคะแนน และขอรูปที่พักอย่างน้อย 25 รูป กับรูปแต่ละห้องห้องละ 4 รูป",
+          ],
+          image: {
+            set: "journal",
+            file: "terrace-for-two.",
+          },
+        },
+        {
+          heading: "รูปถ่ายตอบคำถามที่แขกอยากรู้หรือยัง",
+          body: [
+            "รูปแรกมีหน้าที่เดียว คือทำให้แขกที่เหมาะกับที่พักเปิดดูลิสติ้ง เลือกสิ่งที่แขกกลุ่มนั้นมองหา เช่น สระว่ายน้ำ โต๊ะทำงาน หรือสวนที่เงียบสงบ ไม่ใช่เลือกเพียงเพราะเป็นรูปด้านหน้าอาคาร",
+            "รูปที่เหลือควรตอบคำถามที่แขกจะถามท่าน ให้เห็นห้องนอนและห้องน้ำทุกห้อง ห้องครัว ที่จอดรถ และทางเข้า ถ่ายในช่วงที่มีแสงธรรมชาติ และจัดห้องให้ตรงกับสภาพที่แขกจะได้เข้าพัก หากรูปทำให้คาดหวังเกินกว่าสิ่งที่มีจริง ความผิดหวังนั้นจะกลับมาอยู่ในรีวิว",
+          ],
+          image: {
+            set: "journal",
+            file: "listing-photo-camera.",
+          },
+        },
+        {
+          heading: "เมื่อไรจึงควรแก้ที่ราคา",
+          body: [
+            "ควรเช็กราคาหลังปฏิทินและรูปถ่าย เพราะสองอย่างนั้นแก้ได้ด้วยต้นทุนที่ต่ำกว่า Airbnb เปรียบเทียบราคารวมของท่านกับที่พักลักษณะใกล้เคียงกันในบริเวณเดียวกันและวันเดียวกัน ท่านจึงควรลองเทียบแบบเดียวกัน",
+            "เลือกที่พัก 5 แห่งในย่านเดียวกันที่มีจำนวนห้องนอนเท่ากัน แล้วเลือกวันเข้าพักล่วงหน้าประมาณ 1 เดือน โดยดูทั้งช่วงสุดสัปดาห์ 1 ช่วงและช่วงกลางสัปดาห์ 1 ช่วง จดราคารวมที่แขกต้องจ่าย ทั้งค่าทำความสะอาดและค่าบริการ แล้วนำราคาของท่านมาเทียบ",
+            "สำหรับการพักสั้น ๆ ให้ดูค่าทำความสะอาดด้วย เมื่อเฉลี่ยลงในค่าพักเพียง 2 คืน อาจทำให้ค่าห้องที่สมเหตุสมผลดูแพงได้ หากราคาของท่านสูงกว่าที่พักทั้ง 5 แห่งมาก หน้าลิสติ้งต้องแสดงให้เห็นว่าเพราะอะไร หากแสดงไม่ได้ ให้ปรับราคาเฉพาะวันที่นำมาเทียบ แทนการปรับทั้งปี",
+          ],
+        },
+        {
+          heading: "ถ้าเช็กครบแล้วไม่มีปัญหา แต่ยอดจองยังเงียบ ควรทำอย่างไร",
+          body: [
+            "ที่พักอาจเหมาะกับการปล่อยเช่าอีกรูปแบบหนึ่ง ที่พักบางแห่งมีรายได้มากขึ้นและใช้เวลาดูแลน้อยลงเมื่อรับแขกที่พักตั้งแต่ 1 เดือนขึ้นไป ลองคำนวณว่าต้องขายได้กี่คืนต่อเดือนจึงจะมีรายได้สูงกว่าการปล่อยเช่ารายเดือน แล้วเทียบกับจำนวนคืนที่ท่านขายได้จริงในปีที่แล้ว",
+            "เราอยากให้ท่านรู้เรื่องนี้ตั้งแต่ต้น มากกว่าจะเซ็นสัญญาที่ไม่สร้างรายได้ให้ท่าน ก่อนท่านเซ็นสัญญาใด ๆ กับเรา เราจะดูประวัติการจองของท่านและจัดทำแผนเปรียบเทียบการปล่อยเช่าระยะสั้นกับระยะยาวให้ หากระยะสั้นให้ผลตอบแทนไม่ดีกว่า เราจะแจ้งให้ทราบอย่างตรงไปตรงมา แผนนี้เป็นการประมาณการ ไม่ใช่การรับประกันรายได้",
+          ],
+        },
+        {
+          heading: "สัปดาห์นี้เริ่มจากอะไร",
+          body: [
+            "เริ่มจากเทียบข้อมูลย้อนหลัง 12 เดือนของท่านกับตารางด้านบน จากนั้นหาว่าใน 3 ขั้นตอน ขั้นตอนไหนมีปัญหามากที่สุด แล้วเปิดปฏิทินเช็กจำนวนคืนขั้นต่ำ ปรับเพียงอย่างเดียว จดวันที่ไว้ และรอดูผลสักไม่กี่สัปดาห์ก่อนปรับอย่างถัดไป",
+            "หากอยากให้เราช่วยดูอีกครั้ง ส่งลิงก์ลิสติ้งและข้อมูลการจองย้อนหลัง 12 เดือนมาได้ทาง LINE ที่ @555ampnu",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "ทำไมลง Airbnb ในเชียงใหม่แล้วไม่มีคนจอง",
+          a: "สาเหตุอยู่ใน 3 ขั้นตอนนี้ แขกไม่เห็นลิสติ้ง เห็นแล้วแต่ไม่เปิดดู หรือเปิดดูแล้วแต่ไม่จอง ตัวเลขการเปลี่ยนจากการค้นหาไปสู่การจองของ Airbnb บอกได้ว่าเป็นขั้นตอนไหน สิ่งที่ควรเช็กก่อนคือวันที่ปิดรับจอง จำนวนคืนขั้นต่ำที่ยาวเกินไป รูปที่ไม่น่าดึงดูด และราคารวม",
+        },
+        {
+          q: "เชียงใหม่เดือนไหนยอดจองเงียบ",
+          a: "เดือนมีนาคมถึงพฤษภาคม AirROI ประมาณการว่าอัตราการเข้าพักของ Airbnb ในพื้นที่ใจกลางเชียงใหม่อยู่ที่ 43 เปอร์เซ็นต์ในเดือนมีนาคม พ.ศ. 2569 (2026) และ 39 เปอร์เซ็นต์ในเดือนเมษายนและพฤษภาคม เทียบกับ 60 เปอร์เซ็นต์ในเดือนมกราคม",
+        },
+        {
+          q: "ควรลงลิสติ้งในเว็บจองเพิ่มหรือไม่",
+          a: "เพิ่มเฉพาะเว็บที่แขกของท่านใช้ค้นหา และเมื่อท่านดูแลข้อมูลในแต่ละลิสติ้งให้ครบถ้วนพร้อมเชื่อมปฏิทินถึงกันได้เท่านั้น ลิสติ้งที่ครบถ้วน 1 แห่งมีประโยชน์กว่าลิสติ้งที่ทำค้างไว้ 3 แห่ง",
+        },
+        {
+          q: "ลดราคาแล้วจะมีคนจองมากขึ้นหรือไม่",
+          a: "เป็นไปได้ หากราคาเป็นสิ่งที่ทำให้แขกไม่จอง ก่อนลดราคา ให้เทียบราคารวมในวันเดียวกันกับที่พักลักษณะใกล้เคียงกัน 5 แห่ง หากแขกยังไม่เปิดดูลิสติ้ง ให้เริ่มจากรูปแรกและชื่อลิสติ้ง",
+        },
+      ],
+      related: [
+        {
+          label: "บริการจัดการทำงานอย่างไร",
+          path: "/how-it-works",
+        },
+        {
+          label: "บ้านในเชียงใหม่ ควรปล่อยเช่ารายเดือนหรือรายคืน",
+          path: "/host-newsletter/monthly-or-nightly-letting-chiang-mai",
+        },
+        {
+          label: "สิ่งที่การคาดการณ์อัตราการเข้าพักในเชียงใหม่บอกท่านไม่ได้",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+    en: {
+      topic: "Few bookings",
+      title: "Your property is listed, but few people book. Where should you look first?",
+      metaTitle: "Few Airbnb bookings in Chiang Mai? Five checks for owners",
+      metaDesc: "Your Chiang Mai property is listed but few guests book. Check the month, where guests drop off, your calendar, your photos and the price, in that order.",
+      standfirst: "A quiet calendar has a cause, and you can often find it yourself in an afternoon. Start with the month, then find the point where guests drop off: before they see your listing, before they open it, or before they book. Each one has a different answer, and a lower price is only one of them.",
+      answers: [
+        {
+          q: "Is it you or the season?",
+          a: "Compare your months with the city's. In central Chiang Mai, Airbnb occupancy was 60 percent in January 2026 and 39 percent in May.",
+        },
+        {
+          q: "Where do guests drop off?",
+          a: "Airbnb shows three numbers: how often your listing appears on the first page, how often it is opened, and how often it is booked. The weakest one tells you what to fix.",
+        },
+        {
+          q: "What should you check first?",
+          a: "The calendar. Guests cannot book dates that are closed, or a stay shorter than your minimum.",
+        },
+        {
+          q: "Should you lower the price?",
+          a: "Check it, but not first. A lower price does not open a closed date or replace a dark photo.",
+        },
+      ],
+      sections: [
+        {
+          heading: "Is it your property, or the time of year?",
+          body: [
+            "Chiang Mai has quiet months, and a quiet month on its own is not a fault in your listing. These are the figures for the central district, Amphoe Mueang.",
+            "Read them against your own calendar. If your January is full and your May is half empty, you are following the city. If your January is empty too, the cause is closer to home, and the next check finds it.",
+          ],
+          table: {
+            title: "Airbnb occupancy in Amphoe Mueang, Chiang Mai",
+            head: [
+              "Month",
+              "Occupancy",
+            ],
+            rows: [
+              [
+                "January 2026",
+                "60.2%",
+              ],
+              [
+                "March 2026",
+                "42.8%",
+              ],
+              [
+                "May 2026",
+                "38.7%",
+              ],
+              [
+                "August 2026",
+                "48.8%",
+              ],
+              [
+                "October 2026",
+                "50.7%",
+              ],
+            ],
+            note: "Estimates by AirROI for about 4,900 listings, 53 percent of the entire homes with one bedroom. Use the table for the shape of the year, not as a target for your property.",
+          },
+        },
+        {
+          heading: "At which step do guests drop off?",
+          body: [
+            "A booking takes three steps. The guest sees your listing in the search results, opens it, and books. Airbnb shows all three under Insights, Performance, Conversion, once you turn on its professional hosting tools, and compares them with similar listings.",
+          ],
+          pull: "Find the step first. Then change one thing.",
+          table: {
+            title: "What the numbers point to",
+            head: [
+              "What the numbers show",
+              "What it points to",
+              "Check first",
+            ],
+            rows: [
+              [
+                "Rarely on the first page",
+                "Guests do not see you",
+                "Open dates, minimum stay, price for those dates, reviews",
+              ],
+              [
+                "Seen, but rarely opened",
+                "The first impression",
+                "First photo, title, the price shown beside it",
+              ],
+              [
+                "Opened, but rarely booked",
+                "Something on the page stops them",
+                "Total price with fees, missing photos, house rules, reviews",
+              ],
+            ],
+            note: "What each step points to is our own reading, not Airbnb's.",
+          },
+        },
+        {
+          heading: "Can a guest book the dates they want?",
+          body: [
+            "This check takes ten minutes and costs nothing.",
+            "How far ahead is your calendar open? Airbnb lets you open it 3, 6, 9, 12 or 24 months ahead, and says a longer window helps you appear in more searches.",
+            "What is your minimum stay? With a minimum of five nights, a guest searching for Friday to Sunday cannot book you.",
+            "Which dates did you block and forget? Look for family visits that did not happen and repairs that are finished.",
+            "How fast do you answer? If guests must ask before booking, Airbnb looks at how quickly you reply and how often you decline.",
+          ],
+        },
+        {
+          heading: "Who is your property for, and are you where they look?",
+          body: [
+            "Name one guest your property suits best: a couple near the Old City for three nights, a family with a car for a week, a remote worker for two months. If the answer is \"everyone\", the photos and the text will speak to no one in particular.",
+            "Then search as that guest. Use their dates, their number of people and their language, on every site where you are listed. Look at the ten properties around yours and ask what they show that you do not.",
+            "If you are on one site, ask whether your guest uses another one. Before you add it, link the calendars, so the same night cannot be sold twice.",
+            "If you are on several, check that each listing is complete. A site that brings no bookings may only have four photos and an old description. Agoda, for example, gives each listing a content score. Photos make up 70 percent of it, and it asks for at least 25 of the property and 4 of each room.",
+          ],
+          image: {
+            set: "journal",
+            file: "terrace-for-two.",
+          },
+        },
+        {
+          heading: "Do the photos answer the guest's questions?",
+          body: [
+            "The first photo has one job: to make the right guest open the listing. Choose what your guest is looking for, such as the pool, the desk or the quiet garden, and not simply the front of the building.",
+            "The rest should answer what a guest would ask you. Show every bedroom and bathroom, the kitchen, the parking and the way in. Take them in daylight, with the room as the guest will find it. A photo that promises more than the property gives comes back as a review.",
+          ],
+          image: {
+            set: "journal",
+            file: "listing-photo-camera.",
+          },
+        },
+        {
+          heading: "When is it the price?",
+          body: [
+            "Price comes after the calendar and the photos, because those are cheaper to put right. Airbnb compares your total price with similar properties nearby on the same dates, so make the same comparison.",
+            "Choose five properties with the same number of bedrooms, in the same area. Choose one weekend and one midweek stay, about a month ahead. Write down the total a guest pays, with cleaning and service fees. Then put yours beside them.",
+            "Look at the cleaning fee on short stays. Spread over two nights it can make a fair room price look high. If you are well above the five, the page has to show why. If it cannot, adjust the price for those dates rather than for the whole year.",
+          ],
+        },
+        {
+          heading: "What if everything is right and it is still quiet?",
+          body: [
+            "Then the property may suit a different kind of stay. Some earn more, with less work, from guests who stay a month or longer. Work out how many nights a month you need to beat the monthly rent, and compare that with what you sold last year.",
+            "We would rather tell you that early than sign a contract that does not earn. Before you sign anything with us, we read your own booking record and give you a plan that compares short stays with a long let. If short stays do not come out ahead, we say so. It is an estimate, not a guarantee of income.",
+          ],
+        },
+        {
+          heading: "Where to start this week",
+          body: [
+            "First, compare your last twelve months with the table above. Second, find the weakest of the three steps. Third, open the calendar and check the minimum stay. Then change one thing, note the date, and give it a few weeks before you change the next.",
+            "If you would like a second pair of eyes, send us your listing link and your bookings for the last twelve months on LINE, @555ampnu.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "Why is my Airbnb in Chiang Mai not getting bookings?",
+          a: "It is one of three things: guests do not see the listing, they see it and do not open it, or they open it and do not book. Airbnb's conversion figures show which. Closed dates, a long minimum stay, weak photos and the total price are the first things to check.",
+        },
+        {
+          q: "Which months are quiet in Chiang Mai?",
+          a: "March to May. In the central district, AirROI estimates Airbnb occupancy at 43 percent in March 2026 and 39 percent in April and May, against 60 percent in January.",
+        },
+        {
+          q: "Should I list on more booking sites?",
+          a: "Only where your guest looks, and only if you can keep each listing complete and the calendars linked. One complete listing serves you better than three half-finished ones.",
+        },
+        {
+          q: "Will lowering the price bring more bookings?",
+          a: "It can, if price is what stops guests. Compare the total for the same dates with five similar properties first. If guests are not opening the listing, start with the first photo and the title.",
+        },
+      ],
+      related: [
+        {
+          label: "How management works",
+          path: "/how-it-works",
+        },
+        {
+          label: "Rent your Chiang Mai house by the month or by the night?",
+          path: "/host-newsletter/monthly-or-nightly-letting-chiang-mai",
+        },
+        {
+          label: "What a Chiang Mai occupancy forecast cannot tell you",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+    zh: {
+      topic: "订单少",
+      title: "房源已经上线，订单却很少，该从哪里查起？",
+      metaTitle: "清迈 Airbnb 订单少？房主先查这 5 项",
+      metaDesc: "清迈房产已上线，订单却很少？依次检查月份、住客在哪一步流失、日历、照片和价格。",
+      standfirst: "日历上空着的日期总有原因，您往往花一个下午就能自己找出来。先看月份，再看住客在哪一步停下：还没看到房源、看到却没点开，还是点开了却没预订。每一步都有不同的解决办法，降价只是其中一种。",
+      answers: [
+        {
+          q: "是您的房源有问题，还是季节的影响？",
+          a: "把您每个月的情况与全市走势对照。2026 年 1 月，清迈中心城区的 Airbnb 入住率为 60%，5 月为 39%。",
+        },
+        {
+          q: "住客在哪一步停下？",
+          a: "Airbnb 会显示三个数字：房源出现在搜索首页的频率、被点开的频率，以及被预订的频率。表现最弱的一项，就是您该着手改进的地方。",
+        },
+        {
+          q: "应该先检查什么？",
+          a: "先看日历。关闭的日期无法预订，住客也不能预订少于您规定最低晚数的住宿。",
+        },
+        {
+          q: "应该降价吗？",
+          a: "价格值得检查，但不用从它开始。降价不会让关闭的日期重新开放，也不会让昏暗的照片变清晰。",
+        },
+      ],
+      sections: [
+        {
+          heading: "订单少，是房产本身的问题，还是淡季到了？",
+          body: [
+            "清迈有淡季，仅仅某个月订单少，并不说明房源有问题。以下是清迈市区 (Amphoe Mueang) 的数据。",
+            "将这些数字与您自己的日历对照。如果 1 月订满了，5 月却空着一半，就与全市走势一致。如果连 1 月也空着，原因就更可能出在您的房产或房源上，接下来的检查能帮您找到它。",
+          ],
+          table: {
+            title: "清迈市区 (Amphoe Mueang) 的 Airbnb 入住率",
+            head: [
+              "月份",
+              "入住率",
+            ],
+            rows: [
+              [
+                "2026 年 1 月",
+                "60.2%",
+              ],
+              [
+                "2026 年 3 月",
+                "42.8%",
+              ],
+              [
+                "2026 年 5 月",
+                "38.7%",
+              ],
+              [
+                "2026 年 8 月",
+                "48.8%",
+              ],
+              [
+                "2026 年 10 月",
+                "50.7%",
+              ],
+            ],
+            note: "这些是 AirROI 对约 4,900 个房源的估算，其中整套房源有 53% 为一居室。请用这张表了解全年走势，而不是把它当作您房产的目标。",
+          },
+        },
+        {
+          heading: "住客在哪一步停下，没有继续预订？",
+          body: [
+            "一次预订分三步：住客在搜索结果中看到房源、点开房源，然后预订。启用 Airbnb 的专业出租工具后，您可以在 Insights, Performance, Conversion 下查看这三步的数据，以及与类似房源的对比。",
+          ],
+          pull: "先找出问题在哪一步，再改一件事。",
+          table: {
+            title: "数据指向哪些问题",
+            head: [
+              "数据表现",
+              "可能的问题",
+              "先检查",
+            ],
+            rows: [
+              [
+                "很少出现在首页",
+                "住客看不到房源",
+                "可订日期、最低入住晚数、对应日期价格、评价",
+              ],
+              [
+                "看到了，却很少点开",
+                "第一印象",
+                "首图、标题、旁边显示的价格",
+              ],
+              [
+                "点开了，却很少预订",
+                "页面上有让住客却步的内容",
+                "含各项费用的总价、缺少的照片、住宿规定、评价",
+              ],
+            ],
+            note: "各步骤可能对应什么问题，是我们自己的解读，并非 Airbnb 的判断。",
+          },
+        },
+        {
+          heading: "住客能订到想住的日期吗？",
+          body: [
+            "这项检查只需 10 分钟，不花钱。",
+            "您的日历开放了多久以后的日期？Airbnb 允许提前开放 3、6、9、12 或 24 个月的日期，并表示开放时间越长，房源就越有机会出现在更多搜索结果中。",
+            "您规定至少住几晚？如果最低入住晚数是 5 晚，搜索周五到周日住宿的住客就无法预订。",
+            "有没有关闭后忘了重新开放的日期？看看是否有为家人来访预留、后来却没用上的日期，或维修已经结束却仍关闭的日期。",
+            "您回复得有多快？如果住客需要先发送预订申请，Airbnb 会看您回复的速度，以及拒绝申请的频率。",
+          ],
+        },
+        {
+          heading: "您的房产适合谁，他们常用的网站上找得到吗？",
+          body: [
+            "选定一种与您房产相符的住客：想在古城附近住 3 晚的情侣、自驾住一周的家庭，或住 2 个月的远程工作者。如果答案是所有人，照片和文字就无法明确打动任何一类住客。",
+            "接着，像这类住客一样搜索。在您发布房源的每个网站上，使用他们的日期、人数和语言。看看搜索结果中您房源周围的 10 处房产，想想他们展示了哪些您还没展示的内容。",
+            "如果您只在一个网站上发布房源，想想您的住客是否也使用其他网站。新增网站之前，先把日历同步起来，避免同一晚被重复预订。",
+            "如果您在多个网站发布房源，检查每个房源的信息是否完整。一个没有带来订单的网站上，也许只有 4 张照片和一段过时的介绍。比如，Agoda 会给每个房源的内容打分，照片占 70%，并要求至少 25 张房产照片和每个房间 4 张照片。",
+          ],
+          image: {
+            set: "journal",
+            file: "terrace-for-two.",
+          },
+        },
+        {
+          heading: "照片回答了住客想问的问题吗？",
+          body: [
+            "首图只有一个任务：让适合这里的住客点开房源。选他们在找的东西，比如泳池、书桌或安静的花园，而不是只放建筑正面。",
+            "其余照片应该回答住客会问您的问题。展示每间卧室和浴室、厨房、停车位及入口。在白天拍摄，房间应当与住客入住时的样子一致。如果照片让人期待的超过实际所能提供的，这个落差会写进评价里。",
+          ],
+          image: {
+            set: "journal",
+            file: "listing-photo-camera.",
+          },
+        },
+        {
+          heading: "什么时候该看价格？",
+          body: [
+            "先检查日历和照片，再看价格，因为前两项改起来成本更低。Airbnb 会把您的总价与附近类似房产在相同日期的总价作比较，您也可以这样比。",
+            "在同一区域选 5 处卧室数量相同的房产。选大约一个月后的两段住宿，一段在周末，一段在工作日。记下住客支付的总额，包括清洁费和服务费，再与您的总价并列比较。",
+            "短住尤其要看清洁费。分摊到 2 晚住宿里，它可能让本来合理的房价显得偏高。如果您的总价明显高于这 5 处房产，页面就需要说明贵在哪里。如果说明不了，就调整这些日期的价格，而不是全年的价格。",
+          ],
+        },
+        {
+          heading: "都检查过了，没有问题，订单还是少怎么办？",
+          body: [
+            "您的房产也许更适合另一种租期。有些房产接待住满一个月或更久的住客，收入反而更高，打理也更省事。算一算每个月需要订出多少晚，收入才能超过按月出租，再与您去年实际订出的晚数比较。",
+            "我们希望早点把这个判断告诉您，而不是签下一份无法为您带来收益的合同。在您与我们签署任何合同之前，我们会查看您自己的预订记录，提供一份比较短租与长租的方案。如果短租算下来并不比长租划算，我们会直说。这是估算，不是收入保证。",
+          ],
+        },
+        {
+          heading: "这周从哪里开始",
+          body: [
+            "第一步，把您过去 12 个月的数据与上表对照。第二步，找出三个步骤中表现最弱的一步。第三步，打开日历，检查最低入住晚数。然后只改一件事，记下日期，等几周再改下一件。",
+            "如果您想让我们也帮忙看看，请通过 LINE 将房源链接和过去 12 个月的预订记录发给我们：@555ampnu。",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "为什么我在清迈的 Airbnb 房源没人订？",
+          a: "原因在这三步中的一步：住客看不到房源，看到了却没点开，或点开了却没预订。Airbnb 的转化数据能显示问题在哪一步。先检查关闭的日期、过长的最低入住晚数、不够吸引人的照片，以及总价。",
+        },
+        {
+          q: "清迈哪几个月是淡季？",
+          a: "3 月至 5 月。AirROI 估算，2026 年清迈中心城区的 Airbnb 入住率在 3 月为 43%，4 月和 5 月均为 39%，而 1 月为 60%。",
+        },
+        {
+          q: "应该在更多预订网站上发布房源吗？",
+          a: "只选您的住客会用的网站，而且前提是您能保持每个房源信息完整、日历相互同步。一个信息完整的房源，比三个只做了一半的房源更有用。",
+        },
+        {
+          q: "降价能带来更多预订吗？",
+          a: "如果价格正是住客不预订的原因，降价可能有用。先把相同日期的总价与 5 处类似房产比较。如果住客连房源都没点开，就从首图和标题开始。",
+        },
+      ],
+      related: [
+        {
+          label: "管理服务如何运作",
+          path: "/how-it-works",
+        },
+        {
+          label: "清迈的房子，该按月出租还是按晚出租？",
+          path: "/host-newsletter/monthly-or-nightly-letting-chiang-mai",
+        },
+        {
+          label: "清迈入住率预测无法告诉您的事",
+          path: "/host-newsletter/what-an-occupancy-forecast-cannot-tell-you",
+        },
+      ],
+    },
+  },
+  sources: [
+    {
+      name: "Airbnb occupancy by month, Amphoe Mueang Chiang Mai, updated 30 November 2026 (AirROI)",
+      url: "https://airroi.com/airbnb-data/thailand/chiang-mai/amphoe-mueang-chiang-mai",
+    },
+    {
+      name: "How search results work (Airbnb)",
+      url: "https://www.airbnb.com/help/article/39",
+    },
+    {
+      name: "Understanding performance data for conversion (Airbnb)",
+      url: "https://www.airbnb.com/help/article/2714",
+    },
+    {
+      name: "Updating your availability (Airbnb)",
+      url: "https://www.airbnb.com/resources/hosting-homes/a/updating-your-availability-708",
+    },
+    {
+      name: "How to improve your content score (Agoda)",
+      url: "https://www.partnerhub.agoda.com/how-to-improve-your-content-score",
+    },
+  ],
+};
+
 /** Every article, newest first. The outlet index filters this. */
 export const ARTICLES: Article[] = [
+  LISTED_FEW_BOOKINGS,
   SCHOOLS_BY_AREA,
   MONTHLY_OR_NIGHTLY,
   NOMAD_COMMUNITY,
