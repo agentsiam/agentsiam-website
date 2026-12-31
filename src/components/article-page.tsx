@@ -166,8 +166,32 @@ export function ArticlePage({
           ))}
         </dl>
 
-        {copy.sections.map((section) => (
-          <section key={section.heading} className="mt-14">
+        {/* shape: contents-and-text -- from 1000px the section list stands left of the running
+            text and stays in view, so the text, the pictures and the tables share one column
+            and end on the same edge. Text at the full page width left the right third empty
+            beside every paragraph. Below 1000px the list is dropped and the text is the page. */}
+        <div className="min-[1000px]:mt-4 min-[1000px]:grid min-[1000px]:grid-cols-[240px_minmax(0,1fr)] min-[1000px]:gap-[70px]">
+        <nav
+          aria-label={t.hubInsideTitle}
+          className="hidden h-fit min-[1000px]:sticky min-[1000px]:top-[calc(var(--nav-h)+24px)] min-[1000px]:mt-14 min-[1000px]:block"
+        >
+          <p className="text-[14px] font-semibold text-text">{t.hubInsideTitle}</p>
+          <ol className="mt-3 border-l border-hairline">
+            {copy.sections.map((section, index) => (
+              <li key={section.heading}>
+                <a
+                  href={`#section-${index + 1}`}
+                  className="block py-2 pl-4 text-[14px] leading-snug text-body hover:text-primary"
+                >
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div>
+        {copy.sections.map((section, index) => (
+          <section key={section.heading} id={`section-${index + 1}`} className="scroll-anchor mt-14">
             <h2 className="font-display text-[23px] font-bold leading-snug tracking-[-0.015em]">
               {section.heading}
             </h2>
@@ -183,7 +207,7 @@ export function ArticlePage({
             {section.image ? <SectionImage image={section.image} /> : null}
 
             {section.pull ? (
-              <p className="mt-8 max-w-[30ch] border-l-[3px] border-primary pl-5 font-display text-[clamp(21px,3vw,26px)] font-bold leading-snug tracking-[-0.015em] text-text">
+              <p className="mt-8 max-w-[34ch] text-balance border-l-[3px] border-primary pl-5 font-display text-[clamp(21px,3vw,26px)] font-bold leading-snug tracking-[-0.015em] text-text">
                 {section.pull}
               </p>
             ) : null}
@@ -308,6 +332,8 @@ export function ArticlePage({
             </ul>
           </section>
         )}
+        </div>
+        </div>
       </div>
     </div>
   );
