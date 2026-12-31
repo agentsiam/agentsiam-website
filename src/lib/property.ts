@@ -153,6 +153,11 @@ export type Property = {
    * literals here once rendered on /th and /zh.
    */
   extraFacts?: { labelKey: keyof Dictionary; value?: string; valueKey?: keyof Dictionary }[];
+  /**
+   * The lines of the folded "Security and safety" row, such as a camera. No row without one. A
+   * hazard, such as stairs and toddlers, stays in the open list above it.
+   */
+  securityKeys?: (keyof Dictionary)[];
   /** Null until the profile asserts one. */
   address: string | null;
   checkIn: string;
@@ -216,6 +221,7 @@ export const LOTUS_HOUSE = {
   checkIn: "15:00",
   checkOut: "12:00",
   houseRuleKeys: ["ruleNoPets", "ruleLimitedMobility", "ruleWheelchair"],
+  securityKeys: ["outdoorCamera"],
   // Read off the Airbnb listing 28/11/2026: "Rated 4.88 out of 5 from 67 reviews."
   rating: {
     value: 4.88,

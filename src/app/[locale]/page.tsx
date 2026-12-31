@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { Faq } from "@/components/faq";
-import { IconChip } from "@/components/icon";
 import { TrackedLink } from "@/components/tracked-link";
 import { JsonLd } from "@/components/json-ld";
 import { faqSchema } from "@/lib/structured-data";
@@ -428,23 +427,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
              card 2 points to each listing for its internet and desk, card 3 points to each
              listing's map. The ask opens /chiang-mai-for-remote-work in the same tab.
 
-             There is no burning-season paragraph here, and re-adding one is a decision rather
-             than an improvement. The fact is recorded, in the Lotus House property profile at
-             as-operations/properties/275645_42ChangKhlan/275645-property-profile.md, as the
-             disclosure burning-season-air. Three things about that record govern this block.
-             Its severity is `comfort`, not `safety`, so GC1 in guest-copy-standard.md puts no
-             before-payment duty on it and nothing obliges it on a page that takes no payment.
-             Its approved guest wording carries its own compensation in the same breath, which
-             is what GC6 asks for: the air-conditioning has a PM2.5 purifying function, so keep
-             the windows shut and let it run. And its internal_action still says do not send it
-             until the season window and the city entry are verified.
-
-             What sat here did none of that. It stated the season, named a pollution ranking,
-             and told the reader to come in different months, which is a negation with no
-             compensation on the page with the widest audience, against a business that lets
-             all year round. The honest version of this fact is the profile's own sentence, and
-             it belongs on a property page beside the equipment that answers it, not here.
-
              Breakpoints in px, not `sm:`, for the reason the property grid below already
              documents: `sm:` is in rem and sorts after the px variants in the built CSS. */}
       <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
@@ -536,26 +518,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 className="pill-arrow yellow whitespace-nowrap"
               ><span className="pill-body">{t.homeMonthlyHouses}</span><span className="pill-tip" aria-hidden="true" /></TrackedLink>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* shape: highlight-panel
-          -- Smoke season, its own band, Paul 07/11/2026, positive in tone. It names no house:
-             the PM2.5 function is recorded for one house only, so the band offers the answer per
-             home instead of claiming it for all (Paul, 13/12/2026, the homepage speaks for every
-             home). This reverses the 04/11/2026 decision to keep the season off the homepage. */}
-      <section className="mx-auto max-w-(--container-chrome) px-5 pt-15">
-        <div className="grid items-center gap-6 rounded-[28px] bg-sky px-7 py-10 sm:px-12 min-[900px]:grid-cols-[auto_1fr]">
-          <span aria-hidden="true" className="scale-150 justify-self-start min-[900px]:mx-3">
-            <IconChip name="shield" tone="surface" />
-          </span>
-          <div>
-            <p className="eyebrow">{t.homeSmokeEyebrow}</p>
-            <h2 className="mt-2 font-display text-[clamp(22px,3.2vw,28px)] font-bold tracking-[-0.02em] text-text">
-              {t.homeSmokeTitle}
-            </h2>
-            <p className="mt-2.5 max-w-[760px] text-[15.5px] leading-relaxed text-text">{t.homeSmokeBody}</p>
           </div>
         </div>
       </section>

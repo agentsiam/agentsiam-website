@@ -46,7 +46,7 @@ export type HouseWords = {
   summary: string;
   /** Its own answers, where no standard one is true of it. */
   answers: Partial<Record<HouseQuestion, string>>;
-  /** Further lines for "limits to know before booking". */
+  /** Further lines for "Good to know". */
   limits: string[];
   /** Facts the row has no column for, such as the land. */
   facts: { label: string; value: string }[];

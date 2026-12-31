@@ -458,8 +458,8 @@ export const en = {
   adults: "Adults",
   children: "Children",
   childrenNote: "Everyone counts toward the maximum, whatever their age.",
-  whatThisPlaceIsNot: "Limits to know before booking",
   childSupervision: "Toddlers need supervision on the stairs and the roof terrace.",
+  securityTitle: "Security and safety",
   outdoorCamera: "There is one security camera, outdoors at the front parking gate, facing away from the house and covering the approach only. No cameras inside.",
 
   // -- accessible names for chrome and controls ----------------------------
@@ -1263,9 +1263,6 @@ export const en = {
   longStayTitle: "Here for a month or more",
   longStaySub: "Homes for people who live and work here for a month or longer.",
   homeMonthlyHouses: "See monthly houses",
-  homeSmokeEyebrow: "February to April",
-  homeSmokeTitle: "Ready for smoke season",
-  homeSmokeBody: "From February to April, Chiang Mai's air can turn hazy from seasonal burning. If that matters to you, ask us which homes have air purifying or PM2.5 filtering, and we will tell you before you book.",
   longStay1Title: "Matched to how you live",
   longStay1Body: "Tell us your dates, budget, area and whether you need a desk. We point you to the houses that fit.",
   longStay2Title: "Internet and a desk, asked before you book",

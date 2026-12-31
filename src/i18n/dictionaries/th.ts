@@ -405,8 +405,9 @@ export const th: Dictionary = {
   adults: "ผู้ใหญ่",
   children: "เด็ก",
   childrenNote: "ทุกคนนับรวมในจำนวนผู้เข้าพักสูงสุด ไม่ว่าอายุเท่าใด",
-  whatThisPlaceIsNot: "ข้อจำกัดที่ควรรู้ก่อนจอง",
   childSupervision: "เด็กเล็กต้องมีผู้ใหญ่ดูแลเมื่ออยู่บริเวณบันไดและดาดฟ้า",
+  // English approved first; Thai and Chinese come from Codex (decision-rights.md, "Who does what").
+  securityTitle: "Security and safety",
   outdoorCamera: "มีกล้องวงจรปิดหนึ่งตัว ติดตั้งภายนอกที่ประตูที่จอดรถด้านหน้า หันออกจากตัวบ้านและครอบคลุมเฉพาะทางเข้า ไม่มีกล้องภายในบ้าน",
 
   // -- accessible names for chrome and controls ----------------------------
@@ -1101,9 +1102,6 @@ export const th: Dictionary = {
   longStayTitle: "พักหนึ่งเดือนขึ้นไป",
   longStaySub: "บ้านสำหรับคนที่มาอยู่และทำงานที่นี่ตั้งแต่หนึ่งเดือนขึ้นไป",
   homeMonthlyHouses: "ดูบ้านรายเดือน",
-  homeSmokeEyebrow: "กุมภาพันธ์ถึงเมษายน",
-  homeSmokeTitle: "พร้อมรับช่วงหมอกควัน",
-  homeSmokeBody: "ช่วงกุมภาพันธ์ถึงเมษายน อากาศในเชียงใหม่อาจมีหมอกควันจากการเผาตามฤดูกาล ถ้าเรื่องนี้สำคัญกับคุณ ถามเราได้ว่าบ้านหลังไหนมีเครื่องฟอกอากาศหรือระบบกรอง PM2.5 เราจะแจ้งให้ทราบก่อนคุณจอง",
   longStay1Title: "เลือกให้ตรงกับการใช้ชีวิตของคุณ",
   longStay1Body: "บอกวันเข้าพัก งบประมาณ ย่านที่อยากอยู่ และต้องการโต๊ะทำงานหรือไม่ แล้วเราจะแนะนำบ้านที่เหมาะกับคุณ",
   longStay2Title: "ถามเรื่องอินเทอร์เน็ตและโต๊ะทำงานให้ก่อนจอง",

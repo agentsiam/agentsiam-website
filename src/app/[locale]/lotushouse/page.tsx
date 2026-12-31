@@ -8,6 +8,7 @@ import { GuestReviewList } from "@/components/guest-review-list";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { SecurityFold } from "@/components/security-fold";
 import { getDictionary } from "@/i18n";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { GUIDE_DISTANCES, GUIDE_PLACES } from "@/lib/guide.generated";
@@ -305,22 +306,22 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
                  what it is. This is the block that makes the rest of the page credible;
                  it does not get shrunk or moved below the fold. */}
           <section className="mt-8 rounded-panel bg-white px-6 py-5.5">
-            <h2 className="eyebrow v-eyebrow v-no">{t.whatThisPlaceIsNot}</h2>
+            <h2 className="eyebrow">{t.goodToKnow}</h2>
 
             {/* `three-storey-child-safety` rides in this list as one line rather than
                 as a block of its own. It is a standing recommendation, not an
                 interrogation: most guests travel without toddlers, and the ones who do
                 are capable of supervising them. See CLAUDE.md, guest-facing copy.
-                `airbnb-outdoor-camera` rides here too: surface listing, so it is said
-                before booking, in the wording already live on Airbnb. */}
+                It stays in the open list, never in the fold below. */}
             <ul className="mt-3 flex flex-col gap-2">
-              {[...houseRules, t.childSupervision, t.outdoorCamera].map((rule) => (
+              {[...houseRules, t.childSupervision].map((rule) => (
                 <li key={rule} className="flex gap-2.5 text-sm leading-normal text-body">
                   <span aria-hidden="true" className="li-mark li-no" />
                   <span>{rule}</span>
                 </li>
               ))}
             </ul>
+            <SecurityFold t={t} property={property} />
           </section>
 
           {/* shape: fact-grid
@@ -347,12 +348,14 @@ export default async function LotusHousePage({ params }: PageProps<"/[locale]">)
             </section>
           ) : null}
 
-          {/* shape: fact-grid -- Good to know, and where you will be. */}
+          {/* shape: fact-grid -- The times, and where you will be. */}
           <section className="mt-8 grid gap-6 sm:grid-cols-2">
             <div>
-              <h2 className="eyebrow">{t.goodToKnow}</h2>
+              <h2 className="eyebrow">
+                {t.checkIn} · {t.checkOut}
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-body">
-                {t.checkIn} {property.checkIn} · {t.checkOut} {property.checkOut}
+                {property.checkIn} · {property.checkOut}
               </p>
             </div>
             <div>

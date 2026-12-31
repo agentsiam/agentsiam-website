@@ -284,7 +284,7 @@ export function HousePageForm({
             {area("description", `Description, ${label}`, 8, "An empty line starts a new paragraph.")}
             {area("title", `Google title, ${label}`, 1)}
             {area("summary", `Google description, ${label}`, 2)}
-            {area("limits", `Limits to know before booking, ${label}`, 2, "One a line. The same number in every language.")}
+            {area("limits", `Good to know, ${label}`, 2, "One a line. The same number in every language.")}
             {area("facts", `Extra facts, ${label}`, 2, "One a line, such as Land: 1,412 m². The same number in every language.")}
             {area("price_note", `Not in the price, ${label}`, 1, "Such as electricity, water or a deposit.")}
           </div>

@@ -5,6 +5,7 @@ import { Faq } from "@/components/faq";
 import { IconChip } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
 import { PhotoGallery } from "@/components/photo-gallery";
+import { SecurityFold } from "@/components/security-fold";
 import { StayRequestForm } from "@/components/stay-request-form";
 import { faqSchema } from "@/lib/structured-data";
 import { getDictionary } from "@/i18n";
@@ -222,10 +223,10 @@ export function EnquiryPropertyPage({
 
           {/* shape: honest-section -- The honest section: after what the place has and before
               where it is. */}
-          {limits.length > 0 ? (
+          {limits.length > 0 || property.securityKeys?.length ? (
             <section className="mt-8">
               <h2 className="font-display text-xl font-bold tracking-[-0.015em]">
-                {t.whatThisPlaceIsNot}
+                {t.goodToKnow}
               </h2>
               <ul className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-body">
                 {limits.map((line) => (
@@ -237,6 +238,7 @@ export function EnquiryPropertyPage({
                   </li>
                 ))}
               </ul>
+              <SecurityFold t={t} property={property} />
             </section>
           ) : null}
 

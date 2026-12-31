@@ -405,8 +405,9 @@ export const zh: Dictionary = {
   adults: "成人",
   children: "儿童",
   childrenNote: "无论年龄大小，每位入住者都计入最大人数。",
-  whatThisPlaceIsNot: "预订前须知的限制",
   childSupervision: "幼儿在楼梯和屋顶露台需要成人看护。",
+  // English approved first; Thai and Chinese come from Codex (decision-rights.md, "Who does what").
+  securityTitle: "Security and safety",
   outdoorCamera: "房源设有一个监控摄像头，位于室外前方停车场大门处，背向房屋，仅覆盖入口通道。室内没有摄像头。",
 
   // -- accessible names for chrome and controls ----------------------------
@@ -1101,9 +1102,6 @@ export const zh: Dictionary = {
   longStayTitle: "计划住一个月或更久？",
   longStaySub: "为在这里生活和工作一个月或更久的人准备的房子。",
   homeMonthlyHouses: "查看月租房屋",
-  homeSmokeEyebrow: "二月至四月",
-  homeSmokeTitle: "雾霾季，家里已备好",
-  homeSmokeBody: "二月至四月，清迈的空气可能因季节性焚烧而出现雾霾。如果您在意这一点，可以问我们哪些房源配有空气净化或PM2.5过滤功能，我们会在您预订前告诉您。",
   longStay1Title: "按您的生活方式匹配",
   longStay1Body: "告诉我们您的入住日期、预算、区域，以及是否需要书桌。我们会为您推荐合适的房子。",
   longStay2Title: "网络和书桌，预订前先帮您问清",
