@@ -406,8 +406,7 @@ export const th: Dictionary = {
   children: "เด็ก",
   childrenNote: "ทุกคนนับรวมในจำนวนผู้เข้าพักสูงสุด ไม่ว่าอายุเท่าใด",
   childSupervision: "เด็กเล็กต้องมีผู้ใหญ่ดูแลเมื่ออยู่บริเวณบันไดและดาดฟ้า",
-  // English approved first; Thai and Chinese come from Codex (decision-rights.md, "Who does what").
-  securityTitle: "Security and safety",
+  securityTitle: "ความปลอดภัย",
   outdoorCamera: "มีกล้องวงจรปิดหนึ่งตัว ติดตั้งภายนอกที่ประตูที่จอดรถด้านหน้า หันออกจากตัวบ้านและครอบคลุมเฉพาะทางเข้า ไม่มีกล้องภายในบ้าน",
 
   // -- accessible names for chrome and controls ----------------------------

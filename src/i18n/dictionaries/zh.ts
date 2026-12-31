@@ -406,8 +406,7 @@ export const zh: Dictionary = {
   children: "儿童",
   childrenNote: "无论年龄大小，每位入住者都计入最大人数。",
   childSupervision: "幼儿在楼梯和屋顶露台需要成人看护。",
-  // English approved first; Thai and Chinese come from Codex (decision-rights.md, "Who does what").
-  securityTitle: "Security and safety",
+  securityTitle: "安保与安全",
   outdoorCamera: "房源设有一个监控摄像头，位于室外前方停车场大门处，背向房屋，仅覆盖入口通道。室内没有摄像头。",
 
   // -- accessible names for chrome and controls ----------------------------
