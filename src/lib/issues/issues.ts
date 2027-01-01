@@ -5,7 +5,8 @@ import { MAX_ISSUE_PHOTOS, MAX_ISSUE_TEXT } from "./routes";
  * The issue log: what went wrong at a house, who is fixing it, what it cost, and when it closed.
  *
  * **Kept for good, and read by the admin alone.** Paul, 16/12/2026, so there is a history for a
- * deposit dispute or a repair that keeps coming back. So nothing here has an expiry, nothing
+ * deposit dispute or a repair that keeps coming back. The one exception is the few fields
+ * monthly.ts sends for the KPI count. So nothing here has an expiry, nothing
  * deletes an issue, and no route the team can reach reads one. The keys are under `guests:`
  * rather than `cleaning:` because `npm run cleaning:wipe` empties that prefix.
  *
