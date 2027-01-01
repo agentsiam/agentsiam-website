@@ -1,3 +1,8 @@
+import { storeProblem } from "@/lib/cleaning/store";
+import { listIssues } from "@/lib/issues/issues";
+import { lastMonthsIssues } from "@/lib/issues/monthly";
+import { propertyByKey } from "@/lib/property";
+
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
@@ -16,17 +21,33 @@ export const maxDuration = 30;
  * step added to that workflow, because Buzz wakes an agent only for a tag written in the workflow
  * itself, never for one sent in `job`. Editing it keeps its URL and secret. Guest messages keep
  * their own, so guest details stay in #guest-service.
+ *
+ * The KPI count also carries last month's issues, because the issue log opens to the admin alone and
+ * Ariya counts "homes ready" from it. A log that cannot be read is said so, and the count still starts.
  */
 const SHARED = { url: "BUZZ_INBOX_TRIAGE_URL", secret: "BUZZ_INBOX_TRIAGE_SECRET" };
 
-const CHECKS: Record<string, { url: string; secret: string; body?: { agent: string; job: string } }> = {
+const CHECKS: Record<string, { url: string; secret: string; body?: { agent: string; job: string }; adds?: () => Promise<string> }> = {
   "guest-messages": { url: "BUZZ_GUEST_CHECK_URL", secret: "BUZZ_GUEST_CHECK_SECRET" },
   "inbox-triage": { ...SHARED, body: { agent: "sales-support", job: "inbox triage run" } },
   "kpi-count": {
     ...SHARED,
     body: { agent: "ariya", job: 'monthly KPI count. The rules are in decision-rights.md, "The monthly count".' },
+    adds: issuesForTheCount,
   },
 };
+
+async function issuesForTheCount(): Promise<string> {
+  try {
+    const problem = storeProblem();
+    if (problem) throw new Error(problem);
+    return lastMonthsIssues(await listIssues(), new Date(), (id) =>
+      propertyByKey(String(id))?.title ?? `house ${id}`);
+  } catch {
+    console.error("[cron/buzz] kpi-count: the issue log could not be read");
+    return "The Issues page could not be read today, so homes ready cannot be counted from it.";
+  }
+}
 
 export async function GET(request: Request, { params }: { params: Promise<{ check: string }> }) {
   const cronSecret = process.env.CRON_SECRET;
@@ -37,13 +58,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ chec
   const { check } = await params;
   if (!Object.hasOwn(CHECKS, check)) return Response.json({ error: "No such check." }, { status: 404 });
 
-  const { body } = CHECKS[check];
+  const { body: fixed, adds } = CHECKS[check];
   const url = process.env[CHECKS[check].url]?.trim();
   const secret = process.env[CHECKS[check].secret]?.trim();
   if (!url?.startsWith("https://") || !secret) {
     console.error(`[cron/buzz] ${check}: ${CHECKS[check].url} or ${CHECKS[check].secret} is missing`);
     return Response.json({ error: "Not configured." }, { status: 503 });
   }
+  const body = fixed && adds ? { ...fixed, job: `${fixed.job} ${await adds()}` } : fixed;
   try {
     const answer = await fetch(url, {
       method: "POST",

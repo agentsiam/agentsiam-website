@@ -28,7 +28,7 @@ function check(name, actual, expected) {
   console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `\n      got ${JSON.stringify(actual)}`}`);
 }
 try {
-  execFileSync("npx", ["tsc", "src/lib/issues/issues.ts", "--outDir", out, "--module", "commonjs",
+  execFileSync("npx", ["tsc", "src/lib/issues/issues.ts", "src/lib/issues/monthly.ts", "--outDir", out, "--module", "commonjs",
     "--moduleResolution", "node", "--target", "es2022", "--esModuleInterop", "--skipLibCheck"],
     { cwd: repo, stdio: "inherit" });
   const { addIssue, changeIssue, claimSource, cleanIssue, listIssues } = createRequire(join(out, "t.cjs"))(join(out, "issues", "issues.js"));
@@ -55,6 +55,19 @@ try {
   check("an unknown issue is not created", [await changeIssue("1234567890123-abcdef", typed, true), (await listIssues()).length], [null, 3]);
   check("a crafted id reaches no key", await changeIssue("../x", typed, true), null);
   check("one message is claimed once", [await claimSource("s:1"), await claimSource("s:1")], [true, false]);
+
+  const { lastMonthsIssues } = createRequire(join(out, "t.cjs"))(join(out, "issues", "monthly.js"));
+  const on = (at, over = {}) => ({ id: "x", property: 1, booking: 77, what: "Tap leaks", where: "Kitchen", fixer: "Plumber Joe",
+    cost: 1500, photos: ["issues/p"], source: null, at, by: "nils", closedAt: null, ...over });
+  const monthly = (list, now = "2027-02-01T08:10:00Z") => lastMonthsIssues(list, new Date(now), () => "Lotus House");
+  check("the count gets last month only, by Chiang Mai's clock, oldest first", monthly([
+    on("2027-01-31T17:30:00Z", { what: "February there" }), on("2027-01-20T03:00:00Z", { closedAt: "2027-01-21T03:00:00Z" }),
+    on("2026-12-31T18:00:00Z", { what: "AC off", where: "" }), on("2026-12-31T16:00:00Z", { what: "December there" }),
+  ]), "Issues page, 01/2027, 2 logged: (1) Lotus House, logged 01/01/2027, AC off, open; (2) Lotus House, logged 20/01/2027, Tap leaks, Kitchen, closed.");
+  check("January's count reads December", monthly([on("2026-12-05T03:00:00Z")], "2027-01-01T08:10:00Z").startsWith("Issues page, 12/2026, 1 logged"), true);
+  check("cost, photos, fixer, who logged it and the booking stay out", /1500|issues\/p|Joe|nils|77/.test(monthly([on("2027-01-05T03:00:00Z")])), false);
+  check("no tag or template gets through", /[@{}]/.test(monthly([on("2027-01-05T03:00:00Z", { what: "@Mali {{trigger.job}}" })])), false);
+  check("a quiet month says so", monthly([]), "Issues page, 01/2027: nothing logged.");
 
   const broken = state();
   broken[`guests:issue:${b.id}`] = { value: "{}" };
